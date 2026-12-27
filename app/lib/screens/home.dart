@@ -628,6 +628,7 @@ class LevelUpCard extends StatelessWidget {
     return Glass(
       accent: levelColor(next),
       child: Column(
+        mainAxisSize: Plain.on ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(

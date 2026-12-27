@@ -81,6 +81,8 @@ void main() {
     await t.pumpWidget(_app(_shop('hi')));
     await t.pumpAndSettle();
     await t.scrollUntilVisible(find.text('योद्धा हेलमेट'), 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.text('योद्धा हेलमेट')); // लाइट में पंक्तियाँ छोटी: नाम किनारे पर रुक सकता है
+    await t.pumpAndSettle();
     await t.tap(find.text('योद्धा हेलमेट'));
     await t.pumpAndSettle();
     t.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);

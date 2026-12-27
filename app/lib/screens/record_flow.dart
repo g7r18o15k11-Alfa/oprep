@@ -234,7 +234,7 @@ class RecordStartButton extends StatelessWidget {
                           shape: SlantBorder(slant: 7, side: BorderSide(color: Duo(0xFFFFD2D2, 0xFFC02020), width: 1.2)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.fiber_manual_record_rounded, color: C.hi, size: 16),
+                          const Icon(Icons.fiber_manual_record_rounded, color: Color(0xFFFFFFFF), size: 16),
                           const SizedBox(width: 5),
                           Text(s.t('rec_armed'), style: ts(13.5, w: FontWeight.w800, c: C.hi, h: 1.1)),
                         ]),

@@ -32,7 +32,10 @@ import 'package:oprep/screens/topic_trend.dart';
 import 'package:oprep/widgets/charts.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/gfx/ds.dart' show GlowRing;
+import 'package:oprep/widgets/note_view.dart';
 import 'package:oprep/widgets/old_code_row.dart';
+import 'package:oprep/widgets/social_ui.dart';
+import 'package:oprep/screens/home.dart';
 import 'package:oprep/widgets/progress/achievements.dart';
 import 'package:oprep/widgets/progress/badges.dart';
 import 'package:oprep/widgets/progress/sections.dart' show EmptyHint;
@@ -40,7 +43,7 @@ import 'package:oprep/widgets/rewards.dart';
 import 'package:oprep/widgets/share_card.dart';
 import 'package:oprep/widgets/top_banner.dart';
 import 'package:oprep/widgets/topic_picker.dart';
-import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeNeed, ArcadeNeedReason, showArcadeNeedFallback;
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeNeed, ArcadeNeedReason, ArcadeStrings, showArcadeNeedFallback, showMcqResumeDialog;
 import 'package:oprep_avatar/oprep_avatar.dart';
 import 'package:oprep_physical/src/widgets/celebration.dart' show CelebrationBurst;
 import 'package:oprep_style/oprep_style.dart' show Duo;
@@ -122,6 +125,19 @@ void main() {
           lang: 'hi', showProOffer: true, onEarnCoins: () {}, onOpenPro: () {}),
       'गेम_समय_पूरा': (c) => showArcadeNeedFallback(c, const ArcadeNeed(reason: ArcadeNeedReason.timeCap, gameId: 'math_dash'),
           lang: 'hi', showProOffer: true, onEarnCoins: () {}, onOpenPro: () {}),
+      'पीडीएफ़_चुनें': (c) => pickNotePdf(c, const [(key: 'a', title: 'पाषाण काल'), (key: 'b', title: 'सिंधु घाटी सभ्यता')]),
+      'विषय_चुनें': (c) => pickStudySubject(c, m: m, sel: const FinderSel(), current: su.id, onChanged: (_) {}),
+      'सूची_से_चुनें': (c) => pickFromList<int>(c, title: 'ज़िला चुनें', items: const [(1, 'किशनगंज'), (2, 'पटना'), (3, 'गया')], current: 2, icon: Icons.place_rounded),
+      'समय_चुनें': (c) => showTimePicker(context: c, initialTime: const TimeOfDay(hour: 19, minute: 30)),
+      'तारीख़_चुनें': (c) => showDatePicker(context: c, initialDate: DateTime(2026, 12, 27), firstDate: DateTime(2026), lastDate: DateTime(2028)),
+      'अधूरा_टेस्ट': (c) => showMcqResumeDialog(c, const ArcadeStrings('hi'), done: 4),
+      'स्तर_बढ़ाएँ': (c) => showModalBottomSheet<void>(
+          context: c, showDragHandle: true, builder: (_) => const SafeArea(child: Padding(padding: EdgeInsets.all(16), child: LevelUpCard()))),
+      'बटन_वाली_सूचना': (c) => ScaffoldMessenger.of(c).showSnackBar(
+          SnackBar(content: const Text('किसी दोस्त को चैलेंज दें'), action: SnackBarAction(label: 'चैलेंज', onPressed: () {}))),
+      'मेन्यू': (c) => showMenu<int>(
+          context: c, position: const RelativeRect.fromLTRB(120, 80, 10, 0), items: const [PopupMenuItem(value: 1, child: Text('नाम बदलें')), PopupMenuItem(value: 2, child: Text('मिटाएँ'))]),
+      'सिक्के_मिले': (c) => CoinBurst.show(c, amount: 20),
       'लेवल_बढ़ा': (c) => showLevelUp(c, level: WarriorLevel.values[3], from: WarriorLevel.values[2]),
       'लेवल_बढ़ा_ऊपर': (c) => showLevelUp(c, level: WarriorLevel.values.last, from: WarriorLevel.values[5]),
     };

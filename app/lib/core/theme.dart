@@ -106,7 +106,14 @@ ThemeData buildTheme() {
       surface: C.card,
       onSurface: C.text,
       error: C.red,
+      // लाइट: घड़ी और तारीख़ चुनने की खिड़की में Material का बैंगनी/फ़िरोज़ी न आए
+      primaryContainer: Duo.light ? Plain.blue : null,
+      onPrimaryContainer: Duo.light ? Colors.white : null,
+      tertiaryContainer: Duo.light ? const Color(0xFFE6EEFA) : null,
+      onTertiaryContainer: Duo.light ? Plain.blue : null,
     ),
+    timePickerTheme: Duo.light ? TimePickerThemeData(shape: RoundedRectangleBorder(borderRadius: opRadius(10))) : null,
+    datePickerTheme: Duo.light ? DatePickerThemeData(shape: RoundedRectangleBorder(borderRadius: opRadius(10))) : null,
     // गेम-रूप (19 दिसं): हर सादा AppBar एक जैसा — गहरा नीला, सुनहरा शीर्षक/←, नीचे सुनहरी बारीक रेखा
     appBarTheme: const AppBarTheme(
       backgroundColor: Duo(0xFF0B0F1E, 0xFF1457B8),
@@ -125,6 +132,7 @@ ThemeData buildTheme() {
       backgroundColor: const Duo(0xFF11162A, 0xFFFFFFFF),
       behavior: SnackBarBehavior.floating,
       elevation: Duo.light ? 0 : null,
+      actionTextColor: Duo.light ? Plain.blue : null,
       shape: RoundedRectangleBorder(borderRadius: opRadius(10), side: const BorderSide(color: Duo(0x99FFB300, 0x991457B8))),
       contentTextStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, color: C.text),
     ),

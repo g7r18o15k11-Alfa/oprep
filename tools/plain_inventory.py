@@ -18,6 +18,9 @@ KIND = [
     ('ख़ाली होने का संदेश', r'(?<!class )\bEmpty\w+\('),
     ('लोड होने की जगह', r'\b(CircularProgressIndicator|LinearProgressIndicator|MbLoading)\('),
 ]
+# वेब वाले पन्नों का रूप tools/plain_web.py से; साझा टुकड़े (ख़ाली, लोड) हर जगह एक ही widget, उसका चित्र plain_catalog_test.dart में
+WEB = {'ai_lesson.dart': 'वेब पन्ना (plain_web.py)', 'study_bot.dart': 'वेब पन्ना (plain_web.py)', 'mind_map.dart': 'वेब पन्ना (plain_web.py)'}
+SHARED = {k: 'साझा टुकड़ा (catalog_लोड_और_ख़ाली)' for k in ('ख़ाली होने का संदेश', 'लोड होने की जगह')}
 DECL = re.compile(r'\s{0,2}(?:static )?(?:Future<.*?>\??|void|Widget|bool|\w+\??)\s+(\w+)\(')
 
 
@@ -64,6 +67,14 @@ def main():
                     if re.match(rf'class (_?{w.lstrip("_")})(State)?\b|class _{w.lstrip("_")}State\b', x):
                         e = next((j for j in range(i + 1, len(body)) if body[j].startswith('}')), len(body))
                         hit = hit or next((seen[f][y] for y in sorted(seen[f]) if i < y <= e + 1), None)
+        # पन्ना: Scaffold साझा खोल से बने तो उसी class की कोई भी दिखी पंक्ति
+        if hit is None and k == 'पन्ने':
+            body = open(ROOT + f, encoding='utf-8').read().split('\n')
+            i = max((j for j in range(a) if re.match(r'(final |abstract )?class ', body[j])), default=0)
+            e = next((j for j in range(a, len(body)) if body[j].startswith('}')), len(body))
+            hit = next((seen[f][y] for y in sorted(seen[f]) if i < y <= e + 1), None)
+        if hit is None:
+            hit = WEB.get(f.split('/')[-1]) if k == 'पन्ने' else SHARED.get(k)
         out[k].append((f.replace('/lib', '').replace('packages/', ''), a, n, hit))
     t = sum(map(len, out.values()))
     ok = sum(1 for v in out.values() for x in v if x[3])

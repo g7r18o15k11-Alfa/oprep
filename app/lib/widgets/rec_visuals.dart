@@ -56,6 +56,10 @@ class _BackdropPainter extends CustomPainter {
   final double t;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) {
+      canvas.drawRect(Offset.zero & s, Paint()..color = Plain.white);
+      return;
+    }
     final st = RecStyle.of(theme);
     final rect = Offset.zero & s;
     canvas.drawRect(rect, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, s.height), st.bg));
@@ -134,7 +138,7 @@ class ShineText extends StatelessWidget {
         shaderCallback: (r) {
           final x = (t * 1.6 - .3).clamp(0.0, 1.0);
           return OpLinear(
-            colors: [style.accent, style.accent, Colors.white, style.accent2, style.accent],
+            colors: [style.accent, style.accent, Duo.light ? style.accent : Colors.white, style.accent2, style.accent],
             stops: [0, (x - .15).clamp(0.0, 1.0), x, (x + .15).clamp(0.0, 1.0), 1],
           ).createShader(r);
         },
@@ -154,7 +158,7 @@ class QrBox extends StatelessWidget {
         width: size,
         height: size,
         padding: EdgeInsets.all(size * .07),
-        decoration: BoxDecoration(color: C.hi, borderRadius: opRadius(10)),
+        decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: opRadius(10)),
         child: CustomPaint(painter: _QrPainter(data)),
       );
 }
@@ -168,7 +172,7 @@ class _QrPainter extends CustomPainter {
     final img = _cache[data] ??= QrImage(QrCode(payload: QrPayload.fromString(data), errorCorrectLevel: QrErrorCorrectLevel.medium));
     final n = img.moduleCount;
     final m = s.shortestSide / n;
-    final p = Paint()..color = const Duo(0xFF0B0E14, 0xFFFFFFFF);
+    final p = Paint()..color = const Duo(0xFF0B0E14, 0xFF17212F);
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         if (img.isDark(r, c)) canvas.drawRect(Rect.fromLTWH(c * m, r * m, m + .3, m + .3), p);

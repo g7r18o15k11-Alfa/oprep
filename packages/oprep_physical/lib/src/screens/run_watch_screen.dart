@@ -316,7 +316,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
             FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: G.hi),
+                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: const Color(0xFFFFFFFF)),
                 onPressed: () => Navigator.pop(c, true),
                 child: Text(s.t('stop'))),
           ],
