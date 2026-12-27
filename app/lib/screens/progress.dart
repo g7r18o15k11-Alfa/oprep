@@ -21,12 +21,13 @@ import '../widgets/shot_share.dart';
 import '../widgets/common.dart' show AppScope, page, fmtHM, GfxScope;
 import '../widgets/gfx/game.dart' show GameStrip, StripGo, GameBtn, GameBtnKind;
 import '../widgets/player/player.dart' show PlayerBadgeData;
-import '../widgets/today/today_tasks.dart' show TodayTask, buildTodayTasks;
+import '../widgets/today/today_tasks.dart' show TodayTask, buildTodayTasks, buildWeekTasks;
 import '../widgets/fx/fx.dart';
 import '../widgets/fx/reveal.dart';
 import '../widgets/progress/achievements.dart';
 import '../widgets/progress/badges.dart';
 import '../widgets/progress/compact.dart';
+import '../widgets/progress/details.dart';
 import '../widgets/progress/sheet.dart';
 import '../widgets/progress/fill_bar.dart';
 import '../widgets/progress/hero.dart';
@@ -95,7 +96,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   /// test: संगीत इस पन्ने ने चलाया हुआ है?
   @visibleForTesting
   bool get musicStarted => _musicStarted;
-  final GlobalKey _chartKey = GlobalKey();
+
+  /// खुली हुई पट्टी (आज, हफ़्ता, प्रश्न, सिक्के, विषय, कमज़ोर टॉपिक, स्ट्रीक, रैंक…): एक समय में एक ही
+  String? _row;
+  final Map<String, GlobalKey> _secKeys = {};
   BadgeBook? _book;
 
   // सूचनाएँ
@@ -357,7 +361,58 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   }
 
   bool _isOpen(String id) => _open[id] ?? (id == 'today' || id == 'weak' || ProgressTab.debugOpenAll);
-  void _toggle(String id) => setState(() => _open[id] = !_isOpen(id));
+
+
+  /// एक खंड खुले तो बाकी बंद (निदेशक, 27 दिसं: पन्ना लंबा न हो); ऊपर वाला बंद होने से खिसका खंड नज़र में रहे
+  void _toggle(String id) {
+    final open = !_isOpen(id);
+    setState(() {
+      if (open) {
+        for (final o in const ['weak', 'today', 'study', 'subjects', 'mock', 'pet']) {
+          _open[o] = false;
+        }
+        _row = null;
+      }
+      _open[id] = open;
+    });
+    if (open) _reveal0(_secKeys[id]);
+  }
+
+  /// पट्टी छुई: अपनी जगह पर खुले या बंद हो, पहले वाली बंद
+  void _toggleRow(String id) {
+    setState(() => _row = _row == id ? null : id);
+    if (_row != null) _reveal0(_secKeys[const {'level', 'wallet', 'rank', 'streak'}.contains(id) ? 'row_hero' : 'row_$id']);
+  }
+
+  GlobalKey _key(String id) => _secKeys.putIfAbsent(id, GlobalKey.new);
+
+  /// खुला डिब्बा स्क्रीन के नीचे कटे तो उतना ही खिसकाएँ
+  void _reveal0(GlobalKey? k) {
+    Timer(const Duration(milliseconds: 260), () {
+      final c = k?.currentContext;
+      if (!mounted || c == null || !c.mounted) return;
+      final box = c.findRenderObject();
+      final view = Scrollable.maybeOf(c);
+      final port = view?.context.findRenderObject();
+      if (box is! RenderBox || port is! RenderBox || view == null) return;
+      final top = box.localToGlobal(Offset.zero, ancestor: port).dy;
+      final below = top + box.size.height - port.size.height;
+      // नीचे कटा = ऊपर खिसकाएँ, पर पट्टी का सिर कभी स्क्रीन से बाहर नहीं
+      final by = top < 0 || below > top ? top : (below > 0 ? below : 0.0);
+      if (by == 0 || (by > 0 && below <= 0)) return;
+      final v = view.position;
+      final to = (v.pixels + by).clamp(v.minScrollExtent, v.maxScrollExtent);
+      _reduce ? v.jumpTo(to) : unawaited(v.animateTo(to, duration: const Duration(milliseconds: 260), curve: Curves.easeOut));
+    });
+  }
+
+  /// पट्टी + (खुली हो तो) उसका डेटा
+  Widget _drop(String id, Color color, Widget head, PgDetailData Function() d) => Column(
+    key: _key('row_$id'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [head, if (_row == id) PgDetail(id: id, color: color, d: d())],
+  );
 
   List<Widget> _sections(BuildContext context, AppState st) {
     final s = st.s;
@@ -394,6 +449,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       // 25 दिसं (निदेशक): ग़लतियाँ और कमज़ोर टॉपिक सबसे ऊपर, शुरू से खुला
       // कमज़ोर टॉपिक — लाल थीम, शीर्षक भी लाल (सुनहरा नहीं)
       PgSection(
+        key: _key('weak'),
         id: 'weak',
         icon: Icons.healing_rounded,
         title: s.t('pg_h_weak'),
@@ -407,17 +463,21 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       ),
       Padding(
         padding: const EdgeInsets.only(top: 3),
-        child: HeroCard(
-          d: hero,
-          s: s,
-          badge: PlayerBadgeData.me(st),
-          onProfile: () => _go('profile', () => Navigator.push(context, page(const ProfileEditScreen()))),
-          onCoins: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
-          onRank: () => _go('rank', () => HomeShell.goTab(context, 5)), // लीडरबोर्ड टैब
-          onStreak: () => _go('room', () => HomeShell.goTab(context, 2)), // स्ट्रीक = रोज़ की पढ़ाई (स्टडी रूम)
-        ),
+        child: Column(key: _key('row_hero'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          HeroCard(
+            d: hero,
+            s: s,
+            badge: PlayerBadgeData.me(st),
+            onProfile: () => _toggleRow('level'),
+            onCoins: () => _toggleRow('wallet'),
+            onRank: () => _toggleRow('rank'),
+            onStreak: () => _toggleRow('streak'),
+          ),
+          if (const {'level', 'wallet', 'rank', 'streak'}.contains(_row)) PgDetail(id: _row!, color: PX.gold, d: _heroDetail(context, st, _row!, hero)),
+        ]),
       ),
       PgSection(
+        key: _key('today'),
         id: 'today',
         icon: Icons.bolt_rounded,
         title: s.t('pg_h_today'),
@@ -428,7 +488,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         child: _todayTiles(context, st),
       ),
       PgSection(
-        key: _chartKey,
+        key: _key('study'),
         id: 'study',
         icon: Icons.bar_chart_rounded,
         title: s.t('pgr_s_study'),
@@ -439,6 +499,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         child: _studyChart(st),
       ),
       PgSection(
+        key: _key('subjects'),
         id: 'subjects',
         icon: Icons.auto_graph_rounded,
         title: s.t('pg_h_subjects'),
@@ -457,6 +518,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
               ),
       ),
       PgSection(
+        key: _key('mock'),
         id: 'mock',
         icon: Icons.show_chart_rounded,
         title: s.t('pgr_s_mock'),
@@ -468,6 +530,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       ),
       if (st.anyPetExam)
         PgSection(
+          key: _key('pet'),
           id: 'pet',
           icon: Icons.directions_run_rounded,
           title: s.t('pg_h_pet'),
@@ -500,20 +563,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     open();
   }
 
-  /// "इस हफ़्ते" → इसी पन्ने का हफ़्ते-वार ग्राफ़ (स्टडी-टाइम खंड खुलकर, अलग साप्ताहिक पन्ना ऐप में नहीं)
-  void _openWeekly() {
-    setState(() {
-      _chartMode = 1;
-      _open['study'] = true;
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final c = _chartKey.currentContext;
-      if (c != null && c.mounted) Scrollable.ensureVisible(c, duration: _reduce ? Duration.zero : const Duration(milliseconds: 350), curve: Curves.easeOut);
-    });
-  }
-
   /// निदेशक (दौर 2): "आज और इस हफ़्ते" — तिरछी 3D चमकती पट्टियों की टेबल (बायाँ कॉलम नाम, दायाँ मान, गिनती चढ़ती)।
-  /// हर पंक्ति छूने पर उसका पन्ना: पढ़ाई टैब · हफ़्ते का ग्राफ़ · आज का क्विज़ · सिक्का-हब · ग़लती-डायरी · पेपर।
+  /// निदेशक (27 दिसं): हर पंक्ति छूने पर वहीं खुलकर पहले उसका डेटा, नीचे सही जगह का बटन।
   Widget _todayTiles(BuildContext context, AppState st) {
     final s = st.s;
     final t = st.tracker;
@@ -529,7 +580,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     return KeyedSubtree(
       key: const ValueKey('pg_today_list'),
       child: StatTable(rows: [
-        StatRow(
+        _drop('today', PX.violet, StatRow(
           key: const ValueKey('tile_today'),
           id: 'today',
           index: 0,
@@ -539,9 +590,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           value: t.todaySeconds.toDouble(),
           format: hm,
           progress: t.todaySeconds / StudyTracker.dailyTargetSec,
-          onTap: () => _go('study', () => HomeShell.goTab(context, 1)),
-        ),
-        StatRow(
+          open: _row == 'today',
+          onTap: () => _toggleRow('today'),
+        ), () => _rowDetail(context, st, 'today')),
+        _drop('week', PX.blue, StatRow(
           key: const ValueKey('tile_week'),
           id: 'week',
           index: 1,
@@ -551,9 +603,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           value: t.weekSeconds.toDouble(),
           format: hm,
           progress: t.weekSeconds / (StudyTracker.dailyTargetSec * 7),
-          onTap: () => _go('weekly', _openWeekly),
-        ),
-        StatRow(
+          open: _row == 'week',
+          onTap: () => _toggleRow('week'),
+        ), () => _rowDetail(context, st, 'week')),
+        _drop('q', PX.teal, StatRow(
           key: const ValueKey('tile_q'),
           id: 'q',
           index: 2,
@@ -563,13 +616,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           value: qn.toDouble(),
           format: (v) => qn == 0 ? '0' : '${v.round()} · $pct%',
           progress: qn == 0 ? null : qc / qn,
-          onTap: () => _go(
-              'quiz',
-              () => st.examAvailable(exam)
-                  ? startTest(context, () => Launch.dailyQuiz(st, exam), tag: 'mission_quiz')
-                  : HomeShell.goTab(context, 1)),
-        ),
-        StatRow(
+          open: _row == 'q',
+          onTap: () => _toggleRow('q'),
+        ), () => _rowDetail(context, st, 'q')),
+        _drop('coins', const Color(0xFFB8860B), StatRow(
           key: const ValueKey('tile_coins'),
           id: 'coins',
           index: 3,
@@ -579,9 +629,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           label: s.t('pgx_coins'),
           value: st.coins.earnedOn(st.today).toDouble(),
           format: n,
-          onTap: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
-        ),
-        StatRow(
+          open: _row == 'coins',
+          onTap: () => _toggleRow('coins'),
+        ), () => _rowDetail(context, st, 'coins')),
+        _drop('mistakes', G.danger2, StatRow(
           key: const ValueKey('tile_mistakes'),
           id: 'mistakes',
           index: 4,
@@ -591,9 +642,10 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           label: s.t('pgx_mistakes'),
           value: open.toDouble(),
           format: n,
-          onTap: () => _go('mistakes', () => startMistakes(context, exam)),
-        ),
-        StatRow(
+          open: _row == 'mistakes',
+          onTap: () => _toggleRow('mistakes'),
+        ), () => _rowDetail(context, st, 'mistakes')),
+        _drop('tests', PX.pink, StatRow(
           key: const ValueKey('tile_tests'),
           id: 'tests',
           index: 5,
@@ -602,8 +654,9 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           label: s.t('pgx_tests'),
           value: tests.toDouble(),
           format: n,
-          onTap: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
-        ),
+          open: _row == 'tests',
+          onTap: () => _toggleRow('tests'),
+        ), () => _rowDetail(context, st, 'tests')),
       ]),
     );
   }
@@ -688,7 +741,7 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
     );
   }
 
-  /// विषय-वार प्रगति: 2 कॉलम के सघन खाने (52 dp), रंग ProgressHue; छूते ही वह विषय। पहले 6, बाकी "और"।
+  /// विषय-वार प्रगति: 2 कॉलम के सघन खाने (52 dp), रंग ProgressHue; छूते ही उसका डेटा। पहले 6, बाकी "और"।
   Widget _subjects(BuildContext context, AppState st, Manifest m) {
     final s = st.s;
     final cov = subjectCoverage(st, m);
@@ -704,17 +757,28 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           padding: const EdgeInsets.only(bottom: 6),
           child: Text(s.t('pg_empty_subjects'), style: const TextStyle(fontSize: 13, color: C.muted, fontWeight: FontWeight.w600, height: 1.3)),
         ),
-      ChipGrid(cols: 2, children: [
-        for (final (i, c) in shown.indexed)
-          SubjectTile(
-            key: ValueKey('pg_sub_${c.subject.id}'),
-            cov: c,
-            name: c.subject.name(st.lang),
-            pctLabel: '${(c.fraction * 100).round()}%',
-            delay: Duration(milliseconds: 60 * (i % 6)),
-            onTap: () => _go('subject', () => Navigator.push(context, page(SubjectScreen(exam: m.exam, subject: c.subject)))),
-          ),
-      ]),
+      // दो-दो की पंक्तियाँ: छुए विषय का डेटा ठीक उसकी पंक्ति के नीचे
+      for (var r = 0; r < shown.length; r += 2) ...[
+        if (r > 0) const SizedBox(height: 6),
+        Column(key: _key('row_sub_$r'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          ChipGrid(cols: 2, children: [
+            for (final (i, c) in shown.skip(r).take(2).indexed)
+              SubjectTile(
+                key: ValueKey('pg_sub_${c.subject.id}'),
+                cov: c,
+                name: c.subject.name(st.lang),
+                pctLabel: '${(c.fraction * 100).round()}%',
+                delay: Duration(milliseconds: 60 * ((r + i) % 6)),
+                onTap: () {
+                  _toggleRow('sub_${c.subject.id}');
+                  if (_row != null) _reveal0(_secKeys['row_sub_$r']);
+                },
+              ),
+          ]),
+          for (final c in shown.skip(r).take(2))
+            if (_row == 'sub_${c.subject.id}') PgDetail(id: 'sub', color: PX.teal, d: _subjectDetail(context, st, m, c)),
+        ]),
+      ],
       if (rest > 0)
         Align(
           alignment: Alignment.centerLeft,
@@ -756,7 +820,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       key: const ValueKey('pg_mocks'),
       accent: PX.pink,
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-      onTap: () => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam)))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         StatCells(gap: 5, cells: [
           StatCell(value: '${last.round()}%', label: s.t('pg_last'), color: PX.pink),
@@ -770,7 +833,276 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
         ]),
         const SizedBox(height: 8),
         NeonLineChart(id: 'mock_line', values: vals, labels: [for (final t in mocks) _dm(t.ts)], height: 120),
+        const SizedBox(height: 6),
+        GameBtn(key: const ValueKey('pgd_go_mock'), label: s.t('pgd_new_paper'), icon: Icons.assignment_rounded, fontSize: 14, onTap: () => _papers(context, exam)),
       ]),
+    );
+  }
+
+  void _papers(BuildContext context, String exam) => _go('papers', () => Navigator.push(context, page(PapersScreen(exam: exam))));
+
+  // ------------------------------------------------------------ पट्टियों का डेटा (निदेशक, 27 दिसं)
+  /// "कल से 12 मि ज़्यादा" जैसी तुलना
+  PgLine _versus(S s, int now, int before, String Function(int) fmt, {required String keyMore, required String keyLess, required String keySame}) => now == before
+      ? PgLine(Icons.drag_handle_rounded, s.t(keySame))
+      : now > before
+      ? PgLine(Icons.trending_up_rounded, s.f(keyMore, {'v': fmt(now - before), 'n': now - before}), color: PX.easy)
+      : PgLine(Icons.trending_down_rounded, s.f(keyLess, {'v': fmt(before - now), 'n': before - now}), color: PX.orange);
+
+  /// टॉपिक के नाम: पहले 3, बाकी "+2"
+  String _names(AppState st, Iterable<String> ids) {
+    final m = st.repo.manifestIfLoaded(st.exam);
+    final names = [for (final id in ids) ?m?.topicById[id]?.name(st.lang)];
+    return _few(names);
+  }
+
+  /// पहले 3 नाम, बाकी "+2": छोटे फ़ोन और बड़े अक्षरों पर भी नीचे का बटन दिखे
+  static String _few(List<String> l) => l.take(3).join(', ') + (l.length > 3 ? ' +${l.length - 3}' : '');
+
+  (int, int) _answered(AppState st, String day) {
+    final d = st.progress.dfByDay[day];
+    return d == null ? (0, 0) : (d[0] + d[2] + d[4], d[1] + d[3] + d[5]);
+  }
+
+  /// किसी दिन के सिक्के, स्रोत-वार (सबसे ज़्यादा पहले)
+  List<PgLine> _coinLines(AppState st, {int max = 4}) {
+    final by = <String, int>{};
+    for (final e in st.coins.recent) {
+      if (e.amount > 0 && dayKey(DateTime.fromMillisecondsSinceEpoch(e.ts)) == st.today) by[e.reason] = (by[e.reason] ?? 0) + e.amount;
+    }
+    final l = by.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return [for (final e in l.take(max)) PgLine(Icons.add_circle_rounded, '${st.s.t('coin_r_${e.key}')}: +${e.value}', color: PX.gold)];
+  }
+
+  PgDetailData _rowDetail(BuildContext context, AppState st, String id) {
+    final s = st.s;
+    final exam = st.exam;
+    final t = st.tracker;
+    final p = st.progress;
+    final yesterday = dayKey(st.now.subtract(const Duration(days: 1)));
+    String hm(int v) => fmtHM(st, v);
+    switch (id) {
+      case 'today':
+        final items = st.mission(exam);
+        final titles = {for (final x in buildTodayTasks(context, st, exam, items, st.examAvailable(exam))) x.id: x.title};
+        final left = items.where((i) => !i.done && !i.optional).toList();
+        final did = items.where((i) => i.done).toList();
+        final (qn, qc) = _answered(st, st.today);
+        final read = _names(st, [for (final k in p.readOn(st.today)) if (k.startsWith('$exam|')) k.substring(exam.length + 1)]);
+        void go() => _go('mission', () => HomeShell.goTab(context, 0));
+        final started = t.todaySeconds >= 60 || qn > 0 || did.isNotEmpty || read.isNotEmpty;
+        final kinds = (t.kindByDay[st.today] ?? const <String, int>{}).entries.where((e) => e.value >= 60 && s.has('pgd_k_${e.key}')).toList()..sort((a, b) => b.value.compareTo(a.value));
+        return PgDetailData(
+          empty: started ? null : s.t('pgd_today_none'),
+          cells: started
+              ? [
+                  (hm(t.todaySeconds), s.f('pgd_goal_of', {'h': StudyTracker.dailyTargetSec ~/ 3600}), PX.violet),
+                  ('$qn', s.t('pgd_q_done'), PX.teal),
+                  (qn == 0 ? '0%' : '${(qc * 100 / qn).round()}%', s.t('pgd_right'), qn == 0 ? PX.teal : ProgressHue.at(qc / qn)),
+                ]
+              : const [],
+          lines: [
+            if (started) _versus(s, t.todaySeconds ~/ 60, (t.secondsByDay[yesterday] ?? 0) ~/ 60, (v) => hm(v * 60), keyMore: 'pgd_y_more', keyLess: 'pgd_y_less', keySame: 'pgd_y_same'),
+            if (kinds.isNotEmpty) PgLine(Icons.timer_rounded, [for (final e in kinds.take(3)) '${s.t('pgd_k_${e.key}')} ${hm(e.value)}'].join(' · ')),
+            if (read.isNotEmpty) PgLine(Icons.menu_book_rounded, s.f('pgd_read', {'v': read})),
+            if (did.isNotEmpty) PgLine(Icons.check_circle_rounded, s.f('pgd_done', {'v': _few([for (final i in did) titles[i.id] ?? i.id])}), color: PX.easy),
+            if (left.isNotEmpty && started) PgLine(Icons.radio_button_unchecked_rounded, s.f('pgd_left', {'v': _few([for (final i in left) titles[i.id] ?? i.id])}), color: PX.orange),
+          ],
+          done: left.isEmpty ? s.t('pgd_today_all') : null,
+          action: left.isEmpty ? null : (started ? s.f('pgd_today_go', {'n': left.length}) : s.t('pgd_start')),
+          onAction: go,
+        );
+      case 'week':
+        final w = weekBuckets(t.secondsByDay, st.now, 2);
+        final cur = w.last.$2, prev = w.first.$2;
+        final daysIn = st.now.weekday;
+        final goal = [for (var i = 0; i < daysIn; i++) t.secondsByDay[dayKey(st.now.subtract(Duration(days: i)))] ?? 0].where((x) => x >= StudyTracker.dailyTargetSec).length;
+        final tasks = buildWeekTasks(context, st, exam, st.examAvailable(exam));
+        final left = tasks.where((x) => !x.done).toList();
+        final read = _names(st, p.studiedTopics(exam, p.week));
+        final started = cur >= 60 || read.isNotEmpty || left.length < tasks.length;
+        return PgDetailData(
+          empty: started ? null : s.t('pgd_week_none'),
+          cells: started ? [(hm(cur), s.t('pgd_total'), PX.blue), (hm(cur ~/ daysIn), s.t('pg_avg_day_l'), PX.violet), ('$goal/$daysIn', s.t('pg_goal_days'), goal > 0 ? PX.easy : PX.teal)] : const [],
+          lines: [
+            if (started) _versus(s, cur ~/ 60, prev ~/ 60, (v) => hm(v * 60), keyMore: 'pgd_w_more', keyLess: 'pgd_w_less', keySame: 'pgd_w_same'),
+            if (read.isNotEmpty) PgLine(Icons.menu_book_rounded, s.f('pgd_read', {'v': read})),
+            if (left.length < tasks.length) PgLine(Icons.check_circle_rounded, s.f('pgd_done', {'v': _few([for (final x in tasks) if (x.done) x.title])}), color: PX.easy),
+            if (left.isNotEmpty) PgLine(Icons.radio_button_unchecked_rounded, s.f('pgd_left', {'v': _few([for (final x in left) x.title])}), color: PX.orange),
+          ],
+          done: left.isEmpty ? s.t('pgd_week_all') : null,
+          action: left.isEmpty ? null : s.f('pgd_week_go', {'n': left.length}),
+          onAction: () => _go('week_tasks', () => HomeShell.goTab(context, 0)),
+        );
+      case 'q':
+        final d = p.dfByDay[st.today];
+        final (qn, qc) = _answered(st, st.today);
+        final (yn, _) = _answered(st, yesterday);
+        final quizDone = p.doneToday('quiz');
+        const cols = [PX.easy, PX.orange, PX.hard];
+        void quiz() => _go('quiz', () => st.examAvailable(exam) ? startTest(context, () => Launch.dailyQuiz(st, exam), tag: 'mission_quiz') : HomeShell.goTab(context, 1));
+        void study() => _go('study', () => HomeShell.goTab(context, 1));
+        return PgDetailData(
+          empty: qn == 0 ? s.t('pgd_q_none') : null,
+          cells: qn == 0
+              ? const []
+              : [
+                  ('$qn', s.t('pgd_q_done'), PX.teal),
+                  ('$qc', s.t('pgd_right'), PX.easy),
+                  ('${qn - qc}', s.t('pgd_wrong'), qn > qc ? PX.hard : PX.teal),
+                ],
+          lines: [
+            if (qn > 0) _versus(s, qn, yn, (v) => '$v', keyMore: 'pgd_q_more', keyLess: 'pgd_q_less', keySame: 'pgd_q_same'),
+            if (d != null)
+              for (var i = 0; i < 3; i++)
+                if (d[i * 2] > 0) PgLine(Icons.signal_cellular_alt_rounded, s.f('pgd_df${i + 1}', {'n': d[i * 2], 'c': d[i * 2 + 1]}), color: cols[i]),
+          ],
+          done: quizDone ? s.t('pgd_quiz_done') : null,
+          action: s.t(quizDone ? 'pgd_q_again' : 'pgd_quiz_go'),
+          onAction: quizDone ? study : quiz,
+        );
+      case 'coins':
+        return _coinsDetail(context, st);
+      case 'mistakes':
+        final open = p.openMistakes(exam);
+        final due = p.dueMistakes(exam).length;
+        final by = <String, int>{};
+        for (final x in open) {
+          by[x.subject] = (by[x.subject] ?? 0) + 1;
+        }
+        final m = st.repo.manifestIfLoaded(exam);
+        final top = by.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+        String sub(String id) => m?.subjects.where((x) => x.id == id).firstOrNull?.name(st.lang) ?? id;
+        return PgDetailData(
+          cells: [
+            ('${open.length}', s.t('pgd_open'), open.isEmpty ? PX.easy : G.danger2),
+            ('$due', s.t('pgd_due'), due > 0 ? PX.orange : PX.teal),
+            ('${p.pakkaCount}', s.t('mistakes_pakka'), PX.easy),
+          ],
+          lines: [for (final e in top.take(4)) PgLine(Icons.replay_rounded, '${sub(e.key)}: ${e.value}', color: G.danger2)],
+          done: open.isEmpty ? s.t('pgd_no_mistakes') : null,
+          action: open.isEmpty ? null : s.f('pgx_fix', {'n': open.length}),
+          actionIcon: Icons.healing_rounded,
+          onAction: () => _go('mistakes', () => startMistakes(context, exam)),
+        );
+      default: // tests
+        final all = p.tests.where((x) => x.exam == exam).toList(); // नया पहले
+        final pct = [for (final x in all) x.pct.clamp(0, 100).round()];
+        return PgDetailData(
+          empty: all.isEmpty ? s.t('pgd_tests_none') : null,
+          cells: all.isEmpty
+              ? const []
+              : [
+                  ('${pct.first}%', s.t('pg_last'), PX.pink),
+                  ('${pct.reduce((a, b) => a > b ? a : b)}%', s.t('pg_best'), const Color(0xFFB8860B)),
+                  ('${(pct.fold(0, (a, b) => a + b) / pct.length).round()}%', s.t('pgd_avg'), PX.violet),
+                ],
+          lines: [
+            for (final x in all.take(3)) PgLine(Icons.assignment_turned_in_rounded, s.f('pgd_test_line', {'d': _dm(x.ts), 't': x.title, 'c': x.correct, 'n': x.n}), color: PX.pink),
+          ],
+          action: s.t(all.isEmpty ? 'pg_give_paper' : 'pgd_new_paper'),
+          actionIcon: Icons.assignment_rounded,
+          onAction: () => _papers(context, exam),
+        );
+    }
+  }
+
+  PgDetailData _coinsDetail(BuildContext context, AppState st) {
+    final s = st.s;
+    final today = st.coins.earnedOn(st.today);
+    final y = st.coins.earnedOn(dayKey(st.now.subtract(const Duration(days: 1))));
+    return PgDetailData(
+      cells: [('$today', s.t('pgd_today'), PX.gold), ('$y', s.t('pgd_yesterday'), PX.violet), ('${st.coins.balance}', s.t('pgd_balance'), PX.gold)],
+      lines: today == 0 ? [PgLine(Icons.info_outline_rounded, s.t('pgd_coins_none'))] : _coinLines(st),
+      action: s.t('pgd_coins_go'),
+      actionIcon: Icons.monetization_on_rounded,
+      onAction: () => _go('coins', () => Navigator.push(context, page(const CoinsHubScreen()))),
+    );
+  }
+
+  PgDetailData _heroDetail(BuildContext context, AppState st, String id, HeroData h) {
+    final s = st.s;
+    final t = st.tracker;
+    switch (id) {
+      case 'wallet':
+        return _coinsDetail(context, st);
+      case 'streak':
+        final days = st.activeDays;
+        final on = days.contains(st.today);
+        final last7 = [for (var i = 0; i < 7; i++) dayKey(st.now.subtract(Duration(days: i)))].where(days.contains).length;
+        return PgDetailData(
+          cells: [('${h.streak}', s.t('pg_streak_days'), PX.orange), ('$last7/7', s.t('pgd_last7'), PX.teal), ('${days.length}', s.t('pgd_days_all'), PX.violet)],
+          lines: [PgLine(on ? Icons.check_circle_rounded : Icons.local_fire_department_rounded, s.t(on ? 'pgd_streak_on' : 'pgd_streak_off'), color: on ? PX.easy : PX.orange)],
+          action: s.t(on ? 'pgd_streak_more' : 'pgd_streak_go'),
+          actionIcon: Icons.local_fire_department_rounded,
+          onAction: () => _go('mission', () => HomeShell.goTab(context, 0)),
+        );
+      case 'rank':
+        final from = st.progress.week;
+        final week = st.coins.rankByDay.entries.where((e) => e.key.compareTo(from) >= 0).fold(0, (a, e) => a + e.value);
+        return PgDetailData(
+          cells: [('#${h.rank ?? '-'}', s.t('pgd_rank'), PX.gold), ('$week', s.t('pgd_week_coins'), PX.orange)],
+          lines: [PgLine(Icons.info_outline_rounded, s.t('pgd_rank_how'))],
+          action: s.t('pgd_rank_go'),
+          actionIcon: Icons.leaderboard_rounded,
+          onAction: () => _go('rank', () => HomeShell.goTab(context, 5)),
+        );
+      default: // level: छात्र का कार्ड
+        final p = st.progress;
+        return PgDetailData(
+          cells: [
+            ('${st.coins.levelIndex + 1}', s.t('pgd_level'), PX.gold),
+            (fmtHM(st, t.allSeconds), s.t('pgr_all'), PX.blue),
+            ('${p.notesRead.length}', s.t('pgd_notes_read'), PX.teal),
+          ],
+          lines: [PgLine(Icons.trending_up_rounded, h.coinsToNext == null ? s.t('pg_max_level') : s.f('pg_to_next', {'n': h.coinsToNext!, 'l': h.nextLevelName ?? ''}), color: PX.gold)],
+          action: s.t('pgd_profile_go'),
+          actionIcon: Icons.person_rounded,
+          onAction: () => _go('profile', () => Navigator.push(context, page(const ProfileEditScreen()))),
+        );
+    }
+  }
+
+  PgDetailData _subjectDetail(BuildContext context, AppState st, Manifest m, SubjectCoverage c) {
+    final s = st.s;
+    final p = st.progress;
+    // अगला काम: पहला टॉपिक जिसमें अभी कोई तारा नहीं
+    final next = c.subject.topics.where((t) => p.stars(m.exam, t) == 0).firstOrNull;
+    String tr(int i) => '${c.tracks[i].$1}/${c.tracks[i].$2}';
+    return PgDetailData(
+      cells: [
+        ('${c.covered}/${c.total}', s.t('pgd_topics'), PX.teal),
+        ('${c.attempted}', s.t('pgd_q_done'), PX.violet),
+        (c.mastery == null ? '0%' : '${(c.mastery! * 100).round()}%', s.t('pgd_right'), c.mastery == null ? PX.teal : ProgressHue.at(c.mastery!)),
+      ],
+      lines: [
+        PgLine(Icons.menu_book_rounded, '${s.t('pg_tr_notes')} ${tr(0)} · ${s.t('pg_tr_ol')} ${tr(1)} · ${s.t('pg_tr_mcq')} ${tr(2)}'),
+        if (next != null) PgLine(Icons.flag_rounded, s.f('pgd_next_topic', {'t': next.name(st.lang)}), color: PX.gold),
+      ],
+      done: next == null ? s.t('pgd_sub_all') : null,
+      action: next == null ? s.t('pgd_sub_open') : s.t(c.active ? 'pgd_topic_go' : 'pgd_topic_first'),
+      onAction: () => next == null
+          ? _go('subject', () => Navigator.push(context, page(SubjectScreen(exam: m.exam, subject: c.subject))))
+          : _go('topic', () => Navigator.push(context, page(TopicScreen(exam: m.exam, topic: next)))),
+    );
+  }
+
+  PgDetailData _weakDetail(BuildContext context, AppState st, Manifest? m, String id, double mastery) {
+    final s = st.s;
+    final p = st.progress;
+    final exam = st.exam;
+    final t = m?.topicById[id];
+    final n = p.topicAttempted(exam, id);
+    final bad = p.openMistakes(exam).where((x) => x.topic == id).length;
+    return PgDetailData(
+      cells: [('$n', s.t('pgd_q_done'), PX.violet), ('${(mastery * 100).round()}%', s.t('pgd_right'), ProgressHue.at(mastery)), ('$bad', s.t('pgd_open'), bad > 0 ? G.danger2 : PX.easy)],
+      lines: [
+        if (t != null && t.hasNotes)
+          p.noteRead(exam, id) ? PgLine(Icons.check_circle_rounded, s.t('pgd_note_yes'), color: PX.easy) : PgLine(Icons.menu_book_rounded, s.t('pgd_note_no'), color: PX.orange),
+      ],
+      action: t == null ? null : s.t('pgd_weak_go'),
+      actionIcon: Icons.healing_rounded,
+      onAction: t == null ? null : () => _go('topic_practice', () => startTest(context, () => Launch.topicPractice(st, exam, t))),
     );
   }
 
@@ -805,7 +1137,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
       key: const ValueKey('pg_pet'),
       accent: PX.orange,
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-      onTap: open,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           HexBadgeIcon(icon: ok ? Icons.verified_rounded : Icons.directions_run_rounded, color: ok ? PX.easy : PX.orange, size: 36),
@@ -816,7 +1147,6 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
               Text(s.t(ok ? 'pg_pet_ok' : 'pg_pet_not_yet'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ok ? PX.easy : PX.orange)),
             ]),
           ),
-          const Icon(Icons.chevron_right_rounded, color: C.muted),
         ]),
         const SizedBox(height: 8),
         StatCells(gap: 5, cells: [
@@ -829,6 +1159,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           const SizedBox(height: 10),
           RevealFillBar(id: 'pet_marks', value: sc.total / sc.maxTotal, graded: true, segments: 10),
         ],
+        const SizedBox(height: 6),
+        GameBtn(key: const ValueKey('pgd_go_pet'), label: s.t('pgd_pet_go'), icon: Icons.directions_run_rounded, fontSize: 14, onTap: open),
       ]),
     );
   }
@@ -856,13 +1188,18 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
           EmptyHint(icon: attempted ? Icons.verified_rounded : Icons.quiz_rounded, color: attempted ? PX.easy : G.danger2, text: s.t(attempted ? 'pg_no_weak' : 'pg_empty_weak'))
         else
           for (final (i, w) in weak.indexed)
-            InkWell(
-              key: ValueKey('pg_weak_${w.$2}'),
-              onTap: m?.topicById[w.$2] == null ? null : () => topic(w.$2),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: _WeakRow(id: 'weak_${w.$2}', name: m?.topicById[w.$2]?.name(st.lang) ?? w.$2, value: w.$3, s: s, delay: Duration(milliseconds: 80 * i)),
+            _drop(
+              'weak_${w.$2}',
+              G.danger2,
+              InkWell(
+                key: ValueKey('pg_weak_${w.$2}'),
+                onTap: () => _toggleRow('weak_${w.$2}'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: _WeakRow(id: 'weak_${w.$2}', name: m?.topicById[w.$2]?.name(st.lang) ?? w.$2, value: w.$3, s: s, delay: Duration(milliseconds: 80 * i)),
+                ),
               ),
+              () => _weakDetail(context, st, m, w.$2, w.$3),
             ),
         // ख़ाली हालत में बंद (फीका) लाल बटन नहीं — कुछ सुधारने को हो तभी
         if (weak.isNotEmpty || open > 0) ...[

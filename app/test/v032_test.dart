@@ -414,7 +414,6 @@ void main() {
       await t.scrollUntilVisible(find.text(s.t('dr_settings')), 200, scrollable: drawerScroll);
       expect(find.text(s.t('dr_change_exam')), findsNothing);
       expect(find.text(s.t('dr_profile')), findsNothing);
-      expect(find.text(s.t('dr_lang')), findsNothing); // v0.3.6: भाषा हर टैब के हिं/EN और सेटिंग में
       expect(s.t('mistake_diary'), 'आपकी ग़लतियों की डायरी');
       await t.scrollUntilVisible(find.byKey(const ValueKey('drawer_exam')), -300, scrollable: drawerScroll);
       await tapKey(t, 'drawer_exam');
@@ -431,20 +430,15 @@ void main() {
       for (var i = 0; i < 5; i++) {
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
         await pumpN(t, 4);
-        // गेम-रूप (19 दिसं 2026): गोल हिं/EN (LangPill) या सुनहरा "भाषा: हिंदी ▾" ड्रॉपडाउन (LangDropChip → मेनू से चुनें)
-        final drop = find.byType(LangDropChip);
-        final pill = drop.evaluate().isNotEmpty ? drop : find.byType(LangPill);
+        // 27 दिसं (निदेशक): हर जगह एक ही बटन "हिंदी | English"
+        final pill = find.byType(LangDropChip);
         expect(pill, findsOneWidget, reason: 'tab $i');
         final r = t.getRect(pill);
         expect(r.right, lessThanOrEqualTo(320), reason: 'tab $i');
         expect(r.top, lessThan(120), reason: 'tab $i: ऊपर');
         final before = st.lang;
-        await t.tap(pill);
+        await t.tap(find.descendant(of: pill, matching: find.byKey(ValueKey('lang_seg_${before == 'hi' ? 'en' : 'hi'}'))));
         await pumpN(t, 3);
-        if (pill == drop) {
-          await t.tap(find.byKey(ValueKey('lang_opt_${before == 'hi' ? 'en' : 'hi'}')));
-          await pumpN(t, 3);
-        }
         expect(st.lang, before == 'hi' ? 'en' : 'hi', reason: 'tab $i');
         final e = t.takeException();
         expect(e, isNull, reason: 'tab $i (${st.lang}): ${e is FlutterError ? e.diagnostics.map((d) => d.toString()).where((l) => l.contains('file:///')).join(' | ') : e}');

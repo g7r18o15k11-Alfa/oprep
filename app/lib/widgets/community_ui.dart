@@ -395,7 +395,7 @@ class CommToolsRow extends StatelessWidget {
             if (voiceId != null) VoiceReplayButton(voiceId!, intro: voiceIntro, size: 30, minWidth: 34),
             const NotifyBell(size: 32),
             const SizedBox(width: 2),
-            const LangDropChip(compact: true),
+            const LangDropChip(),
           ]),
         ),
       );
