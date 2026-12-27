@@ -22,5 +22,5 @@ sub("RecordService.kt", "                android.util.Log.w(\"OPrepRec\", \"QA b
                 Thread { while (running && !stopping) { val b = ByteArray(3000); h.post { Thread.sleep(60); b[0] = 1 }; Thread.sleep(25) } }.start()
             }
 """)
-sub("RecordService.kt", "                queueAudio(enc, out, due, pts, bytes, false)\n", "                if (qaSlow) Thread.sleep(40)\n                queueAudio(enc, out, due, pts, bytes, false)\n")
+sub("RecordService.kt", "                pacer.lost += due - queueAudio(", "                if (qaSlow) Thread.sleep(40)\n                pacer.lost += due - queueAudio(")
 sub("RecordService.kt", "    private var qaDone = false\n", "    private var qaDone = false\n    private val qaSlow = File(\"/data/local/tmp/qa_slowaac\").exists()\n")
