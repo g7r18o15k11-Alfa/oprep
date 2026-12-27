@@ -3691,4 +3691,7 @@ const Map<String, String> stringsEn = {
   'nw_c_bihar': 'Bihar',
   'nw_c_world': 'World',
   'nw_c_nation': 'National',
+  // रिकॉर्डिंग 0.6.3
+  'rec_share_after': 'Video saved. You can share it as soon as this is over.',
+  'rec_err_later': 'The video could not be made just now, but your recording is safe. It will be made and placed in the gallery the next time you open the app.',
 };

@@ -635,6 +635,8 @@ Future<void> finishWithOutro({ArcadePlaySummary? summary}) async {
   final rc = _rc;
   final ses = RecordSession.instance;
   if (!rc.recording || ses.finishing) return;
+  // लाइव मैच / चुनौती / टेस्ट चल रहा है: वहाँ घड़ी नहीं रुकती, इसलिए अंत का पर्दा प्रश्न न ढके; तुरंत रोककर सहेजें
+  if (summary == null && rc.shareHeld) return rc.stop();
   ses.finishing = true;
   if (summary == null) rc.freeze.value++; // "बंद करें" छूते ही खेल रुके (outro चलते समय प्रश्न न भागे)
   try {

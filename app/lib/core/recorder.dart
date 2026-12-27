@@ -452,7 +452,7 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
       error = r.inGallery ? null : 'rec_err_gallery';
     } else {
       state = RecState.failed;
-      error = 'rec_err_empty';
+      error = r.error == 'later' ? 'rec_err_later' : 'rec_err_empty';
     }
     notifyListeners();
   }

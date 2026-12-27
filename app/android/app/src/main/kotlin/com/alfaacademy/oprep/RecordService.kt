@@ -294,7 +294,7 @@ class RecordService : Service() {
         }
     }
 
-    private fun bufBytes(): Int = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), CHUNK * 8)
+    private fun bufBytes(): Int = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), RATE) // आधा सेकंड: फ़ोन पल भर अटके तो भी आवाज़ न कटे
 
     private fun makeMicRecord(): AudioRecord? = try {
         val r = AudioRecord(MediaRecorder.AudioSource.MIC, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufBytes())
@@ -376,8 +376,8 @@ class RecordService : Service() {
         val mic = micRec
         val game = gameRec
         val pacer = AudioPacer(RATE, startUs)
-        val micFifo = PcmFifo(RATE / 2)
-        val gameFifo = PcmFifo(RATE / 2)
+        val micFifo = SyncFifo(RATE)
+        val gameFifo = SyncFifo(RATE)
         val tmp = ShortArray(CHUNK * 4)
         val a = ShortArray(CHUNK)
         val b = ShortArray(CHUNK)
@@ -507,7 +507,7 @@ class RecordService : Service() {
             val raw = rawDir
             if (raw != null) {
                 val r = if (ok) try { LongExport.run(this, raw) { p -> main.post { onProgress?.invoke(p) } } } catch (_: Exception) { null } else null
-                if (r == null) { result["ok"] = false; result["error"] = "empty" } else result.putAll(r)
+                if (r == null) { result["ok"] = false; result["error"] = if (raw.exists()) "later" else "empty" } else result.putAll(r)
                 result["seconds"] = secs
             } else if (!ok || f == null || !f.exists() || f.length() < 1024) {
                 f?.delete()
@@ -599,6 +599,12 @@ class RecordService : Service() {
         return got ?: out.absolutePath
     }
 
+    /** ऐप हाल के ऐप्स की सूची से हटाया: पीछे कोई रिकॉर्डिंग (और "चल रहा है" की सूचना) न बची रहे */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (running && !stopping) finish("destroy")
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         // लंबी रिकॉर्डिंग की फ़ाइल यहाँ न भी बने, कच्चा लेखा बचा है: अगली बार ऐप खुलते ही बन जाएगी
         if (running && !stopping) finish("destroy")
@@ -646,82 +652,134 @@ class RawSink(dir: File) : RecSink {
 
 /** कच्चा लेखा → MP4 सीधे गैलरी (Movies/OPrep) में; पूरा बनने के बाद ही कच्चा लेखा हटता है */
 object LongExport {
+    /** एक MP4 में इससे ज़्यादा नहीं: Android का muxer 4 GB के बाद चुपचाप लिखना छोड़ देता है (लगभग 4 घंटे)। आगे का हिस्सा "_2" में */
+    private const val SPLIT_BYTES = 3_600_000_000L
+
+    /** गैलरी में बनती एक फ़ाइल */
+    private class Out(private val c: Context, name: String, v: RawFormat, a: RawFormat?) {
+        private var uri: android.net.Uri? = null
+        private var file: File? = null
+        private var pfd: android.os.ParcelFileDescriptor? = null
+        private var mux: MediaMuxer? = null
+        private var vt = -1
+        private var at = -1
+        private var lastV = -1L
+        private var lastA = -1L
+        private val info = MediaCodec.BufferInfo()
+        var bytes = 0L
+            private set
+        val hasVideo: Boolean get() = lastV >= 0
+        val endUs: Long get() = maxOf(lastV, lastA)
+
+        init {
+            try {
+                val m: MediaMuxer
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val u = c.contentResolver.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), ContentValues().apply {
+                        put(MediaStore.Video.Media.DISPLAY_NAME, name)
+                        put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                        put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/OPrep")
+                        put(MediaStore.Video.Media.IS_PENDING, 1)
+                    }) ?: throw java.io.IOException("insert")
+                    uri = u
+                    val p = c.contentResolver.openFileDescriptor(u, "rw") ?: throw java.io.IOException("open")
+                    pfd = p
+                    m = MediaMuxer(p.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                } else {
+                    @Suppress("DEPRECATION")
+                    val pub = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "OPrep")
+                    val ok = c.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+                    val d = if (ok) pub else File(c.getExternalFilesDir(null) ?: c.filesDir, "rec")
+                    d.mkdirs()
+                    val f = File(d, name)
+                    file = f
+                    m = MediaMuxer(f.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                }
+                mux = m
+                vt = m.addTrack(toFormat(v, true))
+                if (a != null) at = m.addTrack(toFormat(a, false))
+                m.start()
+            } catch (e: Exception) {
+                discard()
+                throw e
+            }
+        }
+
+        fun write(video: Boolean, pts0: Long, flags: Int, data: ByteArray, n: Int) {
+            val t = if (video) vt else at
+            if (t < 0 || (video && lastV < 0 && flags and MediaCodec.BUFFER_FLAG_KEY_FRAME == 0)) return
+            val last = if (video) lastV else lastA
+            val pts = if (pts0 <= last) last + 1 else pts0
+            info.set(0, n, pts, flags)
+            mux!!.writeSampleData(t, ByteBuffer.wrap(data, 0, n), info)
+            if (video) lastV = pts else lastA = pts
+            bytes += n
+        }
+
+        /** पूरी करके गैलरी में दिखाएँ → (पता, फ़ाइल) */
+        fun done(): Pair<String?, String?> {
+            val m = mux!!
+            m.stop()
+            m.release()
+            mux = null
+            pfd?.close()
+            pfd = null
+            var gallery: String? = null
+            val u = uri
+            val f = file
+            if (u != null) {
+                c.contentResolver.update(u, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+                gallery = u.toString()
+            } else if (f != null) {
+                val latch = java.util.concurrent.CountDownLatch(1)
+                MediaScannerConnection.scanFile(c, arrayOf(f.absolutePath), arrayOf("video/mp4")) { _, x -> gallery = x?.toString(); latch.countDown() }
+                try { latch.await(3, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {}
+            }
+            return Pair(gallery, f?.absolutePath ?: gallery)
+        }
+
+        fun discard() {
+            try { mux?.release() } catch (_: Exception) {}
+            mux = null
+            try { pfd?.close() } catch (_: Exception) {}
+            pfd = null
+            try { uri?.let { c.contentResolver.delete(it, null, null) } } catch (_: Exception) {}
+            file?.delete()
+        }
+    }
+
     fun run(c: Context, dir: File, progress: (Int) -> Unit): Map<String, Any?>? {
         val r = RawLogReader(dir)
         val (v, a) = r.formats()
         val total = r.bytes
         if (v == null || total < 4096) { dir.deleteRecursively(); return null }
-        val name = dir.name + ".mp4"
-        val cr = c.contentResolver
-        var uri: android.net.Uri? = null
-        var file: File? = null
-        var pfd: android.os.ParcelFileDescriptor? = null
+        val outs = ArrayList<Out>()
         try {
-            val muxer: MediaMuxer
-            if (Build.VERSION.SDK_INT >= 29) {
-                uri = cr.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), ContentValues().apply {
-                    put(MediaStore.Video.Media.DISPLAY_NAME, name)
-                    put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/OPrep")
-                    put(MediaStore.Video.Media.IS_PENDING, 1)
-                }) ?: return null
-                pfd = cr.openFileDescriptor(uri, "rw") ?: return null
-                muxer = MediaMuxer(pfd.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            } else {
-                @Suppress("DEPRECATION")
-                val pub = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "OPrep")
-                val ok = c.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-                val d = if (ok) pub else File(c.getExternalFilesDir(null) ?: c.filesDir, "rec")
-                d.mkdirs()
-                file = File(d, name)
-                muxer = MediaMuxer(file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            }
-            var lastV = -1L
-            var lastA = -1L
             var done = 0L
             var shown = -1
-            try {
-                val vt = muxer.addTrack(toFormat(v, true))
-                val at = if (a == null) -1 else muxer.addTrack(toFormat(a, false))
-                muxer.start()
-                val info = MediaCodec.BufferInfo()
-                r.samples { video, pts0, flags, data, n ->
-                    done += n
-                    val p = (done * 100 / total).toInt().coerceIn(0, 99)
-                    if (p != shown) { shown = p; progress(p) }
-                    val key = flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
-                    val t = if (video) vt else at
-                    if (t >= 0 && (!video || lastV >= 0 || key)) {
-                        val last = if (video) lastV else lastA
-                        val pts = if (pts0 <= last) last + 1 else pts0
-                        if (video) lastV = pts else lastA = pts
-                        info.set(0, n, pts, flags)
-                        muxer.writeSampleData(t, ByteBuffer.wrap(data, 0, n), info)
-                    }
-                    true
+            var base = 0L
+            outs.add(Out(c, dir.name + ".mp4", v, a))
+            r.samples { video, pts, flags, data, n ->
+                done += n
+                val p = (done * 100 / total).toInt().coerceIn(0, 99)
+                if (p != shown) { shown = p; progress(p) }
+                if (video && flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0 && outs.last().bytes > SPLIT_BYTES) {
+                    outs.add(Out(c, dir.name + "_" + (outs.size + 1) + ".mp4", v, a))
+                    base = pts
                 }
-                muxer.stop()
-            } finally {
-                try { muxer.release() } catch (_: Exception) {}
-                try { pfd?.close() } catch (_: Exception) {}
+                // भाग बदलते समय पीछे छूटी आवाज़ (नए भाग के शुरू से पहले की) छोड़ें
+                if (pts >= base) outs.last().write(video, pts - base, flags, data, n)
+                true
             }
-            if (lastV < 0) throw IllegalStateException("no video")
-            var gallery: String? = null
-            if (uri != null) {
-                cr.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
-                gallery = uri.toString()
-            } else if (file != null) {
-                val latch = java.util.concurrent.CountDownLatch(1)
-                MediaScannerConnection.scanFile(c, arrayOf(file.absolutePath), arrayOf("video/mp4")) { _, u -> gallery = u?.toString(); latch.countDown() }
-                try { latch.await(3, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {}
-            }
+            if (!outs[0].hasVideo) throw IllegalStateException("no video")
+            val us = outs.sumOf { it.endUs.coerceAtLeast(0) }
+            val at = outs.map { it.done() }
             dir.deleteRecursively()
             progress(100)
-            return mapOf("ok" to true, "path" to (file?.absolutePath ?: gallery), "gallery" to gallery, "seconds" to (maxOf(lastV, lastA) / 1_000_000L).toInt())
+            return mapOf("ok" to true, "path" to at[0].second, "gallery" to at[0].first, "seconds" to (us / 1_000_000L).toInt())
         } catch (e: Exception) {
             // कच्चा लेखा रहने दें: अगली बार फिर कोशिश होगी; आधी बनी फ़ाइल गैलरी में न दिखे
-            try { uri?.let { cr.delete(it, null, null) } } catch (_: Exception) {}
-            file?.delete()
+            outs.forEach { it.discard() }
             // जगह होते हुए भी तीन बार न बने = फ़ाइल बिगड़ी हुई; तब हटाएँ, वरना हर बार जगह घेरे रहेगी
             if (c.filesDir.usableSpace > total + LONG_RESERVE) {
                 val f = File(dir, "tries")

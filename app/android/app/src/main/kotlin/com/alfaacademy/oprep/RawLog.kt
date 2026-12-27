@@ -19,6 +19,9 @@ class RawFormat(val mime: String, val ints: Map<String, Int>, val csd: List<Byte
 
 class RawLogWriter(private val dir: File, private val partBytes: Long = 64L * 1024 * 1024) {
     private var out: DataOutputStream? = null
+    private var file: FileOutputStream? = null
+    private var closed = false
+    private var syncedAt = System.nanoTime()
     private var part = 0
     private var inPart = 0L
 
@@ -33,12 +36,14 @@ class RawLogWriter(private val dir: File, private val partBytes: Long = 64L * 10
         if (o != null && inPart < partBytes) return o
         o?.close()
         inPart = 0
-        return DataOutputStream(BufferedOutputStream(FileOutputStream(File(dir, String.format(java.util.Locale.US, "part_%04d.raw", part++))), 256 * 1024)).also { out = it }
+        val f = FileOutputStream(File(dir, String.format(java.util.Locale.US, "part_%04d.raw", part++))).also { file = it }
+        return DataOutputStream(BufferedOutputStream(f, 256 * 1024)).also { out = it }
     }
 
     private fun count(n: Int) { inPart += n; total += n }
 
     @Synchronized fun format(video: Boolean, f: RawFormat) {
+        if (closed) return
         val o = stream()
         o.writeByte(if (video) 1 else 2)
         o.writeUTF(f.mime)
@@ -51,6 +56,7 @@ class RawLogWriter(private val dir: File, private val partBytes: Long = 64L * 10
     }
 
     @Synchronized fun sample(video: Boolean, pts: Long, flags: Int, data: ByteArray, n: Int) {
+        if (closed) return // बंद होने के बाद आया sample नया भाग न खोले
         val o = stream()
         o.writeByte(if (video) 3 else 4)
         o.writeLong(pts)
@@ -60,10 +66,20 @@ class RawLogWriter(private val dir: File, private val partBytes: Long = 64L * 10
         count(17 + n)
     }
 
-    /** हर key-frame पर: ऐप अचानक बंद हो तो नुक़सान कुछ सेकंड से ज़्यादा नहीं */
-    @Synchronized fun flush() { out?.flush() }
+    /**
+     * हर key-frame पर: ऐप अचानक बंद हो तो नुक़सान कुछ सेकंड से ज़्यादा नहीं। हर [syncMs] पर chip तक भी पहुँचाएँ:
+     * फ़ोन ही बंद हो जाए (बैटरी) तो Android की याद में रुका हिस्सा मिट जाता है।
+     */
+    @Synchronized fun flush(syncMs: Long = 10_000) {
+        out?.flush() ?: return
+        val now = System.nanoTime()
+        if ((now - syncedAt) / 1_000_000 < syncMs) return
+        syncedAt = now
+        try { file?.fd?.sync() } catch (_: java.io.IOException) {}
+    }
 
     @Synchronized fun close() {
+        closed = true
         try { out?.close() } catch (_: Exception) {}
         out = null
     }
@@ -131,3 +147,57 @@ fun longMinutes(freeBytes: Long): Int = ((freeBytes - LONG_RESERVE).coerceAtLeas
 
 /** अब सहेजना ज़रूरी है? (MP4 बनाने की जगह + आरक्षित से कम बची) */
 fun longMustStop(freeBytes: Long, written: Long): Boolean = freeBytes < written + written / 50 + LONG_RESERVE
+
+/**
+ * लंबे वीडियो में आवाज़ को तस्वीर के साथ रखना। माइक की घड़ी फ़ोन की घड़ी से ज़रा तेज़ या धीमी होती है (0.01% भी हो तो घंटे भर में
+ * आवाज़ एक तिहाई सेकंड पीछे, या हर सेकंड कई बार बारीक "टिक")।
+ * • तेज़: कतार [WINDOW_MS] तक लगातार [HIGH_MS] से ऊपर रहे तो ज़्यादा वाला हिस्सा एक बार में हटे।
+ * • धीमी / रुक-रुककर: कतार ख़ाली हो तो [PRIME_MS] जमा होने तक शांति, टुकड़ों में नहीं।
+ */
+class SyncFifo(private val rate: Int) {
+    private val q = PcmFifo(rate / 2)
+    private val junk = ShortArray(1024)
+    private var primed = false
+    private var low = Int.MAX_VALUE
+    private var seen = 0
+
+    val size: Int get() = q.size
+
+    fun push(src: ShortArray, n: Int) = q.push(src, n)
+
+    fun pop(dst: ShortArray, n: Int) {
+        if (!primed && q.size >= ms(PRIME_MS)) primed = true
+        if (primed && q.size < n) primed = false
+        if (!primed) {
+            for (i in 0 until n) dst[i] = 0
+            low = Int.MAX_VALUE
+            seen = 0
+            return
+        }
+        q.pop(dst, n)
+        low = minOf(low, q.size)
+        seen += n
+        if (seen < ms(WINDOW_MS)) return
+        if (low > ms(HIGH_MS)) {
+            var extra = low - ms(PRIME_MS)
+            while (extra > 0) { val k = minOf(extra, junk.size); q.pop(junk, k); extra -= k }
+        }
+        low = Int.MAX_VALUE
+        seen = 0
+    }
+
+    fun clear() {
+        q.clear()
+        primed = false
+        low = Int.MAX_VALUE
+        seen = 0
+    }
+
+    private fun ms(v: Int) = rate / 1000 * v
+
+    companion object {
+        const val PRIME_MS = 40
+        const val HIGH_MS = 100
+        const val WINDOW_MS = 2000
+    }
+}

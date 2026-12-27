@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.MediaMetadataRetriever
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
@@ -311,7 +312,11 @@ class MainActivity : FlutterActivity() {
                             try {
                                 val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                                 @Suppress("DEPRECATION")
-                                startActivityForResult(mpm.createScreenCaptureIntent(), REQ_PROJECTION)
+                                // Android 14+ पहले "एक ऐप / पूरी स्क्रीन" पूछता है; "एक ऐप" पर सूची खुलती और छात्र अटकता
+                                startActivityForResult(
+                                    if (Build.VERSION.SDK_INT >= 34) mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) else mpm.createScreenCaptureIntent(),
+                                    REQ_PROJECTION
+                                )
                             } catch (e: Exception) {
                                 pendingStart = null
                                 result.success(mapOf("ok" to false, "error" to "intent"))
@@ -379,6 +384,7 @@ class MainActivity : FlutterActivity() {
         try { music?.stop() } catch (_: Exception) {}
         notesPdf?.dispose()
         ListenService.detach(this)
+        if (isFinishing && RecordService.running) RecordService.instance?.finish("destroy") // बैक से ऐप बंद: रिकॉर्डिंग पीछे चलती न रहे, सहेजी जाए
         super.onDestroy()
     }
 

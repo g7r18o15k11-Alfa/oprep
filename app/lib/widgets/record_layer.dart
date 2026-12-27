@@ -164,7 +164,7 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
           _heldFor = rc.last;
           final c = navigatorKey.currentContext;
           final st = AppScope.maybeOf(context);
-          if (c != null && st != null) toast(c, st.s.t('rec_share_later'));
+          if (c != null && st != null) toast(c, st.s.t('rec_share_after'));
         }
         setState(() {});
         return;
@@ -237,8 +237,9 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
               ),
             ),
           ),
-          if (game) Positioned(top: mq.padding.top, left: 0, right: 0, child: RecTopBar(rc: rc, onStop: stopNow, docked: docked, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true)))) else _Floating(rc: rc, onStop: stopNow, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true))),
-          if (cam) FaceBox(rc: rc, docked: docked, onClose: _closeCam),
+          if (cam && !docked) FaceBox(key: const ValueKey('rec_face_box'), rc: rc, onClose: _closeCam), // पट्टी और तैरते बटन इसके ऊपर रहें; key: पट्टी से बाहर खींचते समय वही उँगली चलती रहे
+          if (game) Positioned(top: mq.padding.top, left: 0, right: 0, child: RecTopBar(rc: rc, onStop: stopNow, docked: docked, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true)))) else _Floating(key: const ValueKey('rec_float_box'), rc: rc, onStop: stopNow, onCamera: rc.cameraOn ? null : () => unawaited(_openCam(ask: true))),
+          if (cam && docked) FaceBox(key: const ValueKey('rec_face_box'), rc: rc, docked: true, onClose: _closeCam),
           // v0.3.7 (निदेशक): पूरे रिकॉर्डिंग-पर्दे के चारों ओर सुनहरा किनारा (वीडियो में भी आता है)
           const Positioned.fill(child: IgnorePointer(child: RecFrame())),
         ],
@@ -251,7 +252,7 @@ class _RecordLayerState extends State<RecordLayer> with WidgetsBindingObserver {
 
 /// ऐप-वीडियो का controller — कहीं भी खिसकाएँ
 class _Floating extends StatefulWidget {
-  const _Floating({required this.rc, required this.onStop, this.onCamera});
+  const _Floating({super.key, required this.rc, required this.onStop, this.onCamera});
   final VoidCallback? onCamera;
   final RecordingController rc;
   final VoidCallback onStop;
@@ -352,12 +353,15 @@ class _FaceBoxState extends State<FaceBox> {
     var box = faceBoxSize(p.faceShape, p.faceScale, scr);
     if (widget.docked) box = box * ((recTopBarDocked - 8) / box.height);
     final at = rc.bubble ?? const Offset(.8, .2);
+    // पट्टियाँ ("बंद करें" और नीचे पहचान) कभी न ढकें
+    final minTop = mq.padding.top + (game ? recTopBarHeight : 0) + 6;
+    final maxTop = (scr.height - mq.padding.bottom - recStripHeight(rc.mode) - box.height - 6).clamp(minTop, double.infinity);
     final left = widget.docked
         ? scr.width - 8 - (recTopBarDocked - 8 + box.width) / 2
         : (at.dx * scr.width - box.width / 2).clamp(6.0, (scr.width - box.width - 6).clamp(6.0, double.infinity));
     final top = widget.docked
         ? mq.padding.top + 4
-        : (at.dy * scr.height - box.height / 2).clamp(mq.padding.top + 6, (scr.height - mq.padding.bottom - box.height - 6).clamp(mq.padding.top + 6, double.infinity));
+        : (at.dy * scr.height - box.height / 2).clamp(minTop, maxTop);
     final ring = Color(ringColors[p.ring.clamp(0, ringColors.length - 1)]);
     final c = FaceCam.instance.controller;
     final Widget view = c != null && c.value.isInitialized
