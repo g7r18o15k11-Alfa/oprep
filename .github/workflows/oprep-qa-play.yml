@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write # नतीजे draft release में रखना
 env:
-  NEW_SHA: 304b8029811766e0f12b28e945f0b4545093141e
+  NEW_SHA: b4dd0ddbc0497f822eb050d670471e21f5162576
 jobs:
   qa:
     runs-on: ubuntu-latest
@@ -17,6 +17,7 @@ jobs:
       matrix:
         include:
           - { api: '35', target: google_apis, parts: 'tour' }
+          - { api: '35', target: google_apis_ps16k, parts: 'release' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }

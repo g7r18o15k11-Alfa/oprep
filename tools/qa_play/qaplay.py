@@ -15,7 +15,7 @@ def fresh(tag, apk):
         screen(f"{tag}_{i}")
     ns = [(t or d) for t, d, i, b in nodes() if (t or d)]
     say(tag, "दिखा:", ns[:25])
-    if tapnode(r"18|हाँ|हां|yes", "उम्र", 2):
+    if tapnode(r"I am 18|मैं 18", "उम्र", 2):
         time.sleep(4)
         screen(f"{tag}_age")
         say(tag, "दिखा:", [(t or d) for t, d, i, b in nodes() if (t or d)][:30])
