@@ -5,7 +5,7 @@
 const LT = (() => {
   const TAB = 'सूचियाँ', BLK = ['बहादुरगंज', 'दिघलबैंक', 'किशनगंज', 'कोचाधामन', 'पोठिया', 'टेढ़ागाछ', 'ठाकुरगंज'], MUST = ['सैलरी', 'निजी निकासी'];
   const uq = l => [...new Set(l.map(v => String(v || '').trim()).filter(Boolean))], us = f => () => uq(D.S.map(f));
-  const C = { target: ['परीक्षा', () => TG, us(s => s.target)], qual: ['योग्यता', () => OPT.qual, us(s => s.qual)], dist: ['ज़िला', () => Object.values(DIST), us(s => distN(s.dist))], blk: ['प्रखंड', () => BLK, us(s => s.blk)], pan: ['पंचायत', () => [], us(s => s.pan)], vil: ['गाँव', () => [], us(s => s.vil)], head: ['ख़र्च की मद', () => HEADS, () => uq(D.cash.filter(e => e.dir === 'out' && !e.del).map(e => e.head))] };
+  const C = { target: ['परीक्षा', () => TG, us(s => s.target)], qual: ['योग्यता', () => OPT.qual, us(s => s.qual)], dist: ['ज़िला', () => Object.values(DIST), us(s => inB(s) ? distN(s.dist) : '')], blk: ['प्रखंड', () => BLK, us(s => inB(s) ? s.blk : '')], panchayat: ['पंचायत', () => [], us(s => inB(s) ? s.panchayat : '')], vil: ['गाँव', () => [], us(s => s.vil)], head: ['ख़र्च की मद', () => HEADS, () => uq(D.cash.filter(e => e.dir === 'out' && !e.del).map(e => e.head))] };
   let d = N.get('lists', null), nw = N.get('lists_n', {}); const G = { err: '' }, API = 'https://sheets.googleapis.com/v4/spreadsheets/', colA = i => i > 25 ? colA(Math.floor(i / 26) - 1) + String.fromCharCode(65 + i % 26) : String.fromCharCode(65 + i);
   /** मेन्यू के नाम: शीट का क्रम, फिर जो कहीं लिखे हैं */
   G.get = k => uq((d && d.l[k] || C[k][1]()).concat(k === 'head' ? MUST : [], nw[k] || [], C[k][2]()));

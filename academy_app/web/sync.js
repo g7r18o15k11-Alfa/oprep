@@ -7,14 +7,14 @@
 (function (G) {
   'use strict';
   const COLS = ['key', 'roll', 'old_roll', 'status', 'name', 'father', 'dob', 'gender', 'cat', 'mobile', 'pmobile', 'wa', 'gmail', 'addr', 'dist', 'pin', 'qual', 'target', 'batch', 'hostel', 'date',
-    'mother', 'school_batch', 'dob_check', 'source', 'lead_key', 'form_at', 'updated_at', 'updated_by', 'photo', 'pmobile2'], LATE = ['pmobile2'];     // LATE = बाद में जुड़े शीर्षक: न हों तो यही ऐप जोड़ता है
+    'mother', 'school_batch', 'dob_check', 'source', 'lead_key', 'form_at', 'updated_at', 'updated_by', 'photo', 'pmobile2', 'panchayat', 'state'], LATE = ['pmobile2', 'panchayat', 'state'];     // LATE = बाद में जुड़े शीर्षक: न हों तो यही ऐप जोड़ता है
   const FIXED = new Set(['key', 'roll', 'old_roll']), META = new Set(['updated_at', 'updated_by']);
   const TEL = ['mobile', 'wa', 'pmobile', 'pmobile2'], APPS = ['जनरेटर', 'डायलर', 'अकादमी'], GONE = 'छूटा', DIR = 'ALFA छात्र फ़ोटो';
   const API = 'https://sheets.googleapis.com/v4/spreadsheets/', DRV = 'https://www.googleapis.com/drive/v3/files', UPL = 'https://www.googleapis.com/upload/drive/v3/files';
   const rollOf = n => 'ALFA-' + String(n).padStart(3, '0');
   const rollN = r => { const m = /^ALFA-(\d{3,})$/.exec(r || ''); return m ? +m[1] : 0; };
   const MTEL = TEL.concat('_t');                                       // _t = Excel का वह नंबर जिसका मालिक पक्का नहीं: केवल मिलान में
-  const TXT = ['name', 'father', 'mother', 'addr', 'dist', 'pin', 'qual', 'target', 'batch', 'hostel', 'school_batch', 'old_roll', 'dob_check'];
+  const TXT = ['panchayat', 'state', 'name', 'father', 'mother', 'addr', 'dist', 'pin', 'qual', 'target', 'batch', 'hostel', 'school_batch', 'old_roll', 'dob_check'];
   const digits = v => String(v === undefined || v === null ? '' : v).replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966);
   const VD = '0123456789123406789523401789563401289567401239567859876043216598710432765982104387659321049876543210', VP = '01234567891576283094580379614289160435279453126870428657390127938064157046913258';
   const vh = d => [...d].reverse().reduce((c, x, i) => +VD[c * 10 + +VP[(i % 8) * 10 + +x]], 0) === 0;      // आधार की अपनी जाँच-संख्या

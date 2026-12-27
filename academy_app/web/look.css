@@ -79,3 +79,4 @@ main>.pad,.full>.sb>.pad{padding:8px 8px 0}.nt{border-left:5px solid var(--gd);b
 .drs{display:flex;align-items:center;gap:8px}.drs>span{flex:1;min-width:0}.drs .ac2{font-weight:700;color:var(--ac);white-space:nowrap}.drr .tx{text-align:left}
 
 .hds .chip{font-size:14px;line-height:1.1;padding:2px 5px;white-space:normal;overflow-wrap:anywhere}.iva2.hda{margin-top:0}.iva2.one{grid-template-columns:1fr}.hown{display:grid;grid-template-columns:1fr auto;gap:8px;padding-top:0}.fl1.bill{gap:6px}.bth{flex:none;width:44px;height:44px;border:1.5px solid var(--eg);border-radius:4px;overflow:hidden;background:var(--se)}.bth img{width:100%;height:100%;object-fit:cover}
+.sub.ml{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.ntx{padding:5px 10px;border-bottom:1px solid var(--ln);font-size:14px}.ntx span{color:var(--mut)}.ntx p{font-weight:600;overflow-wrap:anywhere}textarea.fi{overflow-y:auto;resize:none}
