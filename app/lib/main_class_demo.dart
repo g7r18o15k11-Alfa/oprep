@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:livekit_client/livekit_client.dart' show RemoteVideoTrack;
 import 'package:material_ui/material_ui.dart';
 
 import 'content/repo.dart';
@@ -69,14 +70,14 @@ Future<void> main() async {
     var last = '';
     link.addListener(() {
       final b = link.board;
-      final now = '${b.page}|${b.rough}|${b.lines.length}|${link.micAllowed}|${link.ended}|${link.hands.length}';
+      final now = '${b.page}|${b.rough}|${b.face.name}|${b.top}|${b.lines.length}|${link.micAllowed}|${link.ended}|${link.hands.length}';
       if (now == last) return;
       last = now;
-      unawaited(_log({'uid': link.uid, 'change': now, 'page': b.page, 'rough': b.rough, 'lines': b.lines.length, 'allowed': link.micAllowed, 'ended': link.ended, 'hands': link.hands.length}));
+      unawaited(_log({'uid': link.uid, 'change': now, 'page': b.page, 'face': b.face.name, 'top': b.top, 'rough': b.rough, 'lines': b.lines.length, 'allowed': link.micAllowed, 'ended': link.ended, 'hands': link.hands.length}));
     });
     // हाल हर सेकंड परखने वाले को: पन्ना, रेखाएँ और सच में पहुँची आवाज़
     Timer.periodic(const Duration(seconds: 1), (_) async {
-      num bytes = 0, energy = 0, lost = 0, packets = 0;
+      num fps = 0, vbytes = 0, w = 0, bytes = 0, energy = 0, lost = 0, packets = 0;
       for (final p in link.others) {
         for (final t in p.audioTrackPublications) {
           for (final s in await t.track?.receiver?.getStats() ?? const []) {
@@ -88,9 +89,16 @@ Future<void> main() async {
           }
         }
       }
+      final v = link.teacher ? null : link.faceTrack;
+      for (final s in v is RemoteVideoTrack ? await v.receiver?.getStats() ?? const [] : const []) {
+        if (s.type != 'inbound-rtp') continue;
+        fps = s.values['framesPerSecond'] as num? ?? 0;
+        vbytes = s.values['bytesReceived'] as num? ?? 0;
+        w = s.values['frameWidth'] as num? ?? 0;
+      }
       final b = link.board;
       await _log({
-        'uid': link.uid, 'teacher': link.teacher, 'live': link.live, 'ended': link.ended, 'page': b.page, 'pages': b.pages, 'rough': b.rough,
+        'uid': link.uid, 'teacher': link.teacher, 'live': link.live, 'ended': link.ended, 'page': b.page, 'face': b.face.name, 'top': b.top, 'span': b.span, 'fps': fps, 'vbytes': vbytes, 'w': w, 'pages': b.pages, 'rough': b.rough,
         'lines': b.lines.length, 'pts': [for (final l in b.lines) ...l.pts], 'mic': link.micOn, 'allowed': link.micAllowed,
         'hands': link.hands.length, 'others': link.others.length, 'bytes': bytes, 'packets': packets, 'lost': lost, 'energy': energy, 'at': _rects(),
       });

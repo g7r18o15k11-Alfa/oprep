@@ -37,19 +37,31 @@ List<int>? _pts(Object? v) {
   return out;
 }
 
+/// शिक्षक का चेहरा (निदेशक, 27 दिसं 2026): छिपा · ऊपर चौथाई · ऊपर आधा · पूरी स्क्रीन (केवल बोलते समय)
+enum Face { hidden, quarter, half, full }
+
 class ClassBoard {
   ClassBoard({required this.pages});
   static const maxPts = 4000, maxLines = 400;
   final int pages;
   int page = 0;
   bool rough = false;
+  Face face = Face.hidden;
+
+  /// शिक्षक को पन्ने का कौन-सा हिस्सा दिख रहा है: ऊपर से [top], ऊँचाई [span] (पन्ने की नाप में)।
+  /// बच्चे का फ़ोन छोटा हो तो वही हिस्सा थोड़ा छोटा दिखे, पर कटे नहीं।
+  int top = 0, span = 520;
   final Map<int, List<InkLine>> ink = {};
 
   int get key => rough ? roughKey : page;
   List<InkLine> get lines => ink[key] ?? const [];
 
   // ---------------------------------------------------------------- शिक्षक की ओर से संदेश
-  Map<String, Object> show({int? page, bool? rough}) => {'t': 'show', 'p': page ?? this.page, 'r': rough ?? this.rough};
+  Map<String, Object> show({int? page, bool? rough, Face? face, int? top, int? span}) => {
+        't': 'show', 'p': page ?? this.page, 'r': rough ?? this.rough, 'f': (face ?? this.face).index,
+        // नया पन्ना हमेशा ऊपर से खुले
+        'y': top ?? (page != null || rough != null ? 0 : this.top), 'h': span ?? this.span,
+      };
   Map<String, Object> stroke(InkLine l, List<int> add) => {'t': 'ink', 'k': key, 'i': l.id, 'c': l.color, 'w': l.width, 'p': add};
   Map<String, Object> undo() => {'t': 'undo', 'k': key};
   Map<String, Object> clear() => {'t': 'clear', 'k': key};
@@ -75,9 +87,13 @@ class ClassBoard {
         ink.clear();
         return true;
       case 'show':
-        final p = m['p'];
-        if (p is! int || p < 0 || p >= pages) return false;
+        final p = m['p'], f = m['f'], y = m['y'], h = m['h'];
+        if (p is! int || p < 0 || p >= pages || f is! int || f < 0 || f >= Face.values.length) return false;
+        if (y is! int || y < 0 || y > classPageH || h is! int || h < 60 || h > classPageH) return false;
         page = p;
+        face = Face.values[f];
+        top = y;
+        span = h;
         rough = m['r'] == true;
         return true;
       case 'ink':

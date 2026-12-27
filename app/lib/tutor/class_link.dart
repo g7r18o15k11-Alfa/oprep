@@ -140,6 +140,50 @@ class ClassLink extends ChangeNotifier {
     await _send(m);
   }
 
+  bool _back = false;
+  bool get backCamera => _back;
+
+  VideoTrack? get faceTrack {
+    final Participant? p = teacher ? room.localParticipant : room.remoteParticipants[_teacherUid];
+    for (final t in p?.videoTrackPublications ?? const <TrackPublication>[]) {
+      if (t.track != null && !t.muted) return t.track as VideoTrack?;
+    }
+    return null;
+  }
+
+  /// चेहरा जितना छोटा दिखे, वीडियो उतना हल्का जाए। छिपा = कैमरा सच में बंद, ख़र्च केवल आवाज़ का।
+  static (int w, int h, int fps, int bps) faceSize(Face f, {bool back = false}) => switch (f) {
+        // कॉपी/ब्लैकबोर्ड: लिखावट पढ़ी जाए, इसलिए बड़ा चित्र और कम फ़्रेम
+        _ when back => (960, 540, 8, 450000),
+        Face.full => (640, 360, 15, 350000),
+        Face.half => (480, 270, 15, 220000),
+        _ => (320, 180, 15, 120000),
+      };
+
+  /// शिक्षक: चेहरे का आकार; back = पीछे वाला कैमरा (कॉपी या ब्लैकबोर्ड)
+  Future<void> setFace(Face f, {bool? back}) async {
+    if (!teacher) return;
+    final cam = back ?? _back;
+    final same = faceTrack != null && f != Face.hidden && cam == _back && faceSize(f, back: cam) == faceSize(board.face, back: _back);
+    _back = cam;
+    await tell(board.show(face: f));
+    if (same) return;
+    final me = room.localParticipant;
+    for (final t in [...?me?.videoTrackPublications]) {
+      await me?.removePublishedTrack(t.sid);
+    }
+    if (f != Face.hidden) {
+      final (w, h, fps, bps) = faceSize(f, back: cam);
+      final track = await LocalVideoTrack.createCameraTrack(CameraCaptureOptions(
+        cameraPosition: cam ? CameraPosition.back : CameraPosition.front,
+        params: VideoParameters(dimensions: VideoDimensions(w, h), encoding: VideoEncoding(maxFramerate: fps, maxBitrate: bps)),
+      ));
+      await me?.publishVideoTrack(track,
+          publishOptions: VideoPublishOptions(simulcast: false, videoCodec: 'vp8', videoEncoding: VideoEncoding(maxFramerate: fps, maxBitrate: bps)));
+    }
+    notifyListeners();
+  }
+
   Future<void> setMic(bool on) async {
     if (on && !micAllowed) return;
     await room.localParticipant?.setMicrophoneEnabled(on);

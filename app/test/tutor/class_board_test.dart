@@ -26,6 +26,20 @@ void main() {
     expect(s.lines, isEmpty);
   });
 
+  test('चेहरे का आकार और सरकाना साथ चले; नया पन्ना ऊपर से खुले', () {
+    final t = ClassBoard(pages: 3), s = ClassBoard(pages: 3);
+    for (final m in [() => t.show(face: Face.half, span: 260), () => t.show(top: 120)]) {
+      t.apply(m());
+      expect(s.apply(wire(t.show())), true);
+    }
+    expect((s.face, s.top, s.span), (Face.half, 120, 260));
+    t.apply(t.show(page: 1));
+    s.apply(wire(t.show()));
+    expect((s.page, s.top, s.face), (1, 0, Face.half));
+    expect(s.apply({...t.show(), 'y': 9999}), false);
+    expect(s.apply({...t.show(), 'f': 9}), false);
+  });
+
   test('देर से आने वाले को पूरा हाल, लंबी रेखा टुकड़ों में', () {
     final t = ClassBoard(pages: 3);
     t.apply(t.show(page: 1));

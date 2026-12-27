@@ -1,3 +1,4 @@
+import 'package:livekit_client/livekit_client.dart' show VideoTrackRenderer, VideoViewFit;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
@@ -104,51 +105,100 @@ class _ClassRoomState extends State<ClassRoom> {
     );
   }
 
-  Widget _page() => Center(
-        child: AspectRatio(
-          aspectRatio: classPageW / classPageH,
-          child: FittedBox(
-            // फ़ोन की अपनी अक्षर-नाप यहाँ नहीं लगती, वरना पंक्तियाँ अलग टूटें और रेखा ग़लत शब्द पर दिखे
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling, boldText: false),
-              child: SizedBox(
-                width: classPageW,
-                height: classPageH,
-                child: ColoredBox(
-                  color: b.rough ? const Color(0xFF10251C) : const Color(0xFF0E1428),
-                  child: Stack(fit: StackFit.expand, children: [
-                    const Center(
-                      child: RotatedBox(quarterTurns: 3, child: Text('ALFA ACADEMY', style: TextStyle(fontSize: 54, fontWeight: FontWeight.w900, color: Color(0x12FFFFFF)))),
-                    ),
-                    if (!b.rough)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.topLeft,
-                          child: SizedBox(
-                            width: classPageW - 28,
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final x in widget.pages[b.page]) MdBlockView(x)]),
-                          ),
-                        ),
-                      ),
-                    CustomPaint(painter: _InkPainter([for (final l in b.lines) (l, l.pts.length)])),
-                    if (k.teacher && pen)
-                      GestureDetector(
-                        key: const Key('ink_area'),
-                        behavior: HitTestBehavior.opaque,
-                        onPanStart: (d) => _down(d.localPosition),
-                        onPanUpdate: (d) => _add(d.localPosition),
-                        onPanEnd: (_) => _up(),
-                        onPanCancel: _up,
-                      ),
-                  ]),
-                ),
-              ),
+  /// पन्ना चौड़ाई भर; जितना हिस्सा शिक्षक को दिखे उतना ही सबको। कलम बंद हो तो शिक्षक उँगली से सरकाए।
+  Widget _page() => LayoutBuilder(builder: (context, box) {
+        var scale = box.maxWidth / classPageW;
+        final span = (box.maxHeight / scale).clamp(60.0, classPageH);
+        if (k.teacher) {
+          // अपनी स्क्रीन की ऊँचाई बदली (चेहरा बड़ा-छोटा) तो बच्चों को भी बताओ
+          if ((span.round() - b.span).abs() > 1) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? k.tell(b.show(span: span.round(), top: b.top.clamp(0, (classPageH - span).round()))) : null);
+        } else if (b.span > span) {
+          scale = box.maxHeight / b.span;
+        }
+        return ClipRect(
+          child: Stack(children: [
+            Positioned(
+              left: (box.maxWidth - classPageW * scale) / 2,
+              top: -b.top * scale,
+              width: classPageW * scale,
+              height: classPageH * scale,
+              child: FittedBox(child: _sheet(span)),
             ),
+          ]),
+        );
+      });
+
+  double _drag = 0;
+  void _scroll(double dy, double span) {
+    _drag -= dy;
+    if (DateTime.now().difference(_sent).inMilliseconds < 60) return;
+    _sent = DateTime.now();
+    final y = (b.top + _drag).clamp(0, classPageH - span).round();
+    _drag = 0;
+    if (y != b.top) k.tell(b.show(top: y));
+  }
+
+  Widget _sheet(double span) => MediaQuery(
+        // फ़ोन की अपनी अक्षर-नाप यहाँ नहीं लगती, वरना पंक्तियाँ अलग टूटें और रेखा ग़लत शब्द पर दिखे
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling, boldText: false),
+        child: SizedBox(
+          width: classPageW,
+          height: classPageH,
+          child: ColoredBox(
+            color: b.rough ? const Color(0xFF10251C) : const Color(0xFF0E1428),
+            child: Stack(fit: StackFit.expand, children: [
+              const Center(
+                child: RotatedBox(quarterTurns: 3, child: Text('ALFA ACADEMY', style: TextStyle(fontSize: 54, fontWeight: FontWeight.w900, color: Color(0x12FFFFFF)))),
+              ),
+              if (!b.rough)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      width: classPageW - 28,
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final x in widget.pages[b.page]) MdBlockView(x)]),
+                    ),
+                  ),
+                ),
+              CustomPaint(painter: _InkPainter([for (final l in b.lines) (l, l.pts.length)])),
+              if (k.teacher)
+                GestureDetector(
+                  key: const Key('ink_area'),
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (d) => pen ? _down(d.localPosition) : _drag = 0,
+                  onPanUpdate: (d) => pen ? _add(d.localPosition) : _scroll(d.delta.dy, span),
+                  onPanEnd: (_) => pen ? _up() : null,
+                  onPanCancel: () => pen ? _up() : null,
+                ),
+            ]),
           ),
         ),
       );
+
+  Widget _face() {
+    final t = k.faceTrack;
+    return ColoredBox(
+      color: Colors.black,
+      child: Stack(fit: StackFit.expand, children: [
+        if (t != null) VideoTrackRenderer(t, fit: k.backCamera ? VideoViewFit.contain : VideoViewFit.cover),
+        // शिक्षक का नाम और हमारा निशान वीडियो पर हमेशा
+        Positioned(
+          left: 10, bottom: 8,
+          child: Text(widget.teacherName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white, shadows: [Shadow(blurRadius: 4)])),
+        ),
+        const Positioned(right: 10, top: 8, child: Text('ALFA ACADEMY', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0x99FFFFFF), shadows: [Shadow(blurRadius: 3)]))),
+      ]),
+    );
+  }
+
+  Widget _stage() => switch (b.face) {
+        Face.hidden => _page(),
+        Face.full => _face(),
+        Face.quarter => Column(children: [Expanded(child: _face()), Expanded(flex: 3, child: _page())]),
+        Face.half => Column(children: [Expanded(child: _face()), Expanded(child: _page())]),
+      };
 
   void _people() => showModalBottomSheet<void>(
         context: context,
@@ -195,7 +245,7 @@ class _ClassRoomState extends State<ClassRoom> {
                     Text(k.weak ? 'नेट कमज़ोर' : '${k.others.length + 1}', style: const TextStyle(fontWeight: FontWeight.w800)),
                   ]),
                 ),
-                Expanded(child: _page()),
+                Expanded(child: _stage()),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -212,6 +262,8 @@ class _ClassRoomState extends State<ClassRoom> {
                     Row(children: [
                       _btn('mic', k.micOn ? Icons.mic : Icons.mic_off, k.micOn ? 'माइक चालू' : 'माइक बंद', k.micAllowed ? () => k.setMic(!k.micOn) : null, on: k.micOn),
                       if (t) ...[
+                        _btn('face', Icons.face, const ['चेहरा छिपा', 'चेहरा ¼', 'चेहरा आधा', 'चेहरा पूरा'][b.face.index],
+                            () => k.setFace(Face.values[(b.face.index + 1) % Face.values.length]), on: b.face != Face.hidden),
                         _btn('people', Icons.groups, k.hands.isEmpty ? 'बच्चे ${k.others.length}' : '✋ ${k.hands.length}', _people, on: k.hands.isNotEmpty),
                         _btn('end', Icons.call_end, 'क्लास ख़त्म', k.endForAll, tint: const Color(0xFFFF6B6B)),
                       ] else ...[

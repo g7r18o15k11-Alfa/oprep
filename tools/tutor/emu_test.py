@@ -138,6 +138,24 @@ def main():
     # देर से / दोबारा आया बच्चा
     check('बच्चा दोबारा जुड़ा', start('S'))
     check('दोबारा आने पर वही पन्ना और रेखा', wait(lambda: state['S']['rough'] and state['S']['pts'] == state['T']['pts'], 15))
+    tap('T', 'pen'); time.sleep(1.2)  # कलम बंद, अब उँगली से सरके
+    # चेहरा: चौथाई → आधा → पूरा → छिपा; हर बार आकार बच्चे तक और वीडियो सच में चले
+    if state['T']['rough']:
+        tap('T', 'rough'); wait(lambda: not state['S']['rough'], 10)
+    for f in ('quarter', 'half', 'full'):
+        time.sleep(1.3); tap('T', 'face')
+        ok = wait(lambda: state['S']['face'] == f and state['S']['fps'] > 0, 25)
+        time.sleep(6)
+        v0 = dict(state['S']); time.sleep(8); v1 = dict(state['S'])
+        check('चेहरा ' + f, ok is not None and v1['fps'] > 0, {'fps': v1['fps'], 'चौड़ाई': v1['w'], 'kbps': round((v1['vbytes'] - v0['vbytes']) * 8 / (v1['_t'] - v0['_t']) / 1000)})
+        if f == 'half':
+            a = state['T']['at']['ink_area']; x = str((a[0] + a[2]) // 2); c = state['T']['at']['face'][1]
+            adb('T', 'shell', 'input', 'swipe', x, str(c - 260), x, str(c - 620), '700')
+            time.sleep(2.5)
+            check('आधी स्क्रीन पर नोट साथ सरका', state['T']['top'] > 0 and state['S']['top'] == state['T']['top'], state['S']['top'])
+        shot('T', f'5_शिक्षक_{f}'); shot('S', f'5_छात्र_{f}')
+    time.sleep(1.3); tap('T', 'face')
+    check('चेहरा छिपा, कैमरा बंद', wait(lambda: state['S']['face'] == 'hidden' and state['S']['fps'] == 0, 15) is not None)
     for name, speed, delay in (('128 kbps, 400 ms', '128:128', '400'), ('64 kbps, 400 ms', '64:64', '400'), ('40 kbps, 600 ms', '40:40', '600')):
         print(adb('S', 'emu', 'network', 'speed', speed).stdout, adb('S', 'emu', 'network', 'delay', delay).stdout)
         time.sleep(8)
