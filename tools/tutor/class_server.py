@@ -58,6 +58,7 @@ class Book:
         self.lock = threading.RLock()
         self.db.execute('CREATE TABLE IF NOT EXISTS cls(id TEXT PRIMARY KEY, owner TEXT, cap INT, live INT DEFAULT 0)')
         self.db.execute('CREATE TABLE IF NOT EXISTS bal(uid TEXT PRIMARY KEY, left REAL, used REAL DEFAULT 0, paid INT DEFAULT 0)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS out(id TEXT, uid TEXT, PRIMARY KEY(id,uid))')
 
     def one(self, q, *a):
         with self.lock:
@@ -85,8 +86,15 @@ class Book:
     def spend(self, uid, sec):
         """काटकर बताता है कि क्लास चलती रहे या नहीं"""
         self.run('UPDATE bal SET used=used+?, left=MAX(CASE paid WHEN 1 THEN ? ELSE 0 END, left-?) WHERE uid=?', sec, -GRACE, sec, uid)
+        return self.runs(uid)
+
+    def runs(self, uid):
+        """चलती क्लास चलती रह सकती है? (नई क्लास के लिए left > 0 चाहिए)"""
         left, paid = self.one('SELECT left,paid FROM bal WHERE uid=?', uid)
         return left > (-GRACE if paid else 0)
+
+    def is_out(self, cid, uid):
+        return self.one('SELECT 1 FROM out WHERE id=? AND uid=?', cid, uid) is not None
 
     def recharge(self, uid, sec):
         self.run('INSERT OR IGNORE INTO bal(uid,left) VALUES(?,0)', uid)
@@ -115,6 +123,9 @@ def meter(book=BOOK, once=False):
         for cid, owner in book.db.execute('SELECT id,owner FROM cls').fetchall():
             try:
                 ids = [p['identity'] for p in people(cid)]
+                for i in ids:  # निकाला बच्चा पुराने टिकट से लौटे तो फिर बाहर
+                    if book.is_out(cid, i):
+                        lk('RemoveParticipant', cid, identity=i)
                 live = owner in ids and len(ids) > 1
                 book.run('UPDATE cls SET live=? WHERE id=?', int(live), cid)
                 if live and not book.spend(owner, step):
@@ -136,10 +147,13 @@ def act(path, b):
         raise Bad(404, 'class')
     teacher = uid == owner
     if path == '/join':
-        if BOOK.left(owner) <= 0:
+        if BOOK.is_out(cid, uid):
+            raise Bad(403, 'removed')
+        ids = [p['identity'] for p in people(cid)] if not teacher or BOOK.left(owner) <= 0 else []
+        # शेष ख़त्म होने पर नई क्लास नहीं; पर चलती क्लास में नेट टूटकर लौटने वाला आ सके
+        if BOOK.left(owner) <= 0 and not (ids and BOOK.runs(owner)):
             raise Bad(402, 'no_minutes')
         if not teacher:
-            ids = [p['identity'] for p in people(cid)]
             if owner not in ids:
                 raise Bad(409, 'wait_teacher')
             if uid not in ids and len(ids) - 1 >= BOOK.cap(cid):
@@ -155,7 +169,15 @@ def act(path, b):
             lk('UpdateParticipant', cid, identity=t, permission={'can_subscribe': True, 'can_publish_data': True, 'can_publish': on,
                                                                 'can_publish_sources': ['MICROPHONE'] if on else []})
         return {'ok': len(targets)}
+    if path == '/kick':
+        who = str(b.get('who', ''))
+        if not who or who == owner:
+            raise Bad(400, 'who')
+        BOOK.run('INSERT OR IGNORE INTO out VALUES(?,?)', cid, who)
+        lk('RemoveParticipant', cid, identity=who)
+        return {'ok': 1}
     if path == '/end':
+        BOOK.run('DELETE FROM out WHERE id=?', cid)  # केवल आज की क्लास से बाहर; हमेशा के लिए ग्रुप से हटाना अलग है
         lk('DeleteRoom', cid)
         return {'ok': 1}
     raise Bad(404, 'path')

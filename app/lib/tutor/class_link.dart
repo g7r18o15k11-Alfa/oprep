@@ -81,12 +81,48 @@ class ClassLink extends ChangeNotifier {
         if (e.participant == room.localParticipant && !micAllowed) await room.localParticipant?.setMicrophoneEnabled(false);
         notifyListeners();
       })
+      ..on<TrackSubscribedEvent>((e) {
+        // नेट ख़राब रहते शिक्षक चेहरे का आकार बदले तो नया वीडियो भी न खिंचे
+        if (_faceOff && e.publication.kind == TrackType.VIDEO) unawaited(e.publication.disable());
+      })
+      ..on<ParticipantConnectionQualityUpdatedEvent>((e) {
+        if (!teacher && e.participant == room.localParticipant) _saveVoice(e.connectionQuality);
+      })
       ..on<RoomDisconnectedEvent>((_) {
         ended = true;
         notifyListeners();
       })
       ..on<RoomEvent>((_) => notifyListeners());
     await room.connect('${j['url']}', '${j['token']}');
+    notifyListeners();
+  }
+
+  bool _faceOff = false;
+  Timer? _faceBack;
+
+  /// कमज़ोर नेट पर बच्चे के फ़ोन में चेहरा अपने-आप रुका है (आवाज़ और पन्ना चालू)
+  bool get faceSaved => _faceOff;
+
+  /// पहले आवाज़ बचे: नेट ख़राब होते ही चेहरा बंद, 20 सेकंड लगातार ठीक रहने पर ही वापस (बार-बार झपके नहीं)
+  void _saveVoice(ConnectionQuality q) {
+    final bad = q == ConnectionQuality.poor || q == ConnectionQuality.lost;
+    if (bad) {
+      _faceBack?.cancel();
+      _faceBack = null;
+      if (!_faceOff) _setFaceOff(true);
+    } else if (_faceOff) {
+      _faceBack ??= Timer(const Duration(seconds: 20), () {
+        _faceBack = null;
+        _setFaceOff(false);
+      });
+    }
+  }
+
+  void _setFaceOff(bool off) {
+    _faceOff = off;
+    for (final t in room.remoteParticipants[_teacherUid]?.videoTrackPublications ?? const <RemoteTrackPublication>[]) {
+      unawaited(off ? t.disable() : t.enable());
+    }
     notifyListeners();
   }
 
@@ -146,7 +182,7 @@ class ClassLink extends ChangeNotifier {
   VideoTrack? get faceTrack {
     final Participant? p = teacher ? room.localParticipant : room.remoteParticipants[_teacherUid];
     for (final t in p?.videoTrackPublications ?? const <TrackPublication>[]) {
-      if (t.track != null && !t.muted) return t.track as VideoTrack?;
+      if (t.track != null && !t.muted && !_faceOff) return t.track as VideoTrack?;
     }
     return null;
   }
@@ -199,10 +235,24 @@ class ClassLink extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// शिक्षक: आज की क्लास से बाहर; उसी टिकट या लिंक से लौट नहीं सकता
+  Future<void> kick(String who) async {
+    await _post('/kick', {'who': who});
+    hands.remove(who);
+    notifyListeners();
+  }
+
+  /// पहले हाथ उठाने वाला सबसे ऊपर, फिर बाकी
+  List<RemoteParticipant> get queue => [
+        for (final h in hands) ?room.remoteParticipants[h],
+        for (final p in others) if (!hands.contains(p.identity)) p,
+      ];
+
   Future<void> endForAll() => _post('/end');
 
   @override
   Future<void> dispose() async {
+    _faceBack?.cancel();
     super.dispose();
     await _ev.dispose();
     await room.disconnect();

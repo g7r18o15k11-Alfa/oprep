@@ -209,8 +209,9 @@ class _ClassRoomState extends State<ClassRoom> {
             Row(children: [
               _btn('mute_all', Icons.mic_off, 'सबका माइक बंद', () => k.allowMic('*', false), tint: const Color(0xFFFF6B6B)),
             ]),
-            for (final p in k.others)
+            for (final p in k.queue)
               ListTile(
+                onLongPress: () => k.kick(p.identity),
                 dense: true,
                 leading: Icon(k.hands.contains(p.identity) ? Icons.back_hand : Icons.person, color: k.hands.contains(p.identity) ? const Color(0xFFFFC93C) : const Color(0xFF9FB3D9)),
                 title: Text(p.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),

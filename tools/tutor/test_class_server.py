@@ -71,12 +71,29 @@ class T(unittest.TestCase):
             cs.meter(cs.BOOK, once=True)
         self.assertEqual(self.room, ['T', 's1'])  # शेष ख़त्म, क्लास चालू
         self.assertEqual(cs.BOOK.left('T'), -10)
-        self.assertEqual(self.code('/join', uid='s2'), 'no_minutes')
+        for u in ('s1', 'T'):
+            cs.act('/join', {'class': 'c', 'uid': u})  # नेट टूटा, लौट सके
+        self.room = []
+        self.assertEqual(self.code('/join', uid='T'), 'no_minutes')  # नई क्लास नहीं
+        self.room = ['T', 's1']
         cs.BOOK.recharge('T', 3600)
         self.assertEqual(cs.BOOK.left('T'), 3590)
         cs.BOOK.recharge('T', -3590 - cs.GRACE + 5)
         cs.meter(cs.BOOK, once=True)
         self.assertEqual(self.room, [])  # GRACE भी ख़त्म
+
+    def test_kick(self):
+        self.room = ['T', 's1', 's2']
+        self.assertEqual(self.code('/kick', uid='s2', who='s1'), 'teacher_only')
+        self.assertEqual(self.code('/kick', uid='T', who='T'), 'who')
+        cs.act('/kick', {'class': 'c', 'uid': 'T', 'who': 's1'})
+        self.assertEqual(self.code('/join', uid='s1'), 'removed')
+        self.calls.clear()
+        cs.meter(cs.BOOK, once=True)  # पुराने टिकट से लौटा
+        self.assertIn(('RemoveParticipant', {'identity': 's1'}), self.calls)
+        cs.act('/end', {'class': 'c', 'uid': 'T'})
+        self.room = ['T']
+        cs.act('/join', {'class': 'c', 'uid': 's1'})
 
 
 if __name__ == '__main__':
