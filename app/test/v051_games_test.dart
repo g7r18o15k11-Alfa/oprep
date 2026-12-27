@@ -3,6 +3,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/screens/arcade.dart' show gameTune;
 import 'package:oprep/screens/arcade.dart' show musicPortOverride, resetGameMusic;
 import 'package:oprep/screens/essentials.dart';
 import 'package:oprep/screens/game_practice.dart';
@@ -29,7 +30,7 @@ void main() {
     phone(t);
     final st = await seeded(t);
     await t.runAsync(() => st.repo.essentials('sipahi'));
-    final port = FakeMusicPort()..loaded.add(MusicStyle.focus.name);
+    final port = FakeMusicPort()..loaded.add(gameTune);
     musicPortOverride = port;
     resetGameMusic();
     addTearDown(() {
@@ -38,14 +39,14 @@ void main() {
     });
     await t.pumpWidget(app(st, const FlashcardScreen(exam: 'sipahi', deckId: 'science-vitamins')));
     await settle(t);
-    expect(port.calls.where((c) => c.startsWith('play:focus')), isNotEmpty, reason: 'पहले फ़्लैश कार्ड में कोई संगीत नहीं था');
+    expect(port.calls.where((c) => c.startsWith('play:$gameTune')), isNotEmpty, reason: 'पहले फ़्लैश कार्ड में कोई संगीत नहीं था');
     await t.tap(find.byKey(const ValueKey('ess_music')));
     await t.pump();
     expect(port.calls.last, 'stop');
     expect(st.arcade.progress.studyMusicOn, isFalse);
     await t.tap(find.byKey(const ValueKey('ess_music')));
     await settle(t);
-    expect(port.calls.where((c) => c.startsWith('play:focus')).length, 2);
+    expect(port.calls.where((c) => c.startsWith('play:$gameTune')).length, 2);
     await t.pumpWidget(const SizedBox());
     expect(port.calls.last, 'stop', reason: 'पन्ना छोड़ते ही रुके');
     await t.pump(const Duration(seconds: 2));

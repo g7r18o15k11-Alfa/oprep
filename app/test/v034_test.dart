@@ -943,7 +943,7 @@ void main() {
           expect(find.text(st.s.t('about')), findsNothing, reason: 'ALFA कार्ड में "ALFA" अलग चमकता है');
           // आख़िरी item ALFA कार्ड ही
           final about = t.getRect(find.byKey(const ValueKey('dr_about')));
-          final privacy = t.getRect(find.text(st.s.t('dr_privacy')));
+          final privacy = t.getRect(find.byKey(const ValueKey('dr_privacy')));
           expect(about.top, greaterThan(privacy.bottom));
           await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/v34/${lang}_${w.toInt()}_drawer_2.png'));
           await _end(t);

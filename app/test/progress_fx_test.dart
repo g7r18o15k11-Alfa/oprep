@@ -629,8 +629,8 @@ void main() {
         for (final k in tiles) {
           final r = t.getRect(find.byKey(ValueKey(k)));
           expect(r.height, lessThanOrEqualTo(64), reason: k);
-          // मिस्टेक्स/कमज़ोर की पट्टी ऊपर आने से (निदेशक, 25 दिसं) आख़िरी पंक्ति 640 dp से थोड़ी नीचे; 720 वाले फ़ोन में पूरी दिखती है
-          expect(r.bottom, lessThanOrEqualTo(700), reason: '$k पहले पर्दे में');
+          // मिस्टेक्स/कमज़ोर की पट्टी ऊपर आने से (निदेशक, 25 दिसं) आख़िरी पंक्ति 640 dp से थोड़ी नीचे; 27 दिसं से सबसे ऊपर रैंक की पट्टी भी
+          expect(r.bottom, lessThanOrEqualTo(730), reason: '$k पहले पर्दे में');
           expect(r.right, lessThanOrEqualTo(w), reason: k);
         }
         await t.scrollUntilVisible(find.byKey(const ValueKey('pg_subjects')), 300);
