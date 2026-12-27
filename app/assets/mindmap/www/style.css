@@ -395,6 +395,7 @@ body.light .mine b{color:var(--gold3)}
 .exp{cursor:pointer}
 .exp .ehint{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--muted);padding:5px 8px;border-radius:9px;background:var(--card);border:1px dashed var(--line)}
 .res{grid-template-columns:repeat(3,auto)}
+@media (max-width:399px){.res{grid-template-columns:repeat(2,auto)}}
 
 /* बिंदु-विकल्प: कार्ड के पास छोटा पॉपअप */
 #actShade{position:fixed;inset:0;z-index:520;background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s}
