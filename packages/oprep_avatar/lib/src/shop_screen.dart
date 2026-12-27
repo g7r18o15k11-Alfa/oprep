@@ -185,6 +185,7 @@ class _AvatarShopScreenState extends State<AvatarShopScreen> {
           ? AppBar(
               backgroundColor: AvatarColors.bg,
               foregroundColor: AvatarColors.text,
+              iconTheme: const IconThemeData(color: AvatarColors.text), // थीम का iconTheme रंगीन पट्टी के लिए है
               surfaceTintColor: Colors.transparent,
               title: Text(s.t('shop_title'), style: AvatarText.t(20, weight: FontWeight.w800)),
               actions: [Padding(padding: const EdgeInsets.only(right: 12), child: _CoinChip(amount: widget.coinsSpendable))],

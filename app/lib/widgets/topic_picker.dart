@@ -1137,6 +1137,7 @@ class CaFinder extends StatelessWidget {
     final b = st.feeds.ca;
     final subject = DropField(
       key: const ValueKey('finder_subject'),
+      onCard: true,
       label: '1. ${s.t('pk_subject_l')}',
       value: s.t('ca_title'),
       icon: Icons.newspaper_rounded,
@@ -1159,6 +1160,7 @@ class CaFinder extends StatelessWidget {
         Expanded(
           child: DropField(
             key: const ValueKey('finder_part'),
+            onCard: true,
             label: '2. ${s.t('pk_ca_issue_l')}',
             value: caIssueLabel(b.issue.label, st.lang),
             accent: C.ca,
@@ -1179,6 +1181,7 @@ class CaFinder extends StatelessWidget {
       const SizedBox(height: 8),
       DropField(
         key: const ValueKey('finder_topic'),
+        onCard: true,
         label: '3. ${s.t('pk_ca_tag_l')}',
         value: tag == null ? s.f('ca_all_subjects', {'n': b.cards.length}) : '${caTagLabel(tag, st.lang)} (${n.cards})',
         accent: C.ca,
@@ -1320,7 +1323,7 @@ class NewBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(left: 6),
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(color: C.ca, borderRadius: opRadius(999)),
+        decoration: const ShapeDecoration(color: C.ca, shape: SlantBorder(slant: 5)),
         child: Text(text, style: ts(11.5, w: FontWeight.w800, c: C.onAccent, h: 1.2)),
       );
 }

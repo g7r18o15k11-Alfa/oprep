@@ -441,9 +441,12 @@ class ChipX extends StatelessWidget {
 
 /// Dropdown का खाना — ऊपर 18 का लेबल ("1. विषय"), 40 का खाना, सुनहरा ⌄। छूने पर शीट।
 class DropField extends StatelessWidget {
-  const DropField({super.key, required this.label, required this.value, this.accent = C.gold, this.icon, this.onTap, this.placeholder = false});
+  const DropField({super.key, required this.label, required this.value, this.accent = C.gold, this.icon, this.onTap, this.placeholder = false, this.onCard = false});
   final String label, value;
   final Color accent;
+
+  /// डिब्बे के भीतर (सीधे पन्ने पर नहीं): लाइट में डिब्बा क्रीम है, पन्ना गहरा
+  final bool onCard;
   final IconData? icon;
   final VoidCallback? onTap;
 
@@ -456,7 +459,7 @@ class DropField extends StatelessWidget {
         excludeSemantics: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           // पूरा वाक्य ("2. उस विषय का भाग चुनें") — 320 dp / English में 2 पंक्ति तक
-          ConstrainedBox(constraints: const BoxConstraints(minHeight: 18), child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12.5, c: C.muted.pg, w: FontWeight.w700, h: 1.2))),
+          ConstrainedBox(constraints: const BoxConstraints(minHeight: 18), child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12.5, c: onCard ? C.muted : C.muted.pg, w: FontWeight.w700, h: 1.2))),
           const SizedBox(height: 2),
           Material(
             type: MaterialType.transparency,
@@ -474,10 +477,11 @@ class DropField extends StatelessWidget {
                 child: Row(children: [
                   if (icon != null) ...[Icon(icon, size: 18, color: accent), const SizedBox(width: 8)],
                   Expanded(
-                    child: Text(value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ts(16, w: placeholder ? FontWeight.w600 : FontWeight.w800, c: placeholder ? C.muted : C.text, h: 1.15)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(value, maxLines: 1, style: ts(16, w: placeholder ? FontWeight.w600 : FontWeight.w800, c: placeholder ? C.muted : C.text, h: 1.15)),
+                    ),
                   ),
                   DropArrow(icon: Icons.expand_more_rounded, color: accent, size: 24),
                 ]),
