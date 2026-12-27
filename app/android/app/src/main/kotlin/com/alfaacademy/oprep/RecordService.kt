@@ -66,6 +66,7 @@ class RecordService : Service() {
         const val EXTRA_GAME = "game"
         const val EXTRA_MAX = "maxSec"
         const val EXTRA_PROMO = "promo"
+        const val EXTRA_LONG = "long"
         private const val CHANNEL = "oprep_record"
         private const val NOTE_ID = 7301
         private const val RATE = 44100
@@ -76,7 +77,32 @@ class RecordService : Service() {
         @Volatile var running = false
         var instance: RecordService? = null
 
+        /** लंबा वीडियो सहेजते समय: 0..100 */
+        var onProgress: ((Int) -> Unit)? = null
+
         fun nowUs(): Long = System.nanoTime() / 1000L
+
+        /** लंबी रिकॉर्डिंग की कच्ची फ़ाइलें (फ़ोन की सामान्य जगह; Android इसे cache जैसा नहीं मिटाता, बैकअप में नहीं जाता) */
+        fun longRoot(c: Context) = File(c.noBackupFilesDir, "rec_long")
+
+        /** पिछली बार ऐप बीच में बंद हुआ था? बची रिकॉर्डिंग से MP4 बनाकर गैलरी में (अलग thread से बुलाएँ) */
+        @Volatile private var recovering = false
+        fun recoverLong(c: Context): Map<String, Any?>? {
+            if (running || recovering) return null
+            val dirs = longRoot(c).listFiles { f -> f.isDirectory }?.sortedBy { it.name } ?: return null
+            recovering = true
+            try {
+                var last: Map<String, Any?>? = null
+                for (d in dirs) {
+                    if (running) return last
+                    val r = LongExport.run(c, d) {}
+                    if (r != null) last = r
+                }
+                return last
+            } finally {
+                recovering = false
+            }
+        }
     }
 
     private var projection: MediaProjection? = null
@@ -86,7 +112,10 @@ class RecordService : Service() {
     private var aenc: MediaCodec? = null
     private var micRec: AudioRecord? = null
     private var gameRec: AudioRecord? = null
-    private var mux: Mux? = null
+    private var mux: RecSink? = null
+    private var rawDir: File? = null
+    private var long = false
+    private var spaceAt = 0L
     private var file: File? = null
     private var startUs = 0L
     private var maxSec = 180
@@ -108,7 +137,11 @@ class RecordService : Service() {
     private val ticker = object : Runnable {
         override fun run() {
             if (!running || stopping) return
-            if (activeUs() >= maxSec * 1_000_000L) { finish("max"); return }
+            if (!long && activeUs() >= maxSec * 1_000_000L) { finish("max"); return }
+            if (long && System.currentTimeMillis() - spaceAt > 4000) {
+                spaceAt = System.currentTimeMillis()
+                if (longMustStop(filesDir.usableSpace, (mux as? RawSink)?.bytes ?: 0L)) { finish("space"); return }
+            }
             main.postDelayed(this, 250)
         }
     }
@@ -132,6 +165,7 @@ class RecordService : Service() {
         val game = intent.getBooleanExtra(EXTRA_GAME, false)
         val promo = intent.getBooleanExtra(EXTRA_PROMO, false)
         maxSec = intent.getIntExtra(EXTRA_MAX, 180).coerceIn(5, 600)
+        long = intent.getBooleanExtra(EXTRA_LONG, false)
         try {
             begin(code, data, mic, game, promo)
             running = true
@@ -141,6 +175,7 @@ class RecordService : Service() {
             stopFlag = true
             releaseAll()
             file?.delete()
+            rawDir?.deleteRecursively()
             onStarted?.invoke(false, "start:" + e.javaClass.simpleName, emptyMap())
             stopSelfSafely()
         }
@@ -182,8 +217,9 @@ class RecordService : Service() {
         wm.defaultDisplay.getRealMetrics(metrics)
         val dir = File(cacheDir, "rec").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val f = File(dir, "OPrep_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".mp4")
-        file = f
+        val name = "OPrep_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val f = File(dir, "$name.mp4")
+        if (long) rawDir = File(longRoot(this), name).apply { mkdirs() } else file = f
 
         // ---- ऑडियो स्रोत (वीडियो से पहले तय — muxer को पता हो कि audio track आएगा या नहीं)
         val canRecord = granted(android.Manifest.permission.RECORD_AUDIO)
@@ -203,21 +239,21 @@ class RecordService : Service() {
                 audioKind = "none"
             }
         }
-        val m = Mux(f.absolutePath, wantAudio = aenc != null)
+        val m: RecSink = rawDir?.let { RawSink(it) } ?: Mux(f.absolutePath, wantAudio = aenc != null)
         mux = m
 
         // ---- वीडियो: आकार-क्रम (कुछ encoder लंबी स्क्रीन/1080 न लें)
         var last: Exception? = null
-        for (sz in sizeLadder(metrics.widthPixels, metrics.heightPixels, promo)) {
+        for (sz in sizeLadder(metrics.widthPixels, metrics.heightPixels, promo && !long)) {
             val w = sz[0]; val h = sz[1]
             try {
                 val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
                 try {
                     val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
                         setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                        setInteger(MediaFormat.KEY_BIT_RATE, bitrateFor(w))
+                        setInteger(MediaFormat.KEY_BIT_RATE, if (long) LONG_VIDEO_BPS else bitrateFor(w))
                         setInteger(MediaFormat.KEY_FRAME_RATE, 30)
-                        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+                        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, if (long) 2 else 1)
                         // स्थिर स्क्रीन पर भी कम-से-कम ~10 fps में frame दोहराएँ (player अटके नहीं)
                         setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L)
                     }
@@ -258,7 +294,7 @@ class RecordService : Service() {
         }
     }
 
-    private fun bufBytes(): Int = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), CHUNK * 8)
+    private fun bufBytes(): Int = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), RATE) // आधा सेकंड: फ़ोन पल भर अटके तो भी आवाज़ न कटे
 
     private fun makeMicRecord(): AudioRecord? = try {
         val r = AudioRecord(MediaRecorder.AudioSource.MIC, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufBytes())
@@ -310,7 +346,18 @@ class RecordService : Service() {
         val enc = venc ?: return
         val info = MediaCodec.BufferInfo()
         try {
+            var memAt = 0L
+            var low = false
             while (true) {
+                val t = System.currentTimeMillis()
+                if (t - memAt > 3000) {
+                    memAt = t
+                    // याद भरने से ऐप गिरे, उससे पहले यहाँ तक का वीडियो सहेज लें (main धीमा हो तब भी, इसलिए यहीं से)
+                    val rt = Runtime.getRuntime()
+                    val full = memoryLow(rt.totalMemory() - rt.freeMemory(), rt.maxMemory())
+                    if (full && !stopping) { if (low) finish("memory") else rt.gc() } // पहली बार केवल कचरा हटाएँ
+                    low = full
+                }
                 val idx = enc.dequeueOutputBuffer(info, 10_000)
                 if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     mux?.addTrack(true, enc.outputFormat)
@@ -340,8 +387,8 @@ class RecordService : Service() {
         val mic = micRec
         val game = gameRec
         val pacer = AudioPacer(RATE, startUs)
-        val micFifo = PcmFifo(RATE / 2)
-        val gameFifo = PcmFifo(RATE / 2)
+        val micFifo = SyncFifo(RATE)
+        val gameFifo = SyncFifo(RATE)
         val tmp = ShortArray(CHUNK * 4)
         val a = ShortArray(CHUNK)
         val b = ShortArray(CHUNK)
@@ -447,8 +494,10 @@ class RecordService : Service() {
     // ------------------------------------------------------------------ बंद
     /** रोकें → फ़ाइल पूरी करें → गैलरी में सहेजें → MainActivity को नतीजा (भारी काम अलग thread में) */
     fun finish(reason: String) {
-        if (stopping) return
-        stopping = true
+        synchronized(lock) {
+            if (stopping) return
+            stopping = true
+        }
         main.removeCallbacks(ticker)
         val secs = (activeUs() / 1_000_000L).toInt()
         Thread({
@@ -468,7 +517,12 @@ class RecordService : Service() {
             }
             releaseAll()
             val f = file
-            if (!ok || f == null || !f.exists() || f.length() < 1024) {
+            val raw = rawDir
+            if (raw != null) {
+                val r = if (ok) try { LongExport.run(this, raw) { p -> main.post { onProgress?.invoke(p) } } } catch (_: Exception) { null } else null
+                if (r == null) { result["ok"] = false; result["error"] = if (raw.exists()) "later" else "empty" } else result.putAll(r)
+                result["seconds"] = secs
+            } else if (!ok || f == null || !f.exists() || f.length() < 1024) {
                 f?.delete()
                 result["ok"] = false
                 result["error"] = "empty"
@@ -558,9 +612,197 @@ class RecordService : Service() {
         return got ?: out.absolutePath
     }
 
+    /** ऐप हाल के ऐप्स की सूची से हटाया: पीछे कोई रिकॉर्डिंग (और "चल रहा है" की सूचना) न बची रहे */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (running && !stopping) finish("destroy")
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
+        // लंबी रिकॉर्डिंग की फ़ाइल यहाँ न भी बने, कच्चा लेखा बचा है: अगली बार ऐप खुलते ही बन जाएगी
         if (running && !stopping) finish("destroy")
         super.onDestroy()
+    }
+}
+
+/** रिकॉर्डिंग का लिखने वाला: छोटी = सीधे MP4 ([Mux]), लंबी = कच्चा लेखा ([RawSink]) */
+interface RecSink {
+    var baseUs: Long
+    fun addTrack(video: Boolean, fmt: MediaFormat)
+    fun write(video: Boolean, buf: ByteBuffer, info: MediaCodec.BufferInfo, rawPts: Long)
+    fun finish(): Boolean
+    fun release()
+}
+
+/** लंबी रिकॉर्डिंग: samples सीधे फ़ोन की फ़ाइल में ([RawLogWriter]); MP4 अंत में ([LongExport]) */
+class RawSink(dir: File) : RecSink {
+    private val w = RawLogWriter(dir)
+    override var baseUs = 0L
+    private var video = false
+    private var tmp = ByteArray(256 * 1024)
+    val bytes: Long get() = w.total
+
+    @Synchronized override fun addTrack(video: Boolean, fmt: MediaFormat) {
+        val keys = if (video) listOf(MediaFormat.KEY_WIDTH, MediaFormat.KEY_HEIGHT) else listOf(MediaFormat.KEY_SAMPLE_RATE, MediaFormat.KEY_CHANNEL_COUNT)
+        val csd = ArrayList<ByteArray>()
+        for (k in listOf("csd-0", "csd-1")) fmt.getByteBuffer(k)?.duplicate()?.let { b -> b.rewind(); csd.add(ByteArray(b.remaining()).also { a -> b.get(a) }) }
+        w.format(video, RawFormat(fmt.getString(MediaFormat.KEY_MIME) ?: "", keys.filter { fmt.containsKey(it) }.associateWith { fmt.getInteger(it) }, csd))
+    }
+
+    @Synchronized override fun write(video: Boolean, buf: ByteBuffer, info: MediaCodec.BufferInfo, rawPts: Long) {
+        if (tmp.size < info.size) tmp = ByteArray(info.size + info.size / 2)
+        buf.position(info.offset)
+        buf.limit(info.offset + info.size)
+        buf.get(tmp, 0, info.size)
+        val key = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME
+        w.sample(video, (rawPts - baseUs).coerceAtLeast(0), key, tmp, info.size)
+        if (video) { this.video = true; if (key != 0) w.flush() }
+    }
+
+    override fun finish(): Boolean { w.close(); return video }
+    override fun release() = w.close()
+}
+
+/** कच्चा लेखा → MP4 सीधे गैलरी (Movies/OPrep) में; पूरा बनने के बाद ही कच्चा लेखा हटता है */
+object LongExport {
+    /** एक MP4 में इससे ज़्यादा नहीं: Android का muxer 4 GB के बाद चुपचाप लिखना छोड़ देता है (लगभग 4 घंटे)। आगे का हिस्सा "_2" में */
+    private const val SPLIT_BYTES = 3_600_000_000L
+
+    /** गैलरी में बनती एक फ़ाइल */
+    private class Out(private val c: Context, name: String, v: RawFormat, a: RawFormat?) {
+        private var uri: android.net.Uri? = null
+        private var file: File? = null
+        private var pfd: android.os.ParcelFileDescriptor? = null
+        private var mux: MediaMuxer? = null
+        private var vt = -1
+        private var at = -1
+        private var lastV = -1L
+        private var lastA = -1L
+        private val info = MediaCodec.BufferInfo()
+        val hasVideo: Boolean get() = lastV >= 0
+        val endUs: Long get() = maxOf(lastV, lastA)
+
+        init {
+            try {
+                val m: MediaMuxer
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val u = c.contentResolver.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), ContentValues().apply {
+                        put(MediaStore.Video.Media.DISPLAY_NAME, name)
+                        put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                        put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/OPrep")
+                        put(MediaStore.Video.Media.IS_PENDING, 1)
+                    }) ?: throw java.io.IOException("insert")
+                    uri = u
+                    val p = c.contentResolver.openFileDescriptor(u, "rw") ?: throw java.io.IOException("open")
+                    pfd = p
+                    m = MediaMuxer(p.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                } else {
+                    @Suppress("DEPRECATION")
+                    val pub = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "OPrep")
+                    val ok = c.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+                    val d = if (ok) pub else File(c.getExternalFilesDir(null) ?: c.filesDir, "rec")
+                    d.mkdirs()
+                    val f = File(d, name)
+                    file = f
+                    m = MediaMuxer(f.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                }
+                mux = m
+                vt = m.addTrack(toFormat(v, true))
+                if (a != null) at = m.addTrack(toFormat(a, false))
+                m.start()
+            } catch (e: Exception) {
+                discard()
+                throw e
+            }
+        }
+
+        fun write(video: Boolean, pts0: Long, flags: Int, data: ByteArray, n: Int) {
+            val t = if (video) vt else at
+            if (t < 0 || (video && lastV < 0 && flags and MediaCodec.BUFFER_FLAG_KEY_FRAME == 0)) return
+            val last = if (video) lastV else lastA
+            val pts = if (pts0 <= last) last + 1 else pts0
+            info.set(0, n, pts, flags)
+            mux!!.writeSampleData(t, ByteBuffer.wrap(data, 0, n), info)
+            if (video) lastV = pts else lastA = pts
+        }
+
+        /** पूरी करके गैलरी में दिखाएँ → (पता, फ़ाइल) */
+        fun done(): Pair<String?, String?> {
+            val m = mux!!
+            m.stop()
+            m.release()
+            mux = null
+            pfd?.close()
+            pfd = null
+            var gallery: String? = null
+            val u = uri
+            val f = file
+            if (u != null) {
+                c.contentResolver.update(u, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+                gallery = u.toString()
+            } else if (f != null) {
+                val latch = java.util.concurrent.CountDownLatch(1)
+                MediaScannerConnection.scanFile(c, arrayOf(f.absolutePath), arrayOf("video/mp4")) { _, x -> gallery = x?.toString(); latch.countDown() }
+                try { latch.await(3, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {}
+            }
+            return Pair(gallery, f?.absolutePath ?: gallery)
+        }
+
+        fun discard() {
+            try { mux?.release() } catch (_: Exception) {}
+            mux = null
+            try { pfd?.close() } catch (_: Exception) {}
+            pfd = null
+            try { uri?.let { c.contentResolver.delete(it, null, null) } } catch (_: Exception) {}
+            file?.delete()
+        }
+    }
+
+    fun run(c: Context, dir: File, progress: (Int) -> Unit): Map<String, Any?>? {
+        val r = RawLogReader(dir)
+        val (v, a) = r.formats()
+        val total = r.bytes
+        if (v == null || total < 4096) { dir.deleteRecursively(); return null }
+        val outs = ArrayList<Out>()
+        try {
+            var done = 0L
+            var shown = -1
+            outs.add(Out(c, dir.name + ".mp4", v, a))
+            val split = PartSplitter(SPLIT_BYTES, MediaCodec.BUFFER_FLAG_KEY_FRAME,
+                next = { outs.add(Out(c, dir.name + "_" + (outs.size + 1) + ".mp4", v, a)) },
+                write = { video, pts, flags, data, n -> outs.last().write(video, pts, flags, data, n) })
+            r.samples { video, pts, flags, data, n ->
+                done += n
+                val p = (done * 100 / total).toInt().coerceIn(0, 99)
+                if (p != shown) { shown = p; progress(p) }
+                split.add(video, pts, flags, data, n)
+                true
+            }
+            split.end()
+            if (!outs[0].hasVideo) throw IllegalStateException("no video")
+            val us = outs.sumOf { it.endUs.coerceAtLeast(0) }
+            val at = outs.map { it.done() }
+            dir.deleteRecursively()
+            progress(100)
+            return mapOf("ok" to true, "path" to at[0].second, "gallery" to at[0].first, "seconds" to (us / 1_000_000L).toInt())
+        } catch (e: Exception) {
+            // कच्चा लेखा रहने दें: अगली बार फिर कोशिश होगी; आधी बनी फ़ाइल गैलरी में न दिखे
+            outs.forEach { it.discard() }
+            // जगह होते हुए भी तीन बार न बने = फ़ाइल बिगड़ी हुई; तब हटाएँ, वरना हर बार जगह घेरे रहेगी
+            if (c.filesDir.usableSpace > total + LONG_RESERVE) {
+                val f = File(dir, "tries")
+                val n = (try { f.readText().toInt() } catch (_: Exception) { 0 }) + 1
+                if (n >= 3) dir.deleteRecursively() else try { f.writeText("$n") } catch (_: Exception) {}
+            }
+            return null
+        }
+    }
+
+    private fun toFormat(f: RawFormat, video: Boolean): MediaFormat {
+        val m = if (video) MediaFormat.createVideoFormat(f.mime, f.ints[MediaFormat.KEY_WIDTH] ?: 720, f.ints[MediaFormat.KEY_HEIGHT] ?: 1280)
+        else MediaFormat.createAudioFormat(f.mime, f.ints[MediaFormat.KEY_SAMPLE_RATE] ?: 44100, f.ints[MediaFormat.KEY_CHANNEL_COUNT] ?: 1)
+        f.csd.forEachIndexed { i, b -> m.setByteBuffer("csd-$i", ByteBuffer.wrap(b)) }
+        return m
     }
 }
 
@@ -568,7 +810,7 @@ class RecordService : Service() {
  * MediaMuxer: दोनों track (या सिर्फ़ वीडियो) मिलने पर शुरू; उससे पहले के samples कतार में (key-frame न छूटे)।
  * हर track का PTS बढ़ता ही रहे (muxer की शर्त)।
  */
-class Mux(path: String, private val wantAudio: Boolean) {
+class Mux(path: String, private val wantAudio: Boolean) : RecSink {
     private val muxer = MediaMuxer(path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
     private var vTrack = -1
     private var aTrack = -1
@@ -577,11 +819,11 @@ class Mux(path: String, private val wantAudio: Boolean) {
     private var lastV = -1L
     private var lastA = -1L
     private var samples = 0
-    var baseUs = 0L
+    override var baseUs = 0L
     private class Pending(val video: Boolean, val data: ByteArray, val pts: Long, val flags: Int)
     private val pending = ArrayList<Pending>()
 
-    @Synchronized fun addTrack(video: Boolean, fmt: MediaFormat) {
+    @Synchronized override fun addTrack(video: Boolean, fmt: MediaFormat) {
         if (started || released) return
         if (video && vTrack < 0) vTrack = muxer.addTrack(fmt)
         if (!video && aTrack < 0) aTrack = muxer.addTrack(fmt)
@@ -593,7 +835,7 @@ class Mux(path: String, private val wantAudio: Boolean) {
         }
     }
 
-    @Synchronized fun write(video: Boolean, buf: ByteBuffer, info: MediaCodec.BufferInfo, rawPts: Long) {
+    @Synchronized override fun write(video: Boolean, buf: ByteBuffer, info: MediaCodec.BufferInfo, rawPts: Long) {
         if (released) return
         val pts = (rawPts - baseUs).coerceAtLeast(0)
         if (!started) {
@@ -624,7 +866,7 @@ class Mux(path: String, private val wantAudio: Boolean) {
     }
 
     /** true = फ़ाइल ठीक बनी */
-    @Synchronized fun finish(): Boolean {
+    @Synchronized override fun finish(): Boolean {
         if (released) return false
         val ok = started && samples > 0 && lastV >= 0
         try { if (started) muxer.stop() } catch (_: Exception) { released = true; try { muxer.release() } catch (_: Exception) {}; return false }
@@ -633,7 +875,7 @@ class Mux(path: String, private val wantAudio: Boolean) {
         return ok
     }
 
-    @Synchronized fun release() {
+    @Synchronized override fun release() {
         if (released) return
         released = true
         try { if (started) muxer.stop() } catch (_: Exception) {}

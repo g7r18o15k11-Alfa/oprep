@@ -4,13 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
+import '../content/mind_map_access.dart' show ncertRefsOf;
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
 import '../master/master_models.dart' show NoteRef, noteMdForReading;
 import '../pdf/notes_pdf_repo.dart';
+import '../widgets/note_view.dart';
 import '../widgets/common.dart';
+import '../widgets/diary_edge.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
@@ -35,7 +38,7 @@ class NotesScreen extends StatefulWidget {
   State<NotesScreen> createState() => NotesScreenState();
 }
 
-class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScreen> {
+class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScreen>, NoteViewMixin<NotesScreen> {
   late final Future<Note?> _note = AppScope.read(context).repo.note(widget.exam, widget.topic.id);
   /// ALFA पाठ (हिंदी, अंग्रेज़ी?) — एक बार लाया, भाषा बदलने पर उसी से (हिं/EN)
   late final Future<(String, String?)?> _alfaBoth = _note.then((n) async => n == null ? await _masterAlfa() : (n.md, n.mdEn));
@@ -97,24 +100,11 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     final refs = <NoteRef>[];
     try {
       final tree = await st.master.tree();
-      final id = 'alfa-${widget.exam}-${widget.topic.id}';
-      // खंड K (exam_coverage.py): टॉपिक सीधे मास्टर-टॉपिक से जुड़ा (NTPC/SSC GD/अग्निवीर का पेड़, दरोगा के सबूत-लिंक)
-      final direct = widget.topic.mt == null ? null : tree.topicByCode[widget.topic.mt!];
-      for (final n in direct?.notes ?? const <NoteRef>[]) {
-        if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-      }
-      for (final sj in tree.subjects) {
-        for (final c in sj.chapters) {
-          for (final tp in c.topics) {
-            if (!tp.notes.any((n) => n.kind == 'alfa' && n.id == id)) continue;
-            for (final n in tp.notes) {
-              if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-            }
-          }
-        }
-      }
+      refs.addAll(ncertRefsOf(tree, widget.exam, widget.topic)); // माइंड मैप का ताला भी इसी सूची से
     } catch (_) {}
-    if (mounted) setState(() => ncertRefs = refs);
+    if (!mounted) return;
+    setState(() => ncertRefs = refs);
+    unawaited(offerPdf());
   }
 
   /// NCERT पाठ (कई मास्टर-टॉपिक हों तो क्रम से जुड़े); अंग्रेज़ी चुनी हो और प्रति हो तो वही
@@ -143,6 +133,26 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
   /// किस भाषा के लिए NCERT पाठ लाया गया (हिं/EN बदलते ही फिर से)
   String? _ncertLang;
 
+  @override
+  String get noteSrc => source;
+  @override
+  List<String> get noteSources => [if (widget.topic.alfaNotes) 'alfa', if ((ncertRefs ?? const []).isNotEmpty) 'ncert'];
+  @override
+  List<NotesPdfRef> get notePdfs {
+    final lang = AppScope.read(context).lang, t = widget.topic;
+    return [
+      if (source == 'ncert')
+        for (final r in ncertRefs ?? const <NoteRef>[]) (key: NotesPdfRepo.ncertKey(r.id), title: r.name(lang))
+      else
+        (key: NotesPdfRepo.examKey(widget.exam, t.id), title: t.name(lang)),
+    ];
+  }
+
+  /// PDF के नीचे वाला पन्ना भी यही है, इसलिए इनाम की खिड़की PDF के ऊपर खुलती है
+  @override
+  void onPdfRead() => complete();
+
+  @override
   void pickSource(String v) {
     final st = AppScope.read(context);
     final s = st.s;
@@ -189,7 +199,9 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
       check();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) st.progress.setLastTopic(widget.exam, widget.topic.id);
+      if (!mounted) return;
+      st.progress.setLastTopic(widget.exam, widget.topic.id);
+      if (source == 'alfa') unawaited(offerPdf());
     });
   }
 
@@ -282,7 +294,6 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
       context,
       SafeArea(
           top: full,
-          bottom: false,
           child: Column(children: [
           // चरण A (मॉकअप ④): ऊपर की जगह ~1/6 — एक पंक्ति: ← · घड़ी · फ़ॉन्ट ▾ · A− · A+ · 🎨 · ☀
           if (!full) ReaderTopBar(key: const ValueKey('notes_gold_bar'), amoled: theme == ReadTheme.amoled),
@@ -301,19 +312,14 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                     onPick: pickSource,
                     onFullscreen: () => setFullscreen(true),
                     scrollToggle: ReaderScrollToggle(vertical: verticalScroll, onTap: toggleScroll),
-                    pdf: NotesPdfButton(pdfs: [
-                      if (src == 'ncert')
-                        for (final r in ncertRefs ?? const <NoteRef>[]) (key: NotesPdfRepo.ncertKey(r.id), title: r.name(st.lang))
-                      else
-                        (key: NotesPdfRepo.examKey(widget.exam, t.id), title: t.name(st.lang)),
-                    ]),
+                    pdf: NotesPdfButton(pdfs: notePdfs, onOpen: openNotePdf),
                     trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
                   ),
                   // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
                   ReaderProgressLine(value: done ? 1 : scrolled),
                 ],
                 Expanded(
-                  child: ReaderSurface(
+                  child: pdfPending ? const Loading() : ReaderSurface(
                     child: FutureBuilder<String?>(
                       key: ValueKey('notes_body_$src'),
                       future: src == 'ncert' ? (ncertRefs == null ? null : (_ncert ??= _loadNcert())) : _alfa,
@@ -393,6 +399,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
           ),
         ]),
         ),
+        diary: DiaryTarget.topic(widget.exam, t, st.lang),
       ),
     );
   }
@@ -877,24 +884,28 @@ class NoteSourceToggle extends StatelessWidget {
                   ),
                   child: Opacity(
                     opacity: on ? 1 : (ok ? .62 : .42),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      LayoutBuilder(builder: (context, box) {
-                        // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
-                        final two = ok && box.maxWidth < 78;
-                        return FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(two ? label.replaceFirst(' ', '\n') : label,
-                              maxLines: two ? 2 : 1,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
-                        );
-                      }),
-                      if (!ok)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
-                        ),
-                    ]),
+                    // पट्टी की ऊँचाई तय है: बड़े अक्षर (1.3) पर दूसरी पंक्ति बाहर न जाए
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.15,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        LayoutBuilder(builder: (context, box) {
+                          // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
+                          final two = ok && box.maxWidth < 78;
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(two ? label.replaceFirst(' ', '\n') : label,
+                                maxLines: two ? 2 : 1,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
+                          );
+                        }),
+                        if (!ok)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
+                          ),
+                      ]),
+                    ),
                   ),
                 ),
               ),
@@ -1067,7 +1078,7 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
   }
 
   /// पूरा पन्ना: PopScope (फुल स्क्रीन में बैक = बाहर) + Scaffold + ऊपर की परतें
-  Widget readerShell(BuildContext context, Widget body) {
+  Widget readerShell(BuildContext context, Widget body, {DiaryTarget? diary}) {
     final st = AppScope.of(context);
     final full = fullscreen;
     return PopScope(
@@ -1075,7 +1086,11 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && fullscreen) setFullscreen(false);
       },
-      child: Scaffold(
+      child: DiaryEdge(
+        target: diary,
+        child: Scaffold(
+        // डायरी में टाइप करते समय कीबोर्ड से किताब के पन्ने दोबारा न बँटें
+        resizeToAvoidBottomInset: false,
         backgroundColor: st.readTheme == ReadTheme.amoled && !Duo.light ? Colors.black : G.bg,
         body: Stack(children: [
           body,
@@ -1088,7 +1103,7 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
           if (!full)
             Positioned(
               right: 6,
-              bottom: MediaQuery.paddingOf(context).bottom,
+              bottom: MediaQuery.paddingOf(context).bottom + 1,
               child: const NoteLangButton(key: ValueKey('reader_lang_fab')),
             ),
           if (full)
@@ -1103,6 +1118,7 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
               child: ReaderScrollToggle(key: const ValueKey('reader_scroll_toggle_full'), vertical: verticalScroll, onTap: toggleScroll, translucent: !controls),
             ),
         ]),
+      ),
       ),
     );
   }
@@ -1179,7 +1195,7 @@ void applyReaderSystemUi(bool immersive) {
   }
 }
 
-/// "हिं | EN" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
+/// "हिंदी | English" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
 class NoteLangButton extends StatelessWidget {
   const NoteLangButton({super.key, this.height = 30});
   final double height;
@@ -1204,7 +1220,7 @@ class NoteLangButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: noEn ? st.s.t('en_missing') : st.s.t('d3_lang'),
+      label: noEn ? st.s.t('en_missing') : 'हिंदी / English',
       excludeSemantics: true,
       child: GestureDetector(
         key: const ValueKey('reader_lang'),
@@ -1222,7 +1238,7 @@ class NoteLangButton extends StatelessWidget {
                 color: const Duo(0xE6121830, 0xE6FFFDF6),
                 shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
             ),
           ),
         ),

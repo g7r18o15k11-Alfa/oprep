@@ -503,7 +503,7 @@ void main() {
     await t.tap(_k('ait_practice'));
     await _pump(t);
     expect(_k('ait_pad'), findsOneWidget);
-    expect(_k('ait_input'), findsNothing);
+    expect(_k('ait_input'), findsOneWidget);
     await t.tap(_k('ait_pad_3'));
     await t.tap(_k('ait_pad_6'));
     await _pump(t, 2);
@@ -552,7 +552,7 @@ void main() {
     for (final n in ['₹10', '₹20', '₹100']) {
       expect(find.text(n), findsOneWidget);
     }
-    expect(find.text(st.s.f('ait_rc_pack', {'n': 300})), findsOneWidget);
+    expect(find.text(st.s.f('ait_rc_pack', {'n': 220})), findsOneWidget);
     expect(find.textContaining('8899582096'), findsNothing);
     expect(find.byType(TextField).hitTestable(), findsNothing, reason: 'कोड का खाना नहीं');
     await _shot(t, '10_रिचार्ज');
@@ -563,7 +563,7 @@ void main() {
     expect(find.byType(AitRechargeScreen), findsNothing);
     expect(r.askBodies.length, 2, reason: 'रिचार्ज के बाद वही सवाल फिर');
     expect(_k('ait_answer'), findsOneWidget);
-    expect(find.text(st.s.f('ait_paid', {'n': 49})), findsOneWidget);
+    expect(find.text(st.s.f('ait_left_paid', {'n': 49})), findsOneWidget);
     await teardown(t);
   });
 
@@ -757,10 +757,10 @@ void main() {
             if (kb > 0 && lang == 'hi') await _shot(t, '15_कीबोर्ड_खुला_${w.toInt()}');
             await _ask(t, '360 का 15% कितना?');
             expect(t.takeException(), isNull);
-            // हल के दौरान लिखने का खाना नहीं (बोर्ड बड़ा) — उसकी जगह गति/स्तर की पट्टी
-            expect(_k('ait_input'), findsNothing);
-            expect(vis(_k('ait_controls')).bottom, lessThanOrEqualTo(screenH + .5));
-            expect(t.getSize(_k('ait_board')).height, greaterThan(kb > 0 ? 90 : 220));
+            // लिखने का खाना हल के दौरान भी (निदेशक, 27 दिसं); कीबोर्ड खुला हो तो गति/स्तर की पट्टी उसकी जगह छोड़ती है
+            expect(vis(_k('ait_input')).bottom, lessThanOrEqualTo(screenH + .5));
+            expect(_k('ait_controls'), kb > 0 ? findsNothing : findsOneWidget);
+            expect(t.getSize(_k('ait_board')).height, greaterThan(kb > 0 ? 90 : 200));
             if (lang == 'hi' && w == 320) await _shot(t, '16_उत्तर_320${kb > 0 ? '_कीबोर्ड' : ''}');
             if (kb == 0) {
               // v1.2 गेट: पूरा हल लिखने के बाद पहले "समझ आया" (test/ai_gate_test.dart)
@@ -790,29 +790,29 @@ void main() {
       return out;
     }
 
-    test('टुकड़े: अंक/चिह्न → PatrickHand, हिंदी/अक्षर/देवनागरी अंक → Kalam', () {
+    test('टुकड़े: अंक/चिह्न → CaveatDigits, हिंदी/अक्षर/देवनागरी अंक → Kalam', () {
       const base = TextStyle(fontSize: 20);
       final sp = aitPenSpans('360 का 10% = 36 ÷ 2 − 1 × 3', base);
       expect([for (final x in sp) (x.text, x.style!.fontFamily)], [
-        ('360 ', 'PatrickHand'),
+        ('360 ', 'CaveatDigits'),
         ('का ', 'Kalam'),
-        ('10% = 36 ÷ 2 − 1 × 3', 'PatrickHand'),
+        ('10% = 36 ÷ 2 − 1 × 3', 'CaveatDigits'),
       ]);
       expect(aitPenSpans('उत्तर १२३', base).single.style!.fontFamily, 'Kalam');
-      expect(aitPenSpans('Answer = 54', base).map((x) => x.style!.fontFamily).toList(), ['Kalam', 'PatrickHand']);
+      expect(aitPenSpans('Answer = 54', base).map((x) => x.style!.fontFamily).toList(), ['Kalam', 'CaveatDigits']);
       expect(aitPenSpans('', base), isEmpty);
     });
 
     test('फ़ॉन्ट-फ़ाइलें ऐप में दर्ज (OFL लाइसेंस साथ)', () {
       final pub = File('pubspec.yaml').readAsStringSync();
-      for (final f in ['Kalam-Regular.ttf', 'PatrickHand-Regular.ttf']) {
+      for (final f in ['Kalam-Regular.ttf', 'Caveat-Digits.ttf']) {
         expect(File('assets/fonts/$f').existsSync(), isTrue, reason: f);
         expect(pub, contains('assets/fonts/$f'));
       }
       expect(pub, contains('family: Kalam'));
-      expect(pub, contains('family: PatrickHand'));
+      expect(pub, contains('family: CaveatDigits'));
       expect(File('assets/fonts/OFL-Kalam.txt').existsSync(), isTrue);
-      expect(File('assets/fonts/OFL-PatrickHand.txt').existsSync(), isTrue);
+      expect(File('assets/fonts/OFL-Caveat.txt').existsSync(), isTrue);
     });
 
     // 25 दिसं: lite और फ़ोन की "कम एनिमेशन"/बैटरी-सेवर में भी कलम चलती है (पहले सादा पाठ एक साथ आ जाता था)
@@ -826,10 +826,10 @@ void main() {
         await t.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: Center(child: pen)));
         await t.pump(const Duration(milliseconds: 400));
         expect(find.byKey(const ValueKey('ait_writing')), findsOneWidget);
-        expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
+        expect(fams(t).map((e) => e.$2).toSet(), {'CaveatDigits', 'Kalam'});
         await t.pump(const Duration(seconds: 3));
         expect(find.byKey(const ValueKey('ait_writing')), findsNothing);
-        expect(fams(t).map((e) => e.$2).toSet(), {'PatrickHand', 'Kalam'});
+        expect(fams(t).map((e) => e.$2).toSet(), {'CaveatDigits', 'Kalam'});
       });
     }
 

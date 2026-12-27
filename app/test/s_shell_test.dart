@@ -79,10 +79,10 @@ void main() {
   setUp(AppDrawer.resetSections);
 
   for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-    testWidgets('हर टैब: PlayerBar → PageTitle → औज़ार-पंक्ति, एक जैसे, $lang ${w.toInt()}', (t) async {
+    testWidgets('हर टैब ("आज" बिना शीर्षक): PlayerBar → PageTitle → औज़ार-पंक्ति, एक जैसे, $lang ${w.toInt()}', (t) async {
       final st = await _shell(t, lang: lang, w: w);
       expect(st.cloud.username, 'aarav_bihar');
-      for (final i in [0, 1, 2, 3, 5, 4]) {
+      for (final i in [1, 2, 3, 5, 4]) {
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
         await settle(t);
         expect(t.takeException(), isNull, reason: 'tab $i');
@@ -107,14 +107,14 @@ void main() {
         final pageTitle = t.getRect(find.byKey(ValueKey('page_title_$i')));
         final bell = t.getRect(_k('notify_bell').hitTestable().first);
         final chip = t.getRect(_k('lang_chip').hitTestable().first);
-        final ai = t.getRect(find.descendant(of: _k('page_tools'), matching: _k('ai_teacher_btn')));
+        final ai = t.getRect(find.descendant(of: _k('page_tools'), matching: _k(i == 1 ? 'notify_bell' : 'ai_teacher_btn')));
         final voice = t.getRect(find.descendant(of: _k('page_tools'), matching: _k('voice_replay')));
         for (final r in [bell, chip, ai, voice]) {
           expect(r.top, greaterThanOrEqualTo(t.getRect(_k('page_title')).bottom - .5), reason: 'tab $i: औज़ार शीर्षक के नीचे');
           expect(r.left, greaterThanOrEqualTo(0), reason: 'tab $i');
           expect(r.right, lessThanOrEqualTo(w + .5), reason: 'tab $i');
         }
-        expect(ai.overlaps(bell.deflate(1)), isFalse, reason: 'tab $i');
+        if (i != 1) expect(ai.overlaps(bell.deflate(1)), isFalse, reason: 'tab $i');
         expect(voice.overlaps(ai.deflate(1)), isFalse, reason: 'tab $i');
         expect(pageTitle.top, greaterThanOrEqualTo(t.getRect(find.byType(PlayerBar)).bottom), reason: 'tab $i क्रम');
         // ☰ सचमुच मेनू खोलता है (पहले टैब पर एक बार)

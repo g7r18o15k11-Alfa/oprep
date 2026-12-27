@@ -113,7 +113,7 @@ class _MasterHomeScreenState extends State<MasterHomeScreen> {
     final st = AppScope.of(context);
     final m = st.s;
     return Scaffold(
-      appBar: AppBar(title: Text(m.t('mb_home_title'))),
+      appBar: AppBar(title: BarTitle(m.t('mb_home_title'))),
       body: FutureBuilder<(MasterRegistry, MasterTree)>(
         future: _base,
         builder: (context, snap) {
@@ -256,7 +256,7 @@ class MasterExamPicker extends StatelessWidget {
     final st = AppScope.of(context);
     final m = st.s;
     return Scaffold(
-      appBar: AppBar(title: Text(m.t('mb_pick_title'))),
+      appBar: AppBar(title: BarTitle(m.t('mb_pick_title'))),
       body: StatefulBuilder(builder: (context, again) => FutureBuilder<MasterRegistry>(
         future: st.master.registry(),
         builder: (context, snap) {
@@ -336,7 +336,7 @@ class _MasterSubjectScreenState extends State<MasterSubjectScreen> {
     final bytes = cat?.packBytes('subject:${widget.subject.code}') ?? 0;
     final chapters = [for (final c in widget.subject.chapters) if (p.forChapter(c).q + p.forChapter(c).facts > 0) c];
     return Scaffold(
-      appBar: AppBar(title: Text(widget.subject.name(st.lang))),
+      appBar: AppBar(title: BarTitle(widget.subject.name(st.lang))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 28), children: [
         // समीक्षा 09: English में भी अध्याय/टॉपिक हिंदी में — वही "Hindi only" टैग
         Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -420,7 +420,7 @@ class MasterTopicScreen extends StatelessWidget {
     final m = st.s;
     final subs = [for (final s in topic.subs) if (profile.has(s.code)) s];
     return Scaffold(
-      appBar: AppBar(title: Text(topic.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle(topic.name(st.lang))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
         _Crumb('${topic.chapter.subject.name(st.lang)} › ${topic.chapter.name(st.lang)}'),
         const SizedBox(height: 2),
@@ -524,7 +524,7 @@ class _MasterSubtopicScreenState extends State<MasterSubtopicScreen> {
     }
     List<NoteRef> notesOf(String k) => notes.where((x) => x.kind == k).toList();
     return Scaffold(
-      appBar: AppBar(title: Text(s.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle(s.name(st.lang))),
       body: FutureBuilder<TopicPack>(
         future: _pack,
         builder: (context, snap) {
@@ -771,7 +771,6 @@ class _QTile extends StatelessWidget {
     // फ़ोन-जाँच 20 दिसं (#12): पहले सादा Text — सुमेलन की दोनों सूचियाँ एक के नीचे एक बहती थीं। अब वही साझा QuestionBody
     // जो टेस्ट में है: सुमेलन = आमने-सामने दो स्तंभ (MatchTable), कथन = अलग पंक्तियाँ; कूट-विकल्प बराबर खानों में।
     final codes = open ? codeOptions(qq, lang) : null;
-    final cellW = codes == null ? (left: 0.0, right: 0.0) : codeCellWidth(codes);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: OpCard(
@@ -797,17 +796,17 @@ class _QTile extends StatelessWidget {
                   Text('(${String.fromCharCode(97 + i)}) ',
                       style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
                   Expanded(
-                    child: codes != null
+                    child: codes?[i] != null
                         ? Padding(
                             padding: const EdgeInsets.only(top: 1),
-                            child: CodeOptionView(code: codes[i], cellWidth: cellW, color: i == qq.answer ? C.greenText : C.text, arrows: qq.qt == 'sequence'),
+                            child: CodeOptionView(code: codes![i]!, size: 14.5, color: i == qq.answer ? C.greenText : C.text, arrows: qq.qt == 'sequence'),
                           )
                         : Text(opts[i], style: ts(14, w: i == qq.answer ? FontWeight.w800 : FontWeight.w500, c: i == qq.answer ? C.greenText : C.text, h: 1.4)),
                   ),
                 ]),
               ),
-            // सुमेलन: सही जोड़ियाँ शब्दों में ("A क्षय रोग → 4 …")
-            if (codes != null) ...[const SizedBox(height: 4), MatchAnswerWords(q: qq, lang: lang)],
+            // सुमेलन: सही जोड़ियाँ आमने-सामने
+            if (MatchAnswerTable.canShow(qq, lang)) ...[const SizedBox(height: 4), MatchAnswerTable(q: qq, lang: lang, dense: true)],
             if (qq.explanation(lang) != null) ...[const SizedBox(height: 6), Text(qq.explanation(lang)!, style: small)],
           ],
         ]),
@@ -856,7 +855,7 @@ class MasterPapersScreen extends StatelessWidget {
     final st = AppScope.of(context);
     final m = st.s;
     return Scaffold(
-      appBar: AppBar(title: Text(m.t('mb_papers'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle(m.t('mb_papers'))),
       body: StatefulBuilder(builder: (context, again) => FutureBuilder<List<MasterPaperMeta>>(
         future: st.master.papers(exam.id),
         builder: (context, snap) {

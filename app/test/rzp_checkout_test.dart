@@ -56,7 +56,7 @@ class FakeRelay {
       final st = verifyStatuses.length > 1 ? verifyStatuses.removeAt(0) : verifyStatuses.first;
       if (st == 0) return const AitResp(0, '');
       if (st != 200) return AitResp(st, '{"ok":false,"error":"signature"}');
-      final pack = {'d10': 25, 'd20': 50, 'd100': 300}[j!['plan']];
+      final pack = {'d10': 20, 'd20': 40, 'd100': 220}[j!['plan']];
       if (pack != null) return AitResp(200, jsonEncode({'ok': true, 'added': pack, 'plan': j['plan']}));
       return AitResp(200, jsonEncode({'ok': true, 'code': '271220-GJGJ-5NQZ', 'exp': '271220', 'plan': j['plan'] ?? 'y1', if (repeat) 'repeat': true}));
     }
@@ -235,7 +235,7 @@ void main() {
       expect(a.paymentId, 'pay_F1');
       expect(p.hasPending, isTrue);
       expect(p.pendingPaymentId, 'pay_F1');
-      final b = await p.buy(kProPlans[3]);
+      final b = await p.buy(kProPlans[2]);
       expect(b.outcome, RzpOutcome.ok);
       expect(c.opened.length, 1, reason: 'दोबारा पैसा नहीं');
       expect(r.count('/order'), 1);
@@ -302,10 +302,10 @@ void main() {
       expect((await p.recover(always: true)).single.outcome, RzpOutcome.ok);
       expect(redeemed, hasLength(1));
       final x = await p.buyPack(kDoubtPacks[2]);
-      expect((x.outcome, x.added, x.code), (RzpOutcome.ok, 300, ''));
+      expect((x.outcome, x.added, x.code), (RzpOutcome.ok, 220, ''));
       expect(redeemed, hasLength(1));
       expect(r.calls.lastWhere((c) => c.$2.endsWith('/order')).$3, {'plan': 'd100', 'app_id': 'ABCDEFGH'});
-      expect(p.history.single, allOf(containsPair('payment_id', 'pay_F1'), containsPair('added', 300)));
+      expect(p.history.single, allOf(containsPair('payment_id', 'pay_F1'), containsPair('added', 220)));
     });
 
     test('PayWatch: अटका पैसा अपने-आप; PRO चालू हो तो दोबारा सूचना नहीं; Play पर कोई कॉल नहीं', () async {
@@ -436,7 +436,7 @@ void main() {
 
     testWidgets('AI रिचार्ज: ₹10, ₹20, ₹100 तीनों चुने जाते हैं, रकम वही जाती है, डाउट गिनती लौटती है', (t) async {
       for (final (lang, w) in [('hi', 360.0), ('en', 320.0)]) {
-        for (final (rs, paise, n) in [(10, 1000, 25), (20, 2000, 50), (100, 10000, 300)]) {
+        for (final (rs, paise, n) in [(10, 1000, 20), (20, 2000, 40), (100, 10000, 220)]) {
           _phone(t, w: w, h: 640);
           final s = await seeded(t, lang: lang);
           Flavor.debugOverride = Flavor.direct;

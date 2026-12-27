@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
+import 'package:oprep/core/ai_teacher_api.dart';
 import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/premium.dart';
 import 'package:oprep/core/trial.dart' show AccountClock;
@@ -173,6 +174,33 @@ void main() {
     await settle(t);
     expect(find.text(st.s.t('oc_bad')), findsOneWidget);
     await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/fb058/old_code.png'));
+    // डाउट का कोड (नया फ़ोन लेने पर अकादमी देती है): रिले से जाँच, PRO नहीं खुलता
+    final sent = <String>[];
+    var reply = const AitResp(200, '{"ok":false,"reason":"used"}');
+    AitApi.defaultHttp = (m, u, h, b, d) async {
+      if (u.host == 'drive.google.com') return const AitResp(200, '{"base":"https://relay.test"}');
+      sent.add('${u.path} ${h['X-App-Id']} $b');
+      return reply;
+    };
+    addTearDown(() => AitApi.defaultHttp = defaultAitHttp);
+    await t.enterText(_k('old_code_field'), 'tb-261227-1-ABCD-EFGH');
+    for (final (r, k) in [(reply, 'oc_used'), (const AitResp(200, '{"ok":false,"reason":"bad"}'), 'oc_bad'), (const AitResp(0, ''), 'oc_net')]) {
+      reply = r;
+      await t.tap(_k('old_code_go'));
+      await settle(t);
+      expect(find.text(st.s.t(k)), findsOneWidget, reason: k);
+    }
+    expect(sent.first, allOf(startsWith('/redeem ${Premium.instance.appId}'), contains('tb-261227-1-ABCD-EFGH')));
+    reply = const AitResp(200, '{"ok":true,"added":40}');
+    await t.tap(_k('old_code_go'));
+    await settle(t);
+    expect(_k('old_code_dialog'), findsNothing);
+    expect(find.text(st.s.f('ait_added', {'n': 40})), findsOneWidget);
+    expect(Premium.instance.proof, isNull, reason: 'डाउट के कोड से PRO नहीं');
+    await t.pump(const Duration(seconds: 5));
+    await settle(t);
+    await t.tap(_k('old_code_row'));
+    await settle(t);
     await t.enterText(_k('old_code_field'), codeFor(kUnlockSecret, Premium.instance.appId, '280101'));
     await t.tap(_k('old_code_go'));
     await settle(t);

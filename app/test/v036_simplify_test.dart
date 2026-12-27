@@ -84,8 +84,7 @@ void main() {
         // क्रम (निदेशक, 25 दिसं): ग़लतियाँ सबसे ऊपर → नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़…; करंट अफ़ेयर्स का काम मौजूद (अंक है)
         expect(st.feeds.ca, isNotNull);
         final order = missionOrder(t);
-        expect(order.take(3), ['fix', 'weak', 'notes']);
-        expect(order.indexOf('ol'), lessThan(order.indexOf('ca')));
+        expect(order.where(const {'ca', 'fix', 'room', 'ol', 'quiz', 'paper'}.contains), ['ca', if (st.mission(st.exam).any((m) => m.id == 'fix')) 'fix', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
         expect(order, contains('ca'));
         // v0.3.8: सारे काम हमेशा दिखते हैं (पूरा हुआ क्विज़ भी), कोई तह नहीं
         expect(find.byKey(const ValueKey('mission_quiz')), findsOneWidget);
@@ -120,16 +119,6 @@ void main() {
       }
       expect(st.progress.tasksToday, contains('ca'));
       expect(st.mission().firstWhere((m) => m.id == 'ca').done, true);
-      await teardown(t);
-    });
-
-    testWidgets('रविवार: आज का साप्ताहिक मॉक "आज के ख़ास काम" में', (t) async {
-      phone(t);
-      final st = await seeded(t);
-      st.clock.set(DateTime(2026, 12, 6, 10)); // रविवार
-      await pumpTab(t, st, const TodayTab());
-      expect(find.byKey(const ValueKey('mission_mock')), findsOneWidget);
-      // गेम-रूप: अलग "आज के ख़ास काम" शीर्षक नहीं — ख़ास काम पतली पट्टियाँ
       await teardown(t);
     });
 

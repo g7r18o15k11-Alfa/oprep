@@ -7,13 +7,16 @@ import '../engine/study_pick.dart' show notesComplete, wordCount;
 import '../master/master_models.dart';
 import '../master/master_ui.dart' show MbLoading, MbOffline;
 import '../pdf/notes_pdf_repo.dart';
+import '../widgets/note_view.dart';
 import '../widgets/common.dart';
+import '../widgets/diary_edge.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
 import '../widgets/paged_reader.dart';
 import '../widgets/rewards.dart' show EmptyState;
 import '../widgets/study_zone.dart';
+import '../core/read_spots.dart';
 import 'notes.dart';
 import 'notes_pdf.dart';
 
@@ -28,7 +31,7 @@ class MasterBookReader extends StatefulWidget {
   State<MasterBookReader> createState() => MasterBookReaderState();
 }
 
-class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrome<MasterBookReader> {
+class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrome<MasterBookReader>, NoteViewMixin<MasterBookReader> {
   late NoteRef current = widget.ref;
 
   /// उसी उप-टॉपिक/टॉपिक के दूसरे नोट्स (kind → ref); null = पेड़ अभी खुल रहा है
@@ -117,6 +120,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
         siblings = map;
         path = p;
       });
+      unawaited(offerPdf());
     }
   }
 
@@ -128,6 +132,20 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
   /// जिन नोट्स की अंग्रेज़ी प्रति नहीं (EN बटन धुंधला)
   final Set<String> _noEn = {};
 
+  @override
+  String get noteSrc => current.kind == 'ncert' ? 'ncert' : 'alfa';
+  @override
+  List<String> get noteSources => [for (final k in const ['alfa', 'ncert']) if (siblings?.containsKey(k) ?? false) k];
+  @override
+  List<NotesPdfRef> get notePdfs => [
+        if (NotesPdfRepo.masterKey(current.kind, current.id) case final k?) (key: k, title: current.name(AppScope.read(context).lang)),
+      ];
+  @override
+  void onPdfRead() {
+    if (_done.add(current.id)) AppScope.read(context).guru.markNoteDone('master', current.id);
+  }
+
+  @override
   void pickSource(String kind) {
     final s = AppScope.read(context).s;
     final r = siblings?[kind];
@@ -144,10 +162,19 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
     });
   }
 
+  /// जहाँ छोड़ा था वहीं से (हिंदी/English में एक ही जगह: पन्ने का अनुपात); आख़िरी पन्ना = अगली बार शुरू से
+  late final ReadSpots _spots = AppScope.read(context).spots;
+  String get _spot => 'master|${current.id}';
+  double get _savedAt {
+    final p = _spots.read(_spot);
+    return p == null || p.n < 2 || p.i >= p.n - 1 ? 0 : p.i / (p.n - 1);
+  }
+
   void onPage(int p, int n) {
     if (!mounted) return;
     final v = n <= 1 ? 1.0 : p / (n - 1);
     if ((v - scrolled).abs() > .001) setState(() => scrolled = v);
+    if (n > 1) _spots.put(_spot, '$p', p, n);
   }
 
   @override
@@ -163,7 +190,6 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
       context,
       SafeArea(
         top: full,
-        bottom: false,
         child: Column(children: [
           if (!full) ReaderTopBar(key: const ValueKey('notes_gold_bar'), amoled: st.readTheme == ReadTheme.amoled),
           // पढ़ाई का असली समय (ऊपर की घड़ी) — पढ़ाई टैब के नोट्स जैसा
@@ -182,14 +208,12 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
               onPick: pickSource,
               onFullscreen: () => setFullscreen(true),
               scrollToggle: ReaderScrollToggle(vertical: verticalScroll, onTap: toggleScroll),
-              pdf: NotesPdfButton(pdfs: [
-                if (NotesPdfRepo.masterKey(ref.kind, ref.id) case final k?) (key: k, title: ref.name(st.lang)),
-              ]),
+              pdf: NotesPdfButton(pdfs: notePdfs, onOpen: openNotePdf),
             ),
             ReaderProgressLine(value: scrolled),
           ],
           Expanded(
-            child: ReaderSurface(
+            child: pdfPending ? const Loading() : ReaderSurface(
               child: FutureBuilder<MasterNote>(
                 key: ValueKey('master_note_body_${ref.id}'),
                 future: _load(ref),
@@ -214,6 +238,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
                         keepWithNext: keep,
                         splittable: split,
                         layoutKey: '${ref.id}|${st.readScale}|${st.readFont}|${md.length}|${st.lang}',
+                        initialFraction: _savedAt,
                         onPage: onPage,
                         footer: !full,
                         onCenterTap: full ? toggleControls : null,
@@ -231,6 +256,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
           ),
         ]),
       ),
+      diary: DiaryTarget('m:${ref.id}', {'kind': 'note', 'topicName': ref.name(st.lang), 'subjectName': ?path?.split(' › ').first, 'subject': ?path == null ? null : 'mb:${path!.split(' › ').first}'}),
       ),
     );
   }

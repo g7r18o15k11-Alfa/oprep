@@ -146,9 +146,8 @@ Future<List<Question>> _walkExamRunner(WidgetTester t, AppState st, String label
   final rs = t.widget<ResultScreen>(find.byType(ResultScreen));
   expect([for (final q in rs.spec.questions) '${q.id}:${q.answer}:${q.oHi ?? q.oEn}'], [for (final q in shown) '${q.id}:${q.answer}:${q.oHi ?? q.oEn}'],
       reason: '$label: परिणाम/समीक्षा = दिखने वाला क्रम');
-  await t.scrollUntilVisible(find.text(st.s.t('review_all')), 300, scrollable: find.descendant(of: find.byType(ResultScreen), matching: find.byType(Scrollable)).first);
   await t.pump();
-  await t.tap(find.text(st.s.t('review_all')));
+  await t.tap(find.byKey(const ValueKey('review_all')));
   await t.pump(const Duration(milliseconds: 300));
   await t.pump(const Duration(milliseconds: 300));
   final rv = t.widget<ReviewScreen>(find.byType(ReviewScreen));

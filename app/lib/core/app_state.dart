@@ -18,7 +18,10 @@ import '../master/master_repo.dart';
 import 'arcade_store.dart';
 import '../cloud/cloud_service.dart';
 import 'coins.dart';
+import 'diary_store.dart';
 import 'essentials_store.dart';
+import 'favorites.dart';
+import 'news_store.dart';
 import 'guru_store.dart';
 import 'feedback.dart';
 import 'feed_service.dart';
@@ -28,6 +31,7 @@ import 'l10n.dart';
 import 'physical_store.dart';
 import 'profile.dart';
 import 'room.dart';
+import 'read_spots.dart';
 import 'storage.dart';
 import 'study_time.dart';
 
@@ -53,12 +57,18 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room = RoomSession(store, this.clock, tracker);
     builder = StudyBuilder(repo, progress);
     physical = PhysicalStore(store);
-    arcade = ArcadeStore(store, this.clock);
+    arcade = ArcadeStore(store, this.clock)
+      ..onMusic = (on) {
+        if (on != musicOn) setMusic(on);
+      };
     ess = EssentialsStore(store, this.clock, coins);
     guru = GuruStore(store, this.clock);
+    fav = Favorites(store, this.clock);
+    diary = DiaryStore(this.clock);
     tracker.onSeconds = guru.addTopicSeconds;
     this.cloud.attach(this);
-    for (final l in [coins, tracker, progress, room, physical, feeds, arcade, ess, guru, this.cloud]) {
+    news = NewsStore(store, this.clock);
+    for (final l in [coins, tracker, progress, room, physical, feeds, news, arcade, ess, guru, fav, this.cloud]) {
       l.addListener(_child);
     }
   }
@@ -82,12 +92,24 @@ class AppState extends ChangeNotifier with SafeNotifier {
   late final ArcadeStore arcade;
   late final EssentialsStore ess;
 
+  /// ⭐ पसंदीदा: प्रश्न, वन-लाइनर, नोट्स (core/favorites.dart)
+  late final Favorites fav;
+
+  /// "मेरी डायरी" (core/diary_store.dart)। हर अक्षर पर बदलती है, इसलिए इसे सुनने वाले पन्ने ख़ुद सुनते हैं (AppState से पूरा ऐप नहीं बनता)
+  late final DiaryStore diary;
+
+  /// पढ़ने-सुनने की जगह: "जहाँ छोड़ा था वहीं से", हर रास्ते से एक (core/read_spots.dart)
+  late final ReadSpots spots = ReadSpots(store, clock);
+
   /// गुरुजी की नींव: टॉपिक-वार समय, नोट-पूरा, ऑडियो/वीडियो, फ़ीचर-छुअन, परीक्षा-तारीख़ (core/guru_store.dart)
   late final GuruStore guru;
 
   /// Firebase (Google login, लीडरबोर्ड, ग्रुप…) — बिना login/इंटरनेट के ऐप पूरा चलता है
   final CloudService cloud;
   late final FeedService feeds;
+
+  /// "आज का समाचार"
+  late final NewsStore news;
 
   bool onboarded = false;
   String lang = 'hi';
@@ -140,6 +162,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room.load();
     physical.load();
     arcade.load();
+    _oneMusic();
     ess.load();
     guru.load();
     guru.noteOpen();
@@ -147,6 +170,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
       await repo.loadDiagrams();
     } catch (_) {}
     await feeds.load();
+    news.load();
     await _warmExams();
     _useStreakShield();
   }
@@ -387,8 +411,19 @@ class AppState extends ChangeNotifier with SafeNotifier {
   bool soundOn = true;
   bool hapticOn = true;
 
-  /// v0.3.4 "खेल का संगीत" (अलग switch; परीक्षा-runner/नोट्स में कभी नहीं बजता)
+  /// पृष्ठभूमि का संगीत (परीक्षा, नोट्स और वन-लाइनर में कभी नहीं बजता)। निदेशक (27 दिसं 2026): पूरे ऐप में एक ही सेटिंग:
+  /// प्रोग्रेस पन्ने का बटन, सेटिंग का switch, खेल और फ़्लैश-कार्ड का 🎵 सब यही बदलते हैं (पहले तीन अलग-अलग थे)।
   bool musicOn = true;
+
+  /// 0.6.2 तक प्रोग्रेस पन्ने की अलग पसंद इस key में थी
+  static const oldPageMusicKey = 'oprep_pg_music_v1';
+
+  /// पुरानी तीन पसंदों में से कोई एक भी बंद थी = छात्र को संगीत नहीं चाहिए था → सब जगह बंद
+  void _oneMusic() {
+    if (musicOn && arcade.progress.studyMusicOn && store.read(oldPageMusicKey)?['on'] != false) return;
+    musicOn = false;
+    arcade.progress.studyMusicOn = false;
+  }
 
   /// थीम: 'dark' (पहले से) · 'light' · 'system' (फ़ोन जैसा) — core/theme_mode.dart
   String look = 'dark';
@@ -416,6 +451,8 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   void setMusic(bool v) {
     musicOn = v;
+    store.prefs.remove(oldPageMusicKey);
+    if (arcade.progress.studyMusicOn != v) arcade.setProgress(arcade.progress..studyMusicOn = v);
     save();
   }
 
@@ -540,16 +577,35 @@ class AppState extends ChangeNotifier with SafeNotifier {
   /// चुनी परीक्षाओं में से किसी में PET है? (मिशन में सोमवार का फ़िज़िकल)
   bool get anyPetExam => profile.exams.any(Integrations.petExams.contains);
 
-  List<MissionItem> mission([String? forExam]) => buildMission(now, progress,
+  /// टेस्ट: सबसे भरे दिन की सूची
+  @visibleForTesting
+  static List<MissionItem>? debugMission;
+
+  List<MissionItem> mission([String? forExam]) => debugMission ?? buildMission(now, progress,
       petExam: Integrations.petExams.contains(forExam ?? exam),
       physicalReady: Integrations.physicalReady,
-      // शुरुआत-स्तर: "आज के 20 Essential कार्ड" (वैकल्पिक सुझाव)
-      essentialsToday: level == StudentLevel.beginner && repo.essentialsIfLoaded(forExam ?? exam).ready ? ess.reviewedToday : null,
-      // v0.3.6: करंट अफ़ेयर्स का अंक हो तो रोज़ का काम
-      caToday: feeds.ca != null);
+      newsToday: news.today != null,
+      caToday: feeds.ca != null,
+      // आज की नई ग़लतियाँ कल के मिशन में: पूरा हुआ दिन बीच में दोबारा अधूरा न दिखे
+      hasMistakes: progress.openMistakes(forExam ?? exam).any((m) => m.firstWrong.compareTo(today) < 0),
+      // "फ़्लैश कार्ड": 20 ज़रूरी कार्ड (हर स्तर पर)
+      essentialsToday: repo.essentialsIfLoaded(forExam ?? exam).ready ? ess.reviewedToday : null);
+
+  /// इस हफ़्ते के ग़लत प्रश्न, जो अभी पक्के नहीं
+  List<Mistake> weekMistakes([String? forExam]) {
+    final w = progress.week;
+    return progress.openMistakes(forExam ?? exam).where((m) => m.firstWrong.compareTo(w) >= 0).toList();
+  }
+
+  List<MissionItem> weekItems([String? forExam]) => buildWeek(progress,
+      loot: cloud.social || (profile.ageOn(now) ?? 0) >= 18, // बिना लॉगिन: जन्मतिथि भरी हो और 18+; पन्ना ख़ुद लॉगिन माँगता है
+      hasMistakes: weekMistakes(forExam).isNotEmpty);
 
   /// मिशन के काम पूरे होते ही सिक्के (UI build के बाद बुलाता है)
-  void settle() => settleMission(mission(), progress);
+  void settle() {
+    settleMission(mission(), progress);
+    settleWeek(weekItems(), progress);
+  }
 
   Set<String> get activeDays => {
         ...tracker.secondsByDay.entries.where((e) => e.value >= 60).map((e) => e.key),
@@ -619,8 +675,10 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room.load();
     physical.load();
     arcade.load();
+    _oneMusic();
     ess.load();
     guru.load();
+    fav.load();
     notifyListeners();
     // खाते से आई प्रोफ़ाइल की परीक्षाओं की सामग्री-सूची (नए फ़ोन पर पहली बार)
     await _warmExams();
@@ -639,8 +697,12 @@ class AppState extends ChangeNotifier with SafeNotifier {
     room.reset();
     physical.reset();
     arcade.reset();
+    arcade.progress.studyMusicOn = musicOn;
     ess.reset();
     guru.reset();
+    news.reset();
+    fav.load();
+    await diary.wipe();
     notifyListeners();
   }
 
@@ -648,6 +710,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
   void dispose() {
     tracker.dispose();
     room.dispose();
+    diary.dispose();
     super.dispose();
   }
 }

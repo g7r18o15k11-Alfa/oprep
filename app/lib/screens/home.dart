@@ -68,12 +68,12 @@ class _TodayTabState extends State<TodayTab> {
       if (mounted) st.settle();
     });
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
       children: [
         // ऊपरी प्लेयर-पट्टी/शीर्षक/औज़ार अब HomeShell में (हर टैब पर एक जैसे) — यहाँ दोहराए नहीं
         // निदेशक (दूसरा फ़ीडबैक, 19 दिसं): आज पन्ने के ऊपर ही परीक्षा बदलने का विकल्प (वही परीक्षा-शीट)
         if (!Flavor.isConstable) const AajExamBar(),
-        const TrialStrip(padding: EdgeInsets.only(bottom: 6)), // पहले महीने के बचे दिन; स्विच बंद / Play / PRO पर ऊँचाई 0
+        const TrialStrip(slim: true, padding: EdgeInsets.only(bottom: 4)), // पहले महीने के बचे दिन; स्विच बंद / Play / PRO पर ऊँचाई 0
         const MovedHint(),
         // v0.3.2: मित्र ने "साथ पढ़ें" बुलाया हो तो (घर: स्टडी रूम)
         if (st.cloud.social) const TogetherInviteBanner(),
@@ -119,8 +119,8 @@ class AajExamBar extends StatelessWidget {
           strength: .28,
           shape: shape,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 42),
-            padding: const EdgeInsets.fromLTRB(12, 2, 8, 2),
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.fromLTRB(12, 1, 8, 1),
             decoration: const ShapeDecoration(
               shape: shape,
               gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF26346B, 0xFFCDBF95), Duo(0xFF141C3D, 0xFFF4EBD3)]),
@@ -136,7 +136,7 @@ class AajExamBar extends StatelessWidget {
                       s.t('exam_short_${st.exam}'),
                       key: const ValueKey('aaj_exam_name'),
                       maxLines: 1,
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 21, color: G.gold1, height: 1.15),
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 18, color: G.gold1, height: 1.15),
                     ),
                   ),
                 ),
@@ -257,7 +257,7 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
         child: RepaintBoundary(child: AnimatedBuilder(
           animation: _c,
           builder: (context, child) => Container(
-            height: 42,
+            height: 36,
             constraints: BoxConstraints(minWidth: narrow ? 74 : 98, maxWidth: narrow ? 82 : 116),
             padding: EdgeInsets.fromLTRB(narrow ? 6 : 9, 0, narrow ? 7 : 10, 0),
             decoration: ShapeDecoration(
@@ -403,149 +403,80 @@ class ExamSwitchSheet extends StatelessWidget {
   }
 }
 
-/// ऐप-भाषा का छोटा pill (हेडर में) — एक टैप पर पूरा ऐप हिंदी ↔ English; सेटिंग जैसा ही सहेजता है
-class LangPill extends StatelessWidget {
-  const LangPill({super.key});
+/// ऐप की भाषा का बटन, हर पन्ने पर एक ही: "हिंदी | English" ([LangPair]); सेटिंग जैसा ही सहेजता है।
+/// निदेशक (27 दिसं): कहीं भी "भाषा: …", "हिं" या "EN" नहीं, केवल पूरे नाम (पहरेदार: test/lang_button_test.dart)
+class LangDropChip extends StatelessWidget {
+  const LangDropChip({super.key, this.enMissing = false, this.around});
+
+  /// इस पन्ने की English नहीं है: English धुंधला, छूने पर साफ़ संदेश (भाषा नहीं बदलती)
+  final bool enMissing;
+
+  /// बदलने से पहले/बाद कुछ करना हो (वन-लाइनर: बोलना रुके और फिर चले)
+  final Future<void> Function(Future<void> Function() change)? around;
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
-    const label = 'भाषा बदलें / Change language';
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        label: label,
-        child: InkWell(
-          customBorder: const ChamferShape(cut: 8),
-          onTap: () => st.setLang(st.lang == 'hi' ? 'en' : 'hi'),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
-            child: Center(
-              child: Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                // ओवल-प्रतिबंध: गोल नहीं, कटे कोने वाला खाना
-                decoration: const ShapeDecoration(
-                  color: Duo(0xFF151C2A, 0xFFFFFDF6),
-                  shape: ChamferShape(cut: 8, side: BorderSide(color: C.line)),
-                ),
-                child: Text(
-                  st.lang == 'hi' ? 'हिं' : 'EN',
-                  style: ts(14, w: FontWeight.w800, c: C.text, h: 1.1),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return LangPair(
+      hi: enMissing || st.lang == 'hi',
+      dimEn: enMissing,
+      onPick: (l) {
+        if (l == 'en' && enMissing) {
+          toast(context, st.s.t('en_missing'));
+          return;
+        }
+        if (l == st.lang) return;
+        Future<void> change() async => st.setLang(l);
+        unawaited(around == null ? change() : around!(change));
+      },
     );
   }
 }
 
-/// ऐप-भाषा का सुनहरा तिरछा ड्रॉपडाउन chip — "भाषा: हिंदी ▾" / "Language: English ▾"; दबाने पर छोटा मेनू
-/// (हिंदी / English)। सेटिंग जैसा ही सहेजता है। हेडर (आज) और हर टैब का हेडर इसे इस्तेमाल कर सकते हैं।
-class LangDropChip extends StatelessWidget {
-  const LangDropChip({super.key, this.compact = false, this.enMissing = false, this.around});
+/// "हिंदी | English" (निदेशक, 27 दिसं): सीधे दोनों नाम, चुना हुआ सुनहरा; एक छुअन में बदले
+class LangPair extends StatelessWidget {
+  const LangPair({super.key, required this.hi, required this.onPick, this.dimEn = false});
+  final bool hi;
 
-  /// इस पन्ने की English नहीं है: सूची में English धुंधला, चुनने पर साफ़ संदेश (भाषा नहीं बदलती)
-  final bool enMissing;
+  /// English इस पन्ने पर नहीं: नाम धुंधला
+  final bool dimEn;
+  final ValueChanged<String> onPick;
 
-  /// सूची खुलने से पहले/बाद कुछ करना हो (वन-लाइनर: बोलना रुके और फिर चले)
-  final Future<void> Function(Future<void> Function() open)? around;
-
-  /// तंग जगह: केवल "हिं ▾" / "EN ▾"
-  final bool compact;
-
-  static Future<void> pick(BuildContext context, {bool enMissing = false}) async {
-    final st = AppScope.read(context);
-    final box = context.findRenderObject() as RenderBox?;
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
-    RelativeRect? pos;
-    if (box != null && overlay != null && box.hasSize) {
-      final tl = box.localToGlobal(Offset(0, box.size.height), ancestor: overlay);
-      final br = box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay);
-      pos = RelativeRect.fromRect(Rect.fromPoints(tl, br), Offset.zero & overlay.size);
-    }
-    final now = enMissing ? 'hi' : st.lang;
-    PopupMenuItem<String> item(String code, String label) => PopupMenuItem<String>(
-      key: ValueKey('lang_opt_$code'),
-      value: code,
-      height: 44,
-      child: Opacity(opacity: enMissing && code == 'en' ? EnMissing.dim : 1, child: Row(
-        children: [
-          Icon(now == code ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, size: 18, color: G.gold2),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: C.hi),
-          ),
-        ],
-      )),
-    );
-    final v = await showMenu<String>(
-      context: context,
-      position: pos ?? const RelativeRect.fromLTRB(1000, 80, 8, 0),
-      color: G.s1,
-      shape: const ChamferShape(cut: 8, side: BorderSide(color: G.gold2, width: 1.2)),
-      items: [item('hi', 'हिंदी'), item('en', 'English')],
-    );
-    if (v == 'en' && enMissing) {
-      if (context.mounted) toast(context, st.s.t('en_missing'));
-      return;
-    }
-    if (v != null && v != st.lang) st.setLang(v);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final st = AppScope.of(context);
-    final hi = enMissing || st.lang == 'hi';
-    final label = compact ? (hi ? 'हिं' : 'EN') : st.s.t('ga_lang_chip');
-    const shape = SlantBorder(slant: 6);
+  Widget _seg(String id, String label) {
+    final on = hi == (id == 'hi');
     return Semantics(
       button: true,
-      label: 'भाषा बदलें / Change language',
+      selected: on,
+      label: label,
       excludeSemantics: true,
       child: GestureDetector(
-        key: const ValueKey('lang_chip'),
+        key: ValueKey('lang_seg_$id'),
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          Future<void> open() => pick(context, enMissing: enMissing);
-          unawaited(around == null ? open() : around!(open));
-        },
+        onTap: () => onPick(id),
         child: SizedBox(
           height: 44,
           child: Center(
             widthFactor: 1,
             child: Container(
               height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: ShapeDecoration(
-                shape: shape,
-                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
-                shadows: [
-                  BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 8),
-                  const BoxShadow(color: G.goldLip, offset: Offset(0, 2)),
-                ],
+                shape: SlantBorder(slant: 6, side: on ? BorderSide.none : const BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.1)),
+                gradient: on
+                    ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                    : const LinearGradient(colors: [Duo(0xFF1C2342, 0xFFF4EBD3), Duo(0xFF151A33, 0xFFF4EBD3)]),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, color: G.onGold, height: 1.1),
-                  ),
-                  DropArrow(icon: Icons.arrow_drop_down_rounded, size: 18, color: G.onGold),
-                ],
-              ),
+              child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12.5, height: 1.1, color: on ? G.onGold : (dimEn && id == 'en' ? C.hi.withValues(alpha: EnMissing.dim) : C.hi))),
             ),
           ),
         ),
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => Row(key: const ValueKey('lang_chip'), mainAxisSize: MainAxisSize.min, children: [_seg('hi', 'हिंदी'), const SizedBox(width: 2), _seg('en', 'English')]);
 }
 
 /// षट्कोण आकार (अवतार का सुनहरा फ़्रेम)
@@ -667,12 +598,12 @@ class StudyBar extends StatelessWidget {
 
 /// मिशन के हर काम का आइकन, रंग, क्रिया
 (IconData, Color) missionLook(String id) => switch (id) {
-  'notes' => (Icons.menu_book_rounded, C.notes),
+  'news' => (Icons.campaign_rounded, C.notes),
+  'fix' => (Icons.replay_rounded, G.danger2),
   'ol' => (Icons.bolt_rounded, C.ol),
   'quiz' => (Icons.quiz_rounded, C.mcq),
   'paper' => (Icons.description_rounded, C.mock),
   'room' => (Icons.timer_rounded, C.ol),
-  'arcade' => (Icons.sports_esports_rounded, C.games),
   'ess' => (Icons.inventory_2_rounded, C.kit),
   'ca' => (Icons.newspaper_rounded, C.ca),
   _ => (Icons.directions_run_rounded, C.physical),

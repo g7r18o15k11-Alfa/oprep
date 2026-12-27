@@ -293,10 +293,9 @@ class TonalBtn extends StatelessWidget {
     final box = Container(
       height: 36,
       padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 4 : 14),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         gradient: LinearGradient(colors: [C.tint(color, .22), C.tint(color, .08)]),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: .65)),
+        shape: SlantBorder(slant: 7, side: BorderSide(color: color.withValues(alpha: .65))),
       ),
       alignment: Alignment.center,
       child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -310,7 +309,7 @@ class TonalBtn extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          customBorder: const SlantBorder(slant: 7),
           onTap: onPressed,
           child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: box),
         ),

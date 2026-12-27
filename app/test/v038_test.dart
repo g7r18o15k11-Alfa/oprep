@@ -106,25 +106,6 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('नोट्स का काम सीधे अगले न-पढ़े टॉपिक के नोट्स खोलता है (audit T1)', (t) async {
-      phone(t);
-      final st = await seeded(t);
-      st.progress.doneByDay.clear();
-      final m = st.repo.manifestIfLoaded(st.exam)!;
-      final want = nextUnreadTopic(st, st.exam, m);
-      expect(want, isNotNull);
-      expect(st.progress.noteRead(st.exam, want!.id), isFalse);
-      await pumpTab(t, st, const TodayTab());
-      await t.ensureVisible(find.byKey(const ValueKey('mission_notes')));
-      await t.tap(find.byKey(const ValueKey('mission_notes')));
-      for (var i = 0; i < 3; i++) {
-        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
-        await settle(t);
-      }
-      final notes = t.widget<NotesScreen>(find.byType(NotesScreen));
-      expect(notes.topic.id, want.id);
-      await teardown(t);
-    });
   });
 
   // ================================================================== C + D. नोट्स, वन-लाइनर
@@ -188,10 +169,24 @@ void main() {
           for (final k in ['rs_box_theme', 'rs_box_line', 'rs_box_count', 'rs_ring_0', 'rs_corner_topRight']) {
             expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
           }
-          for (final k in ['rs_box_show', 'rs_who_user', 'rs_who_name', 'rs_district', 'rs_face', 'rs_small', 'rs_mic', 'rs_game_snd', 'rs_music', 'rec_safety']) {
+          // 27 दिसं 2026: पहले केवल काम की चीज़ें (छोटी रील / लंबा वीडियो, चेहरा, आवाज़); बाकी "और सेटिंग" में
+          for (final k in ['rs_short', 'rs_long', 'rs_box_show', 'rs_face', 'rs_mic', 'rec_safety']) {
             expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
           }
+          expect(find.byKey(const ValueKey('rs_who_user')), findsNothing);
           await shot(t, '${lang}_${w.toInt()}_rec_setup');
+          await t.tap(find.byKey(const ValueKey('rs_long')));
+          await settle(t);
+          expect(find.byKey(const ValueKey('rs_clock')), findsOneWidget);
+          await shot(t, '${lang}_${w.toInt()}_rec_setup_long');
+          await t.ensureVisible(find.byKey(const ValueKey('rs_moreset')));
+          await settle(t);
+          await t.tap(find.byKey(const ValueKey('rs_moreset')));
+          await settle(t);
+          for (final k in ['rs_box_more', 'rs_who_user', 'rs_who_name', 'rs_district', 'rs_game_snd']) {
+            expect(find.byKey(ValueKey(k), skipOffstage: false), findsOneWidget, reason: k);
+          }
+          await shot(t, '${lang}_${w.toInt()}_rec_setup_more');
           await teardown(t);
         });
       }

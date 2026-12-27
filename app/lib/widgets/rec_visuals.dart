@@ -526,6 +526,9 @@ class _CtaCard extends StatelessWidget {
 /// ऊपर की सुनहरी पट्टी की ऊँचाई (खेल-रिकॉर्डिंग में ऐप की सामग्री इतना नीचे खिसकती है — HUD नहीं ढकता)
 const recTopBarHeight = 46.0;
 
+/// चेहरे का खाना पट्टी के अंदर हो तब (27 दिसं 2026): दो पंक्ति की पट्टी, दाईं ओर कैमरा
+const recTopBarDocked = 84.0;
+
 /// नीचे की पट्टी की ऊँचाई: सामान्य (दो पंक्तियाँ: पहचान · ज़िला · oprep.in / Powered by ALFA Academy) / promo
 double recStripHeight(RecMode m) => m == RecMode.promo ? 40 : 38;
 
@@ -582,10 +585,12 @@ class _Clock extends StatelessWidget {
     final s = AppScope.of(context).s;
     final warn = rc.warned && !rc.paused;
     final txt = rc.state == RecState.saving
-        ? s.t('rec_saving')
+        ? (rc.savingPercent == null ? s.t('rec_saving') : s.f('rec_saving_p', {'p': rc.savingPercent!}))
         : rc.paused
             ? s.f('rec_paused_at', {'t': mmss(rc.elapsed)})
-            : '${mmss(rc.elapsed)} / ${mmss(rc.maxSeconds)}';
+            : rc.long
+                ? mmss(rc.elapsed)
+                : '${mmss(rc.elapsed)} / ${mmss(rc.maxSeconds)}';
     return Text(txt, key: const ValueKey('rec_clock'), maxLines: 1, style: numStyle(size, color: rc.paused || warn ? const Color(0xFF8A1010) : recInk));
   }
 }
@@ -628,43 +633,81 @@ class _BarBtn extends StatelessWidget {
 
 /// खेल-रिकॉर्डिंग की ऊपर वाली सुनहरी पट्टी: ● समय · [⏸ रोकें] [■ बंद करें]
 class RecTopBar extends StatelessWidget {
-  const RecTopBar({super.key, required this.rc, required this.onStop});
+  const RecTopBar({super.key, required this.rc, required this.onStop, this.docked = false, this.onCamera});
   final RecordingController rc;
   final VoidCallback onStop;
+
+  /// चेहरे का खाना इसी पट्टी के दाएँ सिरे पर बैठा है
+  final bool docked;
+
+  /// कैमरा बंद हो तो उसे चालू करने का बटन (null = बटन नहीं)
+  final VoidCallback? onCamera;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final saving = rc.state == RecState.saving;
+    final clock = <Widget>[
+      Container(
+        padding: const EdgeInsets.all(2),
+        decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle), // oval-ok: REC-बिंदु
+        child: RecDot(paused: rc.paused, size: 13),
+      ),
+      const SizedBox(width: 7),
+      Expanded(child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: _Clock(rc: rc, size: 16))),
+    ];
+    final buttons = <Widget>[
+      if (onCamera != null) ...[CamButton(onTap: onCamera!), const SizedBox(width: 6)],
+      _BarBtn(
+        key: const ValueKey('rec_pause'),
+        icon: rc.paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+        label: s.t(rc.paused ? 'rec_resume' : 'rec_pause'),
+        color: rc.paused ? C.easy : C.yellow,
+        onTap: rc.paused ? rc.resume : rc.pause,
+      ),
+      const SizedBox(width: 6),
+      _BarBtn(key: const ValueKey('rec_stop'), icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Color(0xFFD92B2B), onTap: onStop),
+    ];
     return Material(
       key: const ValueKey('rec_bar'),
       type: MaterialType.transparency,
       child: Container(
-        height: recTopBarHeight,
+        height: docked ? recTopBarDocked : recTopBarHeight,
         decoration: const BoxDecoration(
           gradient: recGold,
           border: Border(bottom: BorderSide(color: Color(0xFF7A5A12), width: 1.4)),
         ),
-        padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
-        child: Row(children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle), // oval-ok: REC-बिंदु
-            child: RecDot(paused: rc.paused, size: 13),
-          ),
-          const SizedBox(width: 7),
-          Expanded(child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: _Clock(rc: rc, size: 16))),
-          if (!saving) ...[
-            _BarBtn(
-              key: const ValueKey('rec_pause'),
-              icon: rc.paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              label: s.t(rc.paused ? 'rec_resume' : 'rec_pause'),
-              color: rc.paused ? C.easy : C.yellow,
-              onTap: rc.paused ? rc.resume : rc.pause,
-            ),
-            const SizedBox(width: 6),
-            _BarBtn(key: const ValueKey('rec_stop'), icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Color(0xFFD92B2B), onTap: onStop),
-          ],
-        ]),
+        padding: docked ? const EdgeInsets.fromLTRB(10, 5, recTopBarDocked + 6, 5) : const EdgeInsets.fromLTRB(10, 5, 8, 5),
+        child: docked
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Row(children: clock)),
+                if (!saving) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(children: buttons)),
+              ])
+            : Row(children: [...clock, if (!saving) ...buttons]),
+      ),
+    );
+  }
+}
+
+/// रिकॉर्डिंग के बीच कैमरा फिर चालू करने का छोटा बटन
+class CamButton extends StatelessWidget {
+  const CamButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Semantics(
+      button: true,
+      label: s.t('rec_cam_on'),
+      excludeSemantics: true,
+      child: Material(
+        color: const Duo(0xFF1B1408, 0xFFF7F0E3),
+        shape: const SlantBorder(slant: 6, side: BorderSide(color: recInk, width: 1.4)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('rec_cam_on'),
+          onTap: onTap,
+          child: const SizedBox(width: 40, height: 34, child: Icon(Icons.videocam_off_rounded, color: C.yellow, size: 20)),
+        ),
       ),
     );
   }
@@ -673,7 +716,8 @@ class RecTopBar extends StatelessWidget {
 /// ऐप-वीडियो का छोटा, खिसकाने लायक controller (सुनहरा — Flutter की एक ही surface में है, इसलिए वीडियो
 /// से छिपाया नहीं जा सकता; छोटा रखा है)
 class RecFloatingBar extends StatelessWidget {
-  const RecFloatingBar({super.key, required this.rc, required this.onStop});
+  const RecFloatingBar({super.key, required this.rc, required this.onStop, this.onCamera});
+  final VoidCallback? onCamera;
   final RecordingController rc;
   final VoidCallback onStop;
   @override
@@ -699,6 +743,7 @@ class RecFloatingBar extends StatelessWidget {
             _Clock(rc: rc, size: 13),
             if (!saving) ...[
               const SizedBox(width: 5),
+              if (onCamera != null) ...[CamButton(onTap: onCamera!), const SizedBox(width: 4)],
               _BarBtn(
                 key: const ValueKey('rec_pause'),
                 small: true,

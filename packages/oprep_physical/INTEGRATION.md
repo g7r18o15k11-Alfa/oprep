@@ -69,9 +69,11 @@ PhysicalHome(
   exam: PetExam.fromId(state.examId),
   gender: PetGender.fromId(state.gender),
   lang: state.lang,
-  petTestOpen: DateTime.now().weekday == DateTime.monday, // सोमवार टेस्ट-दिवस (रविवार आराम) — फ़ैसला app का
+  petTestOpen: DateTime.now().weekday == DateTime.monday, // सोमवार टेस्ट-दिवस (रविवार आराम), केवल 'pet_test' सिक्कों के लिए
   petHistory: state.petTests, runHistory: state.runs, weightLog: state.weights, profile: state.body,
-  onPetTestSaved: state.addPetTest, onRunSaved: state.addRun,
+  onExamChanged: state.setPetExam,
+  onPetTestSaved: state.addPetTest, // mergePetEntry से: उसी दिन की entry बदले, दोहराए नहीं
+  onRunSaved: state.addRun,
   onWeightSaved: state.addWeight, onProfileChanged: state.setBody,
   onCoins: (c, reason) => state.addCoins(c, reason),
   onRecord: state.addRecord,

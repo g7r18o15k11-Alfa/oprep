@@ -86,7 +86,7 @@ void main() {
         await settle(t);
       }
       expect(t.takeException(), isNull);
-      expect(find.textContaining(RegExp('[क-ह][ऀ-ॿ ]{4}'), findRichText: true), findsNothing);
+      expect(find.textContaining(RegExp('(?!हिंदी)[क-ह][ऀ-ॿ ]{4}'), findRichText: true), findsNothing);
       await expectLater(find.byType(NotesScreen), matchesGoldenFile('goldens/study_notes/${exam}_${topic}_en_320.png'));
       await teardown(t);
     });

@@ -107,10 +107,8 @@ void main() {
         expect(allA, lessThan(.40), reason: '${m.id}: सब-A से $allA सही — उत्तर A पर झुके हैं');
         report.add('$exam | ${m.id} | n=$n | A/B/C/D=${pos.take(4).join('/')} | all-A score ${(allA * 100).round()}% | same order as file: $fromRaw/$n');
         // समीक्षा: ऊपर से 12 प्रश्न — हरा विकल्प = दिखने वाला सही अक्षर; बैनर वही अक्षर
-        await t.scrollUntilVisible(find.text(st.s.t('review_all')), 300, scrollable: find.descendant(of: find.byType(ResultScreen), matching: find.byType(Scrollable)).first);
-        Scrollable.ensureVisible(t.element(find.text(st.s.t('review_all'))), alignment: .5);
         await pumpN(t, 3);
-        await t.tap(find.text(st.s.t('review_all')));
+        await t.tap(find.byKey(const ValueKey('review_all')));
         await pumpN(t, 6);
         final checked = <int>{};
         for (var pass = 0; pass < 12 && checked.length < 12; pass++) {
@@ -127,7 +125,7 @@ void main() {
             expect(rows.firstWhere((r) => r.state == OptState.correct).text, rawOpts[raw.$3], reason: '${m.id} review q$i text');
             checked.add(i);
           }
-          await t.drag(find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first, const Offset(0, -500));
+          await t.drag(find.descendant(of: find.byType(ReviewScreen), matching: find.byType(ListView)), const Offset(0, -500));
           await pumpN(t, 2);
         }
         expect(checked.length, greaterThanOrEqualTo(6), reason: '${m.id}: समीक्षा में कम प्रश्न जाँचे');

@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/favorites.dart' show Favorites;
+import '../core/read_spots.dart';
 import '../core/storage.dart';
 import 'coinloot_service.dart';
 import 'doc_store.dart';
@@ -286,6 +288,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
     await PushService.instance.signOut();
     await _safe(() => auth!.signOut());
     status = CloudStatus.signedOut;
+    _diarySeen = false;
     username = null;
     _me = null;
     _boards.clear();
@@ -442,7 +445,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   /// खाते की प्रगति में से जो बदलने लायक है वह चुपचाप बदल देना हो तो true (पिछले backup के बाद कुछ बदला?)
   bool get backupDirty {
     final done = (_local['backupMt'] as num?)?.toInt();
-    if (done == null) return true;
+    if (done == null || diaryDirty) return true;
     return _latestMtime() > done;
   }
 
@@ -492,8 +495,56 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       _saveLocal({..._local, 'backupAt': _now.millisecondsSinceEpoch, 'backupMt': _latestMtime()});
       return true;
     });
+    final diaryOk = res != true || await syncDiary();
     notifyListeners();
-    return res == true ? null : (lastError ?? 'cl_offline');
+    return res == true && diaryOk ? null : (lastError ?? 'cl_offline');
+  }
+
+  /// डायरी में खाते के बाद कुछ बदला?
+  bool get diaryDirty => st.diary.loaded && st.diary.revision != ((_local['dyAt'] as num?)?.toInt() ?? 0);
+
+  /// इस बार ऐप खुलने के बाद खाते की डायरी एक बार देख ली?
+  bool _diarySeen = false;
+
+  /// "मेरी डायरी" ↔ खाता: users/{uid}/progress/dymeta + dy0…  पहले खाते का रूप मिलता है, फिर (कुछ बचा हो तो) ऊपर जाता है।
+  /// कुछ न बदला हो तो एक भी read/write नहीं।
+  Future<bool> syncDiary() async {
+    final d = st.diary;
+    if (!signedIn || !d.loaded || (_diarySeen && !diaryDirty)) return true;
+    final ok = await _safe(() async {
+      final meta = await store!.get(_p('users', uid!, 'progress', 'dymeta'));
+      final n = (meta?['n'] as num?)?.toInt() ?? 0;
+      final mark = (meta?['m'] as num?)?.toInt() ?? 0;
+      var up = n == 0 ? d.revision != 0 : diaryDirty;
+      // ऐप खुलने के बाद पहली बार ऊपर भेजने से पहले खाते का रूप हमेशा मिलता है, निशान वही हो तब भी: फ़ोन की डायरी-फ़ाइल टूटी या
+      // खोई हो तो ख़ाली डायरी खाते की अच्छी प्रति को कभी न दबाए
+      if (n > 0 && (mark != ((_local['dyMark'] as num?)?.toInt() ?? 0) || (up && !_diarySeen))) {
+        final buf = StringBuffer();
+        for (var i = 0; i < n; i++) {
+          final c = (await store!.get(_p('users', uid!, 'progress', 'dy$i')))?['d'];
+          // टुकड़ा न मिला (पढ़ते-पढ़ते दूसरे फ़ोन ने बदल दिया): इस बार कुछ ऊपर नहीं, अगली बार फिर
+          if (c is! String) throw const CloudError('unavailable', null, 'diary');
+          buf.write(c);
+        }
+        if (((await store!.get(_p('users', uid!, 'progress', 'dymeta')))?['m'] as num?)?.toInt() != meta?['m']) throw const CloudError('unavailable', null, 'diary');
+        up = d.merge(buf.toString());
+      }
+      var m = mark;
+      final rev = d.revision;
+      if (up) {
+        final parts = chunkText(d.pack());
+        m = max(_now.millisecondsSinceEpoch, mark + 1);
+        await store!.commit([
+          for (var i = 0; i < parts.length; i++) WriteOp.set(_p('users', uid!, 'progress', 'dy$i'), {'i': i, 'd': parts[i]}),
+          for (var i = parts.length; i < n; i++) WriteOp.delete(_p('users', uid!, 'progress', 'dy$i')),
+          WriteOp.set(_p('users', uid!, 'progress', 'dymeta'), {'n': parts.length, 'v': 1, 'm': m, 'savedAt': const ServerTime()}),
+        ]);
+      }
+      _saveLocal({..._local, 'dyAt': rev, 'dyMark': m});
+      _diarySeen = true;
+      return true;
+    });
+    return ok == true;
   }
 
   /// [merge] = जो खाते में ज़्यादा आगे/नई हो वही उतरे; वरना सब खाते से
@@ -521,6 +572,20 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       var down = 0, up = 0;
       for (final k in Store.backupKeys) {
         final rv = remote[k] as Map?;
+        // पढ़ने की जगहें: पूरी फ़ाइल में से एक नहीं चुनते, दोनों मिलती हैं (दो फ़ोन, या login से पहले पढ़ा हुआ)
+        if (merge && (k == Store.favKey || Store.placeKeys.contains(k)) && rv != null && rv['v'] is String) {
+          final mine = st.store.raw(k);
+          final rt = (rv['t'] as num?)?.toInt() ?? 0, lt = mt[k] ?? 0;
+          if (mine != null && mine != rv['v']) {
+            final both = k == Store.favKey ? Favorites.union(mine, rv['v'] as String) : ReadSpots.union(k, mine, rv['v'] as String, newerLocal: lt >= rt);
+            if (both != mine) {
+              await st.store.putRaw(k, both, max(lt, rt));
+              down++;
+            }
+            up++;
+            continue;
+          }
+        }
         final act = merge
             ? decideRestoreKey(k,
                 fresh: fresh,

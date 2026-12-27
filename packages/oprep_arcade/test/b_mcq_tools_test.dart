@@ -75,12 +75,12 @@ String stripText(WidgetTester t) {
   return w.text;
 }
 
-/// नतीजे का पन्ना खिसकाकर डिब्बा सामने (डिब्बा बटनों के बाद है)
+/// सूची पन्ने का कम से कम आधा हिस्सा घेरे, बटन उसके ऊपर दिखें
 Future<void> toBox(WidgetTester t) async {
-  final box = find.byKey(const ValueKey('mcq_review_box'));
-  await t.scrollUntilVisible(box, 150, scrollable: find.ancestor(of: box, matching: find.byType(Scrollable)).first);
-  await t.drag(find.ancestor(of: box, matching: find.byType(Scrollable)).first, const Offset(0, -400));
-  await t.pump(const Duration(milliseconds: 100));
+  final box = t.getRect(find.byKey(const ValueKey('mcq_review_box')));
+  final page = t.getRect(find.byType(Scaffold).last);
+  expect(box.height, greaterThanOrEqualTo(page.height * .5 - 1));
+  expect(t.getRect(find.byKey(const ValueKey('mcq_result_btns'))).bottom, lessThanOrEqualTo(box.top));
 }
 
 Future<void> seeRow(WidgetTester t, int i) => t.scrollUntilVisible(
@@ -116,10 +116,10 @@ void main() {
     final box = find.byKey(const ValueKey('mcq_review_box'));
     expect(box, findsOneWidget);
     await toBox(t);
-    expect(find.descendant(of: box, matching: find.byType(Scrollable)), findsOneWidget);
+    expect(find.descendant(of: box, matching: find.byType(ListView)), findsOneWidget);
     Finder inRow(int i, String text) => find.descendant(of: find.byKey(ValueKey('mcq_review_$i')), matching: find.textContaining(text, findRichText: true));
     expect(inRow(0, 'सही'), findsWidgets);
-    expect(inRow(0, 'व्याख्या'), findsOneWidget);
+    expect(inRow(0, 'व्याख्या ▸'), findsOneWidget);
     await seeRow(t, 1);
     expect(inRow(1, 'ग़लत'), findsOneWidget);
     expect(inRow(1, 'नेहरू 2'), findsOneWidget, reason: 'आपका उत्तर');
@@ -127,7 +127,21 @@ void main() {
     await seeRow(t, 2);
     expect(inRow(2, 'छोड़ा'), findsOneWidget);
     expect(inRow(2, 'उत्तर नहीं दिया'), findsOneWidget);
-    expect(find.text('सही 1 · ग़लत 2'), findsOneWidget);
+    // केवल ग़लत; पूरा पन्ना; वापस नतीजे पर
+    await t.tap(find.byKey(const ValueKey('mcq_filter_1')));
+    await t.pump();
+    expect(find.byKey(const ValueKey('mcq_review_1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mcq_review_0')), findsNothing);
+    expect(find.byKey(const ValueKey('mcq_review_2')), findsNothing, reason: 'छोड़ा ग़लत नहीं');
+    await t.tap(find.byKey(const ValueKey('mcq_review_open')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('mcq_review_full')), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('mcq_review_full')), findsNothing);
+    expect(box, findsOneWidget, reason: 'वापस = नतीजा ही');
     await teardownWidget(t);
   });
 
@@ -162,9 +176,9 @@ void main() {
       await t.tap(find.byKey(const ValueKey('mcq_ask_yes')));
       await t.pump(const Duration(milliseconds: 600));
       expect(find.byKey(const ValueKey('mcq_review_box')), findsOneWidget);
-      expect(find.text('1.8/4'), findsWidgets, reason: 'दरोगा जैसा: 1 सही (+2), 1 ग़लत (−0.2)');
-      expect(find.text(lang == 'hi' ? 'सही 1 · ग़लत 1' : 'Right 1 · Wrong 1'), findsOneWidget);
-      expect(find.text('−0.2'), findsOneWidget, reason: 'कटे अंक अलग');
+      expect(find.textContaining('1.8/4', findRichText: true), findsWidgets, reason: 'दरोगा जैसा: 1 सही (+2), 1 ग़लत (−0.2)');
+      expect(find.text(lang == 'hi' ? 'केवल ग़लत 1' : 'Only wrong 1'), findsOneWidget);
+      expect(find.textContaining('−0.2', findRichText: true), findsOneWidget, reason: 'कटे अंक अलग');
       await shot(t, 'result_${lang}_${w.round()}');
       expect(store.r, isNull, reason: 'समाप्त = अधूरा नहीं');
       await t.pump(const Duration(seconds: 3));
@@ -284,7 +298,7 @@ void main() {
     expect(find.byKey(const ValueKey('mcq_review_0')), findsOneWidget, reason: 'नतीजे में पहले के उत्तर भी');
     await seeRow(t, 3);
     expect(find.byKey(const ValueKey('mcq_review_3')), findsOneWidget);
-    expect(find.text('सही 3 · ग़लत 1'), findsOneWidget);
+    expect(find.text('केवल ग़लत 1'), findsOneWidget);
     expect(store.read('DAR|topic:t1'), isNull, reason: 'पूरा होने पर रिकॉर्ड मिटा');
     await teardownWidget(t);
   });

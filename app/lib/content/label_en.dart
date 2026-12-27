@@ -72,6 +72,8 @@ const _exam = <(String, String)>[
   ('खाद्य सुरक्षा निरीक्षक', 'Food Safety Inspector'),
   ('डाटा एंट्री ऑपरेटर', 'Data Entry Operator'),
   ('लेखा सेवा प्रशिक्षु', 'Accounts Service Apprentice'),
+  ('अग्निवीर', 'Agniveer'),
+  ('(याद पर)', '(from memory)'),
   ('सांख्यिकीय अन्वेषक', 'Statistical Investigator'),
   ('सिविल सेवा', 'Civil Services'),
   ('सेलेक्शन पोस्ट', 'Selection Post'),

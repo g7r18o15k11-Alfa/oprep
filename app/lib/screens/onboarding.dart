@@ -214,7 +214,7 @@ class _PrivacyLineState extends State<_PrivacyLine> {
           Text(s.t('ob_privacy_more'), style: ts(13, c: C.greenText, w: FontWeight.w800)),
           DropArrow(open: _open, color: C.greenText, size: 18),
         ]),
-        if (_open) ...[const SizedBox(height: 6), Text(s.t('privacy_trial'), style: ts(13.5, c: C.text, h: 1.45))],
+        if (_open) ...[const SizedBox(height: 6), Text(privacyText(s), style: ts(13.5, c: C.text, h: 1.45))],
       ]),
     );
   }
@@ -313,7 +313,7 @@ class _LangCard extends StatelessWidget {
                 shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
                 gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]),
               ),
-              child: Text(lang == 'hi' ? 'हिं' : 'EN', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
+              child: Text(lang == 'hi' ? 'अ' : 'A', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -454,7 +454,7 @@ class PrivacyNote extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.t('privacy_t'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.greenText, fontSize: 15)),
             const SizedBox(height: 4),
-            Text(s.t('privacy_trial'), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
+            Text(privacyText(s), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
           ]),
         ),
       ]),

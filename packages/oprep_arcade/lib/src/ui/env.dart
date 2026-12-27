@@ -168,6 +168,31 @@ class ArcadeEnv {
     if (haptics) HapticFeedback.lightImpact();
   }
 
+  /// अभी कौन-सा स्पीकर-बटन बोल रहा है (बटन की id); null = कोई नहीं
+  final ValueNotifier<String?> speaking = ValueNotifier(null);
+  int _sayTok = 0;
+
+  /// 🔊 बटन: पहली बार = बोलो, वही बटन दोबारा = तुरंत चुप। बोलते समय संगीत धीमा।
+  Future<void> toggleSay(String id, String text, String voice) async {
+    final sp = hooks.speak;
+    if (sp == null) return;
+    if (speaking.value == id) return hush();
+    await hush();
+    if (_gone || text.trim().isEmpty) return;
+    final tok = ++_sayTok;
+    speaking.value = id;
+    hooks.music?.dim(true);
+    try {
+      await sp(text, voice);
+    } catch (_) {}
+    if (tok == _sayTok && !_gone) {
+      speaking.value = null;
+      hooks.music?.dim(false);
+    }
+  }
+
+  bool _gone = false;
+
   /// Speaks [text] (if the host gave a voice and sound is on). Never throws.
   Future<void> say(String text, String voice) async {
     final sp = hooks.speak;
@@ -179,6 +204,11 @@ class ArcadeEnv {
 
   /// Stops the current speech (if the host can). Never throws.
   Future<void> hush() async {
+    if (!_gone && speaking.value != null) {
+      _sayTok++;
+      speaking.value = null;
+      hooks.music?.dim(false);
+    }
     final st = hooks.stopSpeech;
     if (st == null) return;
     try {
@@ -276,5 +306,9 @@ class ArcadeEnv {
     );
   }
 
-  void dispose() => _missionEvents.close();
+  void dispose() {
+    _gone = true;
+    _missionEvents.close();
+    speaking.dispose();
+  }
 }

@@ -62,6 +62,28 @@ void main() {
     }
   });
 
+  group('एक पंक्ति में ठुँसे कथन/निष्कर्ष: केवल पंक्ति-विराम जुड़ते हैं', () {
+    test('कथन, निष्कर्ष और (I): वाले क्रमांक', () {
+      expect(breakLines('दिए गए कथन पढ़िए। कथन: सभी चाकू औजार हैं। कुछ कटर चाकू हैं। निष्कर्ष: I. कुछ कटर औजार हैं। II. सभी चाकू कटर हैं।'),
+          'दिए गए कथन पढ़िए।\nकथन: सभी चाकू औजार हैं। कुछ कटर चाकू हैं।\nनिष्कर्ष:\nI. कुछ कटर औजार हैं।\nII. सभी चाकू कटर हैं।');
+      expect(breakLines('Read the statements. Statements: All lakes are ponds. Conclusions: (I): All lakes are rivers. (II): All rivers are ponds.'),
+          'Read the statements.\nStatements: All lakes are ponds.\nConclusions:\n(I): All lakes are rivers.\n(II): All rivers are ponds.');
+    });
+    test('साधारण पाठ, दशमलव और अधूरा क्रम जैसा का तैसा', () {
+      for (final x in ['एक आयत की लंबाई 7.5 सेमी और चौड़ाई 2.3 सेमी है, तो क्षेत्रफल कितना होगा? सही उत्तर चुनिए।', 'संविधान की अनुसूची 1. में क्या दिया गया है और उसका महत्त्व क्या है?']) {
+        expect(breakLines(x), x);
+      }
+    });
+    test('सारी परीक्षाएँ: एक भी अक्षर नहीं बदलता', () {
+      final ws = RegExp(r'\s');
+      for (final r in packs.values.expand((x) => x)) {
+        for (final t in [r['q'], r['qe']].whereType<String>()) {
+          if (breakLines(t).replaceAll(ws, '') != t.replaceAll(ws, '')) fail('${r['id']}');
+        }
+      }
+    });
+  });
+
   group('सुमेलन: असली नमूने', () {
     test('सिपाही, पंक्ति-दर-पंक्ति + शीर्षक में स्तंभ-विवरण (हिंदी और English)', () {
       final r = rec('sipahi-q-007259');
@@ -205,8 +227,8 @@ void main() {
       expect(parseMatch('सुमेलित कीजिए:\nसूची-I\nA. x\nB. y\nB. z\nसूची-II\n1. a\n2. b\n3. c', null).status, isNot(ParseStatus.ok));
     });
     test('PDF के कॉलम आपस में मिले ("The mean of the 1. 8.485 distribution")', () {
-      final r = rec('ntpc-q-009898');
-      expect(parseMatch(r['qe'] as String, _ls(r['oe']) ?? _ls(r['o'])).status, ParseStatus.failed);
+      // स्कैन का पुराना पाठ (अब content/fixes/match_text.json में साफ़ है): parser अंदाज़ा न लगाए
+      expect(parseMatch("The following frequency table gives the marks obtained by 48 students in a class test. Marks Frequenc y 7 12 8 13 9 12 10 11 With reference to the frequency table, match the following statements: (Values are rounded off to three decimal places.) Column P Column Q i. The mean of the 1. 8.485 distribution ii. The standard 2. 1.207 deviation of the distribution iii. The variance of the 3. 1.099 distribution", const ["i - 1, ii - 2 and iii - 3", "i - 3, ii - 1 and iii - 2", "i - 1, ii - 3 and iii - 2", "i - 2, ii - 3 and iii - 1"]).status, ParseStatus.failed);
     });
     test('ख़ाली पाठ', () {
       expect(parseMatch(null).status, ParseStatus.failed);

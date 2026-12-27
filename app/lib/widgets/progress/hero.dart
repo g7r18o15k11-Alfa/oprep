@@ -3,6 +3,7 @@ import 'package:oprep_style/oprep_style.dart' show SlantBorder, G;
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
+import '../gfx/game.dart' show GoldCoin;
 import '../fx/fx.dart';
 import '../fx/reveal.dart';
 import '../player/player.dart';
@@ -50,15 +51,11 @@ class HeroCard extends StatelessWidget {
     this.onRank,
     this.onStreak,
     this.onProfile,
-    this.music,
   });
   final HeroData d;
   final S s;
   final PlayerBadgeData badge;
   final VoidCallback? onCoins, onRank, onStreak, onProfile;
-
-  /// दाएँ आग के नीचे संगीत चालू/बंद बटन
-  final Widget? music;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +85,6 @@ class HeroCard extends StatelessWidget {
             const SizedBox(width: 6),
             Column(mainAxisSize: MainAxisSize.min, children: [
               _Flame(key: const ValueKey('pg_streak'), streak: d.streak, label: s.t('pg_streak_days'), onTap: onStreak),
-              if (music != null) ...[const SizedBox(height: 4), music!],
             ]),
           ]),
           const SizedBox(height: 6),
@@ -114,6 +110,7 @@ class HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Row(children: [
+            if (d.coinsToNext != null) const Padding(padding: EdgeInsets.only(right: 5), child: GoldCoin(size: 14)),
             Expanded(
               child: d.coinsToNext == null
                   ? Text(s.t('pg_max_level'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w700))
@@ -129,7 +126,7 @@ class HeroCard extends StatelessWidget {
               _Pod(key: const ValueKey('pg_rank'), icon: Icons.leaderboard_rounded, color: PX.gold, text: '#${d.rank}', onTap: onRank),
               const SizedBox(width: 5),
             ],
-            _Pod(key: const ValueKey('pg_wallet'), icon: Icons.monetization_on_rounded, color: PX.gold, text: '${d.wallet}', onTap: onCoins),
+            _Pod(key: const ValueKey('pg_wallet'), icon: Icons.monetization_on_rounded, color: PX.gold, text: '${d.wallet}', onTap: onCoins, coin: true),
           ]),
         ]),
       ),
@@ -145,30 +142,50 @@ class MusicToggle extends StatelessWidget {
   final VoidCallback onTap;
   final String label;
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        toggled: on,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            width: 52,
-            height: 30,
-            decoration: ShapeDecoration(
-              shape: SlantBorder(slant: 6, side: BorderSide(color: (on ? PX.violet : C.faint).withValues(alpha: .7))),
-              color: on ? G.deep(PX.violet, .45) : Colors.black.withValues(alpha: .25),
+  Widget build(BuildContext context) {
+    final fg = on ? C.hi : C.text;
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: ShapeDecoration(
+                shape: SlantBorder(slant: 8, side: BorderSide(color: (on ? PX.violet : C.faint).withValues(alpha: .9), width: 1.2)),
+                gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(PX.violet, .7), G.deep(PX.violet, .35)]) : null,
+                color: on ? null : const Duo(0xFF1A2130, 0xFFF4EBD3),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(on ? Icons.music_note_rounded : Icons.music_off_rounded, size: 17, color: fg),
+                  const SizedBox(width: 5),
+                  Text(label, maxLines: 1, style: TextStyle(fontSize: 13, height: 1.1, fontWeight: FontWeight.w800, color: fg)),
+                ]),
+              ),
             ),
-            child: Icon(on ? Icons.music_note_rounded : Icons.music_off_rounded, size: 18, color: on ? C.hi : C.muted),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _Pod extends StatelessWidget {
-  const _Pod({super.key, required this.icon, required this.color, required this.text, this.onTap});
+  const _Pod({super.key, required this.icon, required this.color, required this.text, this.onTap, this.coin = false});
   final IconData icon;
+
+  /// आइकन की जगह ऐप वाला सुनहरा सिक्का (निदेशक, 27 दिसं)
+  final bool coin;
   final Color color;
   final String text;
   final VoidCallback? onTap;
@@ -181,7 +198,7 @@ class _Pod extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 9),
           decoration: ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: color.withValues(alpha: .6))), color: PX.tint(color, .18)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 15, color: color),
+            if (coin) const GoldCoin(size: 14) else Icon(icon, size: 15, color: color),
             const SizedBox(width: 4),
             Text(text, style: numStyle(13, color: color)),
           ]),
@@ -227,7 +244,7 @@ class _Flame extends StatelessWidget {
             color: on ? null : Colors.black.withValues(alpha: .22),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [ic, const SizedBox(width: 1), Text('$streak', style: numStyle(16, color: on ? C.hi : C.muted))]),
+            FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [ic, const SizedBox(width: 1), Text('$streak', style: numStyle(16, color: on ? C.hi : C.muted))])),
             FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 10, color: C.muted, height: 1.1))),
           ]),
         ),

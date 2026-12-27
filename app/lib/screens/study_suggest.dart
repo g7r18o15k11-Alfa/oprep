@@ -37,9 +37,6 @@ List<StudySuggestion> studySuggestions(AppState st) {
     if (m.done || (!avail && m.id != 'room')) continue;
     final left = m.target - m.progress;
     switch (m.id) {
-      case 'notes':
-        out.add(StudySuggestion('mission', s.f('sg_notes', {'n': left}), s.f('sg_coins', {'n': left * CoinRules.noteRead + CoinRules.missionTask}),
-            (c) => HomeShell.goTab(c, 1)));
       case 'ol':
         out.add(StudySuggestion('mission', s.f('sg_ol', {'n': left}),
             s.f('sg_coins', {'n': (left / 25).ceil() * CoinRules.oneliners25 + CoinRules.missionTask}),

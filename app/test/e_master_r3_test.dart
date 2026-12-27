@@ -103,9 +103,7 @@ void main() {
       await t.pumpWidget(app(st, OneLinerPager(exam: 'sipahi', title: 'Physics', items: [OneLinerItem.ol(o)])));
       await settle(t);
       expect(find.text('बल का SI मात्रक क्या है?'), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('ol_lang')));
-      await settle(t);
-      await t.tap(find.byKey(const ValueKey('lang_opt_en')).last); // अब सूची से चुनना
+      await t.tap(find.byKey(const ValueKey('lang_seg_en')).last);
       await settle(t);
       expect(st.lang, 'en');
       expect(find.text('What is the SI unit of force?'), findsOneWidget);
@@ -165,7 +163,7 @@ void main() {
       expect(find.descendant(of: tile, matching: find.byType(MatchTable)), findsOneWidget, reason: 'सूची में पहले सादा पाठ था');
       await t.tap(tile);
       await settle(t);
-      expect(find.descendant(of: tile, matching: find.byType(MatchAnswerWords)), findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.byType(MatchAnswerTable)), findsOneWidget);
       final q = c.q.toQuestion('sipahi', shiftWord: 'पाली', otherExam: 'दूसरी परीक्षा से');
       final lay = questionLayout(q, 'hi') as MatchLayout;
       // आमने-सामने: सूची-I के हर आइटम का पाठ और उसी पंक्ति का सूची-II पाठ एक ही ऊँचाई पर शुरू हों

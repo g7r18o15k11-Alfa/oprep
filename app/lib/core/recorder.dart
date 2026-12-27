@@ -4,6 +4,8 @@
 //   फिर Android की अपनी स्क्रीन-रिकॉर्ड अनुमति (हर बार)।
 // • अधिकतम: खेल 3 मिनट (2:45 पर चेतावनी), ऐप-वीडियो 10 मिनट (9:30 पर)। रुका समय नहीं गिनता।
 // • ऐप पीछे जाए → रिकॉर्डिंग रुककर सहेजी जाती है (दूसरे ऐप/सूचनाएँ कभी रिकॉर्ड न हों)।
+// • लंबा वीडियो (27 दिसं 2026, निदेशक): समय-सीमा नहीं; samples सीधे फ़ोन की फ़ाइल में, बंद करने पर MP4। ऐप पीछे जाए (फ़ोन आए)
+//   तो रिकॉर्डिंग केवल रुकती है; ऐप बीच में बंद हो जाए तो अगली बार खुलते ही उतना वीडियो गैलरी में मिलता है।
 // • वीडियो सिर्फ़ फ़ोन की गैलरी (Movies/OPrep) में; ऐप कभी upload नहीं करता।
 import 'safe_notifier.dart';
 import 'dart:async';
@@ -12,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'record_prefs.dart';
+import 'secure_screen.dart' show KeepAwake;
 
 /// खेल की अधिकतम लंबाई (v0.3.3 से)
 const recordMaxSeconds = 180;
@@ -32,7 +35,7 @@ class RecordResult {
   /// ऐप के cache की प्रति और गैलरी का पता (content://… ; null = गैलरी में नहीं रख सके)
   final String? path, gallery;
   final int seconds;
-  final String reason; // user | max | system | background | error | destroy
+  final String reason; // user | max | space | system | background | error | destroy
   final String? error;
 
   /// none | mic | game | both
@@ -69,7 +72,13 @@ abstract class RecorderPort {
   Future<Map<String, bool>> permissions(List<String> names);
 
   /// Android की स्क्रीन-रिकॉर्ड अनुमति + शुरू। error: denied | busy | intent | service | start:* | fgs:*
-  Future<StartResult> start({required bool mic, required bool game, int maxSec = recordMaxSeconds, bool promo = false});
+  Future<StartResult> start({required bool mic, required bool game, int maxSec = recordMaxSeconds, bool promo = false, bool long = false});
+
+  /// फ़ोन की ख़ाली जगह में कितने मिनट का लंबा वीडियो आएगा (पता न हो = null)
+  Future<int?> longMinutes();
+
+  /// पिछली बार ऐप बीच में बंद हुआ था? बची लंबी रिकॉर्डिंग से बना वीडियो (नहीं = null)
+  Future<RecordResult?> recover();
   Future<bool> stop();
   Future<bool> pause();
   Future<bool> resume();
@@ -80,12 +89,16 @@ abstract class RecorderPort {
   Future<Uint8List?> thumb(String path);
 
   set onStopped(void Function(RecordResult r)? f);
+
+  /// लंबा वीडियो सहेजते समय 0..100
+  set onSaving(void Function(int percent)? f);
 }
 
 class ChannelRecorderPort implements RecorderPort {
   ChannelRecorderPort() {
     _ch.setMethodCallHandler((call) async {
       if (call.method == 'stopped') _onStopped?.call(RecordResult.from(call.arguments));
+      if (call.method == 'saving') _onSaving?.call((call.arguments as num?)?.toInt() ?? 0);
       return null;
     });
   }
@@ -93,6 +106,16 @@ class ChannelRecorderPort implements RecorderPort {
   void Function(RecordResult r)? _onStopped;
   @override
   set onStopped(void Function(RecordResult r)? f) => _onStopped = f;
+  void Function(int percent)? _onSaving;
+  @override
+  set onSaving(void Function(int percent)? f) => _onSaving = f;
+  @override
+  Future<int?> longMinutes() => _call<int>('longMinutes');
+  @override
+  Future<RecordResult?> recover() async {
+    final m = await _call<Map<Object?, Object?>>('recover');
+    return m == null ? null : RecordResult.from(m);
+  }
 
   Future<T?> _call<T>(String m, [Object? args]) async {
     try {
@@ -113,8 +136,8 @@ class ChannelRecorderPort implements RecorderPort {
   }
 
   @override
-  Future<StartResult> start({required bool mic, required bool game, int maxSec = recordMaxSeconds, bool promo = false}) async {
-    final m = await _call<Map<Object?, Object?>>('start', {'mic': mic, 'game': game, 'maxSec': maxSec, 'promo': promo});
+  Future<StartResult> start({required bool mic, required bool game, int maxSec = recordMaxSeconds, bool promo = false, bool long = false}) async {
+    final m = await _call<Map<Object?, Object?>>('start', {'mic': mic, 'game': game, 'maxSec': maxSec, 'promo': promo, if (long) 'long': true});
     if (m == null) return const StartResult(false, error: 'channel');
     return StartResult(m['ok'] == true, error: m['error'] as String?, audio: '${m['audio'] ?? 'none'}');
   }
@@ -146,6 +169,14 @@ class FakeRecorderPort implements RecorderPort {
   @override
   set onStopped(void Function(RecordResult r)? f) => cb = f;
   @override
+  set onSaving(void Function(int percent)? f) {}
+  int? minutes = 120;
+  RecordResult? left;
+  @override
+  Future<int?> longMinutes() async => minutes;
+  @override
+  Future<RecordResult?> recover() async => left;
+  @override
   Future<int> sdk() async => sdkInt;
   @override
   Future<Map<String, bool>> permissions(List<String> names) async {
@@ -154,8 +185,8 @@ class FakeRecorderPort implements RecorderPort {
   }
 
   @override
-  Future<StartResult> start({required bool mic, required bool game, int maxSec = recordMaxSeconds, bool promo = false}) async {
-    calls.add('start:mic=$mic:game=$game:$maxSec${promo ? ':promo' : ''}');
+  Future<StartResult> start({required bool mic, required bool game, int maxSec = recordMaxSeconds, bool promo = false, bool long = false}) async {
+    calls.add('start:mic=$mic:game=$game:$maxSec${promo ? ':promo' : ''}${long ? ':long' : ''}');
     return startResult;
   }
 
@@ -218,6 +249,10 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
   set port(RecorderPort p) {
     _port = p;
     p.onStopped = _stopped;
+    p.onSaving = (v) {
+      savingPercent = v;
+      notifyListeners();
+    };
   }
 
   final DateTime Function() _now;
@@ -227,11 +262,32 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
   RecMode mode = RecMode.game;
   RecordPrefs prefs = RecordPrefs();
 
+  /// लंबा वीडियो (समय-सीमा नहीं)
+  bool long = false;
+
+  /// लंबा वीडियो सहेजने की प्रगति (null = पता नहीं)
+  int? savingPercent;
+
+  /// लंबा वीडियो चल रहा है: MCQ में अगला प्रश्न केवल छूने पर; मान = घड़ी चालू या बंद। null = सामान्य
+  final ValueNotifier<bool?> tutor = ValueNotifier(null);
+
+  /// रिकॉर्डिंग बंद होते ही (बटन, 3:00, जगह कम, सिस्टम) एक बढ़त: खेल उसी क्षण रुके, छात्र के "आगे खेलें" तक
+  final ValueNotifier<int> freeze = ValueNotifier(0);
+
+  /// लाइव मैच / मॉक चल रहा है: शेयर-पन्ना ऊपर न खुले, बाद में मिले
+  int _holdShare = 0;
+  bool get shareHeld => _holdShare > 0;
+  void holdShare() => _holdShare++;
+  void releaseShare() {
+    if (_holdShare > 0) _holdShare--;
+    if (_holdShare == 0 && state == RecState.saved) scheduleMicrotask(notifyListeners);
+  }
+
   /// चेहरे का गोला / अपनी आवाज़ (छात्र का चुनाव; अनुमति न मिले तो बंद)
   bool cameraOn = true, micOn = true;
 
-  /// गोले की जगह (स्क्रीन के अंश में, 0…1) — कोना चुनने पर वहीं से शुरू, फिर खिसका सकते हैं
-  Offset bubble = const Offset(.8, .2);
+  /// चेहरे के खाने की जगह (स्क्रीन के अंश में, 0…1)। null = ऊपर की पट्टी में (कुछ नहीं ढकता); खिसकाते ही स्वतंत्र
+  Offset? bubble;
   DateTime? startedAt;
   RecordResult? last;
 
@@ -258,7 +314,7 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
   void enterGame() => gameDepth.value++;
   void exitGame() {
     if (gameDepth.value > 0) gameDepth.value--;
-    if (gameDepth.value == 0 && mode == RecMode.game && recording) unawaited(stop(reason: 'leave'));
+    if (gameDepth.value == 0 && mode == RecMode.game && recording && !long) unawaited(stop(reason: 'leave'));
   }
 
   Timer? _tick;
@@ -268,7 +324,7 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
     if (startedAt == null) return 0;
     var p = _pausedTotal;
     if (_pausedAt != null) p += _now().difference(_pausedAt!);
-    return (_now().difference(startedAt!) - p).inSeconds.clamp(0, maxSeconds);
+    return (_now().difference(startedAt!) - p).inSeconds.clamp(0, long ? 1 << 30 : maxSeconds);
   }
 
   int get maxSeconds => maxSecondsFor(mode);
@@ -292,7 +348,7 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
   }
 
   /// शुरू: Android की अनुमति-खिड़की → रिकॉर्डिंग। false = नहीं हुई ([error] में कारण)
-  Future<bool> start({RecMode mode = RecMode.game, bool gameAudio = false}) async {
+  Future<bool> start({RecMode mode = RecMode.game, bool gameAudio = false, bool long = false}) async {
     if (busy) return false;
     if (blocked) {
       error = 'rec_err_blocked';
@@ -300,10 +356,12 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
       return false;
     }
     this.mode = mode;
+    this.long = long;
+    savingPercent = null;
     state = RecState.starting;
     error = null;
     notifyListeners();
-    final r = await port.start(mic: micOn, game: gameAudio, maxSec: maxSecondsFor(mode), promo: mode == RecMode.promo);
+    final r = await port.start(mic: micOn, game: gameAudio, maxSec: maxSecondsFor(mode), promo: mode == RecMode.promo, long: long);
     if (!r.ok) {
       state = RecState.idle;
       error = r.error == 'denied' ? 'rec_err_denied' : (r.error == 'busy' ? 'rec_err_busy' : 'rec_err_start');
@@ -319,6 +377,8 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
     _pausedTotal = Duration.zero;
     warned = false;
     pauseRequests.value = false;
+    tutor.value = long ? prefs.longClock : null;
+    KeepAwake.set(true);
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => tick());
     notifyListeners();
@@ -329,9 +389,9 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
   @visibleForTesting
   void tick() {
     if (!recording) return;
-    if (!warned && elapsed >= warnSecondsFor(mode)) warned = true;
+    if (!long && !warned && elapsed >= warnSecondsFor(mode)) warned = true;
     notifyListeners();
-    if (elapsed >= maxSeconds && !paused) unawaited(stop(reason: 'max'));
+    if (!long && elapsed >= maxSeconds && !paused) unawaited(stop(reason: 'max'));
   }
 
   /// रोकें (पट्टी से): वीडियो रुके, खेल भी रुके
@@ -360,6 +420,7 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
 
   Future<void> stop({String reason = 'user'}) async {
     if (state != RecState.recording) return;
+    freeze.value++;
     if (paused) await resume();
     state = RecState.saving;
     phase = RecPhase.none;
@@ -377,6 +438,10 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
 
   void _stopped(RecordResult r) {
     _tick?.cancel();
+    if (state == RecState.recording) freeze.value++; // 3:00, जगह कम या सिस्टम ने रोका
+    tutor.value = null;
+    savingPercent = null;
+    KeepAwake.set(false);
     last = r;
     startedAt = null;
     phase = RecPhase.none;
@@ -387,7 +452,7 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
       error = r.inGallery ? null : 'rec_err_gallery';
     } else {
       state = RecState.failed;
-      error = 'rec_err_empty';
+      error = r.error == 'later' ? 'rec_err_later' : 'rec_err_empty';
     }
     notifyListeners();
   }
@@ -401,22 +466,37 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
 
   /// ऐप पीछे गया → रोकें (दूसरे ऐप/सूचनाएँ रिकॉर्ड न हों)
   void onAppPaused() {
-    if (recording) unawaited(stop(reason: 'background'));
+    if (!recording) return;
+    // लंबे वीडियो में फ़ोन आ जाए तो पूरा पाठ ख़त्म न हो: केवल रुके, लौटकर "फिर शुरू करें"
+    if (long && phase == RecPhase.live) {
+      unawaited(pause());
+    } else {
+      unawaited(stop(reason: 'background'));
+    }
   }
 
-  void moveBubble(Offset frac) {
-    bubble = Offset(frac.dx.clamp(.08, .92), frac.dy.clamp(.08, .92));
+  /// खाना खिसकाया / आकार बदला (null = ऊपर की पट्टी में वापस); पसंद अगली बार के लिए याद
+  void moveBubble(Offset? frac) {
+    bubble = frac == null ? null : Offset(frac.dx.clamp(.05, .95), frac.dy.clamp(.05, .95));
+    prefs.facePos = bubble == null ? null : (bubble!.dx, bubble!.dy);
     notifyListeners();
   }
 
-  /// चुने कोने पर गोला
-  void placeBubble(BubbleCorner c) {
-    bubble = switch (c) {
-      BubbleCorner.topRight => const Offset(.8, .2),
-      BubbleCorner.topLeft => const Offset(.2, .2),
-      BubbleCorner.bottomRight => const Offset(.8, .78),
-      BubbleCorner.bottomLeft => const Offset(.2, .78),
-    };
+  void nextShape() {
+    prefs.faceShape = FaceShape.values[(prefs.faceShape.index + 1) % FaceShape.values.length];
+    notifyListeners();
+  }
+
+  void scaleFace(double v) {
+    prefs.faceScale = v.clamp(faceScaleMin, faceScaleMax);
+    notifyListeners();
+  }
+
+  /// कैमरा रिकॉर्डिंग के बीच बंद/चालू (रिकॉर्डिंग चलती रहे)
+  void setCamera(bool on) {
+    if (cameraOn == on) return;
+    cameraOn = on;
+    notifyListeners();
   }
 
   @override
@@ -427,4 +507,6 @@ class RecordingController extends ChangeNotifier with SafeNotifier {
 }
 
 /// समय "1:05"
-String mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+String mmss(int s) => s < 3600
+    ? '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}'
+    : '${s ~/ 3600}:${(s % 3600 ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';

@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show Random;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -64,14 +65,18 @@ Future<AitResp> defaultAitHttp(String method, Uri uri, Map<String, String> heade
 }
 
 class AitQuota {
-  const AitQuota({this.freeLeft = 0, this.paidLeft = 0, this.paidExpires});
+  const AitQuota({this.freeLeft = 0, this.paidLeft = 0, this.paidExpires, this.perTap = false});
   final int freeLeft, paidLeft;
   final String? paidExpires;
   static const freePerDay = 5;
 
+  /// रिले v1.4 (निदेशक, 27 दिसं): AI से नया जवाब मँगाने वाला हर टैप = 1 डाउट। पुराना रिले यह नहीं भेजता, तब "फिर से" आदि मुफ़्त।
+  final bool perTap;
+  int get left => freeLeft + paidLeft;
+
   static AitQuota? from(Object? j) {
     if (j is! Map) return null;
-    return AitQuota(freeLeft: _int(j['free_left']), paidLeft: _int(j['paid_left']), paidExpires: j['paid_expires']?.toString());
+    return AitQuota(freeLeft: _int(j['free_left']), paidLeft: _int(j['paid_left']), paidExpires: j['paid_expires']?.toString(), perTap: j['per_tap'] == true);
   }
 }
 
@@ -197,11 +202,15 @@ class AitApi {
 
   String? base;
 
+  /// Drive की पता-फ़ाइल पिछली बार पहुँची? (नेट बंद और रिले बंद में फ़र्क)
+  bool netOk = true;
+
   Map<String, String> get _headers => {'X-App-Id': appId.replaceAll('-', ''), 'X-App-Ver': appVersion, 'Accept': 'application/json'};
 
   /// Drive से आधार-पता। Drive न मिले → आख़िरी अच्छा base; Drive पर base ख़ाली → null (रिले बंद)।
   Future<String?> resolveBase() async {
     final r = await _http('GET', Uri.parse(aitBaseUrl), const {'Accept': 'application/json'}, null, const Duration(seconds: 12));
+    netOk = r.status != 0;
     if (r.status == 200) {
       try {
         final j = jsonDecode(r.body);
@@ -248,10 +257,16 @@ class AitApi {
     return AitResult(r.status, j);
   }
 
+  static final _rnd = Random();
+
+  /// हर अनुरोध की पहचान: नेट टूटने पर [_call] वही दोबारा भेजे तो रिले वही जवाब लौटाए और डाउट एक ही बार कटे
+  static String _rid() => '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_rnd.nextInt(1 << 30).toRadixString(36)}';
+
   Future<AitResult> quota() => _call('GET', '/quota', null, const Duration(seconds: 15));
 
   /// नया डाउट; [ctx] clarify के बाद भरा जाता है
   Future<AitResult> ask({required String q, required String mode, required String teacher, Map<String, String?>? ctx, String lang = 'hi'}) => _call('POST', '/ask', {
+    'rid': _rid(),
     'q': q,
     'lang': lang,
     'mode': mode,
@@ -260,28 +275,33 @@ class AitApi {
     'follow': null,
   });
 
-  /// उसी डाउट के बीच "और पूछें" (रिले पर नहीं कटता)
-  Future<AitResult> follow({required String doubtId, required int step, required String q, required String mode, required String teacher, String lang = 'hi'}) =>
+  /// उसी डाउट के बीच "और पूछें"; [expect] = इसी सवाल का पहले बताया उत्तर (जवाब उससे न मिले तो ऐप दिखाता नहीं, रिले काटती नहीं)
+  Future<AitResult> follow({required String doubtId, required int step, required String q, required String mode, required String teacher, String lang = 'hi', String expect = ''}) =>
       _call('POST', '/ask', {
+        'rid': _rid(),
         'q': q,
         'lang': lang,
         'mode': mode,
         'teacher': teacher,
         'ctx': {'subject': null, 'topic': null, 'level': null},
-        'follow': {'doubt_id': doubtId, 'step': step, 'q': q},
+        'follow': {'doubt_id': doubtId, 'step': step, 'q': q, if (expect.isNotEmpty) 'expect': expect},
       });
 
   /// "फिर से समझाओ" (v1.2): और सरल नए कदम, [depth] 1..3, [prev] पिछली board-पंक्तियाँ ' ; ' से जुड़ी।
-  /// रिले पर मुफ़्त (गिनती नहीं कटती)। q भी भेजा जाता है ताकि पुराना रिले (v1.1) इसे साधारण follow माने, टूटे नहीं।
-  Future<AitResult> again({required String doubtId, required int depth, required String prev, required String q, required String mode, required String teacher, String lang = 'hi'}) =>
+  /// रिले v1.4 पर 1 डाउट। q भी भेजा जाता है ताकि पुराना रिले (v1.1) इसे साधारण follow माने, टूटे नहीं।
+  Future<AitResult> again({required String doubtId, required int depth, required String prev, required String q, required String mode, required String teacher, String lang = 'hi', String expect = ''}) =>
       _call('POST', '/ask', {
+        'rid': _rid(),
         'q': q,
         'lang': lang,
         'mode': mode,
         'teacher': teacher,
         'ctx': {'subject': null, 'topic': null, 'level': null},
-        'follow': {'doubt_id': doubtId, 'again': true, 'depth': depth.clamp(1, 3), 'prev': prev.length > 900 ? prev.substring(0, 900) : prev, 'q': q},
+        'follow': {'doubt_id': doubtId, 'again': true, 'depth': depth.clamp(1, 3), 'prev': prev.length > 900 ? prev.substring(0, 900) : prev, 'q': q, if (expect.isNotEmpty) 'expect': expect},
       });
+
+  /// यह फ़ोन [what] की परख में पहली बार कब दिखा → {first: ms} (रिले v1.4; पुराना रिले 404)
+  Future<AitResult> trial(String what, Map<String, Object?> phone) => _call('POST', '/trial', {'what': what, ...phone}, const Duration(seconds: 15));
 
   Future<AitResult> redeem(String code) => _call('POST', '/redeem', {'code': code.trim()}, const Duration(seconds: 20));
 }

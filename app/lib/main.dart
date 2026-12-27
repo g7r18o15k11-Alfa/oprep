@@ -32,7 +32,7 @@ import 'core/listen_bridge.dart';
 import 'core/voice_guide.dart';
 import 'core/feedback.dart' show PhoneSound;
 import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
-import 'screens/record_flow.dart' show RecordSession;
+import 'screens/record_flow.dart' show RecordSession, recoverLongRecording;
 import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
 import 'screens/invite_popups.dart' show FriendInviteBridge;
@@ -97,6 +97,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     final cloud = await startCloud();
     final results = await Future.wait([AppState.create(cloud: cloud), Future<void>.delayed(widget.minSplash)]);
     final st = results.first as AppState;
+    await st.diary.load();
     // सीधे APK का प्रीमियम (Play build में बंद)
     try {
       await Premium.instance.init(st.store.prefs);
@@ -110,7 +111,11 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     _payWatch = PayWatch(st.store.prefs, onPaid: (r) {
       st.payChanged();
       final d = proExpText(Premium.instance.exp, st.lang);
-      _tell(r.added > 0 ? st.s.f('rzp_back_ai', {'n': r.added}) : st.s.f('rzp_back_ok', {'d': d}));
+      _tell(r.both && !r.packWait
+          ? st.s.f('rzp_back_both', {'d': d, 'n': r.added})
+          : !r.has(pack: false)
+              ? st.s.f('rzp_back_ai', {'n': r.added})
+              : st.s.f('rzp_back_ok', {'d': d}));
     });
     unawaited(_payWatch!.check());
     // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
@@ -143,6 +148,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
       ..resumeMusic = resumeGameMusic
       ..bind(st);
     if (mounted) setState(() => _st = st);
+    unawaited(recoverLongRecording(st));
     // v0.3.6: सूचना से ऐप खुला ("स्वीकार करें" = सीधे मैच-रूम) — पहली बार यहाँ, बाद में MainActivity ख़ुद बताता है
     const device = MethodChannel('oprep/device');
     device.setMethodCallHandler((call) async {
@@ -157,6 +163,8 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     _nudgeTimer = Timer.periodic(const Duration(seconds: 15), (_) => _nudge(st));
     // alfaacademy.in feeds — पीछे से, 6 घंटे में एक बार; असफल हो तो कुछ नहीं बदलता
     unawaited(st.feeds.refresh());
+    st.news.appId = Premium.instance.appId;
+    unawaited(st.news.refresh());
   }
 
   Timer? _nudgeTimer;
@@ -199,7 +207,10 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _st?.store.flush();
+    if (state != AppLifecycleState.resumed) {
+      _st?.store.flush();
+      unawaited(_st?.diary.flush());
+    }
     if (state == AppLifecycleState.paused) Trial.instance.touch();
     if (state == AppLifecycleState.resumed) unawaited(Trial.instance.sync(_st?.cloud.auth));
     if (state == AppLifecycleState.paused) {
@@ -214,6 +225,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.resumed) {
       unawaited(PhoneSound.refresh());
+      unawaited(_st?.news.refresh());
       unawaited(_payWatch?.check());
       resumeAppMusic();
     }

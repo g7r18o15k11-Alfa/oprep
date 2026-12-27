@@ -4,16 +4,19 @@
 
 /// एक हल किया प्रश्न: id, चुना उत्तर (पाठ — विकल्प-क्रम हर बार बदल सकता है) और सही/ग़लत। [chosen] null = समय ख़त्म / छोड़ा।
 class McqResumeEntry {
-  const McqResumeEntry({required this.id, this.chosen, required this.ok});
+  const McqResumeEntry({required this.id, this.chosen, required this.ok, this.ms = 0});
   final String id;
   final String? chosen;
   final bool ok;
 
-  Map<String, Object?> toJson() => {'i': id, if (chosen != null) 'c': chosen, 'k': ok ? 1 : 0};
+  /// प्रश्न सामने रहने का समय (ms); 0 = पुराना रिकॉर्ड, पता नहीं
+  final int ms;
+
+  Map<String, Object?> toJson() => {'i': id, if (chosen != null) 'c': chosen, 'k': ok ? 1 : 0, if (ms > 0) 't': ms};
 
   static McqResumeEntry? fromJson(Object? j) {
     if (j is! Map || j['i'] is! String) return null;
-    return McqResumeEntry(id: j['i'] as String, chosen: j['c'] is String ? j['c'] as String : null, ok: j['k'] == 1 || j['k'] == true);
+    return McqResumeEntry(id: j['i'] as String, chosen: j['c'] is String ? j['c'] as String : null, ok: j['k'] == 1 || j['k'] == true, ms: (j['t'] as num?)?.toInt() ?? 0);
   }
 }
 

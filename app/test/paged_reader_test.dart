@@ -42,9 +42,9 @@ void main() {
       await settle(t);
       expect(rd().page, 1);
       expect(ns.scrolled, closeTo(1 / (n - 1), 1e-6));
-      // दाएँ हिस्से पर टैप → आगे, बाएँ → पीछे
+      // दाएँ हिस्से पर टैप → आगे, बाएँ → पीछे (बीच में "रफ़ / नोट्स" का हत्था है)
       final r = t.getRect(find.byKey(const ValueKey('reader_pages')));
-      await t.tapAt(Offset(r.right - 12, r.center.dy));
+      await t.tapAt(Offset(r.right - 12, r.top + r.height * .25));
       await settle(t);
       expect(rd().page, 2);
       await t.tapAt(Offset(r.left + 12, r.center.dy));
@@ -67,7 +67,7 @@ void main() {
       expect(ns.scrolled, 1.0);
       // आख़िरी पन्ने पर दाएँ टैप — कुछ नहीं टूटता; बाएँ स्वाइप से पीछे
       final r2 = t.getRect(find.byKey(const ValueKey('reader_pages')));
-      await t.tapAt(Offset(r2.right - 12, r2.center.dy));
+      await t.tapAt(Offset(r2.right - 12, r2.top + r2.height * .25));
       await settle(t);
       expect(rd().page, rd().pages - 1);
       await t.fling(find.byKey(const ValueKey('reader_pages')), const Offset(300, 0), 1200);

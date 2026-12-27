@@ -95,7 +95,10 @@ String trialDate(S s) => '${Trial.instance.lastDay.day} ${s.t('mo_${Trial.instan
 /// पहला महीना: "सब कुछ फ़्री · 24 दिन बाकी" — असली तारीख़ के साथ; आख़िरी 7 दिन नारंगी, आख़िरी 2 दिन लाल; ख़त्म होने के बाद
 /// 3 दिन "प्रगति सुरक्षित है", फिर ग़ायब। स्विच बंद / Play / PRO = कुछ नहीं (शून्य ऊँचाई)। अपने-आप कोई पॉपअप नहीं।
 class TrialStrip extends StatelessWidget {
-  const TrialStrip({super.key, this.padding = EdgeInsets.zero});
+  const TrialStrip({super.key, this.padding = EdgeInsets.zero, this.slim = false});
+
+  /// "आज" पन्ने पर एक ही पतली पंक्ति (तारीख़ PRO पन्ने पर)
+  final bool slim;
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -105,18 +108,35 @@ class TrialStrip extends StatelessWidget {
           if (!tr.on || !ProAccess.enforced || ProAccess.paid || tr.daysLeft < -Trial.endedNoticeDays) return const SizedBox.shrink();
           final s = AppScope.of(context).s;
           final left = tr.daysLeft, over = left < 0;
+          if (tr.needNet) {
+            return Padding(
+              padding: padding,
+              child: GameStrip(
+                key: const ValueKey('trial_net'),
+                color: G.orange,
+                height: 48,
+                tilt: false,
+                titleLines: 2,
+                lead: Icon(Icons.wifi_rounded, size: 20, color: G.lift(G.orange, .4)),
+                title: s.t('tri_net'),
+                sub: s.t('tri_net_s'),
+                trailing: StripGo(color: G.gold2, label: s.t('tri_net_go')),
+                onTap: () => tr.sync(null, force: true),
+              ),
+            );
+          }
           final color = over ? G.gold2 : (left <= 1 ? G.red : (left <= 7 ? G.orange : G.green));
           return Padding(
             padding: padding,
             child: GameStrip(
               key: const ValueKey('trial_strip'),
               color: color,
-              height: 48,
+              height: slim ? 34 : 48,
               tilt: false,
-              titleLines: 2,
+              titleLines: slim ? 1 : 2,
               lead: Icon(over ? Icons.verified_user_rounded : Icons.lock_open_rounded, size: 20, color: G.lift(color, .4)),
               title: over ? s.t('tri_over') : (left == 0 ? s.t('tri_last') : s.f('tri_left', {'n': left})),
-              sub: over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
+              sub: slim ? null : over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
               trailing: const StripGo(color: G.gold2, label: 'PRO ▶'),
               onTap: () => Navigator.push(context, MaterialPageRoute<bool>(builder: (_) => const PremiumScreen())),
             ),

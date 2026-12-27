@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../content/models.dart';
 import '../core/coins.dart';
 import '../core/storage.dart';
+import 'schedule.dart';
 
 /// ग़लती-डायरी: अंतराल-दोहराव 1 → 3 → 7 दिन; लगातार 2 बार सही = "पक्का"।
 class Mistake {
@@ -128,6 +129,23 @@ class Progress extends ChangeNotifier with SafeNotifier {
   String? lastTopic; // 'exam|topic' — "जारी रखें"
   final Set<String> shieldedDays = {}; // स्ट्रीक कवच से बचाए दिन
 
+  /// निदेशक (27 दिसं): "इस हफ़्ते के काम" — सोमवार का दिन → काम → पूरे हुए संदर्भ (जैसे मॉक की परीक्षाएँ)
+  final Map<String, Map<String, List<String>>> weekDone = {};
+
+  /// इस हफ़्ते सच में पढ़े टॉपिक (साप्ताहिक टेस्ट का स्रोत): सोमवार → 'exam|topic' → [नोट पूरा, वन-लाइनर, हल प्रश्न]
+  final Map<String, Map<String, List<int>>> weekStudy = {};
+
+  /// बने साप्ताहिक टेस्ट के प्रश्न ('exam|सोमवार' → ['qid|topic']) — अधूरा टेस्ट वही खुले, हफ़्ता बदलने पर भी
+  final Map<String, List<String>> weekTests = {};
+
+  /// इतने हफ़्ते याद रहें
+  static const weeksKept = 6;
+
+  /// टॉपिक "पढ़ा" तभी: नोट पूरा, या 10 वन-लाइनर, या 5 प्रश्न (केवल खोलकर बंद किया = नहीं)
+  static const studiedOl = 10, studiedQ = 5;
+
+  String get week => Schedule.weekStart(_clock.now());
+
   /// दिन-वार, प्रश्न-स्तर-वार उत्तर: day -> [n1, c1, n2, c2, n3, c3] ("अगले स्तर पर चलें?" के लिए)
   final Map<String, List<int>> dfByDay = {};
 
@@ -135,6 +153,38 @@ class Progress extends ChangeNotifier with SafeNotifier {
   Map<String, List<int>> levelDays(int df) => {for (final e in dfByDay.entries) e.key: [e.value[(df - 1) * 2], e.value[(df - 1) * 2 + 1]]};
 
   String get _today => dayKey(_clock.now());
+
+  void _studied(String exam, String topic, int slot, int n) {
+    final v = weekStudy.putIfAbsent(week, () => {}).putIfAbsent('$exam|$topic', () => [0, 0, 0]);
+    v[slot] = slot == 0 ? 1 : v[slot] + n;
+  }
+
+  /// [week] हफ़्ते में इस परीक्षा के पढ़े टॉपिक
+  List<String> studiedTopics(String exam, String week) => [
+        for (final e in (weekStudy[week] ?? const <String, List<int>>{}).entries)
+          if (e.key.startsWith('$exam|') && (e.value[0] > 0 || e.value[1] >= studiedOl || e.value[2] >= studiedQ)) e.key.substring(exam.length + 1),
+      ];
+
+  int weekCount(String task) => weekDone[week]?[task]?.length ?? 0;
+
+  /// हफ़्ते का काम: [ref] एक बार ही गिना जाता है; [target] पूरा होते ही सिक्के। true = अभी पूरा हुआ।
+  bool markWeek(String task, String ref, {int target = 1, int coins = CoinRules.weekTask}) {
+    final l = weekDone.putIfAbsent(week, () => {}).putIfAbsent(task, () => []);
+    if (l.length >= target || l.contains(ref)) return false;
+    l.add(ref);
+    final full = l.length >= target;
+    if (full) _coins.earn(task == 'all' ? 'week' : 'week_task', coins, ref: '$week#$task');
+    _save();
+    return full;
+  }
+
+  /// "हफ़्ते का विजेता" — कितने हफ़्ते सारे काम पूरे किए (कुल; पुराने हफ़्ते छँटने पर भी गिनती रहती है)
+  int weeksWon = 0;
+
+  void keepWeekTest(String exam, String week, List<String> ids) {
+    weekTests['$exam|$week'] = ids;
+    _save();
+  }
 
   void load() {
     final j = _store.read(_key);
@@ -154,6 +204,10 @@ class Progress extends ChangeNotifier with SafeNotifier {
     tests = [for (final t in (j['tests'] as List? ?? const [])) TestRecord.fromJson(t as Map<String, dynamic>)];
     lastTopic = j['lt'] as String?;
     shieldedDays.addAll(List<String>.from(j['sh'] as List? ?? const []));
+    (j['wd'] as Map? ?? const {}).forEach((k, v) => weekDone['$k'] = {for (final e in (v as Map).entries) '${e.key}': List<String>.from(e.value as List)});
+    (j['ws'] as Map? ?? const {}).forEach((k, v) => weekStudy['$k'] = {for (final e in (v as Map).entries) '${e.key}': [for (final x in e.value as List) (x as num).toInt()]});
+    (j['wt'] as Map? ?? const {}).forEach((k, v) => weekTests['$k'] = List<String>.from(v as List));
+    weeksWon = (j['ww'] as num?)?.toInt() ?? 0;
     (j['df'] as Map? ?? const {}).forEach((k, v) => dfByDay['$k'] = [for (final x in v as List) (x as num).toInt()]);
   }
 
@@ -163,7 +217,15 @@ class Progress extends ChangeNotifier with SafeNotifier {
     readByDay.removeWhere((k, _) => k.compareTo(cutoff) < 0);
     doneByDay.removeWhere((k, _) => k.compareTo(cutoff) < 0);
     dfByDay.removeWhere((k, _) => k.compareTo(cutoff) < 0);
+    final wk = dayKey(_clock.now().subtract(const Duration(days: 7 * weeksKept)));
+    weekDone.removeWhere((k, _) => k.compareTo(wk) < 0);
+    weekStudy.removeWhere((k, _) => k.compareTo(wk) < 0);
+    weekTests.removeWhere((k, _) => k.split('|').last.compareTo(wk) < 0);
     return {
+      if (weekDone.isNotEmpty) 'wd': weekDone,
+      if (weekStudy.isNotEmpty) 'ws': weekStudy,
+      if (weekTests.isNotEmpty) 'wt': weekTests,
+      if (weeksWon > 0) 'ww': weeksWon,
       'df': dfByDay,
       'qa': qa.map((k, v) => MapEntry(k, v.toJson())),
       'agg': agg.map((k, v) => MapEntry(k, v.toJson())),
@@ -209,6 +271,7 @@ class Progress extends ChangeNotifier with SafeNotifier {
     if (correct) s.c++;
     s.last = correct;
     qa[q.id] = s;
+    if (q.topic != null) _studied(exam, q.topic!, 2, 1);
     if (q.topic != null) _bump('$exam|t:${q.topic}', isNew, correct, prevLast);
     if (q.chapter != null) _bump('$exam|c:${q.chapter}', isNew, correct, prevLast);
     _bump('$exam|s:${q.subject}', isNew, correct, prevLast);
@@ -301,6 +364,7 @@ class Progress extends ChangeNotifier with SafeNotifier {
     final list = readByDay.putIfAbsent(_today, () => []);
     if (list.contains(key)) return;
     list.add(key);
+    _studied(exam, t.id, 0, 1);
     notesRead.putIfAbsent(key, () => _today);
     _coins.earn('note', CoinRules.noteRead, ref: key);
     _checkStars(exam, t);
@@ -325,7 +389,10 @@ class Progress extends ChangeNotifier with SafeNotifier {
     }
     if (exam != null && topic != null && highWater != null) {
       final k = '$exam|${topic.id}';
-      if (highWater > (olSeen[k] ?? 0)) olSeen[k] = highWater;
+      if (highWater > (olSeen[k] ?? 0)) {
+        _studied(exam, topic.id, 1, highWater - (olSeen[k] ?? 0));
+        olSeen[k] = highWater;
+      }
       _checkStars(exam, topic);
     }
     _save();
@@ -431,6 +498,10 @@ class Progress extends ChangeNotifier with SafeNotifier {
     tests = [];
     lastTopic = null;
     shieldedDays.clear();
+    weekDone.clear();
+    weekStudy.clear();
+    weekTests.clear();
+    weeksWon = 0;
     notifyListeners();
   }
 }

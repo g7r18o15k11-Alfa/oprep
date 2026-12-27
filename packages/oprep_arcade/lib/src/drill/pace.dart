@@ -70,13 +70,14 @@ class DrillTiming {
   }
 
   /// Under 100 s in seconds ("72 से" / "72 s"), else minutes ("2 मि 6 से" / "2 min 6 s").
-  static String format(double seconds, String lang) {
+  /// [long]: inside a sentence, "72 सेकंड" (a bare "से" would read as "than/from").
+  static String format(double seconds, String lang, {bool long = false}) {
     final s = seconds.round();
     final m = s ~/ 60, r = s % 60;
     final en = lang == 'en';
-    if (s < 100) return en ? '$s s' : '$s से';
-    if (r == 0) return en ? '$m min' : '$m मि';
-    return en ? '$m min $r s' : '$m मि $r से';
+    final sec = en ? 's' : (long ? 'सेकंड' : 'से'), min = en ? 'min' : (long ? 'मिनट' : 'मि');
+    if (s < 100) return '$s $sec';
+    return r == 0 ? '$m $min' : '$m $min $r $sec';
   }
 }
 

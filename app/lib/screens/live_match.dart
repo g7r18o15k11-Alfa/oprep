@@ -9,6 +9,7 @@ import '../cloud/cloud_service.dart';
 import '../cloud/live_logic.dart';
 import '../cloud/live_service.dart';
 import '../content/models.dart';
+import '../core/recorder.dart' show RecordingController;
 import '../core/app_state.dart';
 import '../widgets/common.dart';
 import 'challenges.dart';
@@ -32,6 +33,7 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
   @override
   void initState() {
     super.initState();
+    RecordingController.instance.holdShare(); // मैच के बीच शेयर-पन्ना ऊपर न खुले
     if (svc.curId != widget.matchId) unawaited(svc.open(widget.matchId));
     svc.addListener(_changed);
     // घड़ी-पट्टी और 3-2-1 के लिए बार-बार (असली पल-बदलाव service के timer से)
@@ -64,6 +66,7 @@ class LiveMatchScreenState extends State<LiveMatchScreen> {
   @override
   void dispose() {
     _t?.cancel();
+    RecordingController.instance.releaseShare();
     svc.removeListener(_changed);
     if (svc.curId == widget.matchId && _over) unawaited(svc.close());
     super.dispose();

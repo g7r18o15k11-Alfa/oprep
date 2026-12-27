@@ -88,7 +88,7 @@ class EssentialsScreen extends StatelessWidget {
     final s = st.s;
     final cat = st.repo.essentialsIfLoaded(exam);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('ess_title'))),
+      appBar: AppBar(title: BarTitle(s.t('ess_title'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
         // v0.5.1 (निदेशक: "पूरा पेज ऊपर से नीचे नए तरीके से"): परिचय एक पतली कटे-कोने वाली पट्टी में
         OpCard(
@@ -308,7 +308,7 @@ class KitScreen extends StatelessWidget {
     final pct = st.ess.kitProgress(decks);
     final badge = kitBadge(decks, st.ess.state);
     return Scaffold(
-      appBar: AppBar(title: Text(kit.name(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle(kit.name(st.lang))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
         OpCard(
           edge: C.kit.withValues(alpha: .6),
@@ -464,7 +464,7 @@ class DeckScreen extends StatelessWidget {
         );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(d.title(st.lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle(d.title(st.lang))),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
         if (why != null)
           OpCard(
@@ -600,7 +600,7 @@ class LearnScreen extends StatelessWidget {
       after: const Duration(seconds: 6),
       onFire: () => st.ess.markStep(d.id, EssentialsStore.stepLearn),
       child: Scaffold(
-      appBar: AppBar(title: Text('${s.t('ess_learn')} · ${d.title(lang)}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle('${s.t('ess_learn')} · ${d.title(lang)}')),
       body: StudyZone(
         kind: KitPrices.studyZoneKind,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
@@ -652,7 +652,7 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
   Color _glowColor = C.green;
 
   bool get flipped => _flip.value >= .5;
-  bool get musicOn => st.arcade.progress.studyMusicOn;
+  bool get musicOn => st.musicOn;
 
   bool _wasFlipped = false;
 
@@ -676,8 +676,7 @@ class FlashcardScreenState extends State<FlashcardScreen> with TickerProviderSta
   }
 
   void toggleMusic() {
-    final p = st.arcade.progress..studyMusicOn = !musicOn;
-    st.arcade.setProgress(p);
+    st.setMusic(!musicOn);
     musicOn ? _startMusic() : appGameMusic(st).stop(owner: this);
     setState(() {});
   }
@@ -1044,7 +1043,7 @@ class QuickTestScreenState extends State<QuickTestScreen> {
     final lang = st.lang;
     final done = i >= items.length;
     return Scaffold(
-      appBar: AppBar(title: Text('${s.t('ess_test')} · ${d.title(lang)}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: BarTitle('${s.t('ess_test')} · ${d.title(lang)}')),
       body: StudyZone(
         kind: KitPrices.studyZoneKind,
         child: done

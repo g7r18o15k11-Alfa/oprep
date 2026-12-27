@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../core/theme.dart';
-import 'gfx/game.dart' show ChamferShape, SlantBorder, G;
+import 'gfx/game.dart' show ChamferShape, FitTwoLines, SlantBorder, G;
 import 'gfx/coin_counter.dart' show CoinCounter;
 import 'gfx/gfx.dart';
 
@@ -557,13 +557,24 @@ class ReadSizeButtons extends StatelessWidget {
   }
 }
 
+/// AppBar का शीर्षक: जगह कम हो (छोटा फ़ोन, बड़े अक्षर, दाईं ओर बटन) तो दो पंक्ति या छोटा; "…" से कभी नहीं कटता।
+class BarTitle extends StatelessWidget {
+  const BarTitle(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 40), // 48 की पट्टी में दो पंक्ति पर ऊपर की मात्राएँ न कटें
+        child: FitTwoLines(text, style: DefaultTextStyle.of(context).style.copyWith(height: 1.15)),
+      );
+}
+
 /// v0.3.8 (निदेशक): पूरी चौड़ाई की सुनहरी शीर्ष-पट्टी (पाठक-स्क्रीन) — ← · शीर्षक (गहरे अक्षर) · दाईं ओर बटन
 class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
   const GoldTitleBar({super.key, required this.title, this.actions = const []});
   final String title;
   final List<Widget> actions;
   @override
-  Size get preferredSize => const Size.fromHeight(58);
+  Size get preferredSize => const Size.fromHeight(48);
   @override
   Widget build(BuildContext context) {
     const ink = Color(0xFF1A1205);
@@ -575,7 +586,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 58,
+          height: 48,
           child: Row(children: [
             IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -585,7 +596,7 @@ class GoldTitleBar extends StatelessWidget implements PreferredSizeWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(20, w: FontWeight.w800, c: ink, h: 1.2)),
+                child: FitTwoLines(title, style: ts(17, w: FontWeight.w800, c: ink, h: 1.12)),
               ),
             ),
             ...actions,

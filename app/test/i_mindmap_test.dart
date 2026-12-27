@@ -1,7 +1,9 @@
 // खंड I (फ़ोन-जाँच 3, लहर 2): माइंड मैप WebView — खोल के नियम, असेट, साइड पैनल प्रवेश + proof-चित्र
 // चलाएँ: flutter test test/i_mindmap_test.dart  (चित्र: --update-goldens → test/goldens/i_mindmap/)
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,8 +38,9 @@ void main() {
 
   group('खोल के नियम', () {
     test('URL: केवल स्थानीय असेट, ?pro= ऐप के प्रो-स्टेटस से', () {
-      expect(mindMapUrl(pro: true), 'file:///android_asset/flutter_assets/assets/mindmap/www/index.html?pro=1');
-      expect(mindMapUrl(pro: false), endsWith('index.html?pro=0'));
+      expect(mindMapUrl(pro: true), 'file:///android_asset/flutter_assets/assets/mindmap/www/index.html?pro=1&lang=hi');
+      expect(mindMapUrl(pro: false, lang: 'en'), endsWith('index.html?pro=0&lang=en&free='));
+      expect(mindMapUrl(pro: false, free: const ['HIS-ANC-01', 'BIO-HUM-03']), endsWith('?pro=0&lang=hi&free=HIS-ANC-01,BIO-HUM-03'));
       expect(mindMapUrlIsLocal(mindMapUrl(pro: false)), isTrue);
       expect(mindMapUrlIsLocal('file:///android_asset/flutter_assets/assets/mindmap/www/index.html#x'), isTrue);
       expect(mindMapUrlIsLocal('about:blank'), isTrue);
@@ -85,9 +88,30 @@ void main() {
       // खंड M: Android.setBars (दिन/रात) → ऊपर-नीचे की पट्टियाँ
       expect(parseMindMapMessage('{"t":"bars","l":true}'), (type: 'bars', url: null, light: true));
       expect(parseMindMapMessage('{"t":"bars","l":false}'), (type: 'bars', url: null, light: false));
+      // बाद में सुधरा अध्याय (Hosting से उतरा) पन्ना ऐप से माँगता है; नाम पक्के ढाँचे का ही
+      expect(parseMindMapMessage('{"t":"chap","u":"his-anc"}'), (type: 'chap', url: 'his-anc', light: false));
+      expect(parseMindMapMessage('{"t":"chap","u":"../x"}'), isNull);
+      // MCQ अभ्यास: टॉपिक की पहचान पक्के ढाँचे की ही
+      expect(parseMindMapMessage('{"t":"mcq","u":"HIS-ANC-01"}'), (type: 'mcq', url: 'HIS-ANC-01', light: false));
+      expect(parseMindMapMessage('{"t":"mcq","u":"x\');alert(1)"}'), isNull);
       expect(parseMindMapMessage('{"t":"url"}'), isNull);
       expect(parseMindMapMessage('nope'), isNull);
       expect(parseMindMapMessage('[1]'), isNull);
+    });
+
+    test('अध्याय टुकड़ों में जाता है और जुड़कर हूबहू वही बनता है (हिंदी, इमोजी, उद्धरण)', () {
+      const src = '{"a":"मौलिक \\"अधिकार\\" 🧬🧬 x₁"}';
+      for (final size in [1, 7, 200000]) {
+        final js = mindMapChapterJs('pol-con', src, size: size);
+        final re = RegExp(r'^window\.alfaPut\("pol-con",(\d+),(\d+),(".*")\)$', dotAll: true);
+        final units = <int>[];
+        for (var i = 0; i < js.length; i++) {
+          final m = re.firstMatch(js[i])!;
+          expect((int.parse(m[1]!), int.parse(m[2]!)), (i, js.length));
+          units.addAll((jsonDecode(m[3]!) as String).codeUnits);
+        }
+        expect(String.fromCharCodes(units), src);
+      }
     });
 
     test('शिम: Android.openUrl चैनल से; ?pro=0 में माइंड मैप का अपना कोड-पन्ना (#unl) OPrep के प्रीमियम पर', () {
@@ -105,10 +129,10 @@ void main() {
     });
   });
 
-  group('असेट (पैकेज अपरिवर्तित)', () {
-    test('pubspec में तीनों फ़ोल्डर', () {
+  group('असेट', () {
+    test('pubspec में चारों फ़ोल्डर', () {
       final y = File('pubspec.yaml').readAsStringSync();
-      for (final d in ['assets/mindmap/www/', 'assets/mindmap/www/fonts/', 'assets/mindmap/www/img/']) {
+      for (final d in ['assets/mindmap/www/', 'assets/mindmap/www/data/', 'assets/mindmap/www/fonts/', 'assets/mindmap/www/img/']) {
         expect(y, contains('    - $d\n'), reason: d);
       }
     });
@@ -116,7 +140,7 @@ void main() {
     test('index.html जिन फ़ाइलों को बुलाता है वे bundle में हैं; हर असेट-फ़ाइल bundle में', () async {
       final html = await rootBundle.loadString(kMindMapAsset);
       expect(html, contains('src="app.js"'));
-      for (final f in ['app.js', 'data.js', 'style.css', 'fonts/fonts.css', 'img/alfa-white.png', 'img/alfa-navy.png']) {
+      for (final f in ['app.js', 'data/catalog.js', 'data/search.js', 'style.css', 'fonts/fonts.css', 'img/alfa-white.png', 'img/alfa-navy.png']) {
         expect((await rootBundle.load('assets/mindmap/www/$f')).lengthInBytes, greaterThan(0), reason: f);
       }
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
@@ -129,11 +153,28 @@ void main() {
       expect(js, contains('window.alfaBack'));
       expect(js, contains('get("pro")'));
     });
+
+    test('सातों विषय, 209 टॉपिक; हर अध्याय की फ़ाइल सूची के sha से मिलती है', () async {
+      final raw = (await rootBundle.loadString('assets/mindmap/www/data/catalog.js')).trim();
+      final cat = jsonDecode(raw.substring('window.ALFA_CAT='.length, raw.length - 1)) as Map;
+      final subs = cat['subjects'] as List;
+      expect(subs.map((s) => s['id']), ['bio', 'phy', 'che', 'his', 'geo', 'pol', 'eco']);
+      var topics = 0;
+      for (final s in subs) {
+        for (final c in s['ch'] as List) {
+          topics += (c['t'] as List).length;
+          final f = await rootBundle.loadString('assets/mindmap/www/data/${c['id']}.js', cache: false);
+          expect(f, startsWith('alfaChap({'));
+          expect(sha256.convert(utf8.encode(f.substring('alfaChap('.length, f.length - 3))).toString(), c['sha'], reason: '${c['id']}');
+        }
+      }
+      expect(topics, 209);
+    });
   });
 
   group('साइड पैनल प्रवेश', () {
     for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-      testWidgets('$lang $w: "माइंड मैप" पंक्ति दिखे, छूने पर माइंड मैप स्क्रीन (स्थानीय URL), back पर बंद', (t) async {
+      testWidgets('$lang $w: "माइंड मैप" बटन दिखे, छूने पर माइंड मैप स्क्रीन (स्थानीय URL), back पर बंद', (t) async {
         _phone(t, w: w);
         AppDrawer.openAll();
         String? opened;
@@ -154,19 +195,18 @@ void main() {
         await t.pump();
         await c;
         await settle(t);
-        expect(find.descendant(of: f, matching: find.text(st.s.t('mm_dr_title'))), findsOneWidget);
         // Play/Debug build: प्रीमियम-तंत्र बंद = सब खुला
         expect(Premium.instance.active(), isTrue);
-        expect(find.descendant(of: f, matching: find.text(st.s.t('mm_dr_s'))), findsOneWidget);
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/i_mindmap/drawer_${lang}_${w.toInt()}.png'));
         await t.tap(f);
         await settle(t);
         expect(t.takeException(), isNull);
         expect(find.byType(MindMapScreen), findsOneWidget);
         expect(find.byKey(const ValueKey('mm_web_stub')), findsOneWidget);
-        expect(opened, mindMapUrl(pro: true));
+        expect(opened, mindMapUrl(pro: true, lang: lang));
         // निदेशक (20 दिसं): हर माइंड मैप पन्ने के ऊपर शीर्षक
         expect(find.descendant(of: find.byKey(const ValueKey('mm_title')), matching: find.text(st.s.t('mm_title'))), findsOneWidget);
+        expect(find.text(st.s.t('mm_now')), findsOneWidget);
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/i_mindmap/screen_${lang}_${w.toInt()}.png'));
         // back (WebView नहीं → alfaBack नहीं चला → स्क्रीन बंद)
         await t.binding.handlePopRoute();

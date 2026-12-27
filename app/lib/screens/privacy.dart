@@ -3,17 +3,26 @@
 // नीचे नीति/शर्तें/खाता-मिटाना के तिरछे लिंक। पाठ वही (strings: privacy_trial), केवल रूप नया।
 import 'package:material_ui/material_ui.dart';
 
+import '../core/flavor.dart';
+import '../core/l10n.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/page_kit.dart';
 
 Future<void> openPrivacy(BuildContext context) => Navigator.push(context, page(const PrivacyScreen()));
 
+/// ऐप में दिखने वाला निजता-पाठ; फ़ोन की पहचान वाली पंक्ति केवल Direct APK में (Play वाला build वह नहीं भेजता), आख़िरी से पहले
+String privacyText(S s) {
+  final l = s.t('privacy_trial').split('\n');
+  if (Flavor.isDirect) l.insert(l.length - 1, s.t('privacy_phone'));
+  return l.join('\n');
+}
+
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
-  /// privacy_trial की पंक्तियों के क्रम में चिह्न + रंग (पंक्ति बढ़े तो आख़िरी चिह्न दोहराता है)
-  static const _marks = <(IconData, Color)>[
+  /// [privacyText] की पंक्तियों के क्रम में चिह्न + रंग (पंक्ति बढ़े तो आख़िरी चिह्न दोहराता है)
+  static final _marks = <(IconData, Color)>[
     (Icons.phone_android_rounded, G.green),
     (Icons.cloud_done_rounded, G.cyan),
     (Icons.block_rounded, G.green),
@@ -24,6 +33,7 @@ class PrivacyScreen extends StatelessWidget {
     (Icons.blur_on_rounded, G.cyan),
     (Icons.account_circle_rounded, G.blue),
     (Icons.share_rounded, G.amber),
+    if (Flavor.isDirect) (Icons.fingerprint_rounded, G.cyan),
     (Icons.delete_forever_rounded, G.red),
   ];
 
@@ -31,7 +41,7 @@ class PrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final lines = [
-      for (final l in s.t('privacy_trial').split('\n'))
+      for (final l in privacyText(s).split('\n'))
         if (l.trim().isNotEmpty) l.trim().replaceFirst(RegExp(r'^•\s*'), ''),
     ];
     return Scaffold(

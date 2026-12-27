@@ -2,27 +2,13 @@
 // Run: flutter test --update-goldens test/screens_test.dart
 // The data below are TEST FIXTURES only (never shipped in the app).
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 
-const _fontDir = '/home/claude/oprep/app/assets/fonts';
-
-Future<void> _fonts() async {
-  Future<ByteData> file(String p) async => ByteData.sublistView(await File(p).readAsBytes());
-  await (FontLoader('Mukta')
-        ..addFont(file('$_fontDir/Mukta-Regular.ttf'))
-        ..addFont(file('$_fontDir/Mukta-SemiBold.ttf'))
-        ..addFont(file('$_fontDir/Mukta-ExtraBold.ttf')))
-      .load();
-  await (FontLoader('SpaceGrotesk')..addFont(file('$_fontDir/SpaceGrotesk-Variable.ttf'))).load();
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
-  await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
-}
+import 'support.dart';
 
 void _phone(WidgetTester t, {double h = 852}) {
   t.view.physicalSize = Size(393 * 3, h * 3);
@@ -30,7 +16,10 @@ void _phone(WidgetTester t, {double h = 852}) {
   addTearDown(t.view.reset);
 }
 
-Widget _app(Widget home) => MaterialApp(debugShowCheckedModeBanner: false, theme: physicalTheme(), home: home);
+Widget _app(Widget home) => MaterialApp(debugShowCheckedModeBanner: false, theme: physicalTheme(),
+    // पट्टी का तीर लगातार हिलता है — pumpAndSettle के लिए स्थिर
+    builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: true), child: w!),
+    home: home);
 
 Future<void> _shot(WidgetTester t, String name, {bool settle = true}) async {
   if (settle) {
@@ -38,7 +27,7 @@ Future<void> _shot(WidgetTester t, String name, {bool settle = true}) async {
   } else {
     await t.pump(const Duration(milliseconds: 50));
   }
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await golden(find.byType(MaterialApp), name);
 }
 
 class FakeSource implements RunLocationSource {
@@ -149,7 +138,7 @@ final _weights = [
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(_fonts);
+  setUpAll(loadFonts);
 
   for (final lang in ['hi', 'en']) {
     testWidgets('home sipahi male $lang', (t) async {
@@ -167,7 +156,7 @@ void main() {
         onCoins: (c, r) => coins.add(r),
       )));
       await _shot(t, 'home_sipahi_$lang');
-      expect(find.textContaining(lang == 'hi' ? 'कमज़ोर स्पर्धा' : 'Weakest event'), findsOneWidget);
+      expect(find.textContaining(lang == 'hi' ? 'कुल 64/100' : 'Total 64/100'), findsOneWidget); // 30 + 17 + 17 (18'7")
     });
   }
 
@@ -201,7 +190,9 @@ void main() {
     await t.enterText(fields.at(2), '3');
     await t.enterText(fields.at(3), '5');
     await t.enterText(fields.at(4), '13');
-    expect(fields, findsNWidgets(5)); // shot put: feet only, no inches field
+    await t.enterText(fields.at(5), '6');
+    expect(fields, findsNWidgets(6)); // shot put: feet + inches
+    expect(find.textContaining('पूरे फ़ीट'), findsNothing);
     await t.pump();
     await _shot(t, 'entry_sipahi_female_hi');
     await t.tap(find.text('सहेजें'));
@@ -209,12 +200,17 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.results.runSeconds, 265);
     expect(saved!.results.highJumpInches, 41);
-    expect(saved!.results.shotPutInches, 156);
-    expect(saved!.results.shotPutFeet, 13);
+    expect(saved!.results.shotPutInches, 162); // 13'6"
     final sc = PetEngine.score(saved!.exam, saved!.gender, saved!.results);
-    expect(sc.total, 30 + 17 + 9);
-    expect(find.text('गोला फेंक में 1 फ़ीट ज़्यादा = +4 अंक'), findsOneWidget);
-    expect(find.textContaining('गोला फेंक में 1 इंच'), findsNothing);
+    expect(sc.total, 30 + 17 + 13);
+    expect(find.text('गोला फेंक में 7 इंच ज़्यादा = +4 अंक'), findsOneWidget); // 14'1"
+  });
+
+  testWidgets('pet entry daroga: shot put still in whole feet, with the note', (t) async {
+    _phone(t, h: 1500);
+    await t.pumpWidget(_app(PetEntryScreen(exam: PetExam.daroga, gender: PetGender.male, lang: 'hi', date: DateTime(2026, 11, 30), onSave: (_) {})));
+    expect(find.byType(TextField), findsNWidgets(7)); // run 2, high jump 2, long jump 2, shot put 1
+    expect(find.textContaining('पूरे फ़ीट'), findsOneWidget);
   });
 
   testWidgets('pet entry agniveer en', (t) async {
@@ -399,11 +395,13 @@ void main() {
     await _shot(t, 'rules_sipahi_female_hi');
     await t.pumpWidget(_app(const PetRulesScreen(exam: PetExam.sipahi, gender: PetGender.male, lang: 'hi')));
     await _shot(t, 'rules_sipahi_male_hi');
-    expect(find.text('16–17 फ़ीट'), findsOneWidget);
-    expect(find.text('गोला फेंक की दूरी पूरे फ़ीट में गिनी जाती है; इंच से अंक नहीं बदलते।'), findsOneWidget);
+    expect(find.text('16 से 17 फ़ीट तक'), findsOneWidget);
+    expect(find.text('17 फ़ीट से ज़्यादा'), findsOneWidget);
+    expect(find.textContaining('पूरे फ़ीट'), findsNothing);
     await t.pumpWidget(_app(const PetRulesScreen(exam: PetExam.agniveer, gender: PetGender.male, lang: 'en')));
     await _shot(t, 'rules_agniveer_en');
     await t.pumpWidget(_app(const PetRulesScreen(exam: PetExam.daroga, gender: PetGender.male, lang: 'hi')));
     await _shot(t, 'rules_daroga_hi');
+    expect(find.text('गोला फेंक की दूरी पूरे फ़ीट में गिनी जाती है; इंच से अंक नहीं बदलते।'), findsOneWidget);
   });
 }

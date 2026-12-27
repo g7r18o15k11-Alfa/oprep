@@ -70,8 +70,8 @@ class CommunityTab extends StatelessWidget {
       const Align(alignment: Alignment.centerLeft, child: StudyingNowChip()),
       if (!signed) const AccountCard() else CommSquad(initial: squad),
       const SizedBox(height: 8),
-      const LeaderboardCard(compact: true),
-      const SizedBox(height: 2),
+      // ऑनलाइन सुविधा न हो तो यही बात ऊपर का कार्ड कह चुका है; दोबारा नहीं।
+      if (st.cloud.available) ...const [LeaderboardCard(compact: true), SizedBox(height: 2)],
       pair(
         tile('cm_friends', Icons.people_alt_rounded, CommTone.friends, 'cx_friends', () => Navigator.push(context, page(const FriendsScreen())), minorOk: true),
         ListenableBuilder(

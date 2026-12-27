@@ -56,3 +56,10 @@ bool examShown(String id) {
   final e = examShelf[id];
   return e != null && e.ready && openRegions.contains(e.region);
 }
+
+/// जिनके असली प्रश्न-पत्र कभी नहीं छपते: "PYQ" की जगह "सेना के नमूना पेपर" (निदेशक, 27 दिसं 2026)
+const sampleExams = {'agniveer'};
+
+/// जिनका कोई पूरा असली पेपर ऐप में नहीं (PYQ प्रश्न हैं): हफ़्ते का काम "पुराना पेपर" इनमें PYQ अभ्यास से पूरा होता है।
+/// सूची की सच्चाई test/exam_buttons_test.dart जाँचता है।
+const noFullPaperExams = {'alp', 'capf', 'rrb_groupd', 'ssc_cgl', 'ssc_chsl', 'ssc_cpo', 'ssc_mts', 'sscgd'};

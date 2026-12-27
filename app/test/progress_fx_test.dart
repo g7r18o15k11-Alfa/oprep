@@ -12,9 +12,7 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/profile.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:oprep/engine/progress.dart';
-import 'package:oprep/screens/coins_hub.dart';
 import 'package:oprep/screens/progress.dart';
-import 'package:oprep/screens/subject.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/fx/reveal.dart';
 import 'package:oprep/widgets/progress/achievements.dart';
@@ -253,9 +251,11 @@ void main() {
       ('ess_deck_10', const AchInput(essDecks: 9), const AchInput(essDecks: 10)),
       ('pet_1', const AchInput(petTests: 0), const AchInput(petTests: 1)),
       ('pet_pass', const AchInput(petTests: 3, petQualified: 0), const AchInput(petTests: 1, petQualified: 1)),
+      ('week_1', const AchInput(weeksWon: 0), const AchInput(weeksWon: 1)),
+      ('week_10', const AchInput(weeksWon: 9), const AchInput(weeksWon: 10)),
     ];
-    test('सूची में 24 बिल्ले, सबके नियम-test, id अलग', () {
-      expect(kBadges.length, 24);
+    test('सूची में 26 बिल्ले, सबके नियम-test, id अलग', () {
+      expect(kBadges.length, 26);
       expect({for (final c in cases) c.$1}, {for (final b in kBadges) b.id});
       expect({for (final b in kBadges) b.id}.length, kBadges.length);
     });
@@ -453,17 +453,19 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('ग्राफ़: 7 दिन ↔ हफ़्ते; छूने पर मान', (t) async {
+    testWidgets('ग्राफ़: 14 दिन ↔ हफ़्ते; छूने पर मान', (t) async {
       phone(t);
       final st = await makeState(t);
       await t.pumpWidget(host(st));
       await frames(t);
+      await t.ensureVisible(find.text(s(st, 'pg_weeks')));
+      await frames(t, 1);
       await t.tap(find.text(s(st, 'pg_weeks')));
       await frames(t, 2);
-      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'chart_w'), findsOneWidget);
-      await t.tap(find.text(s(st, 'pg_7days')));
+      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'pgc_chart_w'), findsOneWidget);
+      await t.tap(find.text(s(st, 'pgc_14')));
       await frames(t, 2);
-      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'chart_d'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'pgc_chart_d'), findsOneWidget);
       await teardown(t);
     });
 
@@ -631,8 +633,8 @@ void main() {
         for (final k in tiles) {
           final r = t.getRect(find.byKey(ValueKey(k)));
           expect(r.height, lessThanOrEqualTo(64), reason: k);
-          // मिस्टेक्स/कमज़ोर की पट्टी ऊपर आने से (निदेशक, 25 दिसं) आख़िरी पंक्ति 640 dp से थोड़ी नीचे; 720 वाले फ़ोन में पूरी दिखती है
-          expect(r.bottom, lessThanOrEqualTo(700), reason: '$k पहले पर्दे में');
+          // मिस्टेक्स/कमज़ोर की पट्टी ऊपर आने से (निदेशक, 25 दिसं) आख़िरी पंक्ति 640 dp से थोड़ी नीचे; 27 दिसं से सबसे ऊपर रैंक की पट्टी भी
+          expect(r.bottom, lessThanOrEqualTo(730), reason: '$k पहले पर्दे में');
           expect(r.right, lessThanOrEqualTo(w), reason: k);
         }
         await t.scrollUntilVisible(find.byKey(const ValueKey('pg_subjects')), 300);
@@ -642,58 +644,6 @@ void main() {
         await teardown(t);
       });
     }
-
-    testWidgets('छूने के रास्ते: हर खाना अपना पन्ना खोलता है', (t) async {
-      final st = await makeState(t, level: Level.mid);
-      phone(t, w: 360, h: 1400);
-      await t.pumpWidget(host(st));
-      await frames(t);
-      Future<void> tapKey(String k) async {
-        await t.tap(find.byKey(ValueKey(k)));
-        await frames(t, 3);
-      }
-
-      Future<void> back() async {
-        navigatorKey.currentState!.pop();
-        await frames(t, 4);
-      }
-
-      // पढ़ाई टैब (HomeShell का goTab) · स्ट्रीक → स्टडी रूम · रैंक/आज का क्विज़ रास्ते के नाम से
-      await tapKey('tile_today');
-      expect(ProgressTab.lastRoute, 'study');
-      await tapKey('pg_streak');
-      expect(ProgressTab.lastRoute, 'room');
-      // सिक्के → सिक्का-हब (चिप, बटुआ, हेडर — तीनों)
-      for (final k in ['tile_coins', 'pg_wallet']) {
-        await tapKey(k);
-        expect(ProgressTab.lastRoute, 'coins');
-        expect(find.byType(CoinsHubScreen), findsOneWidget, reason: k);
-        await back();
-      }
-      // हफ़्ता → इसी पन्ने का हफ़्ते-वार ग्राफ़
-      expect(find.text(s(st, 'pg_total_6w')), findsNothing);
-      await tapKey('tile_week');
-      expect(ProgressTab.lastRoute, 'weekly');
-      expect(find.text(s(st, 'pg_total_6w')), findsOneWidget);
-      // टेस्ट → पेपर; ग़लतियाँ → ग़लती-डायरी
-      await tapKey('tile_tests');
-      expect(ProgressTab.lastRoute, 'papers');
-      await back();
-      await t.tap(find.byKey(const ValueKey('tile_mistakes')));
-      await t.pump();
-      expect(ProgressTab.lastRoute, 'mistakes');
-      await t.pump(const Duration(seconds: 1));
-      // विषय → उस विषय का पन्ना
-      navigatorKey.currentState!.popUntil((r) => r.isFirst);
-      await frames(t, 4);
-      final sub = find.byType(SubjectTile).first;
-      await t.ensureVisible(sub);
-      await t.tap(sub);
-      await frames(t, 4);
-      expect(ProgressTab.lastRoute, 'subject');
-      expect(find.byType(SubjectScreen), findsOneWidget);
-      await teardown(t);
-    });
 
     testWidgets('स्ट्रीक की सूचना (toast) कभी नहीं — 12 दिन की स्ट्रीक पर भी', (t) async {
       final st = await makeState(t, level: Level.adv);

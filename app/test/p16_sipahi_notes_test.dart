@@ -53,6 +53,7 @@ Future<AppState> _seed(WidgetTester t, String lang) async {
       master: repo(fetcher: FakeFetcher(_files)),
     );
     st.lang = lang;
+    st.store.write('oprep_note_view_v1', {'v': 'text', 'hands': 99}); // PDF/टेक्स्ट का पहला सवाल इस टेस्ट का विषय नहीं
     st.onboarded = true;
     st.profile = Profile()
       ..name = 'आरव'
@@ -147,7 +148,7 @@ void main() {
 
       if (lang == 'hi') {
         // नीचे दाएँ हिं/EN: वही नोट English में
-        await t.tap(find.byKey(const ValueKey('reader_lang')).first);
+        await t.tap(find.descendant(of: find.byKey(const ValueKey('reader_lang')).first, matching: find.text('English')));
         await settle(t);
         expect(st.lang, 'en');
         expect(find.byKey(const ValueKey('notes_lang_soon')), findsNothing);

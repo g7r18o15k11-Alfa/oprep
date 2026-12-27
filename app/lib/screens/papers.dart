@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
 import '../core/app_state.dart' show AppState;
+import '../core/exam_shelf.dart' show sampleExams;
 import '../widgets/gfx/game.dart';
 import '../widgets/page_kit.dart';
 import '../engine/paper_access.dart';
@@ -22,8 +25,11 @@ import 'test_runner.dart';
 /// हर मॉक/पेपर पर "PDF": ऐप के अंदर बनती और खुलती है, बाहर नहीं जाती (screens/mock_pdf.dart)।
 /// पहले वाले ऑनलाइन पेपर (pg:…) अब नए नहीं बनते; जो छात्र खोल चुका, वे सूची में बने रहते हैं।
 class PapersScreen extends StatefulWidget {
-  const PapersScreen({super.key, required this.exam});
+  const PapersScreen({super.key, required this.exam, this.samples = false});
   final String exam;
+
+  /// "सेना के नमूना पेपर" की सूची पहले से खुली
+  final bool samples;
 
   @override
   State<PapersScreen> createState() => _PapersScreenState();
@@ -31,6 +37,7 @@ class PapersScreen extends StatefulWidget {
 
 class _PapersScreenState extends State<PapersScreen> {
   bool _mockOpen = false, _pyqOpen = false, _busy = false;
+  late bool _sampleOpen = widget.samples;
   int _made = 0; // अभी बना मॉक (−1 = नहीं बन सका); संदेश "+" के नीचे ही, ताकि कोई बटन न ढके
   List<String>? _out; // नए प्रश्न ख़त्म: किन विषयों के
   final ScrollController _list = ScrollController();
@@ -98,15 +105,30 @@ class _PapersScreenState extends State<PapersScreen> {
         emptyText: s.t('pz_papers_empty'),
         emptyIcon: Icons.description_outlined,
         builder: (context, all) {
-          final ready = all.$1.where((m) => !m.isPyq).toList();
+          final ready = all.$1.where((m) => !m.isPyq && !m.isSample).toList();
+          final sample = all.$1.where((m) => m.isSample).toList();
           final pyq = all.$1.where((m) => m.isPyq).toList();
           final shape = all.$2;
           final series = pgSeriesFor(exam);
           final online = series == null ? const <int>[] : PapergenService.of(st).openedNumbers(series.gen);
           final made = PracticeMocks.of(st).made(exam);
           final count = ready.length + online.length + made.length;
+          // कटौती न हो तो ऊपर भी वही लिखें जो पेपर के भीतर लिखा है
+          final noCut = all.$1.isNotEmpty && all.$1.every((m) => m.marking.wrong == 0) && (shape?.neg ?? 0) == 0;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
-            InfoBox(child: Text(s.t('mt_help'), style: small)),
+            InfoBox(child: Text(s.t(noCut ? 'mt_help_nocut' : 'mt_help'), style: small)),
+            if (sample.isNotEmpty)
+              _DropRow(
+                key: const ValueKey('mt_sample_row'),
+                icon: Icons.military_tech_rounded,
+                color: C.gold,
+                title: s.t('army_papers'),
+                sub: s.f('army_papers_s', {'p': sample.length}),
+                note: sample.first.note(st.lang),
+                open: _sampleOpen,
+                onTap: () => setState(() => _sampleOpen = !_sampleOpen),
+                children: [for (final (i, m) in sample.indexed) _PaperTile(exam: exam, m: m, indexInType: i)],
+              ),
             if (count > 0 || shape != null)
               _DropRow(
                 key: const ValueKey('mt_mock_row'),
@@ -124,14 +146,15 @@ class _PapersScreenState extends State<PapersScreen> {
                   for (final (i, m) in made.indexed) _MadeTile(exam: exam, m: m, shape: shape, index: ready.length + online.length + i),
                 ],
               ),
-            if (count == 0 && shape == null && pyq.isEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(s.t('mt_soon'), style: small)),
+            if (count == 0 && shape == null && pyq.isEmpty && sample.isEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(s.t('mt_soon'), style: small)),
             if (pyq.isNotEmpty)
               _DropRow(
                 key: const ValueKey('mt_pyq_row'),
                 icon: Icons.history_edu_rounded,
                 color: C.blue,
-                title: s.t('pyq_papers'),
-                sub: s.f('mt_sub_pyq', {'n': pyq.length}),
+                title: s.t(sampleExams.contains(exam) ? 'army_recall' : 'pyq_papers'),
+                sub: s.f(sampleExams.contains(exam) ? 'army_recall_s' : 'mt_sub_pyq', {'n': pyq.length}),
+                note: sampleExams.contains(exam) ? pyq.first.note(st.lang) : null,
                 open: _pyqOpen,
                 onTap: () => setState(() => _pyqOpen = !_pyqOpen),
                 children: [for (final (i, m) in pyq.indexed) _PaperTile(exam: exam, m: m, indexInType: i)],
@@ -267,20 +290,22 @@ class _MockRow extends StatelessWidget {
     final s = st.s;
     final best = st.progress.tests.where((t) => t.ref == testRef).map((t) => t.pct).fold<double?>(null, (a, b) => a == null || b > a ? b : a);
     final free = PaperAccess.alwaysFree(index);
+    final short = download == null && sub.length < 30; // छोटी जानकारी निशान के साथ एक ही पंक्ति में, पट्टी पतली
     // दौर 2: पुराना ऊँचा डिब्बा (3–4 पंक्तियाँ + गोल टैग) → साइड-पैनल जैसी पतली एक-रंग पट्टी; टैग तिरछा
     return KitRow(
       icon: icon,
       color: color,
       title: title,
-      sub: sub,
+      sub: short ? null : sub,
       subLines: 2,
       onTap: onTap,
       trailing: onPdf == null ? null : _PdfButton(id: id, onTap: onPdf!),
       // Wrap: PDF बटन के बाद जगह कम बचती है; छोटे फ़ोन पर "सबसे अच्छा %" अगली पंक्ति में
-      below: download != null ? _DownloadLine(download!) : Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      below: download != null ? _DownloadLine(download!) : Wrap(spacing: 6, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        if (short) Text(sub, style: ts(12, c: G.muted, h: 1.25)),
         free
             ? OpTag(s.t('paper_free'), key: ValueKey('paper_free_$id'), fg: C.greenText, icon: Icons.lock_open_rounded, size: 11.5)
-            : OpTag(s.t(PaperAccess.trialAllFree ? 'paper_pro_trial' : 'paper_pro'), key: ValueKey('paper_pro_$id'), fg: C.gold, icon: Icons.workspace_premium_rounded, size: 11.5),
+            : OpTag(s.t(PaperAccess.trialAllFree ? 'paper_pro_trial' : 'paper_pro'), key: ValueKey('paper_pro_$id'), fg: C.gold, icon: Icons.workspace_premium_rounded, size: short ? 10.5 : 11.5),
         if (best != null) Text(s.f('mt_done_best', {'p': best.round()}), style: numStyle(12, color: C.mock)),
       ]),
     );
@@ -356,13 +381,16 @@ class _MadeTile extends StatelessWidget {
 }
 
 /// एक विकल्प-पंक्ति + दबाने पर नीचे खुलने वाली छोटी सूची (अधिकतम ~6 पंक्तियाँ दिखें, आगे स्क्रॉल)
-class _DropRow extends StatelessWidget {
-  const _DropRow({super.key, required this.icon, required this.color, required this.title, required this.sub, required this.open, required this.onTap, required this.children, this.footer, this.controller});
+class _DropRow extends StatefulWidget {
+  const _DropRow({super.key, required this.icon, required this.color, required this.title, required this.sub, required this.open, required this.onTap, required this.children, this.footer, this.controller, this.note});
   final IconData icon;
 
   /// सूची के नीचे, स्क्रॉल से बाहर ("+" बटन)
   final Widget? footer;
   final ScrollController? controller;
+
+  /// पूरी सूची की एक सूचना, सूची के ठीक ऊपर
+  final String? note;
   final Color color;
   final String title, sub;
   final bool open;
@@ -370,12 +398,27 @@ class _DropRow extends StatelessWidget {
   final List<Widget> children;
 
   @override
+  State<_DropRow> createState() => _DropRowState();
+}
+
+class _DropRowState extends State<_DropRow> {
+  final ScrollController _own = ScrollController();
+
+  @override
+  void dispose() {
+    _own.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final _DropRow(:icon, :footer, :color, :title, :sub, :open, :onTap, :children, :note) = widget;
+    final bar = widget.controller ?? _own;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Box(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           onTap: onTap,
           child: Row(children: [
             Icon(icon, color: color, size: 26),
@@ -390,16 +433,25 @@ class _DropRow extends StatelessWidget {
             DropArrow(open: open, color: C.muted, size: 28),
           ]),
         ),
+        if (open && note != null) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text(note, style: small)),
         if (open && children.isNotEmpty)
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 360),
-            child: ListView.separated(
-              controller: controller,
-              shrinkWrap: true,
-              padding: const EdgeInsets.only(top: 8),
-              itemCount: children.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 6),
-              itemBuilder: (_, i) => children[i],
+            constraints: BoxConstraints(maxHeight: math.max(300, MediaQuery.sizeOf(context).height * .58)),
+            // सुनहरी पट्टी हमेशा दिखे: नीचे और पेपर हैं, यह साफ़ रहे
+            child: RawScrollbar(
+              controller: bar,
+              thumbVisibility: true,
+              thumbColor: G.gold2,
+              thickness: 4,
+              minThumbLength: 36,
+              child: ListView.separated(
+                controller: bar,
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(0, 8, 9, 0),
+                itemCount: children.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 2),
+                itemBuilder: (_, i) => children[i],
+              ),
             ),
           ),
         if (open) ?footer,
@@ -476,10 +528,12 @@ class _PaperTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
+    // सेना के नमूना और याद वाले पेपर: एक ही सूचना हर पंक्ति में कटकर दोहराती थी; अब सूची के ऊपर एक बार पूरी
+    final oneNote = m.isSample || sampleExams.contains(exam);
     final meta = [
       s.f('paper_meta', {'n': m.n, 'm': m.durationMin}),
-      if (m.dropped > 0) m.dropped == 1 ? s.t('paper_dropped_1') : s.f('paper_dropped', {'n': m.dropped}),
-      ?m.note(st.lang),
+      if (m.dropped > 0 && !oneNote) m.dropped == 1 ? s.t('paper_dropped_1') : s.f('paper_dropped', {'n': m.dropped}),
+      if (!oneNote) ?m.note(st.lang),
     ].join(' · ');
     return _MockRow(
       id: m.id,
@@ -487,7 +541,8 @@ class _PaperTile extends StatelessWidget {
       index: indexInType,
       icon: m.isPyq ? Icons.history_edu_rounded : Icons.bolt_rounded,
       color: m.isPyq ? C.blue : C.mock,
-      title: m.title(st.lang),
+      // परीक्षा का नाम और "याद पर" सूची के सिर और सूचना में लिखा है
+      title: oneNote ? m.title(st.lang).replaceAll(RegExp(r'^(अग्निवीर|Agniveer) GD | \((याद पर|memory-based)\)$'), '') : m.title(st.lang),
       sub: meta,
       onTap: () => _start(context),
       onPdf: () => _openPdf(context, indexInType, exam, m.title(st.lang), m.id, () async {

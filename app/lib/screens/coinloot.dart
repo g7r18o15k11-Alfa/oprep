@@ -1103,7 +1103,7 @@ class LootRoomScreenState extends State<LootRoomScreen> {
               DefaultTextStyle.merge(style: const TextStyle(fontSize: 15), child: QuestionBody(q: c.q, lang: c.q.showLang(lang))),
               const SizedBox(height: 8),
               Text(
-                s.f('lt_card_ans', {'a': String.fromCharCode(65 + c.q.answer), 't': c.q.options(c.q.showLang(lang))[c.q.answer]}),
+                s.f('lt_card_ans', {'a': String.fromCharCode(65 + c.q.answer), 't': optionLine(c.q, c.q.showLang(lang), c.q.answer)}),
                 style: const TextStyle(fontSize: 13.5, color: Duo(0xFF7CF5B0, 0xFF086D34), fontWeight: FontWeight.w700),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -1123,6 +1123,8 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     if (res == null) return const [SizedBox(height: 40), Loading()];
     final lang = st.mcqLangFor(r.exam);
     final cancel = res.why == 'cancel';
+    // हफ़्ते का काम "दोस्त को चुनौती दो": दो या ज़्यादा खिलाड़ियों का पूरा हुआ मैच
+    if (!cancel && r.players.length > 1) WidgetsBinding.instance.addPostFrameCallback((_) => st.progress.markWeek('loot', r.id));
     final net = res.net;
     final k = cancel || net == 0 ? CommPalette.of().accent : (net > 0 ? G.green : G.red);
     return [

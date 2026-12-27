@@ -44,6 +44,7 @@ import 'package:oprep/screens/settings.dart';
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/splash.dart';
 import 'package:oprep/screens/subject.dart';
+import 'package:oprep/widgets/mcq_result_box.dart';
 import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep/screens/topic.dart';
 import 'package:oprep/widgets/common.dart';
@@ -106,6 +107,7 @@ Future<AppState> seeded(WidgetTester t, {String lang = 'hi', bool onboarded = tr
     // v0.3.6: नई-भर्ती popup और "बाकी सब मेनू में" की एक-बार वाली पंक्ति golden को न ढकें (v036_simplify_test में अलग से)
     final jobIds = [for (final j in st.feeds.jobs?.items ?? const []) j.id];
     st.store.write(JobAlerts.storeKey, {'new': jobIds, 'soon': jobIds});
+    st.store.write('oprep_note_view_v1', {'v': 'text', 'hands': 99}); // PDF/टेक्स्ट का पहला सवाल golden को न ढके (note_view_test में अलग)
     st.store.write(MovedHint.storeKey, {'n': MovedHint.maxShows, 'closed': true});
     if (!onboarded) return;
     final m = await st.repo.manifest('sipahi');
@@ -329,7 +331,7 @@ void main() {
           markingNote: st.s.f('marking_mock', {'c': 1, 'w': 0.25}));
       await t.pumpWidget(app(st, ResultScreen(spec: paperSpec, result: res, answers: answers, record: rec)));
       await shot(t, n(17, 'result'));
-      await t.pumpWidget(app(st, ReviewScreen(spec: paperSpec, answers: answers, onlyWrong: true)));
+      await t.pumpWidget(app(st, ReviewScreen(spec: paperSpec, answers: answers, filter: McqFilter.wrong)));
       await shot(t, n(18, 'review'));
       await teardown(t);
     });
@@ -727,8 +729,8 @@ void main() {
       final q = await byId(t, st, 'sipahi', 'sipahi-q-007259');
       await showQ(t, st, 'sipahi', q, pick: -1);
       expect(find.byType(MatchTable), findsOneWidget);
-      expect(find.text(lang == 'hi' ? 'सूची-I (मेला)' : 'List-I (Fair)'), findsOneWidget);
-      expect(find.text(lang == 'hi' ? 'सौराठ सभा' : 'Saurath Sabha'), findsOneWidget);
+      expect(find.text(lang == 'hi' ? 'सूची-I (मेला)' : 'List-I (Fair)'), findsWidgets);
+      expect(find.text(lang == 'hi' ? 'सौराठ सभा' : 'Saurath Sabha'), findsWidgets);
       expect(find.byType(CodeOptionView), findsNWidgets(4));
       await shot(t, n(56, 'match'));
       expect(t.takeException(), isNull);

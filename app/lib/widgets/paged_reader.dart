@@ -109,7 +109,7 @@ class PagedReader extends StatefulWidget {
   static bool measuring(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Measuring>() != null;
 
   /// नीचे की पतली पन्ना-रेखा की ऊँचाई (पहले बटनों वाली पट्टी 52 थी)
-  static const navHeight = 26.0;
+  static const navHeight = 32.0; // हिं/EN बटन (30) इसी पंक्ति में, पाठ के ऊपर नहीं
 
   @override
   State<PagedReader> createState() => PagedReaderState();
