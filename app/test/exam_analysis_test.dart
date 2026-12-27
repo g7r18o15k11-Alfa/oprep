@@ -54,10 +54,12 @@ void main() {
   });
 
   test('अग्निवीर के अभ्यास मॉक: 35 × 50 प्रश्न, दोहराव नहीं, हर प्रश्न अभ्यास-पैक में भी', () {
-    final index = (_gz('agniveer/mocks/index') as List).cast<Map>();
+    final all = (_gz('agniveer/mocks/index') as List).cast<Map>();
+    // सेना के नमूना पेपर और छात्रों की याद वाली पालियाँ (27 दिसं) अलग सूची हैं; यहाँ केवल बने हुए अभ्यास मॉक
+    final index = [for (final m in all) if ((_gz('agniveer/mocks/${m['id']}') as Map)['kind'] == 'practice_mock') m];
     final man = _gz('agniveer/manifest') as Map;
     expect(index.length, 35);
-    expect(man['counts']['mocks'], 35);
+    expect(man['counts']['mocks'], all.length);
     final pack = <String, Map>{};
     for (final s in man['subjects'] as List) {
       var n = 0;

@@ -84,6 +84,14 @@ void main() {
           await t.tap(find.text(st.s.t('army_recall')).first);
           await settle(t);
           await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/d27/army_recall.png'));
+          // याद वाला एक पेपर: शुरू करने वाला डिब्बा, फिर असली प्रश्न
+          await t.tap(find.textContaining('03-06-2026').first);
+          await settle(t);
+          await t.tap(find.text(st.s.t('start_paper')));
+          for (var i = 0; i < 4; i++) {
+            await settle(t);
+          }
+          await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/d27/army_recall_q.png'));
         }
         // पढ़ाई-घड़ी पन्ना बंद होने पर रुकती है, इसलिए पहले पन्ने बंद
         t.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);

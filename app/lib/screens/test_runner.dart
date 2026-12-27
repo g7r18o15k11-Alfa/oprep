@@ -759,7 +759,8 @@ class TestScreenState extends State<TestScreen> {
                   combo: reveal && (comboAt[index]?.$2 ?? 0) > 0 ? comboAt[index] : null,
                 ),
                 // फ़ोन-जाँच 3, खंड B: प्रश्न के नीचे की ख़ाली जगह में हिं|EN — प्रश्न+विकल्प तुरंत, उत्तर/प्रगति वही
-                Padding(
+                // (परीक्षा-मोड में यही बटन प्रश्न के ऊपर है, इसलिए वहाँ दोबारा नहीं)
+                if (!spec.examMode) Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Align(
                     alignment: Alignment.centerRight,
