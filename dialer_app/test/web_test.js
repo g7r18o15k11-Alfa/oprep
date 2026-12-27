@@ -6,7 +6,7 @@ let bad = 0, n = 0; const ok = (c, t, x) => { n++; if (!c) { bad++; console.log(
   // ---- जुड़ना ----
   await nav('अकादमी'); await tap('छात्र', { exact: true }); ok(/साझा छात्र-सूची से जोड़िए/.test(await txt()), 'जोड़ने का बटन');
   await tap('Google खाता जोड़ें'); await p.waitForFunction(() => ALFA.D.linked() && !ALFA.S.busy, null, { timeout: 9000 }).catch(() => 0); await p.waitForTimeout(500);
-  ok(await S(() => ALFA.D.Y.list.length === 20), 'शीट से 20 छात्र', await S(() => [ALFA.D.Y.list.length, ALFA.D.Y.st.err, ALFA.S.toast])); ok(await S(() => ALFA.G.leads.length === 3), 'पूछताछ आई', await S(() => ALFA.G.leadErr));
+  ok(await S(() => ALFA.D.Y.list.length === 20), 'शीट से 20 छात्र', await S(() => [ALFA.D.Y.list.length, ALFA.D.Y.st.err, ALFA.S.toast])); ok(await S(() => ALFA.G.leads.length === 4), 'पूछताछ आई', await S(() => ALFA.G.leadErr));
   ok(Object.values(F.D).some(d => /बैकअप 20/.test(d.name)), 'बैकअप बना', await S(() => ALFA.G.back)); ok(await S(() => window.__idx.length > 30 && window.__idx.every(r => r.num && r.name && !JSON.stringify(r).includes('OBC'))), 'कॉल का सूचकांक, श्रेणी नहीं');
   await tap(/^पूछताछ/); ok(/Karan Lal/.test(await txt()) && !/Purana/.test(await txt()), 'खुली पूछताछ');
   // ---- हाल की ----

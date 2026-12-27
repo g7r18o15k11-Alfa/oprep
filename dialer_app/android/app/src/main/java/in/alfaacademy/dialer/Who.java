@@ -16,7 +16,8 @@ import java.io.InputStream;
 
 /** नंबर से व्यक्ति: पहले अकादमी की सूची, फिर फ़ोन के कॉन्टैक्ट। */
 final class Who {
-    String num = "", key = "", name = "", kind = "", info = "", photoKey = "", net = "";
+    String num = "", key = "", name = "", kind = "", info = "", photoKey = "", net = "", batch = "";
+    boolean hostel;
     boolean known, sheet;               // sheet: कॉल अकादमी के रोजनामचा में जाती है
     String[][] card = new String[0][];
     Bitmap photo;
@@ -38,7 +39,7 @@ final class Who {
         try (Cursor q = Db.db(c).rawQuery("SELECT kind,name FROM meta WHERE num=?", new String[]{w.key})) {
             if (q.moveToFirst()) { metaKind = q.isNull(0) ? "" : q.getString(0); metaName = q.isNull(1) ? "" : q.getString(1); }
         } catch (Exception ignored) {}
-        try (Cursor q = Db.db(c).rawQuery("SELECT name,kind," + (L.en ? "info_en,card_en" : "info,card") + ",photo FROM idx WHERE num=?", new String[]{w.key})) {
+        try (Cursor q = Db.db(c).rawQuery("SELECT name,kind," + (L.en ? "info_en,card_en" : "info,card") + ",photo," + (L.en ? "batch_en" : "batch") + ",hostel FROM idx WHERE num=?", new String[]{w.key})) {
             if (q.moveToFirst()) {
                 w.known = true;
                 w.name = q.getString(0);
@@ -48,6 +49,8 @@ final class Who {
                 w.card = new String[a.length()][];
                 for (int i = 0; i < a.length(); i++) w.card[i] = new String[]{a.getJSONArray(i).getString(0), a.getJSONArray(i).getString(1)};
                 w.photoKey = q.getString(4);
+                w.batch = q.isNull(5) ? "" : q.getString(5);
+                w.hostel = "1".equals(q.getString(6));
                 if (w.photoKey != null && !w.photoKey.isEmpty()) w.photo = BitmapFactory.decodeFile(photoFile(c, w.photoKey).getPath());
             }
         } catch (Exception ignored) {}
@@ -62,7 +65,7 @@ final class Who {
         }
         if (!w.known && !metaName.isEmpty()) { w.known = true; w.name = metaName; }
         w.sheet = !w.kind.isEmpty() && !metaKind.equals("निजी");
-        if (metaKind.equals("निजी")) { w.kind = metaKind; w.info = ""; w.card = new String[0][]; }     // हाथ से चुना "निजी" सबसे ऊपर
+        if (metaKind.equals("निजी")) { w.kind = metaKind; w.info = ""; w.card = new String[0][]; w.batch = ""; w.hostel = false; }     // हाथ से चुना "निजी" सबसे ऊपर
         else if (w.kind.isEmpty()) w.kind = metaKind;
         if (w.info.isEmpty()) w.info = w.known ? kindT(w.kind) : L.t("सहेजा हुआ नहीं", "Not saved");
         if (w.card.length == 0 && !w.known) {

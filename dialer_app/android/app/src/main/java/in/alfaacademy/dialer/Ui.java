@@ -100,6 +100,22 @@ final class Ui {
         return t;
     }
 
+    /** नाम के नीचे बैच और हॉस्टल का निशान; न हो तो null। बुलाने वाला लॉक देखकर ही लगाए */
+    static View tag(Context c, Who w, float size, int color) {
+        if (w.batch.isEmpty() && !w.hostel) return null;
+        LinearLayout r = row(c);
+        if (!w.batch.isEmpty()) r.addView(line(c, w.batch, size, color, true), lp(-2, -2, 0));
+        if (w.hostel) {
+            TextView h = line(c, L.t("हॉस्टल", "Hostel"), size - 1, 0xffffffff, true);
+            h.setBackground(round(0xff8a4b08, dp(c, 7)));
+            h.setPadding(dp(c, 8), 0, dp(c, 8), 0);
+            LinearLayout.LayoutParams q = lp(-2, -2, 0);
+            if (!w.batch.isEmpty()) q.leftMargin = dp(c, 8);
+            r.addView(h, q);
+        }
+        return r;
+    }
+
     static void press(View v, View.OnClickListener go) {
         v.setOnClickListener(go);
         v.setOnTouchListener((x, e) -> { x.setAlpha(e.getAction() == MotionEvent.ACTION_DOWN || e.getAction() == MotionEvent.ACTION_MOVE ? .7f : 1f); return false; });

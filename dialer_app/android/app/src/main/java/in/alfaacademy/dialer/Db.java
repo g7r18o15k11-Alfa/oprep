@@ -16,7 +16,7 @@ import org.json.JSONObject;
 final class Db extends SQLiteOpenHelper {
     private static Db one;
 
-    private Db(Context c) { super(c.getApplicationContext(), "alfa.db", null, 2); }
+    private Db(Context c) { super(c.getApplicationContext(), "alfa.db", null, 3); }
 
     static synchronized SQLiteDatabase db(Context c) {
         if (one == null) one = new Db(c);
@@ -26,7 +26,7 @@ final class Db extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase d) {
         d.execSQL("CREATE TABLE kv(k TEXT PRIMARY KEY, v TEXT)");
-        d.execSQL("CREATE TABLE idx(num TEXT PRIMARY KEY, name TEXT, kind TEXT, info TEXT, info_en TEXT, card TEXT, card_en TEXT, photo TEXT, dob TEXT)");
+        d.execSQL("CREATE TABLE idx(num TEXT PRIMARY KEY, name TEXT, kind TEXT, info TEXT, info_en TEXT, card TEXT, card_en TEXT, photo TEXT, dob TEXT, batch TEXT, batch_en TEXT, hostel TEXT)");
         d.execSQL("CREATE TABLE note(num TEXT PRIMARY KEY, txt TEXT, at INTEGER)");
         d.execSQL("CREATE TABLE meta(num TEXT PRIMARY KEY, kind TEXT, fav INTEGER DEFAULT 0, fee TEXT, name TEXT, at INTEGER)");
         d.execSQL("CREATE TABLE sch(num TEXT PRIMARY KEY, name TEXT, at INTEGER, orig INTEGER, tel TEXT)");
@@ -34,7 +34,10 @@ final class Db extends SQLiteOpenHelper {
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase d, int a, int b) { if (a < 2) d.execSQL("ALTER TABLE sch ADD COLUMN tel TEXT"); }
+    public void onUpgrade(SQLiteDatabase d, int a, int b) {
+        if (a < 2) d.execSQL("ALTER TABLE sch ADD COLUMN tel TEXT");
+        if (a < 3) for (String k : new String[]{"batch", "batch_en", "hostel"}) d.execSQL("ALTER TABLE idx ADD COLUMN " + k + " TEXT");      // पुरानी पहचान बनी रहे, ऐप खुलते ही भर जाता है
+    }
 
     // ---------- नंबर ----------
     static String key(String n) {
@@ -129,7 +132,7 @@ final class Db extends SQLiteOpenHelper {
         return out;
     }
 
-    static final String[] IDX = {"num", "name", "kind", "info", "info_en", "card", "card_en", "photo", "dob"};
+    static final String[] IDX = {"num", "name", "kind", "info", "info_en", "card", "card_en", "photo", "dob", "batch", "batch_en", "hostel"};
 
     /** पूरी पहचान-सूची एक साथ बदलना (अधूरी कभी न रहे) */
     static void idxPut(Context c, JSONArray a) throws Exception {

@@ -12,6 +12,9 @@ svg{display:block;flex:none}
 .line{display:flex;align-items:center;border-bottom:1px solid var(--ln)}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
 .nm{font-size:18px;font-weight:600;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nl{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}.nl>.nm{flex:0 1 auto;min-width:0}
+.bt{flex:none;max-width:118px;font-size:14px;line-height:1.75;font-weight:600;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ho{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:20px;padding:0 5px;border-radius:6px;background:#8a4b08;color:#fff;font-size:13px;font-weight:600}
 .sub{font-size:14px;line-height:1.5;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mut{color:var(--mut)}
 .av{flex:none;width:46px;height:46px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;overflow:hidden}

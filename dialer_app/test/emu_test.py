@@ -131,7 +131,8 @@ def locked():
     emu('gsm', 'call', A); wait(lambda: 'उठाएँ' in texts()); time.sleep(3); shot('15_locked'); t = texts()
     check('लॉक पर कॉल का पर्दा', 'उठाएँ' in t and 'काटें' in t, t[:300] + top())
     check('लॉक पर नोट छिपा', 'पहली पंक्ति' not in t)
-    tap('उठाएँ'); check('लॉक पर उठी', wait(lambda: 'active' in gsm()), gsm()); time.sleep(1); shot('16_locked_active')
+    check('लॉक पर बैच और हॉस्टल छिपे', 'कॉम्बो' not in t and 'हॉस्टल' not in t, t[:300])
+    tap('उठाएँ'); check('लॉक पर उठी', wait(lambda: 'active' in gsm()), gsm()); time.sleep(1); shot('16_locked_active'); check('लॉक पर चालू कॉल: बैच छिपा', 'कॉम्बो' not in texts() and 'हॉस्टल' not in texts())
     check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); check('लॉक पर चालू कॉल: नोट छिपा, लॉक खोलकर लिखने का बटन', 'पहली पंक्ति' not in texts() and 'लॉक खोलकर' in texts(), texts()[:300]); tap('कॉल काटें'); check('लॉक पर कटी', wait(idle), gsm())
     # लॉक पर शेड्यूल
     rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 6'); sh('input keyevent SLEEP'); time.sleep(11); shot('17_locked_rem'); t = ' | '.join(a or b for a, b, _ in nodes(ui()))  # बाहर से: ऐप अपनी ढकी खिड़की भी गिनता है
@@ -180,7 +181,8 @@ def main():
     c = js("nb('contacts').then(JSON.stringify)")
     check('कॉन्टैक्ट बदला', 'जाँच कुमार' in str(c) and D in str(c), str(c)[:200])
 
-    # 1) आती कॉल, फ़ोन खुला
+    # 1) आती कॉल, फ़ोन खुला; नंबर शीट वाला अभिभावक है, बच्चा कॉम्बो + हॉस्टल
+    js(f"nb('idxPut',JSON.stringify([{{num:'{A}',name:'जाँच कुमार',kind:'अभिभावक',info:'अभिभावक, नमूना',info_en:'Guardian of Namuna',card:'[]',card_en:'[]',photo:'',dob:'',batch:'कॉम्बो',batch_en:'Combo',hostel:'1'}}])).then(JSON.stringify)")
     sh('input keyevent HOME')
     emu('gsm', 'call', A)
     ok = wait(lambda: 'उठाएँ' in texts())
@@ -194,6 +196,7 @@ def main():
     t = texts()
     check('चालू कॉल: बटन और पॉपअप', all(x in t for x in ['आवाज़ बंद', 'स्पीकर', 'कॉल काटें', 'WhatsApp', 'नोट लिखें', 'छोटा करें']), t[:500])
     check('पॉपअप में नोट', 'पहली पंक्ति' in t)
+    check('नाम के साथ बैच और हॉस्टल', 'कॉम्बो' in t and 'हॉस्टल' in t, t[:300])
     # बटन पॉपअप से ढके तो नहीं
     n = {t or d: b for t, d, b in ns()}
     if 'नोट लिखें' in n and 'आवाज़ बंद' in n: check('कॉल के बटन पॉपअप से नहीं ढके', n['नोट लिखें'][3] <= n['आवाज़ बंद'][1], f"{n['नोट लिखें']} {n['आवाज़ बंद']}")

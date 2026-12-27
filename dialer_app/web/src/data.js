@@ -34,22 +34,37 @@ export const ST = ['सक्रिय', 'पुराना', 'चयनित'
 export const done = x => !!(x.roll || x._nr || (x._new && x.form_at));
 export const active = x => !x.status || x.status === 'सक्रिय';
 const short = s => String(s || '').replace('बिहार पुलिस ', '').replace('बिहार ', '');
-export const batchOf = x => short(x.target) || x.school_batch || '';
+/** बैच: शीट का मान वही रहता है (फ़िज़िकल/पढ़ाई/दोनों), पर्दे पर लिखित और कॉम्बो। खाना ख़ाली हो तो Excel वाले पुराने बैच से, वह भी साफ़ हो तभी; अंदाज़ा नहीं */
+const BT = [['phy', 'फ़िज़िकल', 'Physical', /फ\u093c?िज\u093c?िकल|physical/i], ['wri', 'लिखित', 'Written', /लिखित|पढ\u093c?ाई|written|study/i], ['com', 'कॉम्बो', 'Combo', /कॉम्बो|दोनों|combo|both/i]], HG = /होम\s*गार्ड|home\s*guard/i;
+export const BF = [...BT.map(b => b.slice(0, 3)), ['hg', 'होमगार्ड', 'Home Guard'], ['hos', 'हॉस्टल', 'Hostel']];
+export function batch(x) {
+  const own = String(x.batch || '').normalize('NFC').trim(), hit = s => BT.filter(b => b[3].test(s.normalize('NFD'))), a = hit(own), b = own ? a : hit(String(x.school_batch || ''));
+  const k = b.length > 1 ? 'com' : b.length ? b[0][0] : HG.test(own) ? 'phy' : own ? 'x' : '';                  // Homeguard वाला बैच = फ़िज़िकल + लक्ष्य होमगार्ड
+  return { k, own: k === 'x' ? own : '', hg: HG.test(x.target || '') || HG.test(own) || (!x.target && HG.test(x.school_batch || '')), hos: String(x.hostel || '').trim() === 'हाँ' };
+}
+export const batchT = (x, en = LG.en) => { const b = batch(x), z = BT.find(t => t[0] === b.k); return z ? z[en ? 2 : 1] : b.own; };
+export const inBatch = (x, f) => { const b = batch(x); return f === 'hg' ? b.hg : f === 'hos' ? b.hos : f === 'no' ? !b.k : f[0] === '=' ? b.own === f.slice(1) : b.k === f; };
+const examOf = x => short(x.target) || (batch(x).hg ? 'होमगार्ड' : '');
+/** नाम के साथ का निशान: { t: बैच, hos }। अभिभावक पर उनके बच्चों का */
+export const tagOf = (xs, en = LG.en) => ({ t: [...new Set(xs.map(x => batchT(x, en)).filter(Boolean))].join(', '), hos: xs.some(x => batch(x).hos) });
 export const FORM = [
   ['छात्र', 'Student', [['name', 'छात्र का नाम', 'Student name', 1, 0, 1], ['father', 'पिता का नाम', "Father's name", 1, 0, 1], ['dob', 'जन्मतिथि', 'Date of birth', 1, 'date'], ['gender', 'लिंग', 'Gender', 1, ['पुरुष', 'महिला', 'अन्य']], ['cat', 'श्रेणी', 'Category', 1, ['Gen', 'OBC', 'EBC', 'SC', 'ST']], ['qual', 'योग्यता', 'Qualification', 1, ['10वीं', '12वीं', 'स्नातक']]]],
   ['संपर्क और पता', 'Contact and address', [['mobile', 'मोबाइल', 'Mobile', 1, 'tel'], ['pmobile', 'अभिभावक मोबाइल', 'Guardian mobile', 1, 'tel'], ['wa', 'WhatsApp नंबर', 'WhatsApp number', 0, 'tel'], ['gmail', 'ईमेल (Gmail)', 'Email (Gmail)', 0, 'email'], ['addr', 'पूरा पता', 'Full address', 1, 0, 1], ['dist', 'ज़िला', 'District', 1], ['pin', 'पिन कोड', 'PIN code', 1, 'pin']]],
   ['एडमिशन', 'Admission', [['target', 'लक्ष्य-परीक्षा', 'Target exam', 1, ['बिहार पुलिस सिपाही', 'बिहार पुलिस दरोगा', 'बिहार होमगार्ड', 'SSC GD', 'अग्निवीर', 'RRB NTPC', 'RRB Group-D', 'SSC CGL', 'SSC CHSL', 'SSC MTS', 'UP पुलिस', 'अन्य'], 1], ['batch', 'बैच', 'Batch', 1, ['फ़िज़िकल', 'पढ़ाई', 'दोनों']], ['hostel', 'हॉस्टल', 'Hostel', 1, ['हाँ', 'ना']], ['date', 'एडमिशन की तारीख़', 'Admission date', 1, 'date', 1]]],
 ];
 export const FL = FORM.flatMap(g => g[2]), fl = k => { const f = FL.find(x => x[0] === k); return T(f[1], f[2]); };
-const EN = { 'पुरुष': 'Male', 'महिला': 'Female', 'अन्य': 'Other', '10वीं': '10th', '12वीं': '12th', 'स्नातक': 'Graduate', 'फ़िज़िकल': 'Physical', 'पढ़ाई': 'Study', 'दोनों': 'Both', 'हाँ': 'Yes', 'ना': 'No', 'बिहार पुलिस सिपाही': 'Bihar Police Constable', 'बिहार पुलिस दरोगा': 'Bihar Police SI', 'बिहार होमगार्ड': 'Bihar Home Guard', 'अग्निवीर': 'Agniveer', 'UP पुलिस': 'UP Police', 'सिपाही': 'Constable', 'दरोगा': 'SI', 'होमगार्ड': 'Home Guard' };
-export const val = (v, en = LG.en) => en && EN[v] || v || '';
+const EN = { 'पुरुष': 'Male', 'महिला': 'Female', 'अन्य': 'Other', '10वीं': '10th', '12वीं': '12th', 'स्नातक': 'Graduate', 'फ़िज़िकल': 'Physical', 'पढ़ाई': 'Written', 'दोनों': 'Combo', 'हाँ': 'Yes', 'ना': 'No', 'बिहार पुलिस सिपाही': 'Bihar Police Constable', 'बिहार पुलिस दरोगा': 'Bihar Police SI', 'बिहार होमगार्ड': 'Bihar Home Guard', 'अग्निवीर': 'Agniveer', 'UP पुलिस': 'UP Police', 'सिपाही': 'Constable', 'दरोगा': 'SI', 'होमगार्ड': 'Home Guard' };
+const HI = { 'पढ़ाई': 'लिखित', 'दोनों': 'कॉम्बो' };
+export const val = (v, en = LG.en) => (en ? EN : HI)[v] || v || '';
 export const missing = x => FL.filter(f => f[3] && !x[f[0]]).map(f => f[0]);
 export const stuNum = x => tel(x.mobile) || tel(x.wa) || '';
 export const guards = x => [...new Set([tel(x.pmobile), tel(x.pmobile2)].filter(n => n && n !== stuNum(x)))];
 export function feeT(x, en = LG.en) { const f = G.fees[x.key]; if (!f) return en ? 'Not entered' : 'दर्ज नहीं'; return +f.due > 0 ? '₹' + (+f.due).toLocaleString('en-IN') + (en ? ' due' : ' बाकी') : en ? 'Paid' : 'जमा है'; }
 const rollT = (x, en) => x.roll || (done(x) ? en ? 'Pending' : 'लगना बाकी' : en ? 'Form pending' : 'फ़ॉर्म बाकी');
-function stuInfo(x, en = LG.en) { const b = val(batchOf(x), en), s = active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र'; return s + (b ? ', ' + b : ''); }
-function stuCard(x, en) { return [[active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र', val(batchOf(x), en) || (en ? 'Batch not entered' : 'बैच दर्ज नहीं')], [en ? 'Roll number' : 'रोल नंबर', rollT(x, en)], [en ? 'Fees' : 'फ़ीस', feeT(x, en)]]; }
+const word = (x, en) => active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र';
+function stuInfo(x, en = LG.en) { const e = val(examOf(x), en); return word(x, en) + (e ? ', ' + e : ''); }
+/** कॉल के पर्दे का खाना। बैच और हॉस्टल नाम के नीचे निशान में अलग दिखते हैं, इसलिए यहाँ केवल वही बैच वाली बात जो दर्ज नहीं */
+function stuCard(x, en) { const e = val(examOf(x), en), b = batchT(x, en); return [[word(x, en), [b ? '' : en ? 'batch not entered' : 'बैच दर्ज नहीं', e || (b ? en ? 'exam not entered' : 'परीक्षा दर्ज नहीं' : '')].filter(Boolean).join(', ')], [en ? 'Roll number' : 'रोल नंबर', rollT(x, en)], [en ? 'Fees' : 'फ़ीस', feeT(x, en)]]; }
 
 export const COL = { 'छात्र': '#7a1f5c', 'अभिभावक': '#17586f', 'सप्लायर': '#8a4b08', 'निजी': '#3d4a8a', 'नया छात्र': '#0f6b45' };
 /** हाथ से "निजी" चुना नंबर: अकादमी की शीट में कभी नहीं, और यही पहचान सबसे ऊपर */
@@ -81,21 +96,23 @@ export const kindT = k => LG.en ? KE[k] || k : k;
 // ================= सबको एक सूची में जोड़ना =================
 /** व्यक्ति: { id, name, nums, kind, info, x: छात्र, of: किसका अभिभावक, lead, cid, s: खोज-रूप } */
 export function build() {
-  const by = new Map(), out = [], idx = [], add = (p, nums) => { p.nums = nums; if (priv(p)) { p.kind = 'निजी'; p.info = kindT(p.kind); } p.id = key(nums[0]); p.s = prep(p.name); out.push(p); nums.forEach(n => { const k = key(n); if (k && !by.has(k)) by.set(k, p); }); return p; };
+  const by = new Map(), out = [], idx = [], add = (p, nums) => { p.nums = nums; if (priv(p)) { p.kind = 'निजी'; p.info = kindT(p.kind); p.tag = null; } p.id = key(nums[0]); p.s = prep(p.name); out.push(p); nums.forEach(n => { const k = key(n); if (k && !by.has(k)) by.set(k, p); }); return p; };
+  const tags = xs => { const a = tagOf(xs, false); return { batch: a.t, batch_en: tagOf(xs, true).t, hostel: a.hos ? '1' : '' }; };
   const list = (Y ? Y.list : []).slice().sort((a, b) => active(b) - active(a) || rollN(b.roll) - rollN(a.roll));
   for (const x of list) {
     const n = stuNum(x); if (!n) continue;
     const nums = [n]; const w = tel(x.wa); if (w && w !== n) nums.push(w);
-    add({ name: x.name, kind: 'छात्र', info: stuInfo(x), x }, nums);
-    for (const m of nums) idx.push({ num: m, name: x.name, kind: 'छात्र', info: stuInfo(x, false), info_en: stuInfo(x, true), card: JSON.stringify(stuCard(x, false)), card_en: JSON.stringify(stuCard(x, true)), photo: G.ph[x.key] ? x.key : '', dob: active(x) ? (x.dob || '').slice(5) : '' });
+    add({ name: x.name, kind: 'छात्र', info: stuInfo(x), x, tag: tagOf([x]) }, nums);
+    for (const m of nums) idx.push({ num: m, name: x.name, kind: 'छात्र', info: stuInfo(x, false), info_en: stuInfo(x, true), card: JSON.stringify(stuCard(x, false)), card_en: JSON.stringify(stuCard(x, true)), ...tags([x]), photo: G.ph[x.key] ? x.key : '', dob: active(x) ? (x.dob || '').slice(5) : '' });
   }
   const gs = new Map(); for (const x of list) for (const g of guards(x)) { if (!gs.has(g)) gs.set(g, []); gs.get(g).push(x); }
   for (const [g, xs] of gs) {
     if (by.has(g)) continue;                                           // वही नंबर किसी छात्र का भी है
+    const ch = xs.some(active) ? xs.filter(active) : xs;
     const nm = xs.map(x => x.name).slice(0, 2).join(', '), c = G.phone.find(p => p.nums.some(n => key(n) === g));
-    const p = add({ name: c ? c.name : nm + T(' के अभिभावक', "'s guardian"), kind: 'अभिभावक', info: T('अभिभावक, ' + nm, 'Guardian of ' + nm), of: xs, cid: c && c.id, ph: c && c.ph }, [g]);
+    const p = add({ name: c ? c.name : nm + T(' के अभिभावक', "'s guardian"), kind: 'अभिभावक', info: T('अभिभावक, ' + nm, 'Guardian of ' + nm), of: xs, tag: tagOf(ch), cid: c && c.id, ph: c && c.ph }, [g]);
     const card = en => JSON.stringify([[en ? 'Guardian of' : 'अभिभावक', nm], ...stuCard(xs[0], en).slice(1)]);
-    idx.push({ num: g, name: c ? p.name : nm + ' के अभिभावक', kind: 'अभिभावक', info: 'अभिभावक, ' + nm, info_en: 'Guardian of ' + nm, card: card(false), card_en: card(true), photo: '', dob: '' });
+    idx.push({ num: g, name: c ? p.name : nm + ' के अभिभावक', kind: 'अभिभावक', info: 'अभिभावक, ' + nm, info_en: 'Guardian of ' + nm, card: card(false), card_en: card(true), ...tags(ch), photo: '', dob: '' });
   }
   for (const l of leadList()) if (!by.has(l.num)) {
     const c = G.phone.find(p => p.nums.some(n => key(n) === l.num)), nm = l.name || (c && c.name) || (G.db.meta[l.num] || {}).name || pretty(l.num);
@@ -109,7 +126,7 @@ export function build() {
     const m = c.nums.map(n => G.db.meta[key(n)]).find(z => z && z.kind) || {};
     add({ name: c.name || pretty(c.nums[0]), kind: m.kind || '', info: kindT(m.kind) || pretty(c.nums[0]), cid: c.id, ph: c.ph }, c.nums.slice());
   }
-  for (const o of idx) if ((G.db.meta[o.num] || {}).kind === 'निजी') Object.assign(o, { kind: 'निजी', info: 'निजी', info_en: 'Personal', card: '[]', card_en: '[]' });
+  for (const o of idx) if ((G.db.meta[o.num] || {}).kind === 'निजी') Object.assign(o, { kind: 'निजी', info: 'निजी', info_en: 'Personal', card: '[]', card_en: '[]', batch: '', batch_en: '', hostel: '' });
   G.by = by;
   const cl = new Intl.Collator('hi'); G.people = out.sort((a, b) => cl.compare(a.name, b.name));
   const j = JSON.stringify(idx); if (j !== build.last) { build.last = j; nb('idxPut', j); }
@@ -182,7 +199,7 @@ export function why(e) {
 export function initSync() {
   const SAVE = { adms: 'adms' };
   Y = window.ALFASync({ sheetId: CFG.sheetId || '', http, load: (k, d) => Object.assign({}, d, jget('adm_' + k, {})), save: (k, v) => { if (!A.storePut(SAVE[k] || 'adm_' + k, JSON.stringify(v))) console.error('store ' + k); }, photo: IDB, moved: async (a, b) => { const p = await IDB.get(a); if (p && !G.ph[b]) await photoPut(b, p.src, 1); IDB.del(a); A.photoDel(a); delete G.ph[a]; } });
-  Y.list = jget('adms', []); G.leads = jget('leads', []); G.fees = jget('fees', {});
+  Y.list = jget('adms', []); G.fees = jget('fees', {}); leadsInit(); G.leads = leadAll();
   IDB.keys().then(ks => { ks.forEach(k => { G.ph[k] = 1; }); build(); G.redraw(); }).catch(() => { });
 }
 let tm = 0;
@@ -220,28 +237,60 @@ async function fees() {
   G.fees = o; A.storePut('fees', JSON.stringify(o));
 }
 
-// ================= पूछताछ ("Alfa Leads" शीट, केवल पढ़ना) =================
-const pts = s => { const m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[ ,T]+(\d{1,2}):(\d{2}))?/.exec(String(s || '').trim()); return m ? +new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : Date.parse(s) || 0; };
-const STEP = { 'Naya': 0, 'Call kiya': 1, 'Pragati mein': 1, 'Ichchhuk': 1, 'Join karna': 1, 'Demo tay': 1, 'Demo aaya': 2, 'Pakka': 2 }, SHUT = ['Joined', 'Cold', 'Number galat/spam', 'Dusre shehar'];
+// ================= पूछताछ ("Alfa Leads" शीट, दोनों तरफ़) =================
+/* पढ़ना-लिखना अकादमी ऐप वाली ही leads_core.js करती है (हूबहू वही फ़ाइल): केवल App_Actions में और केवल बदले खाने; बिना इंटरनेट कतार; दो फ़ोन की टक्कर सुलझी हुई।
+   यहाँ केवल उसके औज़ार दिए जाते हैं। निजी नंबर कभी नहीं जाता। */
+let LD = null, clkAt = 0, un = 0; const LS = { leads: [] }, p2 = n => String(n).padStart(2, '0');
+const lStore = { get: (k, d) => jget(k, d), put: (k, v) => A.storePut(k, JSON.stringify(v)) };
+const addD = (d, n) => { const t = new Date(String(d) + 'T00:00'); t.setDate(t.getDate() + n); return iso(t); };
+/** शीट से पहले आधार की कड़ी छलनी; तारीख़-समय और नोट की [तारीख़] नहीं छूती */
+const lWash = v => { v = String(v == null ? '' : v); if (/^\d\d\/\d\d\/\d{4}( \d\d:\d\d(:\d\d)?)?$/.test(v)) return v; const m = /^(\[[\d\/ :]+\] )?([\s\S]*)$/.exec(v); return (m[1] || '') + window.ALFASync.no12(m[2]); };
+function leadsInit() {
+  LD = window.ALFALeads(lStore, CFG, {}, T, Y, { addD }, { toString: () => iso() }, LS, JSON.stringify, p => p + Date.now().toString(36) + (++un).toString(36) + Math.floor(Math.random() * 46656).toString(36), lWash, () => window.ALFASync.ist(clkAt || Date.now()), p2, window.ALFASync, () => soon(1500));
+  LS.leads = LD.mix([]).filter(l => l.ws);
+}
+const lNum = l => tel(l.num) || key(l.num), lAt = l => l.day ? +new Date(l.day + 'T' + (l.at || '00:00')) || 0 : 0;
+export const leadSts = () => LD.sts().map(([k]) => [k, LD.stT(k)]), leadStT = k => LD.stT(k), leadWait = () => LD.n;
+/** जिन्हें कॉल के बाद "नया छात्र" चुना और जो अभी शीट में नहीं हैं */
+function ownLeads(has, nums) {
+  const st = kv('leadst', {}), o = [];
+  for (const k in G.db.meta) { const m = G.db.meta[k], s = st[k] || {}; if (m.kind === 'नया छात्र' && !s.off && !has.has(k) && !nums.has(k) && /^[6-9]\d{9}$/.test(k)) o.push({ num: k, name: m.name || '', exam: '', zila: '', src: '', first: m.at || 0, called: 0, st: s.st || 'Call kiya', next: '', note: '', own: 1 }); }
+  return o;
+}
+const stuNums = () => { const s = new Set(); for (const x of Y ? Y.list : []) { s.add(stuNum(x)); s.add(tel(x.wa)); } return s; };
+/** सब पूछताछ, बंद वाली भी (shut)। दाख़िला हो चुके बाहर */
+export function leadAll() {
+  if (!LD) return []; const nums = stuNums(), st = kv('leadst', {}), m = new Map();
+  for (const l of LS.leads) { const n = lNum(l); if (!n || nums.has(n) || priv({ nums: [n] }) || (st[n] || {}).off) continue; m.set(n, { num: n, name: l.nn ? '' : l.name, exam: l.want, zila: l.zila, src: l.src, first: lAt(l), called: l.called ? Date.parse(l.called) || 0 : 0, st: l.st, next: l.fu || '', note: String(l.note || '').split(' ⏎ ').join(' '), ask: l.ask || '', ws: l.id }); }
+  for (const l of ownLeads(m, nums)) m.set(l.num, l);
+  return [...m.values()].map(l => Object.assign(l, { step: LD.step(l.st) })).map(l => Object.assign(l, { shut: l.step >= 5 ? 1 : 0 })).sort((a, b) => b.first - a.first);
+}
+export const leadList = () => leadAll().filter(l => !l.shut);
+/** c = { st } या { next }: पहले फ़ोन में, फिर शीट में */
+export function leadSet(num, c) {
+  const l = LS.leads.find(z => lNum(z) === num); if (l) LD.set(l, c); else if (c.st) { const s = kv('leadst', {}); s[num] = Object.assign({}, s[num], { st: c.st }); kvs('leadst', s); }
+  LS.leads = LS.leads.filter(z => z.ws); G.leads = leadAll(); build(); G.redraw(); soon(1500);
+}
+export const leadJoin = (...n) => { LD.join(...n.filter(Boolean)); G.leads = leadAll(); };
+/** 1.0.0 में स्थिति केवल इसी फ़ोन में थी: एक बार शीट में पहुँचाना, पर शीट में कोई आगे बढ़ा चुका हो तो नहीं */
+function leadsOld() {
+  const s = kv('leadst', {}); let ch = 0;
+  for (const n in s) { const o = s[n], l = LS.leads.find(z => lNum(z) === n); if (!('step' in o)) continue; const to = ['', 'Call kiya', 'Demo aaya'][o.step] || ''; if (l) { if (to && l.step < LD.step(to) && !priv({ nums: [n] })) LD.set(l, { st: to }); } else if (to) o.st = to; delete o.step; delete o.adm; ch = 1; }
+  if (ch) kvs('leadst', s);
+}
 async function leadsPull() {
-  if (!CFG.leadsId || Date.now() - G.leadAt < 60e3) return;
+  if (!CFG.leadsId) return; readDb();
+  const q = lStore.get('ld_q', []), ok = q.filter(o => o.sent || !priv({ nums: [key(o.k)] })); if (ok.length !== q.length) { lStore.put('ld_q', ok); leadsInit(); }        // भेजने से पहले निजी चुना गया
   try {
-    const j = await Y.http(API + encodeURIComponent(CFG.leadsId) + '/values/' + encodeURIComponent("'App_Actions'!A1:Z")), v = j.values || [], h = (v[0] || []).map(s => String(s).trim()), g = (r, n) => String(r[h.indexOf(n)] === undefined ? '' : r[h.indexOf(n)]).trim(), m = new Map();
-    for (const r of v.slice(1)) {
-      const n = tel(g(r, 'Number')) || tel(g(r, 'Key')); if (!n) continue; const st = g(r, 'AppStatus') || 'Naya';
-      m.set(n, { num: n, name: g(r, 'Naam'), exam: g(r, 'Pariksha'), zila: g(r, 'Zila'), src: g(r, 'Source'), first: pts(g(r, 'PehliTareekh')) || pts(g(r, 'UpdatedAt')), called: pts(g(r, 'LastCalled')), step: STEP[st] || 0, shut: SHUT.includes(st) ? 1 : 0 });
-    }
-    G.leads = [...m.values()]; G.leadAt = Date.now(); G.leadErr = ''; A.storePut('leads', JSON.stringify(G.leads));
+    await LD.sync(1); LS.leads = LD.mix([]).filter(l => l.ws); if (LD.err) { G.leadErr = LD.err; return; }
+    leadsOld(); const has = new Set(LS.leads.map(lNum)), no12 = window.ALFASync.no12;
+    const own = ownLeads(has, stuNums()).filter(l => Date.now() - l.first > 120e3 && !priv({ nums: [l.num] }));                                             // कॉल के बाद "निजी" चुनने का समय
+    LD.mix(own.map(l => { const t = window.ALFASync.ist(l.first || Date.now()); return { id: 'dl' + l.num, num: l.num, name: no12(l.name) || l.num, want: '', src: 'call', step: LD.step(l.st), st: l.st, next: '', day: t.slice(0, 10), at: t.slice(11, 16), note: '' }; }));
+    LS.leads = LD.mix([]).filter(l => l.ws); const from = kv('diary0', 0) || Date.now();
+    for (const l of LS.leads) { const n = lNum(l); if (l.step >= 5 || !n || priv({ nums: [n] })) continue; const c = G.calls.find(z => z.d > 0 && key(z.n) === n); if (c && c.at >= from && c.at > (l.called ? Date.parse(l.called) + 60e3 : 0)) { clkAt = c.at; try { LD.set(l, { call: 1 }); } finally { clkAt = 0; } } }      // फ़ोन हो चुका: लीड्स और अकादमी ऐप को भी पता चले
+    if (LD.n) await LD.sync(1); LS.leads = LD.mix([]).filter(l => l.ws); G.leadErr = LD.err; G.leadAt = Date.now(); G.leads = leadAll();
   } catch (e) { G.leadErr = why(e); throw e; }
 }
-/** खुली पूछताछ: शीट वाली + जिन्हें कॉल के बाद "नया छात्र" चुना गया; दाख़िला हो चुके बाहर */
-export function leadList() {
-  const st = kv('leadst', {}), nums = new Set(); for (const x of Y ? Y.list : []) { nums.add(stuNum(x)); nums.add(tel(x.wa)); }
-  const out = G.leads.filter(l => !l.shut && !nums.has(l.num)).map(l => Object.assign({}, l, st[l.num])), has = new Set(G.leads.map(l => l.num));
-  for (const k in G.db.meta) { const m = G.db.meta[k]; if (m.kind === 'नया छात्र' && !has.has(k) && !nums.has(k) && /^[6-9]\d{9}$/.test(k)) out.push(Object.assign({ num: k, name: m.name || '', exam: '', zila: '', src: '', first: m.at || 0, called: 0, step: 1, own: 1 }, st[k])); }
-  return out.filter(l => !l.off && !priv({ nums: [l.num] })).sort((a, b) => b.first - a.first);
-}
-export function leadSet(num, o) { const s = kv('leadst', {}); s[num] = Object.assign({}, s[num], o); kvs('leadst', s); build(); G.redraw(); }
 
 // ================= रोजनामचा (नियम §9): केवल छात्र, अभिभावक और पूछताछ की कॉल =================
 async function diary() {
@@ -355,7 +404,7 @@ export function today() {
   const seen = new Set(), out = G.calls.filter(c => c.at >= t0);
   for (const c of out) { const k = key(c.n); if (!k || seen.has(k)) continue; seen.add(k); const p = G.by.get(k); if ((c.t === 3 || c.t === 5) && p && (p.x || p.of || p.lead)) put(c.n, T('आज छूटी कॉल, ', 'Missed today, ') + clk(c.at)); }
   for (const x of Y ? Y.list : []) { const f = G.fees[x.key]; if (active(x) && f && f.due > 0 && f.next && f.next <= iso() && stuNum(x)) put(guards(x)[0] || stuNum(x), T('फ़ीस की याद: ', 'Fee due: ') + x.name + ', ₹' + f.due.toLocaleString('en-IN')); }
-  for (const l of leadList()) { if (now - l.first > 21 * 864e5) continue; const lc = lastTalk(l.num, l.called); if (!lc) put(l.num, T('नई पूछताछ, अभी बात नहीं हुई', 'New enquiry, not called yet')); else if (now - lc > 3 * 864e5 && l.step < 2) put(l.num, Math.floor((now - lc) / 864e5) + T(' दिन से बात नहीं हुई', ' days since last talk')); }
+  for (const l of leadList()) { if (l.next && l.next <= iso()) { put(l.num, T('पूछताछ, आज फ़ोन करना तय है', 'Enquiry, call due')); continue; } if (l.next || now - l.first > 21 * 864e5) continue; const lc = lastTalk(l.num, l.called); if (!lc) put(l.num, T('नई पूछताछ, अभी बात नहीं हुई', 'New enquiry, not called yet')); else if (now - lc > 3 * 864e5 && l.step < 2) put(l.num, Math.floor((now - lc) / 864e5) + T(' दिन से बात नहीं हुई', ' days since last talk')); }
   for (const k in G.db.done) if (!m.has(k)) put(k, T('आज बात हो गई', 'Talked today'));
   return [...m.values()].map(r => Object.assign(r, { done: !!G.db.done[r.k] })).sort((a, b) => a.done - b.done);
 }

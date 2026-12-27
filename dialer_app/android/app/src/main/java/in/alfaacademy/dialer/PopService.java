@@ -107,7 +107,7 @@ public class PopService extends Service {
             Ui.load(c);
             // कॉल का पॉपअप: घंटी के समय छिपे, ताकि उठाएँ/काटें कभी न ढके
             boolean show = !dismissed && Calls.last != null && Calls.ringing() == null && !CallActivity.visible;
-            String s = show ? mini + "|" + live() + "|" + Calls.last.key + Calls.last.title() + Calls.last.kind + (Calls.last.photo != null) + noteStamp + Calls.lastMs : "";
+            String s = show ? mini + "|" + live() + "|" + Calls.last.key + Calls.last.title() + Calls.last.batch + Calls.last.hostel + Calls.last.kind + (Calls.last.photo != null) + noteStamp + Calls.lastMs : "";
             if (!s.equals(callSig)) {
                 callSig = s;
                 drop(callV);
@@ -156,7 +156,11 @@ public class PopService extends Service {
         LinearLayout head = Ui.row(c);
         head.setMinimumHeight(Ui.dp(c, 46));
         if (w.photo != null) { Ui.Hex x = new Ui.Hex(c, false); x.set(w, true); LinearLayout.LayoutParams q = Ui.lp(Ui.dp(c, mini ? 36 : 44), Ui.dp(c, mini ? 36 : 44), 0); q.rightMargin = Ui.dp(c, 8); head.addView(x, q); }
-        head.addView(Ui.line(c, w.title(), 20, Ui.ink, true), Ui.lp(0, -2, 1));
+        LinearLayout nm = Ui.col(c);
+        nm.addView(Ui.line(c, w.title(), 20, Ui.ink, true));
+        View tag = Ui.tag(c, w, 14, Ui.ac);
+        if (tag != null) nm.addView(tag);
+        head.addView(nm, Ui.lp(0, -2, 1));
         TextView ck = Ui.line(c, "", 17, live ? Ui.oki : Ui.mut, true);
         ck.setTag("clock");
         time(ck);
@@ -175,10 +179,11 @@ public class PopService extends Service {
         Ui.add(p, Ui.note(c, Db.note(c, w.num), dph < 620 ? 70 : 112, () -> { small.run(); NoteActivity.open(c, w.num, w.title()); }), 0);
         String[][] t = {{"WhatsApp", "", "w"}, {"SMS", "", "s"}, {"Telegram", "", "t"}, {L.t("बधाई भेजें", "Greeting"), Db.kv(c, "tpl_bday", BDAY), "w"}, {L.t("फ़ीस भेजें", "Fees"), Db.kv(c, "tpl_fee", FEE), "w"}, {L.t("पता भेजें", "Address"), Db.kv(c, "tpl_addr", ADDR), "w"}, {L.t("शेड्यूल", "Schedule"), "", "r"}, {L.t("नोट लिखें", "Write note"), "", "n"}};
         int[] bg = {Ui.WA, Ui.SMS, Ui.TG, 0xff7a1f5c, Ui.BLUE, Ui.BLUE, Ui.GOLD, Ui.GOLD};
+        float fs = c.getResources().getDisplayMetrics().widthPixels / (c.getResources().getDisplayMetrics().density * Ui.z) < 380 ? 13 : 15;      // सँकरे पर्दे पर WhatsApp दो पंक्ति में न टूटे
         List<View> b = new ArrayList<>();
         for (int i = 0; i < t.length; i++) {
             String[] x = t[i];
-            b.add(Ui.chip(c, x[0], bg[i], 0xffffffff, 15, 46, v -> {
+            b.add(Ui.chip(c, x[0], bg[i], 0xffffffff, fs, 46, v -> {
                 small.run();
                 if (x[2].equals("w")) miss(c, Tel.whatsapp(c, w.num, x[1]));
                 else if (x[2].equals("s")) miss(c, Tel.sms(c, w.num, ""));
@@ -235,6 +240,8 @@ public class PopService extends Service {
         LinearLayout tx = Ui.col(c);
         tx.addView(Ui.line(c, L.t("शेड्यूल कॉल, ", "Scheduled call, ") + L.when(remAt), 15, Ui.ac, true));
         tx.addView(Ui.line(c, w.title(), 23, Ui.ink, true));
+        View tag = Ui.tag(c, w, 15, Ui.ac);
+        if (tag != null) tx.addView(tag);
         tx.addView(Ui.line(c, w.known && !w.info.isEmpty() ? w.info : Who.pretty(num), 14, Ui.mut, false));
         LinearLayout.LayoutParams q = Ui.lp(0, -2, 1);
         q.leftMargin = Ui.dp(c, 12);

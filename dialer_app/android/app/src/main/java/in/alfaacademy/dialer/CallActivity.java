@@ -105,7 +105,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         }
         Call c = r != null ? r : m, o = Calls.other(c);
         Who w = Calls.who(c);
-        String s = System.identityHashCode(c) + "|" + Calls.st(c) + "|" + w.title() + w.known + (w.photo != null) + "|" + Ui.locked(this) + "|" + pad + "|" + (Calls.audio == null ? "" : Calls.audio.getRoute() + "" + Calls.audio.isMuted()) + "|" + (o == null ? "" : System.identityHashCode(o) + "" + Calls.st(o)) + "|" + Calls.list.size() + "|" + PopService.mode() + c.getDetails().can(Call.Details.CAPABILITY_MERGE_CONFERENCE) + PopService.noteStamp + PopService.overlay(this) + (Calls.last == null ? "" : Calls.last.key);
+        String s = System.identityHashCode(c) + "|" + Calls.st(c) + "|" + w.title() + w.batch + w.hostel + w.known + (w.photo != null) + "|" + Ui.locked(this) + "|" + pad + "|" + (Calls.audio == null ? "" : Calls.audio.getRoute() + "" + Calls.audio.isMuted()) + "|" + (o == null ? "" : System.identityHashCode(o) + "" + Calls.st(o)) + "|" + Calls.list.size() + "|" + PopService.mode() + c.getDetails().can(Call.Details.CAPABILITY_MERGE_CONFERENCE) + PopService.noteStamp + PopService.overlay(this) + (Calls.last == null ? "" : Calls.last.key);
         if (s.equals(sig)) return;
         sig = s;
         root.removeAllViews();
@@ -159,6 +159,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         TextView nu = Ui.text(this, w.key.isEmpty() ? "" : Who.pretty(w.num), 20, 0xffffffff, false);
         nu.setGravity(Gravity.CENTER);
         mid.addView(nu, Ui.lp(-1, -2, 0));
+        if (!lock) tag(mid, w);
         if (lock) {
             TextView t = Ui.text(this, L.t("फ़ोन लॉक है, इसलिए बैच, फ़ीस और नोट छिपे हैं।", "Phone is locked, so batch, fees and notes are hidden."), 16, 0xffeceaf8, false);
             t.setGravity(Gravity.CENTER);
@@ -180,6 +181,16 @@ public class CallActivity extends Activity implements Calls.Watch {
         View no = Ui.chip(this, L.t("काटें", "Decline"), Ui.RED, 0xffffffff, 21, 66, v -> Calls.end(c)), yes = Ui.chip(this, busy == null ? L.t("उठाएँ", "Answer") : L.t("रोककर उठाएँ", "Hold and answer"), Ui.GREEN, 0xffffffff, busy == null ? 21 : 18, 66, v -> Calls.answer(c));
         Ui.add(p, Ui.grid(this, 2, 12, no, yes), 12);
         root.addView(p, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    /** नाम के नीचे बैच और हॉस्टल, केवल खुले फ़ोन पर */
+    private void tag(LinearLayout to, Who w) {
+        View t = Ui.tag(this, w, 18, 0xffffffff);
+        if (t == null) return;
+        LinearLayout.LayoutParams q = Ui.lp(-2, -2, 0);
+        q.gravity = Gravity.CENTER_HORIZONTAL;
+        q.topMargin = Ui.dp(this, 2);
+        to.addView(t, q);
     }
 
     private View pair(String k, String v) {
@@ -228,6 +239,7 @@ public class CallActivity extends Activity implements Calls.Watch {
             TextView n = Ui.line(this, conf ? L.t("कॉन्फ़्रेंस कॉल", "Conference call") : w.title(), 28, 0xffffffff, true);
             n.setGravity(Gravity.CENTER);
             mid.addView(n, Ui.lp(-1, -2, 0));
+            if (!conf && !pad && !lock) tag(mid, w);
         }
         if (pad) { TextView t = Ui.line(this, typed.isEmpty() ? " " : typed, 28, 0xffffffff, true); t.setGravity(Gravity.CENTER); mid.addView(t, Ui.lp(-1, -2, 0)); }
         else { TextView nu = Ui.line(this, conf ? c.getChildren().size() + L.t(" लोग", " people") : w.key.isEmpty() ? w.title() : Who.pretty(w.num), 17, 0xffffffff, false); nu.setGravity(Gravity.CENTER); mid.addView(nu, Ui.lp(-1, -2, 0)); }
