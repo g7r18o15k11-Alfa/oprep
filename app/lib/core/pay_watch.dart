@@ -1,18 +1,21 @@
 // अटके भुगतान की अपने-आप जाँच (निदेशक, 25 दिसं 2026: "ऑटोमेटिक प्रो खुल जाना चाहिए")।
 // पैसा कट गया पर ऐप बंद हुआ या नेट टूटा → ऐप अगली बार खुलते/लौटते ही पे-रिले से ख़ुद पूछता है और PRO या डाउट दे देता है।
-// नई जगह डाला गया ऐप एक बार पूछता है कि इस फ़ोन पर चालू PRO तो नहीं। केवल Direct; Play पर कोई कॉल नहीं।
+// नई जगह डाला गया ऐप एक बार पूछता है कि इस फ़ोन पर चालू PRO तो नहीं। जहाँ ख़रीद नहीं (constable) वहाँ कोई कॉल नहीं।
 import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'payment.dart';
 import 'premium.dart';
+import 'play_pay.dart';
 import 'pro_access.dart';
-import 'razorpay_checkout.dart';
 
 class PayWatch {
   PayWatch(this.prefs, {required this.onPaid, this.onSeat, RazorpayPay? pay})
-      : _pay = pay ?? RazorpayPay(prefs: prefs, appId: Premium.instance.appId, checkout: openRazorpayCheckout, apply: Premium.instance.apply);
+      : _pay = pay ?? openPay(prefs) {
+    // Google पर अधूरा भुगतान (जैसे नकद) ऐप खुला रहते पूरा हुआ
+    if (_pay case final PlayPay p) p.play.onChanged(() => unawaited(check()));
+  }
   final SharedPreferences prefs;
 
   /// PRO चालू हुआ या डाउट जुड़े: ताले हटाना + सूचना
@@ -43,7 +46,7 @@ class PayWatch {
 
   /// खाता इस फ़ोन पर चालू है? PRO की पर्ची नई करो। [now] = खाता अभी बदला/खुला, इसलिए रुकना नहीं
   Future<void> seat({bool now = false}) async {
-    if (_asking || !const RazorpayProvider().available) return;
+    if (_asking || !PaymentProviders.canBuyInApp) return;
     if (!now && _seatNext != null && _clock.elapsed < _seatNext!) return;
     _asking = true;
     try {
@@ -58,7 +61,7 @@ class PayWatch {
 
   Future<void> _check() async {
     // भुगतान-पन्ना ख़ुद जाँच रहा हो तो दोहराना नहीं
-    if (_on || RazorpayPay.busy || !const RazorpayProvider().available) return;
+    if (_on || RazorpayPay.busy || !PaymentProviders.canBuyInApp) return;
     final restore = !ProAccess.paid && !(prefs.getBool(kRestored) ?? false);
     if (!_pay.hasOpen && !restore) return;
     _on = true;
@@ -76,5 +79,8 @@ class PayWatch {
     if (_pay.hasPending && _try < gaps.length) _timer = Timer(Duration(seconds: gaps[_try++]), _check);
   }
 
-  void dispose() => _timer?.cancel();
+  void dispose() {
+    _timer?.cancel();
+    if (_pay case final PlayPay p) p.play.onChanged(null);
+  }
 }

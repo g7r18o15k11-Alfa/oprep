@@ -64,7 +64,7 @@ List<CoinUse> coinUses(AppState st) => [
         id: 'essentials',
         icon: Icons.style_rounded,
         titleKey: 'use_essentials',
-        subKey: Flavor.isDirect ? 'use_essentials_s' : 'use_essentials_s_p',
+        subKey: Flavor.shop ? 'use_essentials_s' : 'use_essentials_s_p',
         subArgs: {'a': KitPrices.price(KitLevel.intermediate), 'b': KitPrices.price(KitLevel.advanced)},
         status: st.repo.essentialsIfLoaded(st.exam).ready ? CoinUseStatus.ready : CoinUseStatus.soon,
         open: (c) => openEssentials(c),

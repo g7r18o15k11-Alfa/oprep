@@ -1,8 +1,6 @@
 // असली Razorpay checkout — अपना छोटा MethodChannel पुल "oprep/razorpay" (कोई pub plugin नहीं)।
-// Android का पुल केवल Direct flavor में असली है (android/app/src/direct/…/PayBridge.kt, Razorpay SDK
-// `directImplementation`); Play (src/oprep) और constable (src/constable) में उसी नाम की खाली क्लास "unavailable"
-// लौटाती है — Play AAB में Razorpay SDK आता ही नहीं। Dart यहाँ भी Flavor.isDirect जाँचता है: Play/constable पर
-// channel कभी नहीं बुलाया जाता। PremiumScreen इसे RazorpayProvider.available के पीछे ही बुलाता है।
+// Android का पुल (src/rzp/…/RzpBridge.kt) केवल Direct में असली है; Play और constable में ख़ाली क्लास "unavailable" लौटाती है और SDK
+// आता ही नहीं (build.gradle.kts)। Dart यहाँ भी जाँचता है: Play पर channel तभी, जब बिल्ड [Flavor.playUcb] वाला हो।
 import 'package:flutter/services.dart';
 
 import 'flavor.dart';
@@ -10,7 +8,7 @@ import 'payment.dart';
 
 const kRazorpayChannel = MethodChannel('oprep/razorpay');
 
-/// native पुल का जवाब → [RzpCheckoutResult] (PayBridge.kt का प्रोटोकॉल)
+/// native पुल का जवाब → [RzpCheckoutResult] (RzpBridge.kt का प्रोटोकॉल)
 RzpCheckoutResult rzpResultFromChannel(Map<Object?, Object?>? m) {
   String s(String k) => '${m?[k] ?? ''}';
   switch (s('type')) {
@@ -36,7 +34,7 @@ RzpCheckoutResult rzpResultFromChannel(Map<Object?, Object?>? m) {
 /// [RzpCheckoutFn] वाला सार्वजनिक रूप वही (payment.dart / premium_gate.dart अपरिवर्तित)।
 /// [channel] और [direct] केवल टेस्ट के लिए।
 Future<RzpCheckoutResult> openRazorpayCheckout(Map<String, dynamic> options, {MethodChannel channel = kRazorpayChannel, bool? direct}) async {
-  if (!(direct ?? Flavor.isDirect)) return const RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'unavailable');
+  if (!(direct ?? (Flavor.isDirect || Flavor.playUcb))) return const RzpCheckoutResult(RzpCheckoutStatus.failure, message: 'unavailable');
   try {
     return rzpResultFromChannel(await channel.invokeMethod<Map<Object?, Object?>>('open', options));
   } on PlatformException catch (e) {

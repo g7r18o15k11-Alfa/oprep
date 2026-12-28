@@ -25,17 +25,19 @@ import 'pay_ui.dart';
   );
 }
 
-/// 1-1 महीना लेने के मुक़ाबले बचत (₹); 1 माह वाले पर 0
-int planSaving(ProPlan p) => kProPlans.first.rupees * p.months - p.rupees;
+String _n(num r) => r == r.roundToDouble() ? '${r.round()}' : r.toStringAsFixed(2);
 
 class ProPlanDetail extends StatefulWidget {
-  const ProPlanDetail({super.key, this.plan, this.trial = false});
+  const ProPlanDetail({super.key, this.plan, this.trial = false, this.priceOf = planRupees});
 
   /// null = PRO पहले से चालू: केवल तालिका
   final ProPlan? plan;
 
   /// फ़्री महीना चल रहा है: फ़र्क बाद में आएगा, यह साफ़ लिखें
   final bool trial;
+
+  /// असली दाम (Play में Google से; null = अभी नहीं आया, तब हिसाब की पंक्ति नहीं)
+  final num? Function(String plan) priceOf;
   @override
   State<ProPlanDetail> createState() => _ProPlanDetailState();
 }
@@ -62,7 +64,7 @@ class _ProPlanDetailState extends State<ProPlanDetail> {
   Widget build(BuildContext context) {
     final st = AppScope.of(context), s = st.s, p = widget.plan;
     final n = _m == null ? null : proTopicCount(_m!);
-    final per = p?.perMonth ?? 0;
+    final price = p == null ? null : widget.priceOf(p.id), month = widget.priceOf(kProPlans.first.id);
     // (चाबी, निशान, नाम, मुफ़्त, PRO); '' = नहीं, '✓' = हाँ
     final rows = <(String, IconData, String, String, String)>[
       ('topics', Icons.menu_book_rounded, s.t('pd_topics'), n == null ? s.f('pd_topics_f', {'n': kFreeTopicsPerSubject}) : '${n.free}', n == null ? s.t('pd_all') : s.f('pd_all_n', {'n': n.all})),
@@ -85,11 +87,12 @@ class _ProPlanDetailState extends State<ProPlanDetail> {
     return Column(key: const ValueKey('pay_detail'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (p != null) ...[
         line('pd_who', Icons.person_pin_circle_rounded, PayInk.navy, s.t('pd_who_${p.id}')),
-        line(
+        if (price != null && month != null)
+          line(
           'pd_math',
           Icons.calculate_rounded,
           PayInk.green,
-          p.months == 1 ? s.f('pd_math_1', {'r': p.rupees}) : s.f('pd_math', {'r': p.rupees, 'm': p.months, 'p': per, 'x': kProPlans.first.rupees * p.months, 's': planSaving(p)}),
+          p.months == 1 ? s.f('pd_math_1', {'r': _n(price)}) : s.f('pd_math', {'r': _n(price), 'm': p.months, 'p': (price / p.months).round(), 'x': _n(month * p.months), 's': _n(month * p.months - price)}),
         ),
         const SizedBox(height: 4),
       ],

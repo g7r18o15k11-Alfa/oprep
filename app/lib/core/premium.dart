@@ -1,9 +1,9 @@
-// सीधा APK (flavor direct) का प्रीमियम। PRO Google खाते के साथ चलता है और एक समय में एक ही फ़ोन पर (निदेशक, 27 दिसं 2026)।
+// प्रीमियम (Direct और Play Store, [Flavor.shop])। PRO Google खाते के साथ चलता है और एक समय में एक ही फ़ोन पर (निदेशक, 27 दिसं 2026)।
 //
 // ऐप में कोई ऐसी चाबी नहीं जिससे PRO बनाया जा सके। पे-रिले (v7) चालू PRO की "पर्ची" देती है, जिस पर उसकी निजी चाबी का हस्ताक्षर
 // होता है; ऐप केवल सार्वजनिक चाबी (pro_keys.dart) से जाँचता है। पर्ची इसी फ़ोन (ऐप-ID) और इसी खाते की होती है और 7 दिन चलती है।
 // नेट मिलते ही चुपचाप नई आ जाती है ([ProSync]); 7 दिन तक नेट न मिले तो PRO रुकता है ([needNet]) और नेट आते ही लौट आता है।
-// Play वाले (और constable) build में यह पूरा तंत्र बंद है: कोई ताला नहीं।
+// constable में, और बिना OPREP_PLAY_PAY के बने Play रूप में, यह पूरा तंत्र बंद है: कोई ताला नहीं।
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as crypto;
@@ -89,8 +89,8 @@ class Premium {
   String _old = '';
   ({String exp, String until})? _lease;
 
-  /// तंत्र चालू? (केवल direct flavor, और रिले की चाबी लिखी हो)
-  bool get enabled => Flavor.isDirect && _keys.first.isNotEmpty;
+  /// तंत्र चालू? (Direct या ख़रीद वाला Play रूप, और रिले की चाबी लिखी हो)
+  bool get enabled => Flavor.shop && _keys.first.isNotEmpty;
 
   Future<void> init(SharedPreferences prefs, {String? deviceIdForTest}) async {
     _prefs = prefs;
