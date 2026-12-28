@@ -17,6 +17,7 @@ import 'challenges.dart';
 import 'cloud_ui.dart';
 import 'coinloot.dart';
 import 'friends.dart';
+import '../tutor/tutor_home.dart' show TutorDoor;
 import 'groups.dart' show GroupStrip, createGroupFlow;
 import 'mod_reports.dart' show ModStrip;
 import 'qa.dart';
@@ -95,6 +96,7 @@ class CommunityTab extends StatelessWidget {
         // दोस्त को ALFA में बुलाओ (निदेशक-हाँ, 20 दिसं) — फ़ोन की share sheet पर बुलावा + अपना ID; बिना लॉग-इन भी
         tile('cm_invite', Icons.share_rounded, CommTone.invite, 'lay_invite', () => inviteToAlfa(context), guestOk: true),
       ),
+      const TutorDoor(),
       if (signed) const ModStrip(),
       if (signed && !minor) const MyGroupsPeek(),
     ]);

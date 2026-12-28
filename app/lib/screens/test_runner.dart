@@ -287,8 +287,13 @@ void launchFailNote(BuildContext context, {required bool missing, VoidCallback? 
   );
   st.progress.addTest(record);
   _runRewards(st, spec, qs, answers, res, record, comboBonus);
+  if (spec.kind == tutorKind) onTutorRun?.call(st, spec, qs, answers, durationSec);
   return (result: res, record: record);
 }
+
+/// शिक्षक का दिया काम ("मेरा ग्रुप", lib/tutor): जमा होते ही नतीजा उसी ग्रुप को
+const tutorKind = 'tutor';
+void Function(AppState st, TestSpec spec, List<Question> qs, Map<int, int> answers, int sec)? onTutorRun;
 
 /// मिशन-क्विज़ पूरी? (हल किए प्रश्न ≥ लक्ष्य)
 bool missionQuizDone(TestSpec spec, int answered) => answered >= (spec.minCount ?? 0);

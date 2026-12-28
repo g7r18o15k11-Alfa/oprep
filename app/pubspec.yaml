@@ -48,6 +48,8 @@ dependencies:
   # माइंड मैप: textZoom 100 (मूल Java खोल जैसा) के लिए AndroidWebViewController
   webview_flutter_android: ^4.14.1
   speech_to_text: ^7.5.0
+  # लाइव क्लास (lib/tutor): आवाज़ + साझा पन्ना; WebRTC की native फ़ाइल साथ आती है
+  livekit_client: ^2.16.0
 
 dev_dependencies:
   flutter_test:
