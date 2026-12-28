@@ -65,7 +65,15 @@ class PhysicalHome extends StatefulWidget {
     this.now,
     this.coachName,
     this.onCoachNameChanged,
+    this.runTargets = const {},
+    this.onRunTargetChanged,
   });
+
+  /// Chosen target finish times for the running watch, by exam and gender (see [RunWatchScreen.runTargets]).
+  final Map<String, int> runTargets;
+
+  /// The student chose another target there; the host stores it.
+  final void Function(String key, int seconds)? onRunTargetChanged;
 
   /// What the spoken running coach calls the student; null or empty = no name.
   final String? coachName;
@@ -165,6 +173,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
 
   /// Changed on the running watch since this page opened (so it also holds when the host does not store it).
   String? _coachName;
+  final Map<String, int> _runTargets = {};
 
   PhysicalLog get _log => _logs[_exam]!;
 
@@ -418,6 +427,11 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         onCoachNameChanged: (n) {
           _coachName = n;
           widget.onCoachNameChanged?.call(n);
+        },
+        runTargets: {...widget.runTargets, ..._runTargets},
+        onRunTargetChanged: (key, seconds) {
+          _runTargets[key] = seconds;
+          widget.onRunTargetChanged?.call(key, seconds);
         },
         onSaved: (r) {
           final before = _logs[r.exam]!;

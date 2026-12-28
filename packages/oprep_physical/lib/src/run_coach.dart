@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'format.dart';
 import 'pet_engine.dart';
 import 'pet_rules.dart';
+import 'run_target.dart';
 import 'run_tracker.dart';
 import 'strings.dart';
 
@@ -49,6 +50,12 @@ int speechMs(String text, String lang) {
 
 enum _Kind { other, point, drop }
 
+/// What the short clause at the end of a 200 m line says. [none]: nothing (also for a runner who is faster than the
+/// band: speeding up is never criticised on its own).
+enum PaceVerdict { none, onPlan, keep, cut, tooFast }
+
+typedef PointVerdict = ({PaceVerdict kind, String? line});
+
 /// Decides what to say. Call [start] once, pass every [RunEvent] to [onEvent] and call [tick] after every GPS point and
 /// at least once a second. When lines compete: finish > safety > pace drop > 200 m line > encouragement.
 class RunCoach {
@@ -60,6 +67,8 @@ class RunCoach {
     String? name,
     this.encourage = true,
     this.bestMs,
+    this.target,
+    this.variant = 0,
   })  : name = coachNameOf(name),
         _s = PStrings(lang);
 
@@ -74,6 +83,13 @@ class RunCoach {
 
   /// Best saved time over this exam's distance, if there is one.
   final int? bestMs;
+
+  /// The finish time the student runs for. null = no lap band: only the table's next level is spoken.
+  final RunTarget? target;
+
+  /// Which of the equal cues of a quarter comes first (the number of earlier runs), so that a short race does not have
+  /// the same few cues every day.
+  final int variant;
   final PStrings _s;
 
   /// A status line every this many metres.
@@ -91,14 +107,47 @@ class RunCoach {
   /// The step to the next level is worth saying only up to this many seconds per 200 m.
   static const maxStepSec = 6;
 
-  /// Encouragement falls midway between two 200 m lines: 300, 700, 1100 …
-  static const firstCheerMeters = 300.0, cheerEveryMeters = 400.0;
+  /// Longest 200 m line with its clause ([speechMs]); a longer one uses the shorter "late" wording.
+  static int maxPointMs(String lang) => lang == 'en' ? 13500 : 11500;
+
+  /// Encouragement falls midway between two 200 m lines, early in every 400 m lap: 100, 500, 900, 1300 …
+  static const firstCheerMeters = 100.0, cheerEveryMeters = 400.0;
+
+  // ---- "too fast": only when two 200 m stretches in a row were this much faster than the coach's lap …
+  static const fastShare = .05;
+
+  /// … at most this often in a run, not again within this many metres …
+  static const maxFastWarnings = 2, fastEveryMeters = 400.0;
+
+  /// … and never for the last lap. 450 and not 400, because a mile is four laps and 9 m.
+  static const fastMinLeft = 450.0;
+
+  // ---- rhythm, from the last four 100 m times. Chosen on simulated GPS noise (test/run_target_test.dart). With
+  // the slow 2–3 m drift of an open ground an even run is called unsteady in under 1 of 100 checks and a real ±9 % seesaw
+  // in about 8 of 10; with noise twice as nervous (trees, buildings) in 3–11 of 100. To be tuned on the field.
+  /// Unsteady: slowest and fastest 100 m differ by more than this share of their mean …
+  static const unsteadySpread = .12;
+
+  /// … and the pace turned (faster, slower, faster), each turn by at least this share. A steady fade or build-up does not turn.
+  static const swingShare = .10;
+
+  /// Steady: all four within this share.
+  static const steadySpread = .06;
+  static const rhythmEveryMeters = 600.0, praiseEveryMeters = 800.0;
 
   /// A runner slower than [crawlMps] gets the safety line and no push until faster than [recoverMps].
   static const crawlMps = 1.5, recoverMps = 2.0;
 
-  static const _early = ['v_c_early1', 'v_c_early2', 'v_c_early3'];
-  static const _middle = ['v_c_can', 'v_c_breath', 'v_c_arms', 'v_c_good', 'v_c_eyes', 'v_c_mouth', 'v_c_fists', 'v_c_steps', 'v_c_back'];
+  /// The coach's cues by quarter of the distance (a lap of 1600 m / 1 mile).
+  static const quarterCues = [
+    ['v_c_own', 'v_c_early1', 'v_c_early2', 'v_c_early3'],
+    ['v_c_nose', 'v_c_upright', 'v_c_sync'],
+    ['v_c_catch', 'v_c_arms_fast', 'v_c_fold', 'v_c_good', 'v_c_can'],
+    ['v_c_power', 'v_c_hold', 'v_c_pass'],
+  ];
+
+  /// Cues in a quarter that take turns from run to run; the others keep their place behind them.
+  static const _turns = [1, 3, 3, 3];
 
   static int gapMs(String text, String lang) => math.max(minGapMs, speechMs(text, lang));
 
@@ -112,6 +161,10 @@ class RunCoach {
   final Set<String> _used = {};
   int _cheers = 0;
   double _lastSlot = 0;
+  PointVerdict _verdict = (kind: PaceVerdict.none, line: null);
+  bool _unsteady = false, _steady = false;
+  double _rhythmAt = double.negativeInfinity, _praiseAt = double.negativeInfinity, _fastAt = double.negativeInfinity;
+  int _fastWarnings = 0;
 
   void start() => _say(name == null ? _s.t('v_start') : _s.f('v_start_name', {'n': name!}));
 
@@ -135,6 +188,7 @@ class RunCoach {
         if (_busy && _lastKind == _Kind.point && _pointLevel == e.level) return;
         _drop = e;
       case CheckpointEvent():
+        _measure(e);
         // a pace-drop line has just said the same thing
         if (_busy && _lastKind == _Kind.drop) return;
         _point = e;
@@ -166,7 +220,12 @@ class RunCoach {
     if (_point case final p?) {
       _point = null;
       final sc = projectedScore(rule, p.projectedSec);
-      final text = pointText(rule, lang, p, full: !_fullSaid, push: !_crawling);
+      final fast = _fullSaid && !_crawling && _verdict.kind == PaceVerdict.tooFast;
+      if (fast) {
+        _fastWarnings++;
+        _fastAt = p.meters;
+      }
+      final text = pointText(rule, lang, p, full: !_fullSaid, push: !_crawling, verdict: target == null ? null : _verdict);
       _fullSaid = true;
       _pointLevel = _level(sc);
       return _say(text, _Kind.point);
@@ -199,7 +258,90 @@ class RunCoach {
     final p = tracker.projectedFinishSec;
     final now = p == null ? e.level : _level(projectedScore(rule, p));
     if (now >= e.previousLevel) return null;
+    // a seesaw crosses the same limit every 200 m; the rhythm line and the 200 m line say it
+    if (now >= 0 && _unsteady) return null;
     return now < 0 ? _s.t('v_drop_fail') : _s.f('v_drop_marks', {'m': now});
+  }
+
+  // ---- pace and rhythm, measured at every 200 m mark
+
+  void _measure(CheckpointEvent e) {
+    final before = tracker.windowMs(everyMeters, at: e.meters - everyMeters);
+    if (target case final g?) {
+      final mayWarn = _fastWarnings < maxFastWarnings && e.meters - _fastAt >= fastEveryMeters;
+      _verdict = verdictOf(rule, lang, g, e, beforeMs: before, mayWarn: mayWarn, name: name);
+    }
+    final four = [for (var i = 3; i >= 0; i--) ?tracker.windowMs(100, at: e.meters - i * 100)];
+    _unsteady = isUnsteady(four);
+    _steady = isSteady(four);
+  }
+
+  static double _spread(List<int> x) => (x.reduce(math.max) - x.reduce(math.min)) * x.length / x.fold(0, (a, b) => a + b);
+
+  /// [four]: the last four 100 m times.
+  static bool isSteady(List<int> four) => four.length == 4 && _spread(four) <= steadySpread;
+
+  static bool isUnsteady(List<int> four) {
+    if (four.length < 4 || _spread(four) <= unsteadySpread) return false;
+    final min = swingShare * four.fold(0, (a, b) => a + b) / four.length;
+    // swings: how often the pace really changed direction, small wobbles left out
+    var swings = 0, way = 0, low = four.first, high = four.first;
+    for (final x in four.skip(1)) {
+      low = math.min(low, x);
+      high = math.max(high, x);
+      if (way != 1 && x - low >= min) {
+        way = 1;
+        swings++;
+        high = x;
+      } else if (way != -1 && high - x >= min) {
+        way = -1;
+        swings++;
+        low = x;
+      }
+      if (way == 1) low = high;
+      if (way == -1) high = low;
+    }
+    return swings >= 2;
+  }
+
+  bool _muchFaster(int? ms, double window) => ms != null && _isMuchFaster(target!, ms, window);
+  static bool _isMuchFaster(RunTarget g, int ms, double window) => ms < g.coachSec(window) * 1000 * (1 - fastShare);
+
+  /// The clause of the 200 m line of [e] for a runner with [target]. [beforeMs] = the 200 m before these.
+  static PointVerdict verdictOf(EventRule rule, String lang, RunTarget target, CheckpointEvent e, {int? beforeMs, bool mayWarn = true, String? name}) {
+    final s = PStrings(lang), k = everyMeters.round();
+    const none = (kind: PaceVerdict.none, line: null);
+    final sc = projectedScore(rule, e.projectedSec), left = target.meters - e.meters;
+    final meets = sc.value! <= target.lastSecond;
+    switch (target.zone(e.lastMs, everyMeters)) {
+      case PaceZone.faster:
+        // someone who is still making up lost time is not told off either
+        final warn = mayWarn && meets && left >= fastMinLeft && beforeMs != null && _isMuchFaster(target, e.lastMs, everyMeters) && _isMuchFaster(target, beforeMs, everyMeters);
+        if (!warn) return none;
+        final line = s.f('v_v_fast', {'s': _seconds(s, target.coachSec(everyMeters).round())});
+        return (kind: PaceVerdict.tooFast, line: _call(s, name, line));
+      case PaceZone.inside:
+        // The 2 % are for the error of one measurement. Twice in a row over the even pace is no error: without this a
+        // steady 5:05 would hear "rhythm is fine" all the way and miss "under 5:00" by five seconds.
+        final even = target.evenSec(everyMeters) * 1000;
+        final over = e.lastMs > even && beforeMs != null && beforeMs > even;
+        if (meets || (sc.passed && !over)) return (kind: PaceVerdict.onPlan, line: s.t('v_v_ok'));
+      case PaceZone.slower:
+        // seconds in hand from before still carry this pace to the target
+        if (meets) return (kind: PaceVerdict.keep, line: s.t('v_keep'));
+    }
+    if (left < everyMeters) return none;
+    final x = ((sc.value! - target.lastSecond) * everyMeters / left - 1e-9).ceil();
+    if (x <= maxStepSec) {
+      final step = {'k': k, 'x': _seconds(s, x)};
+      final line = rule.scored
+          ? s.f('v_p2_step_marks', {...step, 'm': target.marks!})
+          : s.f(target.seconds == rule.passBand.limit ? 'v_p2_step_pass' : 'v_p2_step_goal', step);
+      return (kind: PaceVerdict.cut, line: line);
+    }
+    // out of reach: the next level of the table, if that one is not
+    final next = _stepLine(rule, s, sc, left);
+    return next == null ? none : (kind: PaceVerdict.cut, line: next);
   }
 
   // ---- the 200 m line
@@ -214,8 +356,16 @@ class RunCoach {
     return x <= maxStepSec ? x : null;
   }
 
-  /// [full] = the first one of a run: it says what the numbers are measured from, and nothing else. [push] false = without the step to the next level.
-  static String pointText(EventRule rule, String lang, CheckpointEvent e, {required bool full, bool push = true}) {
+  static String? _stepLine(EventRule rule, PStrings s, EventScore sc, double remaining) {
+    final x = _stepSec(rule, sc, remaining);
+    if (x == null) return null;
+    final step = {'k': everyMeters.round(), 'x': _seconds(s, x)};
+    return sc.passed ? s.f('v_p2_step_marks', {...step, 'm': sc.marks + sc.tip!.gainMarks}) : s.f('v_p2_step_pass', step);
+  }
+
+  /// [full] = the first one of a run: it says what the numbers are measured from, and nothing else. [push] false = without
+  /// the clause at the end. The clause is that of [verdict]; without one (no target) the step to the table's next level.
+  static String pointText(EventRule rule, String lang, CheckpointEvent e, {required bool full, bool push = true, PointVerdict? verdict}) {
     final s = PStrings(lang), p = full ? 'v_p1' : 'v_p2', k = everyMeters.round();
     final sc = projectedScore(rule, e.projectedSec), last = (e.lastMs / 1000).round();
     final args = {'d': e.meters.round(), 'k': k, 's': _seconds(s, last), 't': spokenTime(s, sc.value!)};
@@ -224,11 +374,16 @@ class RunCoach {
         : (rule.scored ? s.f('${p}_marks', {...args, 'm': sc.marks}) : s.f('${p}_pass', args));
     // the first line only explains where the numbers come from; the step to the next level starts at the next mark
     if (!push || full) return status;
-    if (sc.bandIndex == 0) return '$status ${s.t('v_keep')}';
-    final x = _stepSec(rule, sc, rule.distanceMeters! - e.meters);
-    if (x == null) return status;
-    final step = {'k': k, 'x': _seconds(s, x)};
-    return '$status ${sc.passed ? s.f('v_p2_step_marks', {...step, 'm': sc.marks + sc.tip!.gainMarks}) : s.f('v_p2_step_pass', step)}';
+    if (verdict == null) {
+      final step = sc.bandIndex == 0 ? s.t('v_keep') : _stepLine(rule, s, sc, rule.distanceMeters! - e.meters);
+      return step == null ? status : '$status $step';
+    }
+    if (verdict.line == null) return status;
+    final text = '$status ${verdict.line}';
+    if (sc.passed || speechMs(text, lang) <= maxPointMs(lang)) return text;
+    // late by more than a minute at "1200 मीटर": the numbers alone; the advice comes again at the next marks
+    final short = '${s.f('v_p2_late_short', {...args, 'x': _seconds(s, sc.tip!.delta)})} ${verdict.line}';
+    return speechMs(short, lang) <= maxPointMs(lang) ? short : status;
   }
 
   /// "आवाज़ परखें": the 400 m line of an even run that ends exactly on the first limit that still counts ("5:20 तक").
@@ -249,34 +404,53 @@ class RunCoach {
       return;
     }
     final slot = firstCheerMeters + cheerEveryMeters * ((d - firstCheerMeters) / cheerEveryMeters).floor();
-    // the last stretch has its own line
-    if (slot < firstCheerMeters || slot <= _lastSlot || d - slot > 50 || rule.distanceMeters! - everyMeters - slot < 300) return;
-    final (key, line) = _cheerLine(slot / rule.distanceMeters!) ?? ('', '');
+    // the last 200 m have their own line
+    if (slot < firstCheerMeters || slot <= _lastSlot || d - slot > 50 || rule.distanceMeters! - everyMeters <= slot) return;
+    final (key, line) = _cheerLine(slot) ?? ('', '');
     if (key.isEmpty) return;
-    // about every other one with the name
-    final text = _cheers.isOdd ? _named(line) : line;
+    // about every other one with the name; the praise for a steady rhythm always has it
+    final text = _cheers.isOdd && key != _praise ? _named(line) : line;
     // only if it is over before the next 200 m line
     final v = tracker.currentSpeedMps;
     if (v == null || (slot + everyMeters / 2 - d) / v * 1000 < gapMs(text, lang)) return;
     _lastSlot = slot;
-    _used.add(key);
+    if (key == _rhythm) {
+      _rhythmAt = slot;
+    } else if (key == _praise) {
+      _praiseAt = slot;
+    } else {
+      _used.add(key);
+    }
     _cheers++;
     _say(text);
   }
 
-  (String, String)? _cheerLine(double part) {
+  /// These two may come again in a long run, after their distance.
+  static const _rhythm = 'v_c_unsteady', _praise = 'v_c_steady';
+
+  (String, String)? _cheerLine(double slot) {
+    final part = slot / rule.distanceMeters!, quarter = (part * 4).floor().clamp(0, 3);
     final p = tracker.projectAt(tracker.distance, everyMeters);
     final sc = p == null ? null : projectedScore(rule, p.projectedSec);
+    if (_unsteady && slot - _rhythmAt >= rhythmEveryMeters) return (_rhythm, _s.t(_rhythm));
     if (part >= .25 && sc != null) {
       final best = bestMs;
       final ahead = best == null ? 0 : (best / 1000 - sc.value!).floor();
       if (ahead >= 1 && !_used.contains('v_c_record')) return ('v_c_record', _s.f('v_c_record', {'x': _seconds(_s, ahead)}));
+    }
+    // the last lap belongs to its own cues: extra power, no slowing down
+    if (_steady && quarter < 3 && slot - _praiseAt >= praiseEveryMeters && (sc?.passed ?? false) && _keepsBand) {
+      return (_praise, name == null ? _s.t(_praise) : _s.f('v_c_steady_name', {'n': name!}));
+    }
+    if (part >= .5 && sc != null) {
       final tip = sc.tip;
-      if (part >= .5 && sc.passed && tip != null && tip.delta <= 10 && _stepSec(rule, sc, tracker.remainingMeters) != null && !_used.contains('v_c_gain')) {
+      if (sc.passed && tip != null && tip.kind == TipKind.nextBand && tip.delta <= 10 && _stepSec(rule, sc, tracker.remainingMeters) != null && !_used.contains('v_c_gain')) {
         return ('v_c_gain', _s.f('v_c_gain', {'x': _seconds(_s, tip.delta), 'g': tip.gainMarks}));
       }
     }
-    for (final k in part < .25 ? _early : _middle) {
+    final cues = quarterCues[quarter], turns = _turns[quarter];
+    for (var i = 0; i < cues.length; i++) {
+      final k = cues[i < turns ? (i + variant) % turns : i];
       // no praise that the clock contradicts
       if (_used.contains(k) || (k == 'v_c_good' && !(sc?.passed ?? false))) continue;
       return (k, _s.t(k));
@@ -284,11 +458,17 @@ class RunCoach {
     return null;
   }
 
-  String _named(String line) {
-    final n = name;
-    if (n == null) return line;
-    return _s.f('v_named', {'n': n, 'line': _s.en ? line[0].toLowerCase() + line.substring(1) : line});
+  /// "Keep exactly this" is said only for a pace that the coach would not correct in either direction.
+  bool get _keepsBand {
+    final g = target, lap = tracker.last400Ms;
+    if (g == null || lap == null || _verdict.kind == PaceVerdict.cut) return false;
+    return g.zone(lap, RunTarget.lapMeters) != PaceZone.slower && !_muchFaster(lap, RunTarget.lapMeters);
   }
+
+  String _named(String line) => _call(_s, name, line);
+
+  static String _call(PStrings s, String? name, String line) =>
+      name == null ? line : s.f('v_named', {'n': name, 'line': s.en ? line[0].toLowerCase() + line.substring(1) : line});
 
   // ---- finish
 

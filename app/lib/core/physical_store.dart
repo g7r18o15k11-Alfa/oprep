@@ -33,6 +33,9 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
   /// रनिंग कोच छात्र को क्या कहकर बुलाए (केवल इसी फ़ोन में)। null = कभी बदला नहीं (तब प्रोफ़ाइल का नाम), '' = बिना नाम
   String? coachName;
 
+  /// रनिंग घड़ी पर चुना लक्ष्य (सेकंड): "sipahi_male" → 300 (RunTarget.keyOf)। न हो = परीक्षा का अपना
+  Map<String, int> runTargets = {};
+
   void load() {
     final j = _store.read(key);
     if (j == null) return;
@@ -60,6 +63,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     notifAsked = j['notif'] == true;
     petExam = j['petExam'] as String?;
     coachName = j['coachName'] as String?;
+    runTargets = {
+      if (j['runTargets'] case final Map m)
+        for (final MapEntry(:key, :value) in m.entries)
+          if (key is String && value is int) key: value,
+    };
   }
 
   void _save() {
@@ -74,6 +82,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
       'notif': notifAsked,
       if (petExam != null) 'petExam': petExam,
       if (coachName != null) 'coachName': coachName,
+      if (runTargets.isNotEmpty) 'runTargets': runTargets,
     });
     notifyListeners();
   }
@@ -141,6 +150,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  void setRunTarget(String key, int seconds) {
+    runTargets = {...runTargets, key: seconds};
+    _save();
+  }
+
   void markNotifAsked() {
     notifAsked = true;
     _save();
@@ -157,6 +171,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     notifAsked = false;
     petExam = null;
     coachName = null;
+    runTargets = {};
     // सारा डेटा मिटाया गया (केवल दोबारा पढ़ना नहीं): फ़ोटो की फ़ाइलें भी हटें
     if (_store.read(key) == null) unawaited(PhysicalPhotoFiles.wipe());
     notifyListeners();

@@ -41,6 +41,10 @@ class Runner implements RunVoice {
   final said = <(int, double, String)>[];
 
   String? coachName;
+  Map<String, int> targets = const {};
+
+  /// Targets handed back to the host.
+  final chosen = <(String, int)>[];
   List<RunSession> history = const [];
 
   /// Names handed back to the host.
@@ -68,7 +72,8 @@ class Runner implements RunVoice {
       builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: true), child: x!),
       home: RunWatchScreen(
           key: UniqueKey(), exam: e, gender: g, region: region, lang: lang, locationSource: src, voice: this, clock: () => Duration(seconds: sec),
-          coachName: coachName, history: history, onCoachNameChanged: names.add),
+          coachName: coachName, history: history, onCoachNameChanged: names.add,
+          runTargets: targets, onRunTargetChanged: (k, x) => chosen.add((k, x))),
     ));
     await t.pump();
     _fix();
@@ -226,7 +231,7 @@ void main() {
     await r.open(PetExam.daroga, m);
     await r.start();
     await r.run(420, 4.5);
-    expect(r.said.last.$3, '400 मीटर। 200 मीटर 44 सेकंड। पूरी दौड़ 5 मिनट 58 सेकंड, पास। यही रफ़्तार बनाए रखें।');
+    expect(r.said.last.$3, '400 मीटर। 200 मीटर 44 सेकंड। पूरी दौड़ 5 मिनट 58 सेकंड, पास। लय ठीक है।');
 
     r = Runner(t);
     await r.open(PetExam.daroga, m);
@@ -239,7 +244,7 @@ void main() {
     await r.open(PetExam.sipahi, m, lang: 'en');
     await r.start('Start run');
     await r.run(420, 4.9);
-    expect(r.said.last.$3, '400 metres. 200 metres in 41 seconds. Whole run 5 minutes 29 seconds, 30 marks. Cut 2 seconds per 200 for 40 marks.');
+    expect(r.said.last.$3, '400 metres. 200 metres in 41 seconds. Whole run 5 minutes 29 seconds, 30 marks. Cut 5 seconds per 200 for 50 marks.');
   });
 
   testWidgets('the 200 m line is skipped within 8 s of a pace-drop line', (t) async {

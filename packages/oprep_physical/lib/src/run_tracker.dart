@@ -128,6 +128,11 @@ class RunTracker extends ChangeNotifier {
   RunState state = RunState.idle;
   double distance = 0;
   final List<int> splitsMs = [];
+
+  /// When every 50 m mark was crossed (interpolated, pauses excluded): [0] = 50 m, [1] = 100 m, … Kept for the whole
+  /// run. A 50 m stretch is far too noisy to judge (±5 m of GPS is 10 %): it only feeds the windows below, all ≥ 100 m.
+  final List<int> marksMs = [];
+  static const markMeters = 50.0;
   final List<List<double>> route = [];
 
   /// [distance] at each point of [route] (same length). Not the length of the drawn line: that also has stretches
@@ -188,6 +193,29 @@ class RunTracker extends ChangeNotifier {
       if (d0 < meters && meters <= d1 + 1e-6) return interpolateMs(d0, t0, d1, t1, meters);
     }
     return null;
+  }
+
+  /// Time (ms) of the [window] metres that end at [at] (both multiples of 50 m; default: the last 50 m mark crossed);
+  /// null = not run yet.
+  int? windowMs(double window, {double? at}) {
+    final to = at == null ? marksMs.length : (at / markMeters).round(), from = to - (window / markMeters).round();
+    if (from < 0 || to <= from || to > marksMs.length) return null;
+    return marksMs[to - 1] - (from == 0 ? 0 : marksMs[from - 1]);
+  }
+
+  int? get last100Ms => windowMs(100);
+  int? get last200Ms => windowMs(200);
+  int? get last400Ms => windowMs(400);
+
+  /// Times of the full [window]-metre stretches from the start.
+  List<int> stretchesMs(double window) => [for (var m = window; m <= marksMs.length * markMeters; m += window) windowMs(window, at: m)!];
+  List<int> get segments100Ms => stretchesMs(100);
+  List<int> get lapsMs => stretchesMs(400);
+
+  /// Time since the last full 400 m lap.
+  int get lapElapsedMs {
+    final done = lapsMs.length * 8;
+    return elapsedMs - (done == 0 ? 0 : marksMs[done - 1]);
   }
 
   /// The [window] metres before [mark]: their time, and the finish time if the rest is run at that speed. A 200 m window
@@ -316,6 +344,9 @@ class RunTracker extends ChangeNotifier {
       final prev = splitsMs.isEmpty ? 0 : splitsMs.last;
       splitsMs.add(ms);
       onEvent?.call(SplitEvent(splitsMs.length, ms - prev, ms));
+    }
+    while ((marksMs.length + 1) * markMeters <= math.min(d1, targetMeters) + 1e-9) {
+      marksMs.add(interpolateMs(d0, t0, d1, t, (marksMs.length + 1) * markMeters));
     }
     var finished = false;
     if (d1 >= targetMeters) {

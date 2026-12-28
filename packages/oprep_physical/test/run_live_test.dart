@@ -111,12 +111,12 @@ void _expectLive(WidgetTester t, String what, {required bool projected, bool pau
     expect(screen.inflate(.5).contains(r.topLeft / t.view.devicePixelRatio) && screen.inflate(.5).contains(r.bottomRight / t.view.devicePixelRatio), isTrue,
         reason: '$what: $text $r');
   }
-  for (final k in ['rw_clock', if (projected) ...['rw_proj', 'rw_proj_res'] else 'rw_proj_wait']) {
+  for (final k in ['rw_exam', 'rw_clock', if (projected) ...['rw_proj', 'rw_proj_res'] else 'rw_proj_wait']) {
     expect(_key(k), findsOneWidget, reason: '$what: $k');
   }
   if (projected) expect(_plain(t, 'rw_proj_res'), endsWith('(अनुमान)'));
   final map = t.getRect(find.byType(RouteMap)), body = t.getRect(find.byType(RunLiveView));
-  if (!RunLiveView.sun) expect(map.height / body.height, inInclusiveRange(.399, .46), reason: what);
+  if (!RunLiveView.sun) expect(map.height / body.height, inInclusiveRange(.28, .46), reason: what);
   // the clock is the biggest thing below the map
   final clock = t.getRect(_key('rw_clock'));
   expect(clock.height, greaterThanOrEqualTo(60), reason: what);
@@ -297,14 +297,21 @@ void main() {
     final r = _Run(t);
     await r.open(PetExam.sipahi, PetGender.male, w: 320, h: 640, scale: 1.3);
     await r.run(500, 4.7);
-    expect(_key('rw_stat_dist'), findsNothing);
-    expect(_key('rw_gap'), findsOneWidget);
-    // split screen: then the hint goes; when no useful map is left either, the numbers get all the room
-    for (final (h, hint, map) in [(560.0, false, true), (480.0, false, true), (420.0, true, false)]) {
+    for (var i = 0; i < 2; i++) {
+      // the same with and without "धूप": no room for the stats and the hint, but the lap line is there
+      expect(_key('rw_stat_dist'), findsNothing);
+      expect(_key('rw_gap'), findsNothing);
+      expect(_key('rw_lap_goal'), findsOneWidget);
+      await t.tap(find.text('धूप'));
+      await t.pump();
+    }
+    // split screen: then the lap line goes; when no useful map is left either, the numbers get all the room
+    for (final (h, lap, map) in [(560.0, false, true), (480.0, false, true), (420.0, false, false)]) {
       t.view.physicalSize = Size(320 * 3, h * 3);
       await t.pump();
       expect(t.takeException(), isNull, reason: '$h');
-      expect(_key('rw_gap'), hint ? findsOneWidget : findsNothing, reason: '$h');
+      expect(_key('rw_exam'), findsOneWidget, reason: '$h');
+      expect(_key('rw_lap_goal'), lap ? findsOneWidget : findsNothing, reason: '$h');
       expect(find.byType(RouteMap), map ? findsOneWidget : findsNothing, reason: '$h');
       for (final k in ['rw_clock', 'rw_proj', 'rw_proj_res']) {
         expect(_key(k), findsOneWidget, reason: '$h $k');

@@ -8,7 +8,7 @@ import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/run_coach.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo;
 
-import 'run_bands_test.dart' show Runner, expectFits, expectGaps, f, m;
+import 'run_bands_test.dart' show Runner, expectFits, expectGaps, f, hi, m;
 import 'support.dart';
 
 typedef Legs = List<(double, double)>;
@@ -22,12 +22,14 @@ bool isPoint(String x) => RegExp(r'^\d+ (मीटर।|metres\.)').hasMatch(x)
 List<String> cheerLines(String lang) {
   final s = PStrings(lang);
   return [
-    for (final k in ['early1', 'early2', 'early3', 'can', 'breath', 'good', 'arms', 'eyes', 'mouth', 'fists', 'steps', 'back']) s.t('v_c_$k'),
+    for (final q in RunCoach.quarterCues)
+      for (final k in q) s.t(k),
+    s.t('v_c_unsteady'),
   ];
 }
 
 bool _isCheer(String x) =>
-    cheerLines('hi').any(x.contains) || x.contains(' तेज़, ') || x.contains('पिछली सबसे अच्छी दौड़') || x.contains('आख़िरी 200 मीटर');
+    cheerLines('hi').any(x.contains) || x.contains('लय बढ़िया है') || x.contains(' तेज़, ') || x.contains('पिछली सबसे अच्छी दौड़') || x.contains('आख़िरी 200 मीटर');
 
 RunSession _best(double sec, {PetExam exam = PetExam.sipahi, PetGender gender = m, double target = oneMileMeters, bool reached = true}) => RunSession(
     startedAt: DateTime(2026, 11, 1),
@@ -76,12 +78,12 @@ void main() {
       (
         PetExam.sipahi, m, 290.5, 'hi', // top band
         '200 मीटर। पिछले 200 मीटर 36 सेकंड में। इसी रफ़्तार से पूरी दौड़ 4 मिनट 51 सेकंड, 50 अंक।',
-        '800 मीटर। 200 मीटर 36 सेकंड। पूरी दौड़ 4 मिनट 51 सेकंड, 50 अंक। यही रफ़्तार बनाए रखें।',
+        '800 मीटर। 200 मीटर 36 सेकंड। पूरी दौड़ 4 मिनट 51 सेकंड, 50 अंक। लय ठीक है।',
       ),
       (
         PetExam.daroga, m, 369.5, 'hi', // pass
         '200 मीटर। पिछले 200 मीटर 46 सेकंड में। इसी रफ़्तार से पूरी दौड़ 6 मिनट 10 सेकंड, पास।',
-        '800 मीटर। 200 मीटर 46 सेकंड। पूरी दौड़ 6 मिनट 10 सेकंड, पास। यही रफ़्तार बनाए रखें।',
+        '800 मीटर। 200 मीटर 46 सेकंड। पूरी दौड़ 6 मिनट 10 सेकंड, पास। लय ठीक है।',
       ),
       (
         PetExam.daroga, m, 399.5, 'hi', // late
@@ -248,14 +250,13 @@ void main() {
   });
 
   testWidgets('encouragement: one per 400 m between two 200 m lines, never twice, by the phase of the run', (t) async {
-    final early = cheerLines('hi').take(3).toList();
     for (final (e, g, sec, n) in [
-      (PetExam.sipahi, m, 345.0, 3),
-      (PetExam.sipahi, f, 270.0, 1),
-      (PetExam.homeguard, f, 280.0, 1),
-      (PetExam.agniveer, m, 350.0, 3),
-      (PetExam.sscgd, m, 1400.0, 11),
-      (PetExam.sscgd, m, 1500.0, 11),
+      (PetExam.sipahi, m, 345.0, 4),
+      (PetExam.sipahi, f, 270.0, 2),
+      (PetExam.homeguard, f, 280.0, 2),
+      (PetExam.agniveer, m, 350.0, 4),
+      (PetExam.sscgd, m, 1400.0, 12),
+      (PetExam.sscgd, m, 1500.0, 12),
     ]) {
       final dist = PetEngine.rules(e, g).run!.distanceMeters!;
       final r = await run(t, e, g, [(_end, dist / sec)], name: 'मनोज');
@@ -264,15 +265,23 @@ void main() {
       expect(last.$3, 'मनोज, आख़िरी 200 मीटर, अब पूरा ज़ोर।');
       expect(dist - last.$2, inInclusiveRange(100, 200));
       expect(cheers.length, n, reason: '$cheers');
-      expect({for (final x in cheers) x.$3.replaceFirst('मनोज, ', '')}.length, n);
+      final cues = [for (final x in cheers) if (!x.$3.contains('लय बढ़िया है')) x.$3.replaceFirst('मनोज, ', '')];
+      expect(cues.toSet().length, cues.length);
       for (final (i, x) in cheers.indexed) {
-        expect(x.$2 - (300 + 400 * i), inInclusiveRange(-.01, 50));
-        expect(early.any(x.$3.contains), (300 + 400 * i) / dist < .25, reason: '$x');
+        final slot = 100 + 400 * i;
+        expect(x.$2 - slot, inInclusiveRange(-.01, 50));
+        if (x.$3.contains('बस ')) continue; // the nudge with numbers
+        if (x.$3.contains('लय बढ़िया है')) {
+          expect(x.$3, startsWith('शाबाश मनोज, '));
+          continue;
+        }
+        final own = [for (final k in RunCoach.quarterCues[slot * 4 ~/ dist]) hi.t(k)];
+        expect(own.any(x.$3.endsWith), isTrue, reason: '$slot of $dist: $x');
         expect(x.$3.startsWith('मनोज, '), i.isOdd);
       }
-      // praise only for a runner who is inside the limit
-      if (sec == 1400) expect(cheers.where((x) => x.$3.contains('अच्छा कर रहे')), hasLength(1));
-      if (sec == 1500) expect(cheers.where((x) => x.$3.contains('अच्छा कर रहे')), isEmpty);
+      // praise only for a runner who keeps the band
+      if (sec == 1400) expect(cheers.where((x) => x.$3.contains('लय बढ़िया है')).length, greaterThan(2));
+      if (sec == 1500) expect(cheers.where((x) => x.$3.contains('शाबाश') || x.$3.contains('अच्छा कर रहे')), isEmpty);
     }
   });
 
@@ -349,17 +358,17 @@ void main() {
   testWidgets('name: in the start, some encouragement, the final push and the finish; never in a 200 m line', (t) async {
     final r = await run(t, PetExam.sipahi, m, [(_end, 4.8)], name: 'मनोज कुमार');
     expect(r.said.first.$3, 'मनोज, दौड़ शुरू।');
-    expect(r.said.map((x) => x.$3), contains('मनोज, आप कर सकते हैं।'));
+    expect(r.said.map((x) => x.$3), contains('मनोज, नाक से साँस लें, मुँह से छोड़ें।'));
     expect(r.said.last.$3, startsWith('शाबाश मनोज। दौड़ पूरी। समय 5 मिनट'));
     expect(r.said.where((x) => isPoint(x.$3) && x.$3.contains('मनोज')), isEmpty);
     expect(r.said.where((x) => x.$3.contains('कुमार')), isEmpty);
     final no = await run(t, PetExam.sipahi, m, [(_end, 4.8)], name: 'मनोज1');
     expect(no.said.first.$3, 'दौड़ शुरू।');
-    expect(no.said.map((x) => x.$3), contains('आप कर सकते हैं।'));
+    expect(no.said.map((x) => x.$3), contains('नाक से साँस लें, मुँह से छोड़ें।'));
     expect(no.said.last.$3, startsWith('दौड़ पूरी। समय 5 मिनट'));
     final en = await run(t, PetExam.sipahi, m, [(_end, 4.8)], name: 'Manoj', lang: 'en');
     expect(en.said.first.$3, 'Manoj, run started.');
-    expect(en.said.map((x) => x.$3), containsAll(['Manoj, you can do it.', 'Manoj, last 200 metres, give it everything.']));
+    expect(en.said.map((x) => x.$3), containsAll(['Manoj, breathe in by the nose, out by the mouth.', 'Manoj, last 200 metres, give it everything.']));
     expect(en.said.last.$3, startsWith('Well done Manoj. Run complete. Time 5 minutes'));
   });
 
@@ -424,7 +433,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  /// What a sipahi-male runner named मनोज hears in a 5:28 mile (this list is copied to the director's voice_lines file).
+  /// What a sipahi-male runner named मनोज hears in a 5:28 mile (target 5:00, the default: out of reach from 800 m on).
   testWidgets('worked example: a 5:28 mile', (t) async {
     final r = await run(t, PetExam.sipahi, m, [(_end, oneMileMeters / 327.7)], name: 'मनोज');
     final lines = [for (final x in r.said) '${fmtClock(x.$1)} · ${math.min(x.$2, oneMileMeters).round()} m · ${x.$3}'];
@@ -479,15 +488,16 @@ void main() {
 
 const workedExample = [
   '0:00 · 0 m · मनोज, दौड़ शुरू।',
+  '0:21 · 103 m · अपनी लय में दौड़ें, अभी किसी को ओवरटेक नहीं।',
   '0:41 · 201 m · 200 मीटर। पिछले 200 मीटर 41 सेकंड में। इसी रफ़्तार से पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक।',
-  '1:02 · 304 m · जल्दी मत करें, रफ़्तार बाँधें।',
-  '1:22 · 403 m · 400 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 2 सेकंड कम, तो 40 अंक।',
-  '2:03 · 604 m · 600 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 2 सेकंड कम, तो 40 अंक।',
-  '2:23 · 702 m · मनोज, आप कर सकते हैं।',
+  '1:22 · 403 m · 400 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 5 सेकंड कम, तो 50 अंक।',
+  '1:42 · 501 m · मनोज, नाक से साँस लें, मुँह से छोड़ें।',
+  '2:03 · 604 m · 600 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 6 सेकंड कम, तो 50 अंक।',
   '2:43 · 800 m · 800 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 2 सेकंड कम, तो 40 अंक।',
+  '3:04 · 904 m · बस 8 सेकंड तेज़, 10 अंक और।',
   '3:24 · 1002 m · 1000 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 3 सेकंड कम, तो 40 अंक।',
-  '3:44 · 1100 m · बस 8 सेकंड तेज़, 10 अंक और।',
   '4:05 · 1203 m · 1200 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक। हर 200 में 4 सेकंड कम, तो 40 अंक।',
+  '4:25 · 1301 m · मनोज, अब पूरी ताक़त, साँस ज़ोर से खींचें।',
   '4:46 · 1405 m · 1400 मीटर। 200 मीटर 41 सेकंड। पूरी दौड़ 5 मिनट 28 सेकंड, 30 अंक।',
   '4:54 · 1444 m · मनोज, आख़िरी 200 मीटर, अब पूरा ज़ोर।',
   '5:28 · 1609 m · शाबाश मनोज। दौड़ पूरी। समय 5 मिनट 28 सेकंड। 30 अंक। अचानक न रुकें, धीरे-धीरे चलते रहें।',

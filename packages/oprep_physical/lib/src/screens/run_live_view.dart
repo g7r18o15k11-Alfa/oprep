@@ -8,6 +8,7 @@ import 'package:oprep_style/plain.dart';
 import '../format.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
+import '../run_target.dart';
 import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
@@ -16,12 +17,15 @@ import 'band_boxes.dart';
 import 'home_widgets.dart' show PFit, PSlab;
 
 /// The window while running: the route on top, the numbers below. Nothing scrolls: a runner cannot scroll.
-/// On a short screen the stats row goes first, then the next-band hint; the clock, the projection and the buttons stay.
+/// On a short screen the stats row goes first, then the next-band hint, then the lap line; the exam's name, the clock,
+/// the projection and the buttons stay.
 class RunLiveView extends StatefulWidget {
   const RunLiveView({
     super.key,
     required this.s,
     required this.rule,
+    required this.title,
+    required this.target,
     required this.tracker,
     required this.score,
     required this.accuracy,
@@ -30,6 +34,10 @@ class RunLiveView extends StatefulWidget {
   });
   final PStrings s;
   final EventRule rule;
+
+  /// Exam and distance.
+  final String title;
+  final RunTarget target;
   final RunTracker tracker;
 
   /// Score of the projected finish time; null while the pace is still being measured.
@@ -40,13 +48,20 @@ class RunLiveView extends StatefulWidget {
   final VoidCallback onPauseResume;
   final VoidCallback onStop;
 
-  /// "धूप" (sunlight mode): kept until the app closes, not saved.
+  /// "धूप" (sunlight mode), the usual look: its numbers read best outdoors. A change is kept until the app closes, not saved.
   @visibleForTesting
-  static bool sun = false;
+  static bool sun = true;
 
   @override
   State<RunLiveView> createState() => _RunLiveViewState();
 }
+
+/// Green inside the lap band, gold when faster, red when slower: on a card.
+Color paceZoneColor(PaceZone z) => switch (z) { PaceZone.inside => PC.green, PaceZone.faster => PC.yellow, PaceZone.slower => PC.redText };
+
+/// "लक्ष्य 5:00 · लैप 70–75 से"
+String runTargetLine(PStrings s, RunTarget t) => '${s.f('rw_t_goal', {'t': fmtClock(t.seconds)})} · ${_lapBand(s, t)}';
+String _lapBand(PStrings s, RunTarget t) => s.f('rw_t_lap', {'a': t.coachLapSec, 'b': t.evenLapSec.round()});
 
 /// Colours of the numbers half. Sunlight mode is ink on paper in both themes: a white screen stays readable outdoors
 /// where a dark one only mirrors the sky.
@@ -67,45 +82,66 @@ class _Look {
   late final Color clock = sun ? text : G.cyan.pg;
 
   /// The three measured values: green; in sunlight mode the dark green of the light theme, which reads on white.
-  late final Color value = !sun ? PC.green.pg : (Duo.light ? PC.green : Color(PC.green.lite));
+  late final Color value = _onPaper(PC.green);
+
+  Color _onPaper(Duo c) => !sun ? c.pg : (Duo.light ? c : Color(c.lite));
+  Color zone(PaceZone? z) => switch (z) {
+        null => text,
+        PaceZone.inside => value,
+        PaceZone.faster => _onPaper(PC.yellow),
+        PaceZone.slower => _onPaper(PC.redText),
+      };
 }
 
 /// What fits below the map, and how big.
 class _Plan {
-  const _Plan({required this.size, this.hint = true, this.stats = true, this.strip = true, required this.used});
+  const _Plan({required this.size, this.hint = true, this.stats = true, this.strip = true, this.lap = true, required this.used});
   final double size;
-  final bool hint, stats, strip;
+  final bool hint, stats, strip, lap;
 
   /// Height of everything except the clock.
   final double used;
 }
 
 class _RunLiveViewState extends State<RunLiveView> {
-  static const _gap = 7.0, _bar = 8.0;
+  static const _gap = 7.0, _bar = 8.0, _minClock = 60.0;
 
   PStrings get s => widget.s;
 
   double _projH(TextScaler ts, double size, bool hint) => (ts.scale(35) + ts.scale(33) + (hint ? ts.scale(25) : 0)) * size + 12;
   double _statsH(TextScaler ts, double size) => (ts.scale(18) + ts.scale(27)) * size;
+  double _titleH(TextScaler ts) => ts.scale(22);
   double _stripH(TextScaler ts) => ts.scale(20) + ts.scale(16) + ts.scale(21) + 14;
 
+  List<double> _sizes(TextScaler ts, bool sun) => [if (sun) 1.18, 1.0, .9, if (ts.scale(1) > 1.2) .8];
+
+  _Plan _make(TextScaler ts, double size, bool hint, bool stats, bool lap, bool strip) => _Plan(
+      size: size,
+      hint: hint,
+      stats: stats,
+      strip: strip,
+      lap: lap,
+      used: _titleH(ts) + (lap ? _statsH(ts, size) + _gap : 0) + _projH(ts, size, hint) + _gap + (strip ? _stripH(ts) + _gap : 0) + _bar + _gap + (stats ? _statsH(ts, size) + _gap : 0),
+    );
+
+  /// Least height of the numbers that still has the lap line.
+  double _lapNeed(TextScaler ts) => _make(ts, _sizes(ts, false).last, false, false, true, true).used + _minClock;
+
   _Plan _plan(double height, TextScaler ts, bool sun) {
-    final sizes = [if (sun) 1.18, 1.0, .9, if (ts.scale(1) > 1.2) .8];
-    final clock = sun ? 78.0 : 60.0;
-    _Plan make(double size, bool hint, bool stats, bool strip) => _Plan(
-          size: size,
-          hint: hint,
-          stats: stats,
-          strip: strip,
-          used: _projH(ts, size, hint) + _gap + (strip ? _stripH(ts) + _gap : 0) + _bar + _gap + (stats ? _statsH(ts, size) + _gap : 0),
-        );
-    for (final (hint, stats, strip) in const [(true, true, true), (true, false, true), (false, false, true), (false, false, false)]) {
+    final sizes = _sizes(ts, sun);
+    for (final (hint, stats, lap, strip) in const [
+      (true, true, true, true),
+      (true, false, true, true),
+      (false, false, true, true),
+      (false, false, false, true),
+      (false, false, false, false),
+    ]) {
       for (final size in sizes) {
-        final p = make(size, hint, stats, strip);
-        if (p.used + clock <= height) return p;
+        final p = _make(ts, size, hint, stats, lap, strip);
+        if (p.used + (sun && hint ? 78 : _minClock) <= height) return p;
       }
     }
-    return make(sizes.last, false, false, false);
+    return _make(ts, sizes.last, false, false, false, false);
   }
 
   @override
@@ -117,8 +153,11 @@ class _RunLiveViewState extends State<RunLiveView> {
       child: LayoutBuilder(builder: (context, c) {
         final ts = MediaQuery.textScalerOf(context);
         // a very short window (split screen) gives its height to the numbers
-        final need = 64 + _projH(ts, 1, false) + _bar + 2 * _gap + 72;
-        var map = math.min(c.maxHeight * (sun ? .39 : (c.maxHeight < 620 ? .4 : .45)), c.maxHeight - need);
+        final need = 64 + _titleH(ts) + _projH(ts, 1, false) + _bar + 2 * _gap + 72;
+        var map = math.min(c.maxHeight * (sun ? .39 : .4), c.maxHeight - need);
+        // on a small phone the lap line is worth more to a runner than the last strip of the map
+        final lap = c.maxHeight - _lapNeed(ts) - 64;
+        if (map > lap && lap >= c.maxHeight * .28) map = lap;
         if (map < 130) map = 0;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (map > 0) SizedBox(height: map, child: _map()),
@@ -184,9 +223,18 @@ class _RunLiveViewState extends State<RunLiveView> {
     final t = widget.tracker;
     final sc = widget.score;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(
+        height: _titleH(ts),
+        child: PFit(Text(widget.title, key: const ValueKey('rw_exam'), maxLines: 1, style: pBody.copyWith(fontSize: 16, height: 1.25, fontWeight: FontWeight.w800, color: look.good)),
+            alignment: Alignment.center),
+      ),
       Expanded(child: _clock(look)),
       SizedBox(height: _projH(ts, p.size, p.hint), child: _projection(p, look, ts)),
       const SizedBox(height: _gap),
+      if (p.lap) ...[
+        SizedBox(height: _statsH(ts, p.size), child: _lapLine(p, look, ts)),
+        const SizedBox(height: _gap),
+      ],
       if (p.strip) ...[
         RunBandBoxes(s: s, rule: widget.rule, strip: true, lit: sc == null ? null : runBandIndex(sc)),
         const SizedBox(height: _gap),
@@ -279,7 +327,21 @@ class _RunLiveViewState extends State<RunLiveView> {
     );
   }
 
-  Widget _stat(String key, String label, String value, _Plan p, _Look look, TextScaler ts) => Expanded(
+  /// The target with its lap band, the last 200 m (coloured by the band) and the lap being run.
+  Widget _lapLine(_Plan p, _Look look, TextScaler ts) {
+    final t = widget.tracker, g = widget.target, last = t.last200Ms;
+    return Row(children: [
+      _stat('rw_lap_goal', s.f('rw_t_goal', {'t': fmtClock(g.seconds)}), _lapBand(s, g), p, look, ts, color: look.text, flex: 5),
+      const SizedBox(width: 10),
+      _stat('rw_lap_last', s.f('rw_t_last', {'k': 200}), last == null ? '–' : s.f('rw_t_sec', {'x': (last / 1000).round()}), p, look, ts,
+          color: look.zone(last == null ? null : g.zone(last, 200)), flex: 4),
+      const SizedBox(width: 10),
+      _stat('rw_lap_now', s.t('rw_t_now'), fmtClock(t.lapElapsedMs / 1000), p, look, ts, color: look.text, flex: 3),
+    ]);
+  }
+
+  Widget _stat(String key, String label, String value, _Plan p, _Look look, TextScaler ts, {Color? color, int flex = 1}) => Expanded(
+        flex: flex,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(
               height: ts.scale(18) * p.size,
@@ -288,13 +350,13 @@ class _RunLiveViewState extends State<RunLiveView> {
             height: ts.scale(27) * p.size,
             child: PFit(Text.rich(
               TextSpan(children: [
-                // big digits, small unit
-                TextSpan(text: value.split(' ').first, style: numStyle(24 * p.size, color: look.value)),
-                if (value.contains(' ')) TextSpan(text: value.substring(value.indexOf(' '))),
+                // big digits, small words
+                for (final m in RegExp(r'[\d:.–]+|[^\d:.–]+').allMatches(value))
+                  TextSpan(text: m[0], style: RegExp(r'^[\d–]').hasMatch(m[0]!) ? numStyle(24 * p.size, color: color ?? look.value) : null),
               ]),
               key: ValueKey(key),
               maxLines: 1,
-              style: pBody.copyWith(fontSize: 14 * p.size, height: 1.1, color: look.value),
+              style: pBody.copyWith(fontSize: 14 * p.size, height: 1.1, color: color ?? look.value),
             )),
           ),
         ]),
