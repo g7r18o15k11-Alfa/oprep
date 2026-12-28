@@ -168,8 +168,9 @@ service cloud.firestore {
           && (d.on == false || (d.g != 'T' && me.get('minor', false) == false))
           && d.at == request.time;
       }
-      allow get: if isUser(uid) || (signedIn() && resource != null && old().on == true && old().g in ['M', 'F'] && old().g == genderOf(request.auth.uid));
-      allow list: if signedIn() && resource.data.on == true && resource.data.g in ['M', 'F']
+      // 18 से कम: दूसरों की कोई प्रविष्टि नहीं, चाहे पहले लिंग चुन रखा हो (बदला हुआ ऐप भी नहीं पढ़ पाए)
+      allow get: if isUser(uid) || (signedIn() && !minorOf(request.auth.uid) && resource != null && old().on == true && old().g in ['M', 'F'] && old().g == genderOf(request.auth.uid));
+      allow list: if signedIn() && !minorOf(request.auth.uid) && resource.data.on == true && resource.data.g in ['M', 'F']
         && resource.data.g == genderOf(request.auth.uid) && request.query.limit <= 21;
       allow create: if isUser(uid) && searchShapeOk();
       allow update: if isUser(uid) && searchShapeOk() && data().g == old().g;

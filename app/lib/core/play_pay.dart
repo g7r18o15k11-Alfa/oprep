@@ -139,7 +139,8 @@ class PlayPay extends RazorpayPay {
     testMode = null;
     _noStore = code == 'unavailable';
     if (up != true) return;
-    if (code == 'network') netOk = false;
+    // रिले तक बात पहुँच गई = इंटरनेट है। Google Play चुप रहे तो "इंटरनेट नहीं" कहना ग़लत होगा
+    if (code == 'network') _noStore = true;
     if (!playUp || code != 'ok' || _prices.isEmpty) {
       up = false;
       return;

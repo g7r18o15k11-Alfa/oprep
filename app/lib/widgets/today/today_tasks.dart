@@ -492,7 +492,8 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
     ];
     final count = mission.where((t) => t.done).length;
     final total = mission.length;
-    final allDone = items.where((i) => !i.optional).every((i) => i.done);
+    // "सारे काम पूरे" तभी, जब ऊपर की गिनती भी पूरी हो (किट अभी लोड न हुई हो तो वह बोनस नहीं रोकती, पर काम बाकी दिखता है)
+    final allDone = items.where((i) => !i.optional).every((i) => i.done) && mission.every((t) => t.done || !t.enabled);
     final slots = mission.length + week.length + extra.length;
     _sync(slots);
     // पहला अधूरा मिशन: उसी का "चलो" भरा सुनहरा, बाकी के केवल सुनहरी किनार वाले

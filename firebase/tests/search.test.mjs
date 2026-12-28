@@ -59,6 +59,23 @@ test('जिसने लिंग नहीं चुना, "अन्य", 18
   for (const u of ['n1', 't1', 'k1']) for (const g of ['M', 'F', 'T']) await assertFails(getDocs(mine(db(u), g)));
   await assertFails(getDocs(mine(env.unauthenticatedContext().firestore(), 'M')));
 });
+test('18 से कम, जिसने पहले लिंग चुनकर खोज छिपाई: न सूची, न किसी की एक प्रविष्टि; अपनी प्रविष्टि हाँ', async () => {
+  await seed((f) => setDoc(doc(f, 'search', 'k1'), row('k1', 'M', { on: false })));
+  const f = db('k1');
+  await assertFails(getDocs(mine(f, 'M')));
+  await assertFails(getDocs(mine(f, 'M', where('dk', '==', 'ptn'))));
+  await assertFails(getDoc(doc(f, 'search', 'm1')));
+  await assertSucceeds(getDoc(doc(f, 'search', 'k1')));
+  await assertSucceeds(getDoc(doc(db('m2'), 'search', 'm1')));
+});
+test('नाम और ज़िले में अंक मना: रोमन, देवनागरी और मिले-जुले', async () => {
+  const f = db('n1');
+  for (const n of ['राहुल ९८७६', '९८', '०', 'राहुल 98', 'a@b']) {
+    await assertFails(setDoc(doc(f, 'search', 'n1'), row('n1', 'M', { n })));
+    await assertFails(setDoc(doc(f, 'search', 'n1'), row('n1', 'M', { d: n })));
+  }
+  await assertSucceeds(setDoc(doc(f, 'search', 'n1'), row('n1', 'M')));
+});
 test('एक दस्तावेज़: अपना हमेशा; दूसरे का केवल उसी लिंग और दिखने वाले का', async () => {
   await assertSucceeds(getDoc(doc(db('n1'), 'search', 'n1')));
   await assertSucceeds(getDoc(doc(db('h1'), 'search', 'h1')));

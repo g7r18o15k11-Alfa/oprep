@@ -390,6 +390,8 @@ void main() {
       }
       expect(_count(t), st.mission().where((m) => m.done).length);
       expect(st.progress.tasksToday.contains('mission_all'), st.mission().where((m) => !m.optional).every((m) => m.done), reason: 'सब पूरे = बोनस');
+      // 5/6 के साथ "सारे काम पूरे" कभी नहीं
+      expect(find.byKey(const ValueKey('home_all_done'), skipOffstage: false).evaluate().isNotEmpty, _count(t) == 6, reason: 'गिनती ${_count(t)}/6');
       await shot('after');
       await t.ensureVisible(find.byKey(const ValueKey('mission_bar_paper')));
       await settle(t);

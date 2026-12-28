@@ -369,7 +369,7 @@ void main() {
       expect((p.up, p.downKey), (false, 'gp_none'));
       s.code = 'network';
       final q = await open();
-      expect((q.up, q.netOk), (false, false));
+      expect((q.up, q.netOk, q.downKey), (false, true, 'gp_none'), reason: 'रिले मिली = इंटरनेट है');
     });
 
     test('PayWatch: ऐप सामने आते ही और Google के बुलावे पर अटकी ख़रीद अपने-आप', () async {
