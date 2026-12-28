@@ -122,7 +122,6 @@ class _PapersScreenState extends State<PapersScreen> {
           final noCut = all.$1.isNotEmpty && all.$1.every((m) => m.marking.wrong == 0) && (shape?.neg ?? 0) == 0;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
             InfoBox(child: Text(s.t(noCut ? 'mt_help_nocut' : 'mt_help'), style: small)),
-            _WeekTestRow(exam: exam),
             if (sample.isNotEmpty)
               _DropRow(
                 key: const ValueKey('mt_sample_row'),
@@ -152,6 +151,7 @@ class _PapersScreenState extends State<PapersScreen> {
                   for (final (i, m) in made.indexed) _MadeTile(exam: exam, m: m, shape: shape, index: ready.length + online.length + i),
                 ],
               ),
+            _WeekTestRow(exam: exam),
             if (count == 0 && shape == null && pyq.isEmpty && sample.isEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(s.t('mt_soon'), style: small)),
             if (pyq.isNotEmpty)
               _DropRow(

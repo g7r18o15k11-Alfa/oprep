@@ -155,9 +155,9 @@ class AppDrawer extends StatelessWidget {
       _Item(Icons.work_rounded, G.orange, s.t('c8_dr_jobs'), key: const ValueKey('dr_jobs'), badge: openJobs > 0 ? '$openJobs' : null, onTap: () => go(const JobsScreen())),
       _Item(Icons.fact_check_rounded, G.green, s.t('c8_dr_jobinfo'), key: const ValueKey('dr_jobinfo'), onTap: () => go(const JobInfoScreen())),
       _Item(Icons.verified_rounded, G.orange, s.t('c8_dr_elig'), key: const ValueKey('dr_elig'), onTap: () => go(const EligibilityScreen())),
-      if (Integrations.petExams.contains(exam))
-        _Item(Icons.directions_run_rounded, G.cyan, s.t('c8_dr_pet'),
-            key: const ValueKey('dr_physical'), onTap: () => go(Integrations.physicalScreen(context, exam: exam, lang: st.lang, gender: st.profile.gender))),
+      // सबके लिए: चुनी परीक्षा में दौड़ न हो तब भी पन्ने पर होमगार्ड और बाकी परीक्षाएँ हैं (निदेशक को 27 दिसं को होमगार्ड नहीं दिखा था)
+      _Item(Icons.directions_run_rounded, G.cyan, s.t('c8_dr_pet'),
+          key: const ValueKey('dr_physical'), onTap: () => go(Integrations.physicalScreen(context, exam: exam, lang: st.lang, gender: st.profile.gender))),
       _Item(Icons.list_alt_rounded, G.amber, s.t('c8_dr_syllabus'), key: const ValueKey('dr_syllabus'), onTap: () => go(const SyllabusScreen())),
     ];
     // खेल का नाम = खेल के पन्ने का शीर्षक, हूबहू (समीक्षा 06: "गणित जिम"/"गणित-शाला" जैसे बेमेल नाम)।
