@@ -382,6 +382,21 @@ class AppState extends ChangeNotifier with SafeNotifier {
     final a = profile.ageOn(now);
     return a != null ? a < 18 : adult == false;
   }
+
+  /// Play वाला रूप केवल 18+ (निदेशक, 28 दिसं 2026): 18 से कम, या आयु अभी बताई ही नहीं → पूरे ऐप की जगह गेट।
+  /// पहले से login वाले पर भी लागू। सीधे APK में हमेशा false।
+  bool get ageStop {
+    if (Flavor.isDirect || !cloud.requireLogin) return false;
+    return isMinor || (adult == null && profile.ageOn(now) == null);
+  }
+
+  /// उत्तर ग़लती से दबा था: सवाल फिर से। (बिना खाते के इस फ़ोन में पड़ी जन्मतिथि भी हटती है, वरना यहीं अटके रहते)
+  void askAdultAgain() {
+    adult = null;
+    if (cloud.uid == null) profile.dob = null;
+    save();
+  }
+
   void markStreakCelebrated(int days) {
     streakCelebrated = days;
     save();

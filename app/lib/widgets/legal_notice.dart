@@ -9,10 +9,10 @@ import '../core/trial.dart' show AccountClock;
 import 'common.dart';
 import 'gfx/game.dart';
 
-const kLegalVersion = 2;
+const kLegalVersion = 3;
 
 /// इस दिन (भारत) से नई शर्तें; इससे पहले बने खातों को सूचना
-const kLegalSince = '2026-12-26';
+const kLegalSince = '2026-12-28';
 const _key = 'oprep_legal_seen';
 
 bool legalNoticeDue(AppState st) {
@@ -44,7 +44,7 @@ Future<bool> maybeShowLegalNotice(BuildContext context) async {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(s.t('lg_n_t'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
             const SizedBox(height: 8),
-            for (final k in [if (Flavor.isDirect) 'lg_n_pro', 'lg_n_photo'])
+            for (final k in [if (Flavor.isDirect) 'lg_n_pro', 'lg_n_ai', 'lg_n_photo'])
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

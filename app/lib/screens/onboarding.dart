@@ -74,10 +74,10 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       toast(context, st.s.t(err));
       return;
     }
-    // login अनिवार्य है और ऐप 16+ के लिए है (निजता नीति) — कम आयु पर आगे नहीं बढ़ते
+    // login अनिवार्य है और न्यूनतम आयु है (निजता नीति; Play में 18, सीधे APK में 13) — कम आयु पर आगे नहीं बढ़ते
     final age = draft.ageOn(st.now);
     if (st.cloud.requireLogin && age != null && age < minAppAge) {
-      toast(context, st.s.t('ob_under13'));
+      toast(context, st.s.t(Flavor.isDirect ? 'ob_under13' : 'ob_under18'));
       return;
     }
     go(_minor ? 2 : 4);
@@ -931,6 +931,12 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final err = _form.currentState?.collect();
     if (err != null) {
       toast(context, s.t(err));
+      return;
+    }
+    // Play वाला रूप केवल 18+: कम आयु वाली जन्मतिथि सहेजते ही ऐप बंद हो जाता, इसलिए पहले बताओ
+    final age = draft.ageOn(st.now);
+    if (!Flavor.isDirect && st.cloud.requireLogin && age != null && age < 18) {
+      toast(context, s.t('ob_under18'));
       return;
     }
     final cloud = st.cloud;

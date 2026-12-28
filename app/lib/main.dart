@@ -301,8 +301,8 @@ class OPrepApp extends StatelessWidget {
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: lookOverlay(),
         // लाइट के पतले बटन छूने में 44 के (डार्क में कुछ नहीं)
-        child: TouchReach(child: !st.cloud.gateOpen
-          // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट (अपनी Overlay में, ताकि TextField चले)
+        child: TouchReach(child: !st.cloud.gateOpen || st.ageStop
+          // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट; Play में 18 से कम पर भी (अपनी Overlay में, ताकि TextField चले)
           ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])
           : GfxScope(
         liteMode: st.liteEffects,

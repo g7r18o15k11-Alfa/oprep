@@ -315,7 +315,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   Future<String?> signIn() async {
     if (!available) return 'cl_unavailable';
     final age = st.profile.ageOn(_now);
-    if (age != null && age < minAppAge) return 'cl_under13';
+    if (age != null && age < minAppAge) return underAgeKey;
     if (age != null && age < 18 && !st.profile.guardianConsent) return 'cl_need_consent';
     busy = true;
     notifyListeners();

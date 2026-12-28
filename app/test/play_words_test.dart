@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
+import 'package:oprep/cloud/sync_logic.dart' show minAppAge;
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/flavor.dart';
 import 'package:oprep/content/models.dart';
@@ -149,4 +150,68 @@ void main() {
       await teardown(t);
     });
   }
+
+  // ------------------------------------------------ Play केवल 18+ (निदेशक, 28 दिसं 2026)
+  testWidgets('Play: "नहीं" पर ऐप वहीं रुकता है, login बटन नहीं; ग़लती हो तो सवाल फिर से', (t) async {
+    for (final lang in ['hi', 'en']) {
+      t.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final st = await _signedOut(t, lang);
+      st.profile.dob = null;
+      st.adult = null;
+      await t.pumpWidget(app(st, const LoginGate()));
+      await _pump(t);
+      expect(find.text(st.s.t('lg_age_s_p')), findsOneWidget);
+      expect(find.text(st.s.t('lg_age_s')), findsNothing);
+      await t.tap(find.byKey(const ValueKey('lg_age_no')));
+      await _pump(t);
+      expect(find.byKey(const ValueKey('lg_age_stop')), findsOneWidget);
+      expect(find.byKey(const ValueKey('google_login')), findsNothing);
+      expect(t.takeException(), isNull);
+      await t.tap(find.byKey(const ValueKey('lg_age_again')));
+      await _pump(t);
+      await t.tap(find.byKey(const ValueKey('lg_age_yes')));
+      await _pump(t);
+      expect(find.byKey(const ValueKey('google_login')), findsOneWidget);
+      await teardown(t);
+    }
+  });
+
+  testWidgets('Play: 18 से कम जन्मतिथि पर login मना और गेट बंद; Direct पहले जैसा (13+)', (t) async {
+    final st = await seeded(t, cloud: (c) => CloudService(store: MemoryDocStore(now: c.now), auth: MemoryAuth(nextUid: 'u_aarav'), requireLogin: true));
+    String born(int age) => '${st.now.year - age}-01-01';
+    st.adult = true;
+    st.profile
+      ..dob = born(16)
+      ..guardianConsent = true;
+    expect(st.ageStop, isTrue);
+    expect(await st.cloud.signIn(), 'cl_under18');
+    Flavor.debugOverride = Flavor.direct;
+    expect(st.ageStop, isFalse);
+    expect(minAppAge, 13);
+    st.profile.dob = born(11);
+    expect(await st.cloud.signIn(), 'cl_under13');
+    Flavor.debugOverride = null;
+    st.profile.dob = born(19);
+    expect(st.ageStop, isFalse);
+    st.profile.dob = null;
+    expect(st.ageStop, isFalse, reason: '"हाँ" कहा है');
+    st.adult = null;
+    expect(st.ageStop, isTrue, reason: 'आयु बताई ही नहीं');
+    await teardown(t);
+  });
+
+  testWidgets('Direct: "नहीं" पर login खुला रहता है (पहले जैसा)', (t) async {
+    Flavor.debugOverride = Flavor.direct;
+    final st = await _signedOut(t, 'hi');
+    st.profile.dob = null;
+    st.adult = false;
+    await t.pumpWidget(app(st, const LoginGate()));
+    await _pump(t);
+    expect(find.byKey(const ValueKey('lg_age_stop')), findsNothing);
+    expect(find.byKey(const ValueKey('google_login')), findsOneWidget);
+    await teardown(t);
+  });
 }

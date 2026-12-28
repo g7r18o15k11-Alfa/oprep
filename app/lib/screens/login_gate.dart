@@ -67,6 +67,13 @@ class LoginGateState extends State<LoginGate> {
     if (mounted) await _login();
   }
 
+  /// Play, खाते की जन्मतिथि 18 से कम: पढ़ाई खाते में सहेजकर बाहर, ताकि दूसरे खाते से login हो सके
+  Future<void> _otherAccount() async {
+    setState(() => err = null);
+    final e = await AppScope.read(context).cloud.signOut(wipe: true);
+    if (mounted) setState(() => err = e);
+  }
+
   Future<void> _dropHeld() async {
     setState(() {
       err = null;
@@ -87,7 +94,10 @@ class LoginGateState extends State<LoginGate> {
     final s = st.s;
     final c = st.cloud;
     final Widget body;
-    if (st.adult == null) {
+    if (!Flavor.isDirect && st.isMinor) {
+      // Play वाला रूप केवल 18+ (निदेशक, 28 दिसं 2026): यहीं रुकता है, login भी नहीं
+      body = _AgeStopView(byDob: st.profile.ageOn(st.now) != null, signedIn: c.uid != null, busy: c.busy, onAgain: st.askAdultAgain, err: err, onOther: _otherAccount);
+    } else if (st.adult == null) {
       // पहली स्क्रीन: "क्या आप 18+ हैं?" (स्व-घोषणा) — दोनों उत्तर आगे login पर जाते हैं; "नहीं" पर चैट/दोस्ती बंद (AppState.isMinor)
       body = _AgeView(onYes: () => st.answerAdult(true), onNo: () => st.answerAdult(false));
     } else if (!c.available) {
@@ -163,11 +173,38 @@ class _AgeView extends StatelessWidget {
       const SizedBox(height: 16),
       Text(s.t('lg_age_q'), textAlign: TextAlign.center, style: h1.pg),
       const SizedBox(height: 8),
-      Text(s.t('lg_age_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
+      Text(s.t(Flavor.isDirect ? 'lg_age_s' : 'lg_age_s_p'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
       const SizedBox(height: 18),
       PrimaryBtn(s.t('lg_age_yes'), key: const ValueKey('lg_age_yes'), icon: Icons.check_rounded, color: Plain.on ? Plain.green : C.lime, onPressed: onYes),
       const SizedBox(height: 10),
       OpBtn(key: const ValueKey('lg_age_no'), label: s.t('lg_age_no'), kind: OpBtnKind.dark, height: 44, onTap: onNo),
+    ]);
+  }
+}
+
+/// 18 से कम (Play): ऐप यहीं रुकता है। उत्तर ग़लती से दबा हो तो सवाल फिर से; खाते की जन्मतिथि से रुका हो तो दूसरा खाता
+class _AgeStopView extends StatelessWidget {
+  const _AgeStopView({required this.byDob, required this.signedIn, required this.busy, required this.err, required this.onAgain, required this.onOther});
+  final bool byDob, signedIn, busy;
+  final String? err;
+  final VoidCallback onAgain, onOther;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Column(key: const ValueKey('lg_age_stop'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Icon(Icons.lock_clock_rounded, size: 52, color: C.muted.pg),
+      const SizedBox(height: 14),
+      Text(s.t('lg_stop_t'), textAlign: TextAlign.center, style: h1.pg),
+      const SizedBox(height: 8),
+      Text(s.t(byDob && signedIn ? 'lg_stop_dob' : 'lg_stop_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
+      const SizedBox(height: 18),
+      if (err != null)
+        Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(s.t(err!), textAlign: TextAlign.center, style: ts(14, w: FontWeight.w700, c: C.red.pg, h: 1.4))),
+      if (!byDob || !signedIn)
+        OpBtn(key: const ValueKey('lg_age_again'), label: s.t('lg_stop_again'), kind: OpBtnKind.dark, height: 44, onTap: onAgain)
+      else
+        OpBtn(key: const ValueKey('lg_age_other'), label: s.t('lg_stop_other'), kind: OpBtnKind.dark, height: 44, onTap: busy ? null : onOther),
     ]);
   }
 }
