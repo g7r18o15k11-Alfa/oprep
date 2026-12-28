@@ -18,6 +18,7 @@ import '../core/app_state.dart';
 import '../core/promo.dart';
 import '../core/record_prefs.dart';
 import '../core/recorder.dart';
+import '../engine/mission.dart' show lootShare, weekLootSteps;
 import '../widgets/common.dart';
 import '../widgets/rec_visuals.dart';
 import '../widgets/record_layer.dart' show FaceCam;
@@ -57,6 +58,9 @@ class RecordSession extends ChangeNotifier with SafeNotifier {
   /// आख़िरी खेल का नतीजा (कैप्शन/शेयर)
   ArcadePlaySummary? lastSummary;
   bool finishing = false;
+
+  /// चल रही (या अभी बनी) रिकॉर्डिंग में Coin Loot का मैच पूरा हुआ
+  bool lootInVideo = false;
 
   /// Firestore config/promo.h (एक बार पढ़ा)
   static List<String>? remotePromo;
@@ -615,7 +619,9 @@ Future<bool> beginRecording(BuildContext context, {required RecMode mode, Arcade
     if (context.mounted) toast(context, s.t('rec_cam_busy'));
   }
   rc.bubble = p.facePos == null ? null : Offset(p.facePos!.$1, p.facePos!.$2);
-  RecordSession.instance.lastSummary = null;
+  RecordSession.instance
+    ..lastSummary = null
+    ..lootInVideo = false;
   final ok = await rc.start(mode: mode, gameAudio: p.gameSounds, long: p.long);
   if (!ok) {
     await FaceCam.instance.close();
@@ -795,6 +801,9 @@ class RecordShareScreen extends StatefulWidget {
 class RecordShareScreenState extends State<RecordShareScreen> {
   Uint8List? thumb;
   bool copied = false;
+
+  /// इसी वीडियो में Coin Loot का पूरा मैच है
+  final bool _loot = RecordSession.instance.lootInVideo;
   late String caption;
 
   @override
@@ -852,9 +861,9 @@ class RecordShareScreenState extends State<RecordShareScreen> {
     }
   }
 
-  /// हफ़्ते का काम "एक गेम रिकॉर्ड करके डालो": शेयर खुलते ही पूरा (कहाँ डाला, यह फ़ोन नहीं बताता)
+  /// हफ़्ते का काम "Coin Loot खेलो, रिकॉर्ड और शेयर करो": मैच वाला वीडियो शेयर खुलते ही (कहाँ डाला, यह फ़ोन नहीं बताता)
   void _shared() {
-    if (mounted && widget.mode == RecMode.game) AppScope.read(context).progress.markWeek('rec', 'share');
+    if (mounted && _loot) AppScope.read(context).progress.markWeek('loot', lootShare, target: weekLootSteps);
   }
 
   @override

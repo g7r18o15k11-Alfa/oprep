@@ -217,6 +217,7 @@ class RecordShareButton extends StatefulWidget {
   /// टेस्ट: असली रिकॉर्डिंग की जगह
   @visibleForTesting
   static Future<void> Function(BuildContext context)? debugStart;
+  static Future<void> start(BuildContext context) => (debugStart ?? startAppRecording)(context);
 
   @override
   State<RecordShareButton> createState() => _RecordShareButtonState();
@@ -254,7 +255,7 @@ class _RecordShareButtonState extends State<RecordShareButton> with SingleTicker
       child: OpGesture(
         key: const ValueKey('aaj_rec_share'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => (RecordShareButton.debugStart ?? startAppRecording)(context),
+        onTap: () => RecordShareButton.start(context),
         child: RepaintBoundary(child: AnimatedBuilder(
           animation: _c,
           builder: (context, child) => Container(
@@ -606,8 +607,6 @@ class StudyBar extends StatelessWidget {
 
 /// मिशन के हर काम का आइकन, रंग, क्रिया
 (IconData, Color) missionLook(String id) => switch (id) {
-  'news' => (Icons.campaign_rounded, C.notes),
-  'fix' => (Icons.replay_rounded, G.danger2),
   'ol' => (Icons.bolt_rounded, C.ol),
   'quiz' => (Icons.quiz_rounded, C.mcq),
   'paper' => (Icons.description_rounded, C.mock),

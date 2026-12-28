@@ -160,27 +160,41 @@ void main() {
       final coins = CoinLedger(s, clock);
       final p = Progress(s, clock, coins);
       var items = buildMission(clock.now(), p);
-      expect(items.map((i) => i.id), ['room', 'ol', 'quiz', 'paper']);
-      expect(buildMission(clock.now(), p, newsToday: true, caToday: true, hasMistakes: true, essentialsToday: 0).map((i) => i.id),
-          ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
-      for (final t in ['quiz']) {
-        p.markTask(t);
-      }
+      const six = ['ca', 'ess', 'room', 'ol', 'quiz', 'paper'];
+      expect(items.map((i) => i.id), six, reason: 'निदेशक के 6, इसी क्रम में (28 दिसं)');
+      expect(items.where((i) => i.optional).map((i) => i.id), ['ca', 'ess'], reason: 'सामग्री अभी खुली नहीं = बोनस नहीं रुकता');
+      items = buildMission(clock.now(), p, caReady: true, essentialsToday: 7);
+      expect(items.map((i) => i.id), six);
+      expect(items.any((i) => i.optional), false);
+      expect(items[1].progress, 7);
+      p.markTask('quiz');
       p.readByDay['2026-12-02'] = ['sipahi|a', 'sipahi|b'];
       p.olByDay['2026-12-02'] = 50;
       items = buildMission(clock.now(), p);
-      expect(items.where((i) => !i.optional).every((i) => i.done), true, reason: '2 नोट्स = स्टडी रूम वाला मिशन पूरा');
-      expect(items.singleWhere((i) => i.id == 'paper').optional, true, reason: 'पूरा पेपर बोनस');
+      expect(items.singleWhere((i) => i.id == 'room').done, true, reason: '2 नोट्स = स्टडी नोट्स वाला मिशन पूरा');
+      settleMission(items, p);
+      expect(coins.byReason['mission'], null, reason: 'मॉक टेस्ट बाकी = सब पूरे नहीं');
+      p.markTask('paper');
+      items = buildMission(clock.now(), p);
       settleMission(items, p);
       settleMission(items, p);
       expect(coins.byReason['mission'], CoinRules.missionAll);
-      // PET: रोज़ की सूची में कभी नहीं (सोमवार को भी), हफ़्ते के कामों में एक बार
-      clock.set(DateTime(2026, 11, 30, 10));
-      expect(buildMission(clock.now(), p).any((i) => i.id == 'pet'), false);
-      expect(buildWeek(p, loot: true, hasMistakes: true, pet: true).map((i) => i.id), ['wfix', 'wtest', 'loot', 'mock', 'rec', 'pyq', 'pet']);
-      expect(buildWeek(p, loot: true, hasMistakes: true).any((i) => i.id == 'pet'), false);
-      p.markWeek('pet', 'pet');
-      expect(buildWeek(p, loot: true, hasMistakes: true, pet: true).last.done, true);
+      // हफ़्ते के केवल 3; ग़लती न हो तो तीसरा इनाम नहीं रोकता; Coin Loot = मैच + वीडियो शेयर
+      var week = buildWeek(p, loot: true, hasMistakes: true);
+      expect(week.map((i) => i.id), ['pyq', 'loot', 'wfix']);
+      expect(buildWeek(p, loot: false, hasMistakes: true).map((i) => i.id), ['pyq', 'wfix'], reason: '18 से कम: दोस्ती बंद');
+      final c0 = coins.earned;
+      expect(p.markWeek('loot', lootMatch, target: weekLootSteps), false);
+      expect(p.markWeek('loot', lootMatch, target: weekLootSteps), false, reason: 'दूसरा मैच शेयर की जगह नहीं लेता');
+      expect(p.markWeek('loot', lootShare, target: weekLootSteps), true);
+      expect(coins.earned, c0 + CoinRules.weekTask);
+      p.markWeek('pyq', 'x');
+      settleWeek(buildWeek(p, loot: true, hasMistakes: true), p);
+      expect(p.weeksWon, 0);
+      week = buildWeek(p, loot: true, hasMistakes: false);
+      settleWeek(week, p);
+      settleWeek(week, p);
+      expect(p.weeksWon, 1);
     });
   });
 

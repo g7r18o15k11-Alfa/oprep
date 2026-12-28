@@ -2,13 +2,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'plain.dart';
-
-/// लाइट के पतले बटन (28–36) छूने में [min] (44) के: पूरे ऐप के ऊपर एक बार (main.dart का builder)।
+/// पतले बटन (28–36) छूने में [min] (44) के, तीनों थीम में (निदेशक, 28 दिसं: ऊपर के बटन हर जगह कम ऊँचे): पूरे ऐप के ऊपर एक बार (main.dart का builder)।
 ///
 /// अपनी पट्टी से बाहर की छूअन बटन तक पहुँचती ही नहीं (हर ऊपर वाला डिब्बा अपने नाप के बाहर मना कर देता है), इसलिए
 /// यहाँ ऊपर से देखते हैं: उँगली ख़ाली जगह पर पड़ी और [min] के दायरे में कोई पतला बटन है, तो वही दबे।
-/// जिस चीज़ पर उँगली सीधे पड़ी, वह हमेशा पहले; दो बटनों के बीच में सबसे पास वाला। डार्क में कुछ नहीं बदलता।
+/// जिस चीज़ पर उँगली सीधे पड़ी, वह हमेशा पहले; दो बटनों के बीच में सबसे पास वाला।
 class TouchReach extends SingleChildRenderObjectWidget {
   const TouchReach({super.key, super.child, this.min = 44});
   final double min;
@@ -51,7 +49,6 @@ class _RenderTouchReach extends RenderProxyBox {
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final box = child;
     if (box == null) return false;
-    if (!Plain.on) return box.hitTest(result, position: position);
     final direct = BoxHitTestResult();
     final hit = box.hitTest(direct, position: position);
     final under = {for (final e in direct.path) e.target};

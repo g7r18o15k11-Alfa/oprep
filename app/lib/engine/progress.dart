@@ -378,10 +378,11 @@ class Progress extends ChangeNotifier with SafeNotifier {
   /// [paidLines] = इनमें से कितनी पंक्तियाँ सिक्कों के लायक (असली पढ़ाई, CoinRules.olReadSecPerLine); null = सब।
   /// आज के मिशन की गिनती ([olToday]) [newlySeen] से बढ़ती है, सिक्के केवल [paidLines] से।
   void markOneLiners(int newlySeen, {String? exam, Topic? topic, int? highWater, int? paidLines}) {
-    if (newlySeen <= 0 && highWater == null) return;
-    if (newlySeen > 0) {
+    final paid = paidLines ?? newlySeen;
+    if (newlySeen <= 0 && paid <= 0 && highWater == null) return;
+    if (newlySeen > 0 || paid > 0) {
       olByDay[_today] = (olByDay[_today] ?? 0) + newlySeen;
-      olBlock += (paidLines ?? newlySeen).clamp(0, newlySeen);
+      olBlock += paid < 0 ? 0 : paid;
       while (olBlock >= 25) {
         olBlock -= 25;
         _coins.earn('ol', CoinRules.oneliners25);

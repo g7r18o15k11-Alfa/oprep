@@ -29,7 +29,7 @@ import '../widgets/ai_report.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
 import 'ai_teacher_recharge.dart';
-import 'arcade.dart' show pauseGameMusicIfPlaying, resumeGameMusic;
+import 'arcade.dart' show holdMusic, releaseMusic;
 
 /// असेट-key (pubspec: assets/ai_lesson/site/, audio/, real/)
 const kAiLessonAsset = 'assets/ai_lesson/site/index.html';
@@ -256,7 +256,6 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
   WebViewController? _c;
   bool _loading = true;
   bool _inited = false;
-  bool _heldMusic = false;
   late AitApi _api;
   AitQuota? _quota;
   bool _pageReady = false;
@@ -269,7 +268,7 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // खेल-संगीत (केवल खेल में बजता है) बज रहा हो तो पाठ के दौरान थमे
-    _heldMusic = pauseGameMusicIfPlaying();
+    holdMusic('lesson');
     if (AiLessonScreen.debugWebOverride == null) _c = _make();
   }
 
@@ -429,7 +428,7 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
       unawaited(c.runJavaScript('window.__oprepPause && window.__oprepPause()').catchError((_) {}).whenComplete(() => c.loadRequest(Uri.parse('about:blank')).catchError((_) {})));
     }
     unawaited(Speaker.instance.stop());
-    if (_heldMusic) resumeGameMusic();
+    releaseMusic('lesson');
     super.dispose();
   }
 

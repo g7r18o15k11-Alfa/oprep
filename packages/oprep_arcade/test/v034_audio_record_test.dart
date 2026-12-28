@@ -311,7 +311,7 @@ class _BusyThenOk extends FakeMusicPort {
   int busy;
   int plays = 0;
   @override
-  Future<String> play(String id, List<double> gains, double volume) async {
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false}) async {
     plays++;
     return plays <= busy ? 'busy' : 'ok';
   }

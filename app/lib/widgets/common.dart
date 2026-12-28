@@ -515,7 +515,7 @@ class ReadSizeButtons extends StatelessWidget {
                 onTap: on ? () => step(d) : null,
                 child: SizedBox(
                   width: 34,
-                  height: Plain.h(44),
+                  height: 34,
                   child: Center(
                     child: Container(
                       width: 32,

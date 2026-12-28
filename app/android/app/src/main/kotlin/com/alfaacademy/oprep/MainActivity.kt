@@ -175,6 +175,8 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         foreground = true
+        val m = music ?: MusicTrack(applicationContext).also { music = it }
+        m.otherApp = !m.isPlaying && (getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.isMusicActive == true
         callWatch.removeCallbacks(callTick)
         callTick.run()
     }
@@ -379,7 +381,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "has" -> result.success(m.has(call.argument<String>("id") ?: ""))
                     "play" -> result.success(m.play(call.argument<String>("id") ?: "", floats(call.argument<List<Double>>("gains")),
-                        (call.argument<Double>("volume") ?: 0.8).toFloat()))
+                        (call.argument<Double>("volume") ?: 0.8).toFloat(), call.argument<Boolean>("force") ?: false))
                     "gains" -> { m.setGains(floats(call.argument<List<Double>>("gains"))); result.success(true) }
                     "duck" -> { m.duck(call.argument<Int>("ms") ?: 600); result.success(true) }
                     "volume" -> { m.volume((call.argument<Double>("v") ?: 0.8).toFloat()); result.success(true) }

@@ -43,7 +43,7 @@ import '../core/stt.dart';
 import '../core/tts.dart';
 import '../widgets/common.dart';
 import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
-import 'arcade.dart' show pauseGameMusicIfPlaying, resumeGameMusic;
+import 'arcade.dart' show holdMusic, releaseMusic;
 import '../widgets/gfx/game.dart' show G, SlantBorder, StripGo;
 import '../widgets/player/page_title.dart';
 import 'ai_lesson_light.dart' show plainWebJs;
@@ -636,7 +636,8 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
     // ऐप की अपनी आवाज़ें माइक में न जाएँ: फ़ोन-TTS रुके, खेल-संगीत (अगर बजता हो) थमे
     unawaited(Speaker.instance.stop());
     unawaited(_js('window.__oprepHush && window.__oprepHush()'));
-    if (!_heldMusic) _heldMusic = pauseGameMusicIfPlaying();
+    _heldMusic = true;
+    holdMusic('mic');
     final r = await SpeechInput.instance.start(
       locale: studyBotSttLocale(lang),
       onResult: (t, fin) {
@@ -693,7 +694,7 @@ class StudyBotScreenState extends State<StudyBotScreen> with WidgetsBindingObser
   void _releaseMusic() {
     if (_heldMusic) {
       _heldMusic = false;
-      resumeGameMusic();
+      releaseMusic('mic');
     }
   }
 

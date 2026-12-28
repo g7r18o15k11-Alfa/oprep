@@ -941,7 +941,7 @@ class TopicReaderHeader extends StatelessWidget {
     // चरण A (मॉकअप ④): नीली→आसमानी तिरछी पट्टी "विषय › भाग › टॉपिक" + साफ़ सफ़ेद "⇄ टॉपिक बदलें";
     // नीचे तीन अलग रंग के टैब (नोट्स हरा · वन-लाइनर नारंगी · MCQ नीला), चुना = भरा
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
+      padding: const EdgeInsets.fromLTRB(10, 3, 10, 2),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(
           button: true,
@@ -952,30 +952,29 @@ class TopicReaderHeader extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => _change(context),
             child: Container(
-              constraints: BoxConstraints(minHeight: Plain.h(40)),
-              padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
+              constraints: const BoxConstraints(minHeight: 32),
+              padding: const EdgeInsets.fromLTRB(12, 2, 6, 2),
               decoration: const ShapeDecoration(
-                shape: SlantBorder(slant: 10),
+                shape: SlantBorder(slant: 9),
                 gradient: OpLinear(colors: [Duo(0xFF2C5BFF, 0xFF2C5BFF, 0xFF157A3C), Duo(0xFF22C1E8, 0xFF0E86B4, 0xFF157A3C)]),
                 shadows: [OpGlow(color: Duo(0x5522C1E8, 0x5522C1E8, 0x551457B8), blurRadius: 10)],
               ),
               child: Row(children: [
                 Expanded(
-                  child: Text(path,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.15,
+                  // टॉपिक का नाम सबसे अंत में है: वह कभी "…" में न कटे, जगह कम हो तो अक्षर छोटे
+                  child: FitTwoLines(path,
+                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Colors.white, height: 1.12,
                           shadows: [OpTextGlow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
                 ),
-                if (tab == 0) FavStar(favOfTopic(exam, topic, st.lang), width: 34, color: Colors.white) else const SizedBox(width: 6),
+                if (tab == 0) SizedBox(width: 34, height: 26, child: OverflowBox(minHeight: 0, maxHeight: 44, child: FavStar(favOfTopic(exam, topic, st.lang), width: 34, color: Colors.white))) else const SizedBox(width: 6),
                 Container(
                   key: const ValueKey('topic_change_btn'),
-                  height: 28,
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  height: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: const ShapeDecoration(
                     shape: SlantBorder(slant: 6),
                     color: Colors.white,
-                    shadows: [OpGlow(color: Duo(0xFF1B3A99, 0xFF1B3A99, 0xFF1457B8), offset: Offset(0, 2.5))],
+                    shadows: [OpGlow(color: Duo(0xFF1B3A99, 0xFF1B3A99, 0xFF1457B8), offset: Offset(0, 1.5))],
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.swap_horiz_rounded, size: 17, color: Duo(0xFF123A9C, 0xFF123A9C, 0xFF1457B8)),
@@ -987,7 +986,7 @@ class TopicReaderHeader extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 3),
         StudyKindStrip(
           key: const ValueKey('reader_tabs'),
           labels: labels,
@@ -1025,7 +1024,7 @@ class TopicReaderHeader extends StatelessWidget {
 /// दौर 2 (निदेशक, 19 दिसं रात): नोट्स | वन-लाइनर | MCQ — **एक जुड़ी पट्टी**, तीन बराबर हिस्से, बीच में सिर्फ़ पतली खड़ी
 /// रेखा। हर हिस्सा अपने पूरे खाने में अपने रंग से भरा (नोट्स हरा · वन-लाइनर नारंगी · MCQ नीला; अंडरलाइन जितना रंग नहीं):
 /// चुना = चटक पूरा भराव + सफ़ेद गाढ़े अक्षर, बाकी = उसी रंग का गहरा भराव। नोट्स-रीडर और वन-लाइनर दोनों में यही widget
-/// ([TopicReaderHeader] से)। पट्टी 40 ऊँची (पूरा हिस्सा छूने की जगह)।
+/// ([TopicReaderHeader] से)। पट्टी 32 ऊँची (छूने में 44, TouchReach)।
 class StudyKindStrip extends StatelessWidget {
   const StudyKindStrip({super.key, required this.labels, required this.selected, required this.onTap, this.counts = const ['', '', ''], this.enabled = const [true, true, true]});
   final List<String> labels, counts;
@@ -1034,7 +1033,7 @@ class StudyKindStrip extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const colors = [G.green, G.orange, G.blue];
-  static const height = 40.0;
+  static const height = 32.0;
 
   @override
   Widget build(BuildContext context) {

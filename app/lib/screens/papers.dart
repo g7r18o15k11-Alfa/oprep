@@ -9,15 +9,18 @@ import '../core/app_state.dart' show AppState;
 import '../core/exam_shelf.dart' show sampleExams;
 import '../widgets/gfx/game.dart';
 import '../widgets/page_kit.dart';
+import '../engine/builder.dart' show StudyBuilder;
 import '../engine/paper_access.dart';
 import '../engine/papergen/pg_service.dart';
 import '../engine/papergen/practice_mocks.dart';
 import '../core/recorder.dart';
+import '../engine/schedule.dart';
 import '../pdf/mock_pdf.dart' show MockPdfDoc;
 import '../widgets/common.dart';
 import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 import 'launchers.dart';
 import 'mock_pdf.dart';
+import 'shell.dart' show HomeShell;
 import 'test_runner.dart';
 
 /// पूरे पेपर, दो पंक्तियाँ (निदेशक, 20 और 25 दिसं):
@@ -119,6 +122,7 @@ class _PapersScreenState extends State<PapersScreen> {
           final noCut = all.$1.isNotEmpty && all.$1.every((m) => m.marking.wrong == 0) && (shape?.neg ?? 0) == 0;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
             InfoBox(child: Text(s.t(noCut ? 'mt_help_nocut' : 'mt_help'), style: small)),
+            _WeekTestRow(exam: exam),
             if (sample.isNotEmpty)
               _DropRow(
                 key: const ValueKey('mt_sample_row'),
@@ -166,6 +170,69 @@ class _PapersScreenState extends State<PapersScreen> {
       ),
     );
   }
+}
+
+/// साप्ताहिक टेस्ट का दरवाज़ा (28 दिसं 2026: "आज" की सूची से हटा, सुविधा यहीं): शनि-रवि को, या पिछला अधूरा कभी भी
+class _WeekTestRow extends StatelessWidget {
+  const _WeekTestRow({required this.exam});
+  final String exam;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final open = Schedule.weekTestOpen(st.now) || Launch.weekUnfinished(st, exam) != null;
+    return Padding(
+      padding: EdgeInsets.only(top: Plain.gap(12)),
+      child: Box(
+        key: const ValueKey('mt_week_row'),
+        padding: EdgeInsets.symmetric(horizontal: Plain.on ? 10 : 14, vertical: Plain.on ? 4 : 9),
+        onTap: () => open ? openWeekTest(context, exam) : toast(context, s.t('wk_test_when')),
+        child: Row(children: [
+          Icon(Icons.fact_check_rounded, color: open ? C.mock : C.muted, size: 26),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.t('wk_test_t'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, height: 1.25)),
+              const SizedBox(height: 2),
+              Text(s.t(open ? 'wk_s_wtest' : 'wk_test_when'), style: small),
+            ]),
+          ),
+          Icon(open ? Icons.chevron_right_rounded : Icons.lock_rounded, color: C.muted, size: open ? 26 : 20),
+        ]),
+      ),
+    );
+  }
+}
+
+/// साप्ताहिक टेस्ट: इस हफ़्ते जो पढ़ा उसी से। कुछ न पढ़ा हो तो ख़ाली टेस्ट नहीं, साफ़ बात और पढ़ाई का बटन;
+/// कम पढ़ा हो तो पहले बता दिया जाता है कि टेस्ट छोटा है और क्यों।
+Future<void> openWeekTest(BuildContext context, String exam) async {
+  final st = AppScope.read(context);
+  final last = Launch.weekUnfinished(st, exam) != null;
+  if (!last) {
+    final n = st.progress.studiedTopics(exam, st.progress.week).length;
+    final made = st.progress.weekTests.containsKey('$exam|${st.progress.week}');
+    if (!made && n < StudyBuilder.weekSmallTopics) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (c) {
+          final s = AppScope.of(c).s;
+          return AlertDialog(
+            key: const ValueKey('week_small'),
+            title: Text(s.t(n == 0 ? 'wk_none_t' : 'wk_small_t')),
+            content: Text(n == 0 ? s.t('wk_none_s') : s.f('wk_small_s', {'n': n})),
+            actions: [
+              GameBtn(key: const ValueKey('week_study'), label: s.t('wk_go_study'), height: 38, expand: false, kind: n == 0 ? GameBtnKind.gold : GameBtnKind.dark, onTap: () => Navigator.pop(c, false)),
+              if (n > 0) GameBtn(key: const ValueKey('week_start'), label: s.t('wk_start_small'), height: 38, expand: false, onTap: () => Navigator.pop(c, true)),
+            ],
+          );
+        },
+      );
+      if (!context.mounted || go == null) return;
+      if (!go) return HomeShell.goTab(context, 1);
+    }
+  }
+  await startTest(context, () => Launch.weekTest(st, exam, resumeLast: last), tag: 'week_test');
 }
 
 /// मॉक-सूची के नीचे का "+" (सूची के स्क्रॉल से बाहर, इसलिए हमेशा सामने)

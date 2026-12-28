@@ -69,7 +69,7 @@ void main() {
   setUp(() => RecordingController.instance = RecordingController(port: FakeRecorderPort()));
 
   test('कंट्रास्ट (WCAG AA ≥ 4.5:1): हर मिशन-रंग × सफ़ेद शीर्षक/उप-पंक्ति; "चलो ▶"; "बदलें"', () {
-    final ids = ['news', 'ol', 'ca', 'quiz', 'fix', 'paper', 'room', 'ess', 'w_pet', 'w_pyq', 'w_mock', 'w_loot', 'w_wtest', 'w_rec', 'w_wfix', 'levelup'];
+    final ids = ['ol', 'ca', 'quiz', 'paper', 'room', 'ess', 'w_pyq', 'w_loot', 'w_wfix', 'levelup'];
     final seen = <int>{};
     for (final id in ids) {
       final bg = aajStripColor(id);
@@ -80,8 +80,8 @@ void main() {
       expect(contrastRatio(bg, aajGoBg), greaterThanOrEqualTo(3), reason: '$id: बटन बनाम पट्टी');
       seen.add(bg.toARGB32());
     }
-    // सातों मुख्य मिशन के अलग-अलग रंग
-    expect({for (final id in ids.take(7)) aajStripColor(id).toARGB32()}.length, 7);
+    // छहों मिशन के अलग-अलग रंग
+    expect({for (final id in ids.take(6)) aajStripColor(id).toARGB32()}.length, 6);
     expect(contrastRatio(aajGoBg, aajGoText), greaterThanOrEqualTo(4.5), reason: '"चलो ▶"');
     expect(contrastRatio(G.green, const Color(0xFF04140A)), greaterThanOrEqualTo(4.5), reason: '✓');
     // पूरी हुई पट्टी (गहरा ठोस रूप) पर भी सफ़ेद शीर्षक साफ़; ✓ बटन पट्टी से अलग दिखे
@@ -138,9 +138,9 @@ void main() {
       expect(find.byKey(const ValueKey('home_mission_coins')), findsOneWidget);
       // "रेस्ट डे" संदेश प्रगति-डिब्बे में नहीं
       expect(find.descendant(of: find.byKey(const ValueKey('study_today')), matching: find.text(st.s.t('tk_rest'))), findsNothing);
-      // वन-लाइनर का नाम लक्ष्य से मेल खाता है (50); तंग फ़ोन पर गिनती दाएँ है, इसलिए नाम में दोहराई नहीं
-      final ol = lang == 'hi' ? '50 वन-लाइनर दोहराओ' : 'Revise 50 one-liners';
-      expect(t.widget<Text>(find.byKey(const ValueKey('mtitle_ol'))).data, w < 340 ? ol.replaceFirst('50 ', '') : ol);
+      // वन-लाइनर का नाम लक्ष्य से मेल खाता है (50)
+      final ol = lang == 'hi' ? '50 वन-लाइनर्स' : '50 one-liners';
+      expect(t.widget<Text>(find.byKey(const ValueKey('mtitle_ol'))).data, ol);
 
       for (final sw in strips) {
         final id = sw.task.id;

@@ -30,6 +30,7 @@ import 'package:oprep/widgets/topic_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens_test.dart' show app, seeded, settle, teardown, testNow;
+import 'support/ol_read.dart';
 import 'support/test_fonts.dart';
 
 class SlowVoice extends FakeSpeaker {
@@ -152,7 +153,7 @@ void main() {
       await openBy(t, st, (c) => go(c, sub));
       expect(pager(t).currentLine, 35, reason: name);
       expect(OneLinerPagerState.idOf(pager(t).widget.items[pager(t).currentLine]), id);
-      expect(find.text('36/$n'), findsOneWidget, reason: name);
+      expect(find.text("36 / ${st.s.f('ol_total', {'n': n})}"), findsOneWidget, reason: name);
       expect(_k('ol_35').hitTestable(), findsOneWidget, reason: '$name: वही पंक्ति पर्दे पर');
       expect(find.byType(AlertDialog), findsNothing, reason: 'बीच में कोई popup नहीं');
     }
@@ -183,11 +184,15 @@ void main() {
     final first = items.first.topic!;
     final len = items.where((o) => o.topic == first).length;
     expect(len, greaterThan(10));
-    pager(t).dwellOverride = () => const Duration(minutes: 1);
-    await t.tap(_k('ol_next'));
+    await readOneLiners(t, screens: 3, finish: false);
     await settle(t);
-    expect(st.progress.olSeenFor('sipahi', first), 10);
-    expect(st.progress.olToday, 35, reason: '25 पहले से + 10');
+    final at = pager(t).currentLine;
+    expect(at, inInclusiveRange(5, len - 1));
+    await t.pageBack(); // आख़िरी कुछ पंक्तियों की गिनती पन्ना छोड़ते ही लिखी जाती है
+    await settle(t);
+    final seen = st.progress.olSeenFor('sipahi', first);
+    expect(seen, greaterThan(at), reason: 'दिखती पंक्तियाँ भी पढ़ीं');
+    expect(st.progress.olToday, 25 + seen, reason: '25 पहले से');
     st = await killAndReopen(t);
     sub = await history(t, st);
     final topic = sub.topics.firstWhere((x) => x.id == first);
@@ -195,7 +200,7 @@ void main() {
     await t.pumpWidget(app(st, TopicScreen(exam: 'sipahi', topic: topic)));
     await settle(t);
     await openBy(t, st, (c) => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => OneLinersScreen(exam: 'sipahi', subject: sub, topic: topic))));
-    expect(pager(t).currentLine, 10);
+    expect(pager(t).currentLine, at);
     await teardown(t);
   });
 
@@ -206,12 +211,12 @@ void main() {
     void go(BuildContext c) => openPick(c, 'sipahi', StudyPick(subject: sub, scope: PickScope.subject, tab: 1), 1);
     await openBy(t, st, go);
     final n = pager(t).widget.items.length;
-    await t.tap(_k('ol_next'));
-    await settle(t);
-    await t.drag(find.byType(ListView).last, const Offset(0, -420));
-    await settle(t);
+    for (var i = 0; i < 2; i++) {
+      await t.drag(find.byType(CustomScrollView).last, const Offset(0, -420));
+      await settle(t);
+    }
     final at = pager(t).currentLine;
-    expect(at, inInclusiveRange(11, 19));
+    expect(at, inInclusiveRange(6, 19));
     st = await killAndReopen(t);
     sub = await history(t, st);
     await openBy(t, st, go);
@@ -233,13 +238,26 @@ void main() {
     expect(_k('ol_goto_box'), findsNothing);
     expect(pager(t).currentLine, 56);
     expect(_k('ol_56').hitTestable(), findsOneWidget);
+    // अक्षर बड़े-छोटे करने पर भी वही पंक्ति; सबसे लंबी सूची के आख़िर तक एक छलाँग
+    for (final k in ['read_bigger', 'read_bigger', 'read_smaller']) {
+      await t.tap(_k(k));
+      await settle(t);
+      expect(pager(t).currentLine, 56, reason: k);
+      expect(_k('ol_56').hitTestable(), findsOneWidget, reason: k);
+    }
+    await t.runAsync(() async => pager(t).goToLine(n - 1));
+    await settle(t);
+    expect(pager(t).currentLine, n - 1);
+    expect(find.byType(OneLinerCard).evaluate().length, lessThan(40), reason: 'केवल पर्दे के आसपास की पंक्तियाँ बनीं, इसलिए लंबी सूची भी नहीं अटकती');
+    pager(t).goToLine(56);
+    await settle(t);
     // आगे कूदने से बीच की पंक्तियाँ "देखी" नहीं गिनी गईं
     final before = Map.of(st.progress.olSeen);
     // शुरू से
     await t.tap(_k('ol_restart'));
     await settle(t);
     expect(pager(t).currentLine, 0);
-    expect(find.text('1/$n'), findsOneWidget);
+    expect(find.text("1 / ${st.s.f('ol_total', {'n': n})}"), findsOneWidget);
     expect(st.progress.olSeen, before);
     st = await killAndReopen(t);
     sub = await history(t, st);

@@ -602,11 +602,8 @@ class AppState extends ChangeNotifier with SafeNotifier {
   static List<MissionItem>? debugMission;
 
   List<MissionItem> mission([String? forExam]) => debugMission ?? buildMission(now, progress,
-      newsToday: news.today != null,
-      caToday: feeds.ca != null,
-      // आज की नई ग़लतियाँ कल के मिशन में: पूरा हुआ दिन बीच में दोबारा अधूरा न दिखे
-      hasMistakes: progress.openMistakes(forExam ?? exam).any((m) => m.firstWrong.compareTo(today) < 0),
-      // "फ़्लैश कार्ड": 20 ज़रूरी कार्ड (हर स्तर पर)
+      caReady: feeds.ca != null,
+      // एसेंशियल किट के 20 कार्ड (हर स्तर पर)
       essentialsToday: repo.essentialsIfLoaded(forExam ?? exam).ready ? ess.reviewedToday : null);
 
   /// इस हफ़्ते के ग़लत प्रश्न, जो अभी पक्के नहीं
@@ -617,8 +614,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   List<MissionItem> weekItems([String? forExam]) => buildWeek(progress,
       loot: cloud.social || (profile.ageOn(now) ?? 0) >= 18, // बिना लॉगिन: जन्मतिथि भरी हो और 18+; पन्ना ख़ुद लॉगिन माँगता है
-      hasMistakes: weekMistakes(forExam).isNotEmpty,
-      pet: Integrations.physicalReady && Integrations.petExams.contains(forExam ?? exam));
+      hasMistakes: progress.openMistakes(forExam ?? exam).isNotEmpty);
 
   /// मिशन के काम पूरे होते ही सिक्के (UI build के बाद बुलाता है)
   void settle() {
