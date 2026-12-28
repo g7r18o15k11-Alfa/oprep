@@ -10,6 +10,12 @@ import 'package:oprep/core/ai_teacher_api.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/premium.dart';
+import 'package:oprep/widgets/premium_gate.dart' show openPayDesk;
+import 'package:oprep/core/play_pay.dart';
+import 'package:oprep/core/trial.dart';
+import 'package:oprep/screens/find_friends.dart';
+import 'package:oprep/screens/groups.dart';
+import 'package:oprep/screens/pay_screen.dart';
 import 'package:oprep/core/profile.dart';
 import 'package:oprep/core/pro_access.dart';
 import 'package:oprep/main.dart' as app;
@@ -30,7 +36,7 @@ import 'qa_common.dart';
 late WidgetTester t;
 late AppState st;
 NavigatorState get nav => navigatorKey.currentState!;
-final bad = RegExp(r'₹|UPI|Razorpay|रिचार्ज|recharge|ख़रीद|खरीद|\bbuy\b|purchase|अनलॉक|unlock|\bPRO\b|\bPro\b|प्रीमियम|premium|ट्रायल|trial|\bAPK\b|फ़्री महीन', caseSensitive: false);
+final bad = RegExp(r'UPI ID|@axl|Razorpay|रेज़रपे|रिचार्ज|recharge|अनलॉक कोड|unlock code|ट्रायल|\btrial\b|\bAPK\b|सीधा ऐप', caseSensitive: false);
 
 void scan(String where) {
   for (final e in find.byType(RichText).evaluate()) {
@@ -114,7 +120,19 @@ void main() {
     await closePopups(t, shots: true, first: 30);
     st = AppScope.read(navigatorKey.currentContext!);
     check('रूप Play का', Flavor.name == 'oprep' && Flavor.packageId == 'in.oprep.app', Flavor.name);
-    check('ताले और भुगतान बंद', !Premium.instance.enabled && !ProAccess.enforced && ProAccess.unlocked && !ProAccess.paid);
+    check('ताले चालू, फ़्री महीना खुला', Premium.instance.enabled && ProAccess.enforced && !ProAccess.paid, 'unlocked=${ProAccess.unlocked} days=${Trial.instance.daysLeft}');
+    check('Razorpay बंद', !Flavor.playUcb && Flavor.playShop);
+    const ps = PlayStore();
+    final ids = kPlayIds.values.toList();
+    for (var i = 0; i < 3; i++) {
+      final r = await Future.wait<Object>([ps.prices(ids), ps.purchases()]);
+      say('BILL साथ-साथ $i: ${(r[0] as (String, Map<String, num>)).$1} / ${(r[1] as (String, List<PlayBuy>)).$1}');
+      await wait(t, 3000);
+    }
+    say('BILL अकेला: ${(await ps.purchases()).$1}');
+    await visit('pay', PayScreen(desk: openPayDesk(navigatorKey.currentContext!)), settle: 9000, scrolls: 3, inside: () async => say('PAY: ${texts(60)}'));
+    await visit('find', const FindFriendsScreen(), settle: 4000);
+    await visit('groups', const GroupsScreen(), settle: 4000);
     for (final lang in ['hi', 'en']) {
       st.setLang(lang);
       for (var i = 0; i < 7; i++) {

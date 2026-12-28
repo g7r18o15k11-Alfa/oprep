@@ -7,7 +7,8 @@ on:
 permissions:
   contents: write # नतीजे draft release में रखना
 env:
-  NEW_SHA: b4dd0ddbc0497f822eb050d670471e21f5162576
+  NEW_SHA: 4f7b0631
+  DEFS: --dart-define=OPREP_PLAY_PAY=true --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-28
 jobs:
   qa:
     runs-on: ubuntu-latest
@@ -17,7 +18,7 @@ jobs:
       matrix:
         include:
           - { api: '35', target: google_apis, parts: 'tour' }
-          - { api: '35', target: google_apis_ps16k, parts: 'release' }
+          - { api: '35', target: google_apis_playstore, parts: 'release,tour' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }
@@ -41,10 +42,12 @@ jobs:
           sed 's/in.alfaacademy.oprep.direct/in.oprep.app/' /tmp/qa/fake_firebase.json > android/app/src/oprep/google-services.json
           BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
           mkdir -p "$GITHUB_WORKSPACE/out"; O="$GITHUB_WORKSPACE/out"
-          case "${{ matrix.parts }}" in
+          for P in $(echo "${{ matrix.parts }}" | tr , ' '); do case "$P" in
           release)
-            flutter build apk --release --flavor oprep > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
+            flutter build apk --release --flavor oprep $DEFS > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
             mv build/app/outputs/flutter-apk/app-oprep-release.apk /tmp/old.apk; touch /tmp/new.apk
+            A=$(find ~/.gradle -name 'billing-9*.aar' | head -1); echo "aar $A" > "$O/billing.txt"
+            mkdir -p /tmp/b && (cd /tmp/b && unzip -qo "$A" classes.jar && unzip -qo classes.jar && grep -rlai "already in the process of connecting" . | while read c; do echo "== $c"; javap -p -c "$c" | grep -n -i -A14 -B14 "already in the process of connecting"; done) >> "$O/billing.txt" 2>&1 || true
             "$BT/aapt2" dump badging /tmp/old.apk > "$O/badging.txt"
             "$BT/aapt2" dump xmltree --file AndroidManifest.xml /tmp/old.apk > "$O/manifest.txt"
             "$BT/zipalign" -c -P 16 -v 4 /tmp/old.apk | grep -v "OK" > "$O/zipalign.txt" || true
@@ -57,9 +60,9 @@ jobs:
             mkdir -p integration_test
             cp /tmp/qa/qa_common.dart /tmp/qa/play_test.dart integration_test/
             flutter pub add 'dev:integration_test:{"sdk":"flutter"}' > /dev/null
-            flutter build apk --profile --flavor oprep --target-platform android-x64 -t integration_test/play_test.dart > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
-            mv build/app/outputs/flutter-apk/app-oprep-profile.apk /tmp/new.apk; touch /tmp/old.apk;;
-          esac
+            flutter build apk --profile --flavor oprep $DEFS --target-platform android-x64 -t integration_test/play_test.dart > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
+            mv build/app/outputs/flutter-apk/app-oprep-profile.apk /tmp/new.apk; [ -f /tmp/old.apk ] || touch /tmp/old.apk;;
+          esac; done
           rm -rf build; (cd android && ./gradlew --stop) > /dev/null 2>&1 || true
           cd ..; ls -la /tmp/*.apk
       - uses: reactivecircus/android-emulator-runner@v2
