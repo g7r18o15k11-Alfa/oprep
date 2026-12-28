@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show ChamferShape;
 
 import '../cloud/inbox_service.dart';
+import '../cloud/mod_service.dart';
 import '../cloud/qa_logic.dart' show qaAgo;
 import '../cloud/qa_service.dart';
 import '../cloud/together_service.dart';
@@ -16,6 +17,7 @@ import 'challenges.dart' show openChallenges;
 import 'cloud_ui.dart' show GroupChatScreen;
 import 'coinloot.dart' show CoinLootScreen, joinLootDirect, openCoinLoot;
 import 'friends.dart' show FriendsScreen, acceptTogether;
+import 'mod_reports.dart' show ModReportsScreen;
 import 'qa.dart' show QaQuestionScreen, QaScreen;
 
 const _kindIcon = {
@@ -25,6 +27,7 @@ const _kindIcon = {
   InboxKind.together: (Icons.menu_book_rounded, C.ol),
   InboxKind.group: (Icons.forum_rounded, C.ol),
   InboxKind.qa: (Icons.question_answer_rounded, C.physical),
+  InboxKind.report: (Icons.flag_rounded, C.hard),
   InboxKind.remind: (Icons.alarm_rounded, C.mcq),
 };
 
@@ -247,6 +250,8 @@ Future<void> openInboxTarget(BuildContext context, Map<String, String> go) async
       g ??= (await st.cloud.loadGroups()).where((x) => x.id == gid).firstOrNull;
       if (!context.mounted || g == null) return;
       await Navigator.push(context, page(GroupChatScreen(group: g)));
+    case 'mod':
+      if (ModService.allowed(st.cloud)) await Navigator.push(context, page(const ModReportsScreen()));
     case 'qa':
       final exam = go['exam'] ?? st.exam;
       final qid = go['qid'];

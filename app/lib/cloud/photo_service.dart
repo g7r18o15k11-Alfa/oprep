@@ -113,7 +113,7 @@ class PhotoService extends ChangeNotifier with SafeNotifier {
       await db.commit([WriteOp.set('photo/$u', {'b': jpg, 'at': const ServerTime()})]);
     } on CloudError catch (e) {
       logCloudError('photo.set', e);
-      return cloudErrorKey(e);
+      return e.code == 'permission-denied' ? (await cloud.banKey() ?? cloudErrorKey(e)) : cloudErrorKey(e);
     }
     _save({..._local, 'me': base64Encode(jpg)});
     notifyListeners();

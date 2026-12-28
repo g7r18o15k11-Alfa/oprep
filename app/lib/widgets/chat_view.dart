@@ -123,7 +123,7 @@ class ChatViewState extends State<ChatView> {
     if (r == null || !mounted) return;
     switch (r) {
       case 'copy':
-        await Clipboard.setData(ClipboardData(text: m.text));
+        await Clipboard.setData(ClipboardData(text: [?m.q, m.text].join('\n')));
         if (mounted) toast(context, s.t('gc_copied'));
       case 'del':
         final e = await st.cloud.deleteMessage(widget.room, m.id);
@@ -261,6 +261,7 @@ class _Bubble extends StatelessWidget {
                   Flexible(child: Text(name, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w800, color: m.deletedUser ? C.faint : G.readable(G.lift(k, .2)), height: 1.25))),
                 ]),
               ),
+            if (m.q != null) McqCard(m.q!, key: ValueKey('msg_q_${m.id}')),
             Text(m.text, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi, height: 1.35)),
             // समय + ⋮ (रिपोर्ट/ब्लॉक/हटाना यहीं; दिखने में छोटा, छूने में पूरी पट्टी)
             GestureDetector(
@@ -285,6 +286,23 @@ class _Bubble extends StatelessWidget {
       child: ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .80), child: bubble),
     );
   }
+}
+
+/// चैट में आया MCQ: बाईं रंगीन रेखा के साथ प्रश्न और विकल्प (उत्तर नहीं, ताकि साथी सोचें)
+class McqCard extends StatelessWidget {
+  const McqCard(this.q, {super.key, this.maxLines});
+  final String q;
+  final int? maxLines;
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 3, bottom: 5, right: 5),
+        padding: const EdgeInsets.fromLTRB(9, 5, 8, 6),
+        decoration: const BoxDecoration(
+          color: Duo(0x33000000, 0xFFFFFDF6, 0xFFFFFFFF),
+          border: BorderDirectional(start: BorderSide(color: G.gold2, width: 3)),
+        ),
+        child: Text(q, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 14, fontWeight: FontWeight.w600, color: C.hi, height: 1.4)),
+      );
 }
 
 class _Composer extends StatelessWidget {

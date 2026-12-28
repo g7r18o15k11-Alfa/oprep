@@ -1,6 +1,6 @@
 // सूचनाओं के शब्द — ऐप की strings (nt_*) जैसे ही; हिंदी/English (push-doc का lang)। कोई उर्दू शब्द नहीं।
 export type Lang = 'hi' | 'en';
-export type Kind = 'live' | 'fr_new' | 'fr_ch' | 'fr_ok' | 'together' | 'loot' | 'group' | 'group_msg';
+export type Kind = 'live' | 'fr_new' | 'fr_ch' | 'fr_ok' | 'together' | 'loot' | 'group' | 'group_msg' | 'report';
 
 const T: Record<Kind, Record<Lang, [string, string]>> = {
   live: { hi: ['@{u} ने आपको लाइव चैलेंज भेजा है', '{t} · {n} प्रश्न — 2 मिनट के अंदर स्वीकार करें।'], en: ['@{u} sent you a live challenge', '{t} · {n} questions — accept within 2 minutes.'] },
@@ -12,6 +12,7 @@ const T: Record<Kind, Record<Lang, [string, string]>> = {
   group: { hi: ['आपको स्टडी ग्रुप "{g}" में जोड़ा गया है', 'साथी टैब में ग्रुप खोलकर देखें।'], en: ['You were added to the study group "{g}"', 'Open groups in the Friends tab to see it.'] },
   // v0.3.7: ग्रुप में नया संदेश (सिर्फ़ उसी ग्रुप के सदस्यों को)
   // v0.3.8 (निदेशक): शीर्षक सिर्फ़ "@username", पाठ = संदेश (≤ 80) — कोई "…ने ग्रुप में लिखा" वाक्य नहीं
+  report: { hi: ['नई रिपोर्ट आई है', '{t}'], en: ['New report', '{t}'] }, // केवल संचालक को
   group_msg: { hi: ['@{u}', '{t}'], en: ['@{u}', '{t}'] },
 };
 
@@ -32,6 +33,6 @@ export function acceptLabel(lang: string | undefined): string {
 export function typeOf(kind: Kind): 'challenge' | 'friend' | 'together' | 'loot' | 'group' {
   if (kind === 'live') return 'challenge';
   if (kind.startsWith('fr_')) return 'friend';
-  if (kind === 'group_msg') return 'group';
+  if (kind === 'group_msg' || kind === 'report') return 'group';
   return kind as 'together' | 'loot' | 'group';
 }

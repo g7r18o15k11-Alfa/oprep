@@ -87,7 +87,8 @@ class TickerService {
     _lastPoll = now;
     List<Doc> ds;
     try {
-      ds = await d.query(const Q('ticker', orderBy: 'at', desc: true, limit: 6));
+      // दिखता केवल सबसे नया एक है; दो इसलिए कि पहला मेरा अपना हो तो दूसरा। (6 पढ़ना = हर छात्र पर दिन में ~170 फ़ालतू read)
+      ds = await d.query(const Q('ticker', orderBy: 'at', desc: true, limit: 2));
     } on CloudError catch (e) {
       logCloudError('ticker.poll', e);
       return null;

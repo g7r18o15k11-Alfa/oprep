@@ -33,6 +33,7 @@ import '../widgets/gfx/game.dart' show ChamferShape, G, SlantBorder;
 import '../widgets/mcq_result_box.dart';
 import '../widgets/question_body.dart';
 import '../widgets/study_zone.dart';
+import 'ask_group.dart' show AskGroupBtn;
 import 'game_practice.dart';
 import 'launchers.dart';
 import 'mcq_setup.dart' show McqSetup;
@@ -764,10 +765,11 @@ class TestScreenState extends State<TestScreen> {
                 // (परीक्षा-मोड में यही बटन प्रश्न के ऊपर है, इसलिए वहाँ दोबारा नहीं)
                 if (!spec.examMode) Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: McqLangToggle(key: const ValueKey('mcq_lang_below'), value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l)),
-                  ),
+                  // उत्तर दिखने के बाद बाईं ख़ाली जगह में "ग्रुप में पूछो" (ऊपर कोई नया बटन नहीं)
+                  child: Row(children: [
+                    Expanded(child: Align(alignment: Alignment.centerLeft, child: reveal && AskGroupBtn.shows(context, q) ? AskGroupBtn(q: q, lang: st.mcqLangFor(spec.exam)) : null)),
+                    McqLangToggle(key: const ValueKey('mcq_lang_below'), value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l)),
+                  ]),
                 ),
               ]),
             ),
@@ -1577,6 +1579,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   facts: false, // ऊपर व्याख्या के साथ
                   chosen: switch (answers[i]) { final a? when a >= 0 => spec.questions[i].options(spec.questions[i].showLang(lang)).elementAtOrNull(a), _ => null },
                 ),
+                if (AskGroupBtn.shows(context, spec.questions[i])) AskGroupBtn(q: spec.questions[i], lang: lang),
               ]);
             },
           ),
