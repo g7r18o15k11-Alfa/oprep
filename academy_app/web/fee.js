@@ -4,6 +4,7 @@
  * पैकेज या लाइफ़टाइम = { type:'hg', amt:0, pk:1, name, tot?, till? }: v1.0.2 भी इसे "मासिक फ़ीस नहीं" ही पढ़ता है
  * plan.after = 1: फ़ीस महीना पूरा होने पर (अगले महीने की 5 तक), नहीं तो महीने से पहले। plan.wait = 1 (साथ में pk): महीने की फ़ीस अभी शुरू नहीं, पर दाख़िला लगता है
  * fee.ask = 1: दूसरे ऐप से आया, बैच और फ़ीस पक्की होनी बाकी
+ * R.was में { before:'2027-01-01', combo:1200 } = इस तारीख़ से पहले दाख़िल छात्रों का दाम हमेशा यही; नए दाख़िले नए दाम पर
  * openDue = पुराने बकाए की तारीख़; R.was = [{till:'2027-01', single:1000}] यानी दाम बदलने पर पुराने महीने पुराने दाम पर ही रहते हैं
  * जमा: pays = [{ key, no, date, amt, mode, utr?, disc?, why?, void?, it? }]   disc = छूट, void = रद्द रसीद (मिटती नहीं)
  * it = [{ k, amt }]: रसीद में हाथ से चुने मद (k = ck(देनदारी))। it न हो तो पैसा सबसे पुराने में पहले, जैसा पहले से है
@@ -20,7 +21,9 @@
   const planAt = (f, d) => f.plans.filter(p => p.from <= d).pop() || f.plans[0];
   const waived = (f, ym) => (f.waive || []).find(w => w.from <= ym && ym <= w.to);
 
-  const rate = (R, k, ym) => { const w = (R.was || []).find(x => ym <= x.till && x[k] != null); return w ? w[k] : R[k]; };   // was: till के क्रम में
+  /** किस महीने का दाम। R.was = बदलाव, जिस क्रम में हुए: { till } = सब पर बदला, उस महीने तक पुराना दाम; { before } = केवल नए दाख़िलों पर बदला,
+   *  उस तारीख़ से पहले दाख़िल (और noAdm यानी पुराने) छात्रों का दाम वही रहता है। f = छात्र का फ़ीस-रिकॉर्ड */
+  const rate = (R, k, ym, f) => { let v = R[k]; const W = R.was || []; for (let i = W.length - 1; i >= 0; i--) { const x = W[i]; if (x[k] == null) continue; if (x.before) { if (f && (f.noAdm || f.from < x.before)) v = x[k]; } else if (ym <= x.till) v = x[k]; else break; } return v; };
 
   /** महीने की फ़ीस की आख़िरी तारीख़: उसी महीने की 5; इसके बाद जुड़ा हो तो जुड़ने का दिन */
   const by5 = (d, R) => { const x = d.slice(0, 7) + '-' + pad(R.last); return d > x ? d : x; };
@@ -28,7 +31,7 @@
   function charges(f, today, R) {
     R = Object.assign({}, RULES, R); const out = [], end = f.end && f.end < today ? f.end : today;
     if (f.open) out.push({ k: 'open', d: f.from, due: f.openDue || f.from, amt: f.open });
-    if (!f.noAdm && (f.plans[0].type !== 'hg' || f.plans[0].wait)) out.push({ k: 'adm', d: f.from, due: f.from, amt: rate(R, 'adm', f.from.slice(0, 7)) });
+    if (!f.noAdm && (f.plans[0].type !== 'hg' || f.plans[0].wait)) out.push({ k: 'adm', d: f.from, due: f.from, amt: rate(R, 'adm', f.from.slice(0, 7), f) });
     const day = +f.from.slice(8), hg = new Set();
     for (let i = 0; i < 600; i++) {
       const ym = addM(f.from.slice(0, 7), i), cal = R.mode === 'cal', d = i === 0 ? f.from : cal ? ym + '-01' : onDay(ym, day);
@@ -36,10 +39,10 @@
       let p = planAt(f, cal ? onDay(ym, 31) : d);                        // महीने के बीच बदला प्लान उसी महीने से
       if (p.type === 'hostel' && ym < R.hfrom) { p = f.plans.filter(q => q.type !== 'hostel' && q.from <= onDay(ym, 31)).pop(); if (!p) continue; }   // हॉस्टल शुरू होने से पहले: पुराना प्लान हो तो वही, वरना कुछ नहीं
       if (p.pk) continue;                                                // पैकेज या लाइफ़टाइम: जो बाकी है वह open में, आगे कुछ नहीं जुड़ता
-      if (p.type === 'hg') { if (!hg.has(p.from)) { hg.add(p.from); out.push({ k: 'hg', d: p.from, due: p.from, amt: p.amt != null ? p.amt : rate(R, 'hg', p.from.slice(0, 7)) }); } continue; }
+      if (p.type === 'hg') { if (!hg.has(p.from)) { hg.add(p.from); out.push({ k: 'hg', d: p.from, due: p.from, amt: p.amt != null ? p.amt : rate(R, 'hg', p.from.slice(0, 7), f) }); } continue; }
       const was = f.plans[f.plans.indexOf(p) - 1], st = was && was.pk && p.from.slice(0, 7) === ym ? p.from : d; if (st > end) continue;      // रुकी हुई फ़ीस बीच महीने से शुरू: उसी तारीख़ से
       const w = waived(f, ym), nx = addM(ym, 1), at = p.after ? cal ? nx + '-01' : onDay(nx, day) : ''; if (at && at > today && !(f.end && f.end < today)) continue;      // "महीना पूरा होने पर": महीना बीतने से पहले बाकी में नहीं
-      out.push({ k: ym, d: st, ...(at ? { at } : {}), due: at ? cal ? nx + '-' + pad(R.last) : addD(at, R.grace) : cal ? by5(st, R) : i === 0 || st !== d ? st : addD(d, R.grace), type: p.type, name: p.name, amt: w ? 0 : p.amt != null ? p.amt : rate(R, p.type, ym), w: w ? w.why : '' });
+      out.push({ k: ym, d: st, ...(at ? { at } : {}), due: at ? cal ? nx + '-' + pad(R.last) : addD(at, R.grace) : cal ? by5(st, R) : i === 0 || st !== d ? st : addD(d, R.grace), type: p.type, name: p.name, amt: w ? 0 : p.amt != null ? p.amt : rate(R, p.type, ym, f), w: w ? w.why : '' });
     }
     for (const x of f.extra || []) for (let i = 0; i < (x.every === 'month' ? 600 : 1); i++) {      // अलग फ़ीस-श्रेणी: एक बार या हर महीने
       const d = i ? addM(x.from.slice(0, 7), i) + '-01' : x.from; if (d > end || (x.end && d > x.end)) break; const nx = x.after && x.every === 'month' ? addM(d.slice(0, 7), 1) : ''; if (nx && nx + '-01' > today && !(f.end && f.end < today)) break; out.push({ k: 'x', id: x.id, bt: x.bt, ym: x.every === 'month' ? d.slice(0, 7) : '', d, due: nx ? nx + '-' + pad(R.last) : x.every === 'month' ? by5(d, R) : d, name: x.name, amt: x.amt, h: x.h, less: x.less });

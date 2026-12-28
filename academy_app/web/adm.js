@@ -31,15 +31,15 @@ const admIn = (k, l, x, w) => admLb(k, l, `<input class="fi" id="f_${k}" data-i=
 const TEL = 'inputmode="numeric" maxlength="14"', admNo = (n, t, r) => h24(`<i class="no1">${n}</i>${t}`, r);
 /** पहले से लिखे नाम सुझाव में, ताकि एक ही जगह दो तरह न लिखी जाए */
 const admSg = k => `<datalist id="dl_${k}">${[...new Set(optsOf(k, S.f.state).map(x => x[0]))].sort().map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
-const btAmt = b => rs(b.amt != null ? b.amt : S.R[b.pl]);
+const btAmt = b => rs(b.amt != null ? b.amt : RT(b.pl, { from: S.f.date || T }));
 const OPT = { gender: ['पुरुष', 'महिला', 'अन्य'], cat: ['Gen', 'OBC', 'EBC', 'SC', 'ST'], qual: ['10वीं', '12वीं', 'स्नातक'], hostel: ['हाँ', 'ना'] };
 
 const ADS = f => { const nx = FEE.addM((f.date || T).slice(0, 7), 1) + '-01'; return { now: dt(f.date || T) + L(' से', ' on'), next: dt(nx) + L(' से', ' on'), wait: L('आने पर शुरू', 'On arrival') }; };
 function admFee(o) {
-  const f = S.f, pl = admPlan(f), hg = pl === 'hg', cu = !hg && custom(f), one = f.target === 'बिहार होमगार्ड' && f.hostel !== 'हाँ', st = stOf(f), full = cu ? cu.amt : S.R[pl];
+  const f = S.f, pl = admPlan(f), hg = pl === 'hg', cu = !hg && custom(f), one = f.target === 'बिहार होमगार्ड' && f.hostel !== 'हाँ', st = stOf(f), full = cu ? cu.amt : RT(pl, { from: f.date || T });
   if (!f.batch) return `<p class="pad mut">${L('पहले बैच चुनिए, फिर फ़ीस यहाँ अपने-आप आएगी।', 'Choose the batch first and the fee fills itself here.')}</p>`;
   const q = takeCalc(o), t = admT(), has = q.all.some(l => l.k === 'mon'), nx = !hg && FEE.nextDue(q.fee, [], T, S.R), can = !has && st !== 'wait' && FEE.ahead(q.fee, [], T, S.R, 3).length;
-  return `${one ? `<div class="pad g2">${btn('admPl', FEE.suggest(f), PL[FEE.suggest(f)]() + L(' हर महीने', ' a month'), hg ? '' : 'on')}${btn('admPl', 'hg', L('एकमुश्त ', 'One-time ') + rs(S.R.hg), hg ? 'on' : '')}</div>` : ''}${hg ? '' : `<div class="pad g2">${dd(whenT(f.when), L('फ़ीस', 'Fee'), 'admWn')}${dd(ADS(f)[st], L('कब से', 'From'), 'admSt')}</div>`}
+  return `${one ? `<div class="pad g2">${btn('admPl', FEE.suggest(f), PL[FEE.suggest(f)](RT(FEE.suggest(f), { from: f.date || T })) + L(' हर महीने', ' a month'), hg ? '' : 'on')}${btn('admPl', 'hg', L('एकमुश्त ', 'One-time ') + rs(S.R.hg), hg ? 'on' : '')}</div>` : ''}${hg ? '' : `<div class="pad g2">${dd(whenT(f.when), L('फ़ीस', 'Fee'), 'admWn')}${dd(ADS(f)[st], L('कब से', 'From'), 'admSt')}</div>`}
 ${invoice(q, hg || has ? '' : thin(L('महीने की फ़ीस ', 'Monthly fee ') + rs(full), st === 'wait' ? L('आने पर बैच पन्ने से शुरू कीजिए', 'Start it from the batch page on arrival') : nx ? L('पहली फ़ीस ', 'First due by ') + dt(nx.due) + L(' तक', '') : '', can ? btn('tkMon', '', L('अभी लें', 'Take now')) : ''))}
 ${payHow(q)}<p class="nt" id="left">${takeNote(q)}</p>`;
 }
@@ -57,14 +57,14 @@ ${admNo(2, L('संपर्क और पता', 'Contact and address'))}<div
 ${admNo(3, L('एडमिशन', 'Admission'))}<div class="pad frm">${tg}${own}${bh}${dts}</div>`;
   const short = `${admNo(1, L('छात्र', 'Student'), L('बाकी खाने बाद में छात्र के पन्ने पर', 'Fill the rest later on the student page'))}<div class="pad frm"><div class="admph">${photo}<div>${admIn('name', L('छात्र का नाम', 'Student name'))}${admIn('mobile', L('मोबाइल', 'Mobile'), TEL)}</div></div>${g(tg, dts)}${own}${bh}</div>`;
   const q = neu && f.batch && takeCalc(o);
-  return page(`<h2 class="cen"><small>ALFA ACADEMY</small>${ed ? L('फ़ॉर्म बदलें', 'Edit form') : L('एडमिशन फ़ॉर्म', 'Admission form')}</h2>${ed ? '' : `<button class="hb" ${act1('admS', sh ? '' : '1')}>${sh ? L('पूरा फ़ॉर्म', 'Full form') : L('छोटा फ़ॉर्म', 'Short form')}</button>`}`, DR.strip(o) + (sh ? short : full) + (neu ? admNo(sh ? 2 : 4, L('फ़ीस', 'Fee'), bt && f.hostel !== 'हाँ' ? esc(X(bt.n)) + ' ' + btAmt(bt) : f.hostel === 'हाँ' ? L('हॉस्टल पैकेज ', 'Hostel package ') + rs(S.R.hostel) : '') + admFee(o) : ''),
+  return page(`<h2 class="cen"><small>ALFA ACADEMY</small>${ed ? L('फ़ॉर्म बदलें', 'Edit form') : L('एडमिशन फ़ॉर्म', 'Admission form')}</h2>${ed ? '' : `<button class="hb" ${act1('admS', sh ? '' : '1')}>${sh ? L('पूरा फ़ॉर्म', 'Full form') : L('छोटा फ़ॉर्म', 'Short form')}</button>`}`, DR.strip(o) + (sh ? short : full) + (neu ? admNo(sh ? 2 : 4, L('फ़ीस', 'Fee'), bt && f.hostel !== 'हाँ' ? esc(X(bt.n)) + ' ' + btAmt(bt) : f.hostel === 'हाँ' ? L('हॉस्टल पैकेज ', 'Hostel package ') + rs(RT('hostel', { from: f.date || T })) : '') + admFee(o) : ''),
     neu ? `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:6px">${btn('admLater', '', L('फ़ीस बाद में', 'Fee later'))}${btn('admPay', '', `<span id="tk">${q ? takeT(q) : L('दाख़िला और रसीद', 'Admit and receipt')}</span>`, 'go')}</div>` : btn('admOk', '', L('सहेजें', 'Save') + (nl ? `<small style="font-weight:500;margin-left:6px">${nl}</small>` : ''), 'pri', 'style="width:100%"'),
     ed ? '' : `<div class="tb"><button class="on">${L('नया फ़ॉर्म', 'New form')}</button><button ${act1('admLs')}>${L('छात्र ', 'Students ')}${act().length}</button></div>`);
 };
 document.querySelector('#ph').addEventListener('input', e => { if (e.target.id === 'f_mobile' && !S.f.waOff && $('#f_wa')) $('#f_wa').value = e.target.value; });
 document.querySelector('#ph').addEventListener('input', e => { if (e.target.id === 'f_vil') S.f._vg = 0; if (e.target.id === 'f_blk') S.f._bg = 0; });
 document.querySelector('#ph').addEventListener('change', e => {
-  const i = e.target.id, f = S.f, o = tops(); if (!o || o.t !== 'adm') return;
+  const i = e.target.id, f = S.f, o = tops(); if (!o || (o.t !== 'adm' && o.t !== 'lodF')) return;
   if (i === 'f_dist') { e.target.value = f.dist = distN(e.target.value); const s = stAuto(f.dist); if (f._st && s !== f.state) { f.state = s; setTimeout(() => { if (tops() === o) draw(); }, 250); } }
   /* पता लिखते ही गाँव और प्रखंड अपने-आप, ताकि दोबारा न लिखना पड़े; हाथ से लिखा हुआ कभी नहीं बदलता */
   if (i === 'f_addr') { const p = PLACE.of(f.addr), put = (k, g, v) => { if (v && (!f[k] || f[g])) { f[k] = v; f[g] = 1; const x = $('#f_' + k); if (x) x.value = v; } }; put('vil', '_vg', p.vil); if (inB(f)) put('blk', '_bg', p.blk); }
@@ -80,7 +80,7 @@ Object.assign(A, {
   admDd: k => {
     const f = S.f, on = v => f[k] === v ? 'on' : ''; if (f.key && (k === 'batch' || k === 'hostel')) return say(L('बैच या हॉस्टल छात्र के पन्ने पर "बैच" छूकर बदलिए, ताकि फ़ीस भी साथ बदले', 'Change this from "Batch" on the student page, so the fee changes too'));
     if (k === 'batch') return menu(S.bt.filter(b => b.on).map(b => [b.n, esc(X(b.n)), btAmt(b), on(b.n)]), v => A.admBt(v), { w: 60 });
-    if (k === 'hostel') return menu([['ना', L('नहीं', 'No'), '', on('ना')], ['', L('अभी तय नहीं', 'Not decided yet'), L('बाद में बताएँगे', 'Later'), f.hostel ? '' : 'on'], ['हाँ', L('हाँ', 'Yes'), f.gender === 'महिला' ? L('केवल लड़कों के लिए', 'Boys only') : rs(S.R.hostel) + L(', पढ़ाई और फ़िज़िकल साथ', ', classes included'), f.gender === 'महिला' ? 'off' : on('हाँ')]], v => { if (v === 'हाँ') return A.admBt('हॉस्टल'); f.hostel = v; admRe(); }, { w: 80 });
+    if (k === 'hostel') return menu([['ना', L('नहीं', 'No'), '', on('ना')], ['', L('अभी तय नहीं', 'Not decided yet'), L('बाद में बताएँगे', 'Later'), f.hostel ? '' : 'on'], ['हाँ', L('हाँ', 'Yes'), f.gender === 'महिला' ? L('केवल लड़कों के लिए', 'Boys only') : rs(RT('hostel', { from: f.date || T })) + L(', पढ़ाई और फ़िज़िकल साथ', ', classes included'), f.gender === 'महिला' ? 'off' : on('हाँ')]], v => { if (v === 'हाँ') return A.admBt('हॉस्टल'); f.hostel = v; admRe(); }, { w: 80 });
     if (k === 'target') return menu(exams().map(x => [x, esc(X(x)), '', !f.tOwn && x === f.target ? 'on' : '']).concat([['*', L('और कोई, ख़ुद लिखें', 'Another, write it')]]), v => { f.tOwn = v === '*' ? 1 : 0; f.target = v === '*' ? '' : v; admRe(); });
     if (k === 'state') return menu(STATES.map(v => [v, X(v), '', on(v)]), v => { f.state = v; f._st = 0; });
     menu([...new Set((k === 'qual' ? LT.get(k) : OPT[k]).concat(f[k] || []))].map(v => [v, esc(X(v)), '', on(v)]), v => { f[k] = v; if (k === 'gender' && v === 'महिला' && f.hostel === 'हाँ') { f.hostel = 'ना'; admRe(); say(L('हॉस्टल केवल लड़कों के लिए है, इसलिए हटा दिया', 'The hostel is for boys only, so it was removed')); } });

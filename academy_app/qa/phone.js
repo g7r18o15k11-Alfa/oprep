@@ -19,5 +19,7 @@ exports.phone = async (br, F, o = {}) => {
   p.on('pageerror', e => ph.errs.push('ERR ' + e.message + ' ' + String(e.stack).split('\n')[1])); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) ph.errs.push('CON ' + m.text()); });
   await p.goto(exports.url); await p.waitForFunction(() => typeof A !== 'undefined' && document.querySelector('.lgn,main'), null, { timeout: 15000 }).catch(e => { throw new Error('नहीं खुला ' + ph.errs.join('|')); });
   ph.a = async (n, v) => p.evaluate(async ([n, v]) => { await A[n](v); commit(); }, [n, v]); ph.sync = () => p.evaluate(async () => { for (let i = 0; i < 200 && SY.busy; i++) await new Promise(r => setTimeout(r, 25)); await syncNow(); return SY.err + '|' + SY.bad.join(';') + '|' + syncN(); });
+  /** छात्र को हॉस्टल पैकेज पर बेड; free = बेड ख़ाली */
+  ph.bed = (k, b, bo) => p.evaluate(([k, b, bo]) => { S.stack = []; A.gvS(k + '~' + b); S.f.bo = bo || 'pk'; A.gvOk(k); commit(); S.stack = []; }, [k, b, bo]); ph.free = k => p.evaluate(k => { A.bedOut(k); A.bedOutOk(k); commit(); S.stack = []; }, k);
   ph.ev = (f, x) => p.evaluate(f, x); ph.login = async () => { await p.click('[data-a^=signin]'); await p.waitForSelector('main'); return ph.sync(); }; return ph;
 };
