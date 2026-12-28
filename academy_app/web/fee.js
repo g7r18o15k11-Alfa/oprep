@@ -22,8 +22,8 @@
   const waived = (f, ym) => (f.waive || []).find(w => w.from <= ym && ym <= w.to);
 
   /** किस महीने का दाम। R.was = बदलाव, जिस क्रम में हुए: { till } = सब पर बदला, उस महीने तक पुराना दाम; { before } = केवल नए दाख़िलों पर बदला,
-   *  उस तारीख़ से पहले दाख़िल (और noAdm यानी पुराने) छात्रों का दाम वही रहता है। f = छात्र का फ़ीस-रिकॉर्ड */
-  const rate = (R, k, ym, f) => { let v = R[k]; const W = R.was || []; for (let i = W.length - 1; i >= 0; i--) { const x = W[i]; if (x[k] == null) continue; if (x.before) { if (f && (f.noAdm || f.from < x.before)) v = x[k]; } else if (ym <= x.till) v = x[k]; else break; } return v; };
+   *  उस तारीख़ से पहले दाख़िल (और noAdm यानी पुराने) छात्रों का दाम वही रहता है; उस दिन या बाद वाले पर यही बदलाव आख़िरी है, इससे पहले के बदलाव नहीं देखे जाते। f = छात्र का फ़ीस-रिकॉर्ड */
+  const rate = (R, k, ym, f) => { let v = R[k]; const W = R.was || []; for (let i = W.length - 1; i >= 0; i--) { const x = W[i]; if (x[k] == null) continue; if (x.before) { if (f && (f.noAdm || f.from < x.before)) v = x[k]; else break; } else if (ym <= x.till) v = x[k]; else break; } return v; };
 
   /** महीने की फ़ीस की आख़िरी तारीख़: उसी महीने की 5; इसके बाद जुड़ा हो तो जुड़ने का दिन */
   const by5 = (d, R) => { const x = d.slice(0, 7) + '-' + pad(R.last); return d > x ? d : x; };
