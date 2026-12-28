@@ -17,6 +17,7 @@ import 'package:oprep/engine/mission.dart';
 import 'package:oprep/engine/progress.dart';
 import 'package:oprep/screens/launchers.dart';
 import 'package:oprep/screens/news.dart';
+import 'package:oprep/screens/papers.dart';
 import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep/widgets/attention_popup.dart';
@@ -125,10 +126,10 @@ void main() {
       final p = st.progress;
       final c0 = st.coins.earned;
       expect(p.week, '2026-11-30', reason: 'हफ़्ता सोमवार से');
-      expect(p.markWeek('mock', 'sipahi', target: weekMockTarget), isFalse);
-      expect(p.markWeek('mock', 'sipahi', target: weekMockTarget), isFalse, reason: 'वही परीक्षा दोबारा नहीं');
+      expect(p.markWeek('loot', lootMatch, target: weekLootSteps), isFalse);
+      expect(p.markWeek('loot', lootMatch, target: weekLootSteps), isFalse, reason: 'दूसरा मैच शेयर की जगह नहीं लेता');
       expect(st.coins.earned, c0);
-      expect(p.markWeek('mock', 'daroga', target: weekMockTarget), isTrue);
+      expect(p.markWeek('loot', lootShare, target: weekLootSteps), isTrue);
       expect(st.coins.earned, c0 + CoinRules.weekTask);
       for (final i in st.weekItems()) {
         if (!i.done) p.markWeek(i.id, 'x');
@@ -196,22 +197,30 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('आज पन्ना: नीचे "इस हफ़्ते के काम"; टेस्ट सोम-शुक्र 🔒 शनि; कुछ न पढ़ा = ख़ाली टेस्ट नहीं', (t) async {
+    testWidgets('आज पन्ना: रोज़ के 6 और हफ़्ते के 3 निदेशक के नाम-क्रम में; साप्ताहिक टेस्ट अब पेपर वाले पन्ने पर (शनि-रवि)', (t) async {
       _phone(t, h: 1240);
       final st = await seeded(t);
       await t.pumpWidget(app(st, const HomeShell()));
       await settle(t);
-      AajMissionStrip strip(String id) => t.widget(find.byKey(ValueKey('mission_bar_w_$id')));
-      expect(strip('wtest').task.locked, isTrue);
-      expect(strip('mock').task.count, '0/2');
+      List<String> names(String list) => [for (final e in find.descendant(of: find.byKey(ValueKey(list)), matching: find.byType(AajMissionStrip)).evaluate()) (e.widget as AajMissionStrip).task.title];
+      expect(names('mission_list'), ['करंट अफ़ेयर्स', 'एसेंशियल किट', 'स्टडी नोट्स', '50 वन-लाइनर्स', 'MCQ गेम', 'मॉक टेस्ट']);
+      expect(names('week_list'), ['पिछले वर्षों का पेपर', 'दोस्त के साथ Coin Loot खेलो, रिकॉर्ड और शेयर करो', 'अपनी ग़लतियाँ सुधारें']);
       expect(t.getTopLeft(find.byKey(const ValueKey('week_head'))).dy, greaterThan(t.getBottomLeft(find.byKey(const ValueKey('mission_list'))).dy));
       await _shot(t, 'mission_hi360');
       st.progress.reset();
-      st.clock.set(saturday);
+      navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => PapersScreen(exam: st.exam)));
+      await _wait(t, () => find.byKey(const ValueKey('mt_week_row')).evaluate().isNotEmpty);
       await settle(t);
-      expect(strip('wtest').task.locked, isFalse);
-      await t.ensureVisible(find.byKey(const ValueKey('mission_bar_w_wtest')));
-      await t.tap(find.byKey(const ValueKey('mission_bar_w_wtest')));
+      await t.tap(find.byKey(const ValueKey('mt_week_row')));
+      await settle(t);
+      expect(find.byKey(const ValueKey('week_small')), findsNothing, reason: 'बुधवार: बंद, केवल बताता है कि कब खुलेगा');
+      st.clock.set(saturday);
+      navigatorKey.currentState!.pop();
+      await settle(t);
+      navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => PapersScreen(exam: st.exam)));
+      await _wait(t, () => find.byKey(const ValueKey('mt_week_row')).evaluate().isNotEmpty);
+      await settle(t);
+      await t.tap(find.byKey(const ValueKey('mt_week_row')));
       await settle(t);
       expect(find.byKey(const ValueKey('week_small')), findsOneWidget);
       expect(find.byKey(const ValueKey('week_start')), findsNothing);
@@ -258,7 +267,6 @@ void main() {
       s.submit();
       await settle(t);
       await _wait(t, () => find.byType(ResultScreen).evaluate().isNotEmpty);
-      expect(st.progress.weekCount('wtest'), 1);
       expect(st.progress.tests.firstWhere((r) => r.id != 'w0' && r.kind == 'week_test').durationSec, inInclusiveRange(120, 140), reason: 'असली बीता समय, 00:00 नहीं');
       expect(find.byKey(const ValueKey('week_topics')), findsOneWidget);
       expect(find.text(st.s.f('wk_up', {'n': 4})), findsOneWidget);
@@ -347,8 +355,7 @@ void main() {
       navigatorKey.currentState!.pop();
       await settle(t);
       expect(find.byKey(const ValueKey('news_popup')), findsNothing, reason: 'आज दोबारा नहीं');
-      expect(find.byKey(const ValueKey('mission_bar_news')), findsOneWidget);
-      expect(st.mission().first.id, 'news', reason: 'समाचार हमेशा सबसे ऊपर');
+      expect(find.byKey(const ValueKey('mission_bar_news')), findsNothing, reason: 'समाचार "आज" की सूची में नहीं (28 दिसं)');
       expect(st.weekItems().map((m) => m.id), contains('loot'));
       await _shot(t, 'mission_news');
       navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const NewsScreen()));

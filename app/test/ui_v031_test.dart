@@ -479,7 +479,7 @@ void main() {
       final m = _m(st);
       await t.pumpWidget(app(st, OneLinersScreen(exam: 'sipahi', subject: m.subject('history')!, topic: m.topicById['history-1-1']!)));
       await shot(t, n('06_oneliners'));
-      final ols = t.state<OneLinerPagerState>(find.byType(OneLinerPager)).slice;
+      final ols = t.state<OneLinerPagerState>(find.byType(OneLinerPager)).widget.items.take(8).toList();
       final i = ols.indexWhere((o) => (o.oneLiner?.facts.length ?? 0) >= 1);
       await t.tap(find.byKey(ValueKey('ol_$i')));
       await shot(t, n('07_ol_facts'));

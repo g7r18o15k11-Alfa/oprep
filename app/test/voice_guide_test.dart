@@ -255,10 +255,7 @@ void main() {
       vg.bind(st);
       var paused = 0, resumed = 0;
       vg
-        ..pauseMusic = (() {
-          paused++;
-          return true;
-        })
+        ..pauseMusic = (() => paused++)
         ..resumeMusic = () => resumed++;
       await vg.play('mcq');
       expect((paused, resumed), (1, 0));

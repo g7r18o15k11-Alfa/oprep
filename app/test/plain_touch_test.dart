@@ -77,9 +77,9 @@ void main() {
     expect(await tap(t, d.topCenter + const Offset(0, 2)), isEmpty);
   });
 
-  testWidgets('डार्क में कुछ नहीं बदलता', (t) async {
+  testWidgets('डार्क में भी वही (निदेशक, 28 दिसं 2026: ऊपर के बटन हर थीम में कम ऊँचे)', (t) async {
     Duo.light = false;
     await show(t, Row(mainAxisSize: MainAxisSize.min, children: [btn('a')]));
-    expect(await tap(t, t.getRect(find.byKey(const ValueKey('a'))).topCenter - const Offset(0, 4)), isEmpty);
+    expect(await tap(t, t.getRect(find.byKey(const ValueKey('a'))).topCenter - const Offset(0, 4)), ['a']);
   });
 }

@@ -138,7 +138,10 @@ class GhostButton extends StatelessWidget {
 
 /// 48 px round icon button.
 class RoundIcon extends StatelessWidget {
-  const RoundIcon({super.key, required this.icon, required this.onTap, required this.label, this.color = AC.text, this.bg = AC.card, this.onCard = false});
+  const RoundIcon({super.key, required this.icon, required this.onTap, required this.label, this.color = AC.text, this.bg = AC.card, this.onCard = false, this.size = const Size(46, 46)});
+
+  /// ऊपर की सटी पंक्तियों में छोटा (छूने में 44 TouchReach से)
+  final Size size;
 
   /// बिना भराव वाला बटन हल्के कार्ड पर है (वरना सीधे पन्ने पर माना जाता है)
   final bool onCard;
@@ -158,7 +161,7 @@ class RoundIcon extends StatelessWidget {
       child: InkWell(
         customBorder: const SlantBorder(slant: 8),
         onTap: onTap,
-        child: SizedBox(width: 46, height: 46, child: Icon(icon, color: bg.a == 0 && !onCard ? color.pg : color, size: 22)),
+        child: SizedBox(width: size.width, height: size.height, child: Icon(icon, color: bg.a == 0 && !onCard ? color.pg : color, size: 22)),
       ),
     ),
   );
@@ -190,10 +193,10 @@ class ArcadeScaffold extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
+                padding: const EdgeInsets.fromLTRB(4, 2, 6, 2),
                 child: Row(
                   children: [
-                    RoundIcon(icon: Icons.arrow_back_rounded, label: 'back', bg: Colors.transparent, onTap: onBack ?? () => Navigator.of(context).maybePop()),
+                    RoundIcon(icon: Icons.arrow_back_rounded, label: 'back', bg: Colors.transparent, size: const Size(42, 36), onTap: onBack ?? () => Navigator.of(context).maybePop()),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Column(
@@ -222,7 +225,8 @@ class ArcadeScaffold extends StatelessWidget {
 
 /// Sound toggle (stores the choice in progress via [onToggle]).
 class SoundButton extends StatelessWidget {
-  const SoundButton({super.key, required this.on, required this.onToggle, required this.labelOn, required this.labelOff});
+  const SoundButton({super.key, required this.on, required this.onToggle, required this.labelOn, required this.labelOff, this.size = const Size(46, 46)});
+  final Size size;
   final bool on;
   final VoidCallback onToggle;
   final String labelOn;
@@ -233,6 +237,7 @@ class SoundButton extends StatelessWidget {
     label: on ? labelOn : labelOff,
     color: on ? AC.lime : AC.muted,
     bg: Colors.transparent,
+    size: size,
     onTap: onToggle,
   );
 }

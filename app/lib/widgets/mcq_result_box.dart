@@ -24,18 +24,24 @@ List<int> mcqFilterIdx(List<Question> qs, Map<int, int> answers, McqFilter f) =>
           i,
     ];
 
-/// तिरछा पतला बटन: दिखने में 38 ([small]: 32), छूने का क्षेत्र 44; सुनहरा = मुख्य काम या चुना हुआ
+/// तिरछा पतला बटन: दिखने में 38 ([small]: 32), छूने का क्षेत्र 44; [bar] = पढ़ाई के पन्नों की ऊपर वाली सटी पंक्ति (30, अपनी
+/// ऊँचाई से ज़्यादा जगह नहीं; छूने में 44 TouchReach से); सुनहरा = मुख्य काम या चुना हुआ
 class SlimBtn extends StatelessWidget {
-  const SlimBtn(this.label, {super.key, this.icon, this.gold = false, this.small = false, this.tone = C.gold, required this.onTap});
+  const SlimBtn(this.label, {super.key, this.icon, this.gold = false, this.small = false, this.bar = false, this.fill, this.tone = C.gold, required this.onTap});
   final String label;
   final IconData? icon;
-  final bool gold, small;
+  final bool gold, small, bar;
+
+  /// भरा हुआ रंग (सफ़ेद अक्षर), जैसे सुनने का बटन
+  final Color? fill;
   final Color tone;
   final VoidCallback onTap;
 
+  static const barHeight = 30.0;
+
   @override
   Widget build(BuildContext context) {
-    final fg = gold ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : C.text;
+    final fg = fill != null ? Colors.white : gold ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : C.text;
     return Semantics(
       button: true,
       selected: icon == null ? gold : null,
@@ -45,17 +51,17 @@ class SlimBtn extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: Plain.h(44),
+          height: bar ? barHeight : Plain.h(44),
           child: Center(
             widthFactor: small ? 1 : null,
             child: Container(
-              height: Plain.b(small ? 32 : 38),
-              padding: const EdgeInsets.symmetric(horizontal: 9),
+              height: bar ? barHeight : Plain.b(small ? 32 : 38),
+              padding: EdgeInsets.symmetric(horizontal: bar ? 6 : 9),
               decoration: ShapeDecoration(
                 gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFB300, 0xFFFFB300, 0xFF1457B8)]) : null,
-                color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFF3F6FA),
-                shape: SlantBorder(slant: 7, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: .75), width: 1.3)),
-                shadows: gold && !small ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 2.5))] : null,
+                color: fill ?? (gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFF3F6FA)),
+                shape: SlantBorder(slant: 7, side: gold || fill != null ? BorderSide.none : BorderSide(color: tone.withValues(alpha: .75), width: 1.3)),
+                shadows: gold && !small && !bar ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 2.5))] : null,
               ),
               child: Center(
                 widthFactor: small ? 1 : null,
@@ -63,7 +69,7 @@ class SlimBtn extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 4)],
-                    Text(label, maxLines: 1, style: TextStyle(fontSize: small ? 13 : 14, color: fg, fontWeight: FontWeight.w900, height: 1.1)),
+                    Text(label, maxLines: 1, style: TextStyle(fontSize: small || bar ? 13 : 14, color: fg, fontWeight: FontWeight.w900, height: 1.1)),
                   ]),
                 ),
               ),

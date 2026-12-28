@@ -251,7 +251,7 @@ class GatedArcadeSound implements ArcadeSound {
   Future<void> dispose() => inner.dispose();
 }
 
-/// v0.3.4 खेल-संगीत का native player (MusicTrack.kt)। हर गड़बड़ी चुपचाप — संगीत सजावट है।
+/// v0.3.4 खेल-संगीत का native player (MusicTrack.kt)। गड़बड़ी खेल नहीं रोकती, पर छिपती भी नहीं: 'error' → बटन बंद दिखे ([MusicState])।
 class ChannelMusicPort implements MusicPort {
   static const _ch = MethodChannel('oprep/music');
   Future<T?> _call<T>(String m, [Object? a]) async {
@@ -267,7 +267,7 @@ class ChannelMusicPort implements MusicPort {
   @override
   Future<void> load(String id, List<Uint8List> layers) => _call<bool>('load', {'id': id, 'layers': layers});
   @override
-  Future<String> play(String id, List<double> gains, double volume) async => await _call<String>('play', {'id': id, 'gains': gains, 'volume': volume}) ?? 'missing';
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false}) async => await _call<String>('play', {'id': id, 'gains': gains, 'volume': volume, 'force': force}) ?? 'error';
   @override
   Future<void> gains(List<double> g) => _call<bool>('gains', {'gains': g});
   @override

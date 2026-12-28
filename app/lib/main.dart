@@ -35,7 +35,7 @@ import 'core/voice_guide.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeCalls;
 
 import 'core/feedback.dart' show PhoneSound;
-import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
+import 'screens/arcade.dart' show pauseGameMusic, holdMusic, resumeAppMusic, releaseMusic;
 import 'screens/record_flow.dart' show RecordSession, recoverLongRecording;
 import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
@@ -173,8 +173,8 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     // पर तैयार हो तो अपने-आप नहीं बोलती; बजते समय खेल-संगीत रुका
     VoiceGuide.instance
       ..recordingActive = (() => RecordingController.instance.busy || RecordSession.instance.armed)
-      ..pauseMusic = pauseGameMusicIfPlaying
-      ..resumeMusic = resumeGameMusic
+      ..pauseMusic = (() => holdMusic('voice'))
+      ..resumeMusic = (() => releaseMusic('voice'))
       ..bind(st);
     if (mounted) setState(() => _st = st);
     unawaited(recoverLongRecording(st));
@@ -300,7 +300,7 @@ class OPrepApp extends StatelessWidget {
       // RecordLayer (v0.3.4): intro/outro, रिकॉर्डिंग-पट्टी/controller, चेहरे का गोला, नीचे की पट्टी, स्पर्श-घेरे — हर route के ऊपर
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: lookOverlay(),
-        // लाइट के पतले बटन छूने में 44 के (डार्क में कुछ नहीं)
+        // पतले बटन छूने में 44 के (तीनों थीम)
         child: TouchReach(child: !st.cloud.gateOpen || st.ageStop
           // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट; Play में 18 से कम पर भी (अपनी Overlay में, ताकि TextField चले)
           ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])

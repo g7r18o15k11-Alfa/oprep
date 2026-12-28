@@ -20,7 +20,7 @@ import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
 import '../core/mcq_resume.dart';
-import '../engine/mission.dart' show weekPyqTarget, weekMockTarget;
+import '../engine/mission.dart' show weekPyqTarget;
 import '../core/storage.dart' show dayKey;
 import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
@@ -320,7 +320,7 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
         if (Launch.pyqRefs.contains('${spec.exam}|${spec.ref}')) {
           st.progress.markWeek('pyq', r.id);
         } else {
-          st.progress.markWeek('mock', r.id, target: weekMockTarget);
+          st.progress.markTask('paper'); // आज का "मॉक टेस्ट": रोज़ का पेपर हो या मॉक-सूची का कोई मॉक
         }
       }
     case 'pyq_practice':
@@ -329,11 +329,8 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
     case 'master_paper':
       if (answers.length >= qs.length ~/ 2) st.progress.markWeek('pyq', r.id);
     case 'mistakes':
-      if (answers.length >= math.min(5, qs.length)) st.progress.markTask('fix');
-    case 'week_fix':
-      if (missionQuizDone(spec, answers.length)) st.progress.markWeek('wfix', r.id);
-    case 'week_test':
-      if (answers.length >= qs.length ~/ 2) st.progress.markWeek('wtest', r.id);
+      // हफ़्ते का काम "अपनी ग़लतियाँ सुधारें": 5 ग़लतियाँ (या जितनी हों) दोबारा कीं
+      if (answers.length >= math.min(5, qs.length)) st.progress.markWeek('wfix', r.id);
     case 'topic':
       final t = st.repo.manifestIfLoaded(spec.exam)?.topicById[spec.ref];
       if (t != null) st.progress.recordTopicQuiz(spec.exam, t, pct);

@@ -12,6 +12,7 @@ import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
 import '../master/master_models.dart' show NoteRef, noteMdForReading;
 import '../pdf/notes_pdf_repo.dart';
+import '../widgets/mcq_result_box.dart' show SlimBtn;
 import '../widgets/note_view.dart';
 import '../widgets/common.dart';
 import '../widgets/diary_edge.dart';
@@ -604,7 +605,7 @@ class ReaderTopBar extends StatelessWidget {
   }
 }
 
-/// पतला तिरछा गहरा बटन (34×44 छूने की जगह)
+/// पतला तिरछा गहरा बटन (30; छूने में 44 TouchReach से)
 class _BarBtn extends StatelessWidget {
   const _BarBtn({super.key, required this.tip, required this.onTap, required this.child});
   final String tip;
@@ -621,7 +622,7 @@ class _BarBtn extends StatelessWidget {
           child: OpGesture(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
-            child: SizedBox(width: width, height: Plain.h(44), child: Center(child: _barBox(child, width - 2))),
+            child: SizedBox(width: width, height: 34, child: Center(child: _barBox(child, width - 2))),
           ),
         ),
       );
@@ -667,7 +668,7 @@ class _FontMenu extends StatelessWidget {
           ),
       ],
       child: SizedBox(
-        height: Plain.h(44),
+        height: 34,
         child: Center(
           child: Container(
             height: 30,
@@ -871,12 +872,12 @@ class NoteSourceToggle extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => onPick(id),
             child: SizedBox(
-              height: Plain.h(40),
+              height: 32,
               child: Center(
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   width: double.infinity,
-                  height: Plain.h(36),
+                  height: 32,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: ShapeDecoration(
                     shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.3)),
@@ -890,7 +891,7 @@ class NoteSourceToggle extends StatelessWidget {
                     opacity: on ? 1 : (ok ? .62 : .42),
                     // पट्टी की ऊँचाई तय है: बड़े अक्षर (1.3) पर दूसरी पंक्ति बाहर न जाए
                     child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: Plain.on ? 1.0 : 1.15,
+                      maxScaleFactor: 1.0,
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         LayoutBuilder(builder: (context, box) {
                           // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
@@ -900,7 +901,7 @@ class NoteSourceToggle extends StatelessWidget {
                             child: Text(two ? label.replaceFirst(' ', '\n') : label,
                                 maxLines: two ? 2 : 1,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? (Plain.on ? 1.08 : 1.15) : 1.1, color: on ? ink : C.hi)),
+                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.08 : 1.1, color: on ? ink : C.hi)),
                           );
                         }),
                         if (!ok)
@@ -937,26 +938,29 @@ class NoteSourceToggle extends StatelessWidget {
   }
 }
 
-/// "फुल स्क्रीन" — (नोट्स और वन-लाइनर दोनों में) नीला भराव, सफ़ेद अक्षर, 36 ऊँचा (छूने की जगह 40)
+/// "फुल स्क्रीन" — (नोट्स और वन-लाइनर दोनों में) नीला भराव, सफ़ेद अक्षर, 30 ऊँचा (छूने में 44, TouchReach)
 class ReaderFullBtn extends StatelessWidget {
-  const ReaderFullBtn({super.key = const ValueKey('note_src_full'), required this.onTap});
+  const ReaderFullBtn({super.key = const ValueKey('note_src_full'), this.label = true, required this.onTap});
+
+  /// false = केवल चिह्न (तंग पंक्ति)
+  final bool label;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final label = AppScope.of(context).s.t('ns2_full');
+    final text = AppScope.of(context).s.t('ns2_full');
     return Semantics(
       button: true,
-      label: label,
+      label: text,
       excludeSemantics: true,
       child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: Plain.h(40),
+          height: SlimBtn.barHeight,
           child: Center(
             child: Container(
               width: double.infinity,
-              height: Plain.h(36),
+              height: SlimBtn.barHeight,
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 7),
@@ -966,9 +970,9 @@ class ReaderFullBtn extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.fullscreen_rounded, size: 18, color: Colors.white),
-                  const SizedBox(width: 3),
-                  Text(label, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, height: 1.1, color: Colors.white)),
+                  Icon(Icons.fullscreen_rounded, size: label ? 18 : 22, color: Colors.white),
+                  if (label) const SizedBox(width: 3),
+                  if (label) Text(text, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, height: 1.1, color: Colors.white)),
                 ]),
               ),
             ),
@@ -1162,14 +1166,14 @@ class ReaderScrollToggle extends StatelessWidget {
             onTap();
           },
           child: SizedBox(
-            width: 44,
-            height: Plain.h(40),
+            width: translucent ? 44 : 38,
+            height: translucent ? 40 : 32,
             child: Center(
               child: Opacity(
                 opacity: translucent ? .72 : 1,
                 child: Container(
-                  width: 42,
-                  height: 34,
+                  width: translucent ? 42 : 36,
+                  height: translucent ? 34 : 30,
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
                     color: const Duo(0xE6121830, 0xFFFFFDF6, 0xE6FFFFFF),

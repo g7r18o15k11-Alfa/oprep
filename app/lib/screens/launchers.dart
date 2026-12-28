@@ -99,13 +99,6 @@ class Launch {
     return null;
   }
 
-  /// इस हफ़्ते की ग़लतियाँ (हफ़्ते का काम)
-  static Future<TestSpec?> weekMistakes(AppState st, String exam) async {
-    final qs = await st.builder.resolveMistakes(st.weekMistakes(exam).take(30).toList());
-    final n = qs.length < 10 ? qs.length : 10;
-    return TestSpec(kind: 'week_fix', exam: exam, title: st.s.t('wk_fix_t'), questions: qs, count: n, minCount: n);
-  }
-
   /// इस बार खुले असली पुराने पेपर (हफ़्ते के काम में "पुराना पेपर" और "मॉक" अलग गिनने को)
   static final Set<String> pyqRefs = {};
 
