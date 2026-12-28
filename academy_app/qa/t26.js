@@ -2,7 +2,7 @@
 // अलग गणित से मिलान: एक छात्र (तय दाम ₹800), 60 बेतरतीब क़दम; हर क़दम बारी-बारी अलग फ़ोन से। महीना = पैकेज हो तो 5000, नहीं तो 800 + उस महीने का सबसे बड़ा किराया; पूरा महीना बाहर तो 0। node q7.js <seed>
 const Q=require('./phone.js'),{chromium}=require('playwright'),{mk}=require('./t2.js');let z=(+process.argv[2]||6)*7919+13;const r=n=>{z=(z*48271)%2147483647;return z%n};
 const add=(d,n)=>new Date(+new Date(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
-(async()=>{await Q.serve();const br=await chromium.launch(),F=Q.fake();mk(F);const o={time:'2027-01-02T10:30:00+05:30',vp:{width:360,height:800}};const P=[await Q.phone(br,F,o),await Q.phone(br,F,o)];for(const p of P)await p.login();
+(async()=>{await Q.serve();const br=await chromium.launch(),F=Q.fake();mk(F);const o={time:'2027-01-02T10:20:00+05:30',vp:{width:360,height:800}};const P=[await Q.phone(br,F,o),await Q.phone(br,F,o)];for(const p of P)await p.login();
  const key=await P[0].ev(()=>{const s=act().find(s=>s.gender==='पुरुष'&&s.hostel!=='हाँ'&&!s.bed);s.chk=0;s.batch='फ़िज़िकल';s.fee={from:'2027-01-01',noAdm:1,plans:[{from:'2027-01-01',type:'single',amt:800,name:'फ़िज़िकल'}],seen:paysOf(s.key).map(p=>p.no)};commit();return s.key});for(let i=0;i<2;i++)for(const p of P)await p.sync();
  let T='2027-01-02',stays=[],away=[],on=1,log=[],bad=[],cnt={};const PR={pk:0,food:4000,stay:1200};
  for(let i=0;i<60;i++){if(i){T=add(T,r(9));for(const p of P){await p.p.clock.setFixedTime(new Date(T+'T1'+(i%60>29?1:0)+':'+String(10+i%30)+':00+05:30'));await p.p.reload();await p.p.waitForSelector('main')}}
