@@ -1,27 +1,44 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
+import '../physical_log.dart';
 import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
+import 'home_widgets.dart' show PSlab;
 import 'run_watch_screen.dart' show bestExamTimeMs;
 
-/// Saved GPS runs with personal bests.
-class RunHistoryScreen extends StatelessWidget {
-  const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang});
+/// Saved GPS runs of one exam (this gender) with personal bests. Opens on [exam]; when other exams have runs too, chips
+/// on top switch to them. Two exams' runs are never in one list.
+class RunHistoryScreen extends StatefulWidget {
+  const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang, this.region = PetRegion.general});
   final List<RunSession> runs;
+  final PetRegion region;
   final PetExam exam;
   final PetGender gender;
   final String lang;
 
   @override
+  State<RunHistoryScreen> createState() => _RunHistoryScreenState();
+}
+
+class _RunHistoryScreenState extends State<RunHistoryScreen> {
+  late PetExam exam = widget.exam;
+
+  @override
   Widget build(BuildContext context) {
+    final RunHistoryScreen(:runs, :gender, :region, :lang) = widget;
     final s = PStrings(lang);
-    final mine = [for (final r in runs) if (r.exam == exam && r.gender == gender) r]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-    final target = PetEngine.rules(exam, gender).run?.distanceMeters;
+    final exams = [for (final e in PetExam.values) if (e == widget.exam || runs.any((r) => r.exam == e && r.gender == gender)) e];
+    final mine = [for (final r in runs) if (r.gender == gender && r.exam == exam) r]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final rule = PetEngine.rules(exam, gender, region: region).run;
+    final target = rule?.distanceMeters;
+    EventScore? verdict(RunSession r) =>
+        rule != null && r.reachedTarget && r.targetTimeMs != null && sameRunDistance(r.targetMeters, target) ? PetEngine.scoreEvent(rule, r.targetTimeMs! / 1000) : null;
     final best = target == null ? null : bestExamTimeMs(mine, exam, gender, target);
     double? longest;
     double? bestPace;
@@ -32,12 +49,23 @@ class RunHistoryScreen extends StatelessWidget {
     }
     return themed(Scaffold(
       appBar: AppBar(title: Text(s.t('run_history'))),
-      body: mine.isEmpty
-          ? Center(child: Text(s.t('no_runs'), style: pBody.copyWith(color: PC.muted)))
-          : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+            if (exams.length == 1)
+              Text(examName(s, exam), style: pH2.copyWith(color: Plain.title(PC.text.pg)))
+            else
+              Wrap(spacing: 6, children: [
+                for (final e in exams) PSlab(label: s.t('exam_short_${e.id}'), selected: e == exam, onTap: () => setState(() => exam = e)),
+              ]),
+            const SizedBox(height: 6),
+            if (mine.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted.pg)),
+              )
+            else ...[
               PBox(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _best(s.t('best_exam_time'), best == null ? '–' : fmtFinish(best / 1000)),
+                  _best(s.t('best_exam_time'), best == null ? '–' : fmtClockMs(best.round())),
                   _best(s.t('longest'), longest == null ? '–' : fmtDistance(s, longest)),
                   _best(s.t('best_pace'), fmtPace(s, bestPace)),
                 ]),
@@ -54,16 +82,17 @@ class RunHistoryScreen extends StatelessWidget {
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(r.reachedTarget ? fmtFinish(r.targetTimeMs! / 1000) : fmtClock(r.elapsedMs / 1000), style: numStyle(20)),
-                      if (r.reachedTarget && r.passed != null)
-                        Text(r.passed! ? (r.marks != null ? s.f('marks_n', {'n': r.marks!}) : s.t('pass')) : s.t('fail'),
-                            style: pSmall.copyWith(color: r.passed! ? PC.lime : PC.redText)),
+                      Text(fmtClockMs(r.reachedTarget ? r.targetTimeMs! : r.elapsedMs), style: numStyle(20)),
+                      if (verdict(r) case final v?)
+                        Text(v.passed ? (v.rule.scored ? s.f('marks_n', {'n': v.marks}) : s.t('pass')) : s.t('fail'),
+                            style: pSmall.copyWith(color: v.passed ? PC.lime : PC.redText)),
                     ]),
                   ]),
                 ),
                 const SizedBox(height: 8),
               ],
-            ]),
+            ],
+          ]),
     ));
   }
 
@@ -92,7 +121,7 @@ class RunDetailScreen extends StatelessWidget {
         PBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(run.reachedTarget ? s.f('finish_time', {'dist': fmtDistance(s, run.targetMeters)}) : s.t('not_reached'), style: pSmall),
-            Text(run.reachedTarget ? fmtFinish(run.targetTimeMs! / 1000) : fmtClock(run.elapsedMs / 1000), style: numStyle(40)),
+            Text(fmtClockMs(run.reachedTarget ? run.targetTimeMs! : run.elapsedMs), style: numStyle(40)),
             Text('${fmtDistance(s, run.distanceMeters)} · ${s.t('pace_avg')} ${fmtPace(s, run.paceSecPerKm)}', style: pSmall),
           ]),
         ),
@@ -112,7 +141,7 @@ class RunDetailScreen extends StatelessWidget {
             ]),
           ),
         const SizedBox(height: 12),
-        Text(s.t('route'), style: pSmall),
+        Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
         const SizedBox(height: 6),
         RouteView(route: run.route, height: 260, scaleLabel: (m) => fmtDistance(s, m)),
       ]),

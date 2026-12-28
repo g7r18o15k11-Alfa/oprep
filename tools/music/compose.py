@@ -583,7 +583,152 @@ def pulse():
     return x + reverb(dr, .8, .12) * .4, L
 
 
-TUNES = {'1_lofi_keys': lofi_keys, '2_lofi_guitar': lofi_guitar, '3_deep_focus': deep_focus, '4_soft_piano': soft_piano, '5_bansuri': bansuri, '6_sitar': sitar, '7_cinematic': cinematic, '8_pulse': pulse}
+def tick(rng, hi=True):
+    """घड़ी की टिक: छोटी लकड़ी जैसी ठक"""
+    t = tt(0.05)
+    f = 2350 if hi else 1750
+    return (np.sin(2 * np.pi * f * t) * .6 + np.sin(2 * np.pi * f * 1.51 * t) * .25 + filt(rng.normal(size=len(t)), 'high', 3000) * .2) * np.exp(-t * 95) * np.minimum(1, t / .0006)
+
+
+def _synths():
+    cache = {}
+
+    def nt(m, d, c0, c1, dec, w='saw'):
+        k = (m, round(d, 4), c0, c1, dec, w)
+        if k not in cache:
+            cache[k] = synth_note(hz(m), d, c0, c1, dec, w)
+        return cache[k]
+    return nt
+
+
+def ticktick():
+    """टिक-टिक (116 BPM, Dm): घड़ी, दोहरी धड़कन वाली बास, छोटा सवाल पूछता सुर"""
+    b = 60 / 116
+    bars = 32
+    L = bars * 4 * b
+    n = int(2 * L * SR)
+    bass, plk, dr, clk = (np.zeros((n, 2)) for _ in range(4))
+    rng = np.random.default_rng(91)
+    K, C, H = kick(False), snare(rng, False), [hat(rng) for _ in range(6)]
+    T, U = tick(rng), tick(rng, False)
+    nt = _synths()
+    roots = [38, 38, 34, 33]
+    cell = [[62, 65, 69, 65], [62, 65, 70, 65], [58, 62, 65, 62], [57, 61, 64, 67]]
+    rhythm = [(0, 0), (.75, 1), (1.5, 2), (2, 0), (2.75, 1), (3.5, 3)]
+    kicks = []
+    for off in twice(L):
+        for i in range(bars):
+            t0 = off + i * 4 * b
+            r, c, sec = roots[i % 4], cell[i % 4], i // 8
+            for k in range(8):
+                place(clk, t0 + k * .5 * b, T if k % 2 == 0 else U, .5 if k % 2 == 0 else .32, .35 * (-1) ** k)
+            for k in range(4):                       # धक-धक
+                for d, g in ((0, .62), (.25, .4)):
+                    place(bass, t0 + (k + d) * b, nt(r, .3 * b, 800, 150, 14), g)
+                place(dr, t0 + k * b, K, .95)
+                kicks.append(t0 + k * b)
+            for t, j in rhythm:
+                s = nt(c[j] + (12 if sec == 2 else 0), .4 * b, [1300, 1900, 2300, 2700][sec], 300, 13)
+                place(plk, t0 + t * b, s, .24, .4 if j % 2 else -.4)
+                place(plk, t0 + (t + .75) * b, s, .07, -.6 if j % 2 else .6)
+            if sec:
+                for k in (1, 3):
+                    place(dr, t0 + k * b, C, .4)
+                for k in range(16):
+                    if sec == 3 or k % 2:
+                        place(dr, t0 + k * .25 * b, H[k % 6], .16 if k % 4 == 2 else .09, -.2)
+    x = duck(bass * .62 + reverb(plk, 1.0, .2) * 1.15, kicks, .5, .2)
+    return x + reverb(dr, .6, .1) * .42 + clk * .30, L
+
+
+def duel():
+    """मुक़ाबला (128 BPM, Em): कसी इलेक्ट्रॉनिक ताल और रुक-रुक कर दोहराता सुर"""
+    b = 60 / 128
+    bars = 40
+    L = bars * 4 * b
+    n = int(2 * L * SR)
+    bass, plk, dr = (np.zeros((n, 2)) for _ in range(3))
+    rng = np.random.default_rng(101)
+    K, C, H, HO = kick(False), snare(rng, False), [hat(rng) for _ in range(6)], hat(rng, True)
+    nt = _synths()
+    roots = [40, 40, 36, 38, 40, 43, 36, 35]
+    ost = [0, 12, 0, 7, 0, 10, 12, 0, 0, 12, 0, 7, 3, 0, 10, 7]
+    fifth = {35: [0, 12, 0, 7, 0, 10, 12, 0, 0, 12, 0, 7, 4, 0, 10, 7], 36: [0, 12, 0, 7, 0, 11, 12, 0, 0, 12, 0, 7, 4, 0, 11, 7], 38: [0, 12, 0, 7, 0, 10, 12, 0, 0, 12, 0, 7, 4, 0, 10, 7], 43: [0, 12, 0, 7, 0, 11, 12, 0, 0, 12, 0, 7, 4, 0, 11, 7]}
+    kicks = []
+    for off in twice(L):
+        for i in range(bars):
+            t0 = off + i * 4 * b
+            r, sec = roots[i % 8], i // 8
+            seq = fifth.get(r, ost)
+            for k in range(16):
+                if k % 4:                            # बास हर ठोकर के बीच में
+                    place(bass, t0 + k * .25 * b, nt(r, .22 * b, 1000, 160, 16), .5 if k % 4 == 2 else .34)
+                op = [1500, 2100, 2700, 1800, 3200][sec]
+                s = nt(r + 24 + seq[k], .22 * b, op, 320, 18, 'saw')
+                g = .23 if k % 3 == 0 else .13
+                place(plk, t0 + k * .25 * b, s, g, .45 * (-1) ** (k // 2))
+                place(plk, t0 + (k * .25 + .5) * b, s, g * .28, -.7 * (-1) ** (k // 2))
+            for k in range(4):
+                place(dr, t0 + k * b, K, 1.0)
+                kicks.append(t0 + k * b)
+                place(dr, t0 + (k + .5) * b, HO, .22, .2)
+            for k in (1, 3):
+                place(dr, t0 + k * b, C, .46)
+            for k in range(16):
+                if sec % 2 or sec == 4 or k % 4 == 2:
+                    place(dr, t0 + k * .25 * b, H[k % 6], .08, -.3)
+            if i % 8 == 7:                           # मोड़ से पहले छोटी दौड़
+                for k in range(8, 16):
+                    place(dr, t0 + k * .25 * b, C, .12 + .025 * (k - 8))
+    x = duck(bass * .6 + reverb(plk, .9, .18) * 1.2, kicks, .6, .19)
+    return x + reverb(dr, .6, .1) * .42, L
+
+
+def final_round():
+    """आख़िरी राउंड (138 BPM, Cm): नगाड़े, तेज़ हाई-हैट, धीरे-धीरे बढ़ता तनाव"""
+    b = 60 / 138
+    bars = 40
+    L = bars * 4 * b
+    n = int(2 * L * SR)
+    bass, plk, dr, tk = (np.zeros((n, 2)) for _ in range(4))
+    rng = np.random.default_rng(111)
+    K, C, H = kick(False), snare(rng, False), [hat(rng) for _ in range(6)]
+    TB, TS = taiko(rng), taiko(rng, False)
+    nt = _synths()
+    st = Part(48, 112, .5)
+    roots = [36, 36, 32, 31]
+    tri = {36: [0, 3, 7], 32: [0, 4, 7], 31: [0, 4, 7]}
+    kicks = []
+    for off in twice(L):
+        for i in range(bars):
+            t0 = off + i * 4 * b
+            r, sec = roots[i % 4], min(3, i // 10)
+            lift = (i % 10) / 10
+            for k in range(8):
+                place(bass, t0 + k * .5 * b, nt(r, .4 * b, 850 + 500 * lift, 150, 13), .52 if k % 2 == 0 else .38)
+            for k in range(8):                       # छोटे तार, ऊपर-नीचे
+                m = r + 24 + tri[r][[0, 1, 2, 1, 0, 2, 1, 2][k]]
+                st.note(t0 + k * .5 * b, .28 * b, m, 74 + int(14 * lift) + (10 if k % 4 == 0 else 0), .003, 3)
+                if sec >= 2:
+                    place(plk, t0 + (k * .5 + .25) * b, nt(m + 12, .2 * b, 2300, 320, 18), .15, .5 * (-1) ** k)
+            for t, g in ((0, .9), (1.5, .55), (2.5, .7)):
+                place(tk, t0 + t * b, TB if t == 0 else TS, g)
+            if sec:
+                for t in (3, 3.5):
+                    place(tk, t0 + t * b, TS, .5)
+                for k in range(4):
+                    place(dr, t0 + k * b, K, .8)
+                    kicks.append(t0 + k * b)
+                for k in (1, 3):
+                    place(dr, t0 + k * b, C, .38)
+            for k in range(16):
+                place(dr, t0 + k * .25 * b, H[k % 6], (.10 if k % 4 else .17) + .05 * lift, .25 * (-1) ** k)
+    s = fit(st.render(2 * L), 2 * L + 1 / SR)[:n]
+    x = duck(bass * .38 + reverb(s, 1.2, .25) * 2.3 + reverb(plk, .9, .2) * 1.3, kicks, .4, .18)
+    return x + reverb(tk, 1.2, .2) * .3 + reverb(dr, .6, .1) * .42, L
+
+
+TUNES = {'1_lofi_keys': lofi_keys, '2_lofi_guitar': lofi_guitar, '3_deep_focus': deep_focus, '4_soft_piano': soft_piano, '5_bansuri': bansuri, '6_sitar': sitar, '7_cinematic': cinematic, '8_pulse': pulse, '9_ticktick': ticktick, '10_duel': duel, '11_final_round': final_round}
 
 
 def master(x, L):

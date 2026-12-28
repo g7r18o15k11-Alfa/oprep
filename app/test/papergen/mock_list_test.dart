@@ -99,22 +99,24 @@ void main() {
       expect(add, findsOneWidget);
       expect(add.hitTestable(), findsOneWidget, reason: 'सूची लंबी हो तब भी "+" सामने दिखे');
       await shot(t, 'list_${exam}_${lang}_before');
-      for (var n = 1; n <= 2; n++) {
+      // अग्निवीर: 35 बने मॉक और सेना के 45 पेपर के बाद नए प्रश्न एक ही मॉक के बचते हैं (फिर साफ़ संदेश, नीचे का टेस्ट)
+      final last = exam == 'agniveer' ? 1 : 2;
+      for (var n = 1; n <= last; n++) {
         await t.tap(add);
         await until(t, () => PracticeMocks.of(st).made(exam).length == n);
         await pumpN(t, 6, 100);
       }
       expect(t.takeException(), isNull);
       await shot(t, 'list_${exam}_${lang}_after');
-      final tile = find.byKey(const ValueKey('mt_made_2'));
+      final tile = find.byKey(ValueKey('mt_made_$last'));
       expect(tile, findsOneWidget);
-      expect(find.byKey(const ValueKey('mt_pdf_made_2')), findsOneWidget);
-      await t.tap(find.descendant(of: tile, matching: find.text(st.s.f('pm_title', {'n': 2}))));
+      expect(find.byKey(ValueKey('mt_pdf_made_$last')), findsOneWidget);
+      await t.tap(find.descendant(of: tile, matching: find.text(st.s.f('pm_title', {'n': last}))));
       await pumpN(t, 8, 100);
       await t.tap(find.text(st.s.t('start_paper')));
       await until(t, () => find.byType(TestScreen).evaluate().isNotEmpty);
       final ts = t.state<TestScreenState>(find.byType(TestScreen));
-      expect(ts.spec.ref, 'pm:$exam:2');
+      expect(ts.spec.ref, 'pm:$exam:$last');
       expect(ts.spec.examMode, isTrue);
       expect(ts.qs.length, exam == 'agniveer' ? 50 : 100);
       await teardown(t);

@@ -12,7 +12,7 @@ import 'package:oprep/screens/study.dart';
 
 import 'screens_test.dart' show seeded, app, teardown;
 
-const exams = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc'];
+const exams = ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court'];
 final _dev = RegExp('[\u0900-\u097F]');
 
 dynamic _gz(String p) => jsonDecode(utf8.decode(gzip.decode(File('assets/content/$p.json.gz').readAsBytesSync())));
@@ -48,16 +48,19 @@ void main() {
       expect(sum, inInclusiveRange(a.size * .95, e == 'sscgd' ? 100.5 : a.size * 1.005), reason: e);
       expect(a.topics.length, 15, reason: e);
       expect([for (final r in [...a.subjects, ...a.topics]) if (_dev.hasMatch('${r.name('en')}${r.subject('en') ?? ''}')) r.name('en')], isEmpty, reason: e);
-      expect(a.recent.from, greaterThan(a.before.from), reason: e);
+      // AEDO अब तक एक ही बार हुई: पुराना खाना ख़ाली
+      if (a.before.papers > 0) expect(a.recent.from, greaterThan(a.before.from), reason: e);
     }
     expect(await ExamAnalysis.load('koi_aur'), isNull);
   });
 
   test('अग्निवीर के अभ्यास मॉक: 35 × 50 प्रश्न, दोहराव नहीं, हर प्रश्न अभ्यास-पैक में भी', () {
-    final index = (_gz('agniveer/mocks/index') as List).cast<Map>();
+    final all = (_gz('agniveer/mocks/index') as List).cast<Map>();
+    // सेना के नमूना पेपर और छात्रों की याद वाली पालियाँ (27 दिसं) अलग सूची हैं; यहाँ केवल बने हुए अभ्यास मॉक
+    final index = [for (final m in all) if ((_gz('agniveer/mocks/${m['id']}') as Map)['kind'] == 'practice_mock') m];
     final man = _gz('agniveer/manifest') as Map;
     expect(index.length, 35);
-    expect(man['counts']['mocks'], 35);
+    expect(man['counts']['mocks'], all.length);
     final pack = <String, Map>{};
     for (final s in man['subjects'] as List) {
       var n = 0;

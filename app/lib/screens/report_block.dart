@@ -4,6 +4,7 @@
 //   "किसी के बारे में झूठी रिपोर्ट करने पर आप ख़ुद ब्लॉक हो सकते हैं।" मक़सद: कई लोग मिलकर झूठी रिपोर्ट से
 //   किसी को ब्लॉक न करा सकें — इसलिए बिना सबूत रिपोर्ट जाती ही नहीं।
 // सबूत फ़ोन में ही छोटा (≤ 60 KB JPEG) होकर reports/{id}.img में जाता है (firestore.rules में img/why)।
+import 'package:oprep_style/plain.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show compute;
@@ -57,7 +58,7 @@ Future<bool> showBlockOrReport(BuildContext context, {required String uid, requi
             child: CommStrip(
               key: const ValueKey('br_block'),
               color: G.red,
-              height: 50,
+              height: Plain.h(50),
               lead: const CommHexIcon(Icons.block_rounded, color: G.red, size: 30),
               title: s.t('rb_block_t'),
               sub: s.t('rb_block_s'),
@@ -70,7 +71,7 @@ Future<bool> showBlockOrReport(BuildContext context, {required String uid, requi
             child: CommStrip(
               key: const ValueKey('br_report'),
               color: G.orange,
-              height: 50,
+              height: Plain.h(50),
               lead: const CommHexIcon(Icons.flag_rounded, color: G.orange, size: 30),
               title: s.t('rb_report_t'),
               sub: s.t('rb_report_s'),
@@ -193,11 +194,11 @@ class ReportSheetState extends State<ReportSheet> {
             style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi),
             decoration: InputDecoration(
               hintText: s.t('rb_text_hint'),
-              hintStyle: const TextStyle(color: Color(0xFF7A84A8)),
-              counterStyle: const TextStyle(color: Color(0xFF7A84A8), fontSize: 11),
+              hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A)),
+              counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A), fontSize: 11),
               isDense: true,
               filled: true,
-              fillColor: const Duo(0xFF111633, 0xFFF4EBD3),
+              fillColor: const Duo(0xFF111633, 0xFFF4EBD3, 0xFFF3F6FA),
               border: OutlineInputBorder(borderSide: BorderSide(color: G.orange.withValues(alpha: .4))),
               enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: G.orange.withValues(alpha: .4))),
               focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: G.orange, width: 1.5)),
@@ -210,7 +211,7 @@ class ReportSheetState extends State<ReportSheet> {
               child: CommStrip(
                 key: const ValueKey('rb_pick'),
                 color: G.orange,
-                height: 46,
+                height: Plain.h(46),
                 lead: const CommHexIcon(Icons.add_photo_alternate_rounded, color: G.orange, size: 28),
                 title: s.t('rb_pick'),
                 sub: s.t('rb_pick_s'),
@@ -226,7 +227,7 @@ class ReportSheetState extends State<ReportSheet> {
               child: Row(children: [
                 ClipRect(child: SizedBox(width: 46, height: 64, child: Image.memory(shot!, fit: BoxFit.cover))),
                 const SizedBox(width: 10),
-                Expanded(child: Text(s.f('rb_shot_ok', {'k': (shot!.length / 1024).ceil()}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo(0xFF7CF5B0, 0xFF086D34)))),
+                Expanded(child: Text(s.f('rb_shot_ok', {'k': (shot!.length / 1024).ceil()}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036)))),
                 CommChipBtn(label: s.t('rb_change'), color: G.muted, filled: false, icon: Icons.refresh_rounded, onTap: _pick),
               ]),
             ),
@@ -235,7 +236,7 @@ class ReportSheetState extends State<ReportSheet> {
           if (missing.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(s.f('rb_missing', {'x': missing.join(', ')}), key: const ValueKey('rb_missing'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: Duo(0xFFFFB4B4, 0xFFBD0505))),
+              child: Text(s.f('rb_missing', {'x': missing.join(', ')}), key: const ValueKey('rb_missing'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontSize: 12, color: Duo(0xFFFFB4B4, 0xFFBD0505, 0xFFC02020))),
             ),
         ]),
       ),

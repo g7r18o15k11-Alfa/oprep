@@ -72,9 +72,12 @@ class FakeMusicPort implements MusicPort {
 /// खेल का संगीत: शैली चुनें, intensity (0 शांत · 1 लड़ी · 2 चरम) से परतें, stinger पर duck।
 /// [enabled] = सेटिंग "खेल का संगीत" (बंद = कुछ नहीं बजता)। संगीत सजावट है: कोई गड़बड़ी खेल नहीं रोकती।
 class GameMusic {
-  GameMusic(this.port, {required this.enabled, this.volume = 0.8, this.retryDelay = const Duration(milliseconds: 1500), Future<List<Uint8List>> Function(MusicStyle s)? renderer})
+  GameMusic(this.port, {required this.enabled, this.volume = 0.8, this.retryDelay = const Duration(milliseconds: 1500), Future<List<Uint8List>> Function(MusicStyle s)? renderer, this.trackOf})
       : _render = renderer ?? ((s) => Isolate.run(() => MusicSynth.renderPcm(s)));
   final MusicPort port;
+
+  /// host की अपनी धुन: कौन-सी शैली पर कौन-सी (null = शैली का नाम); [renderer] उसी का PCM देता है
+  final String Function(MusicStyle s)? trackOf;
   final bool Function() enabled;
   final double volume;
 
@@ -135,7 +138,7 @@ class GameMusic {
     paused = false;
     _starting++;
     try {
-      final id = s.name;
+      final id = trackOf?.call(s) ?? s.name;
       if (!await port.has(id)) {
         final layers = await _render(s);
         if (gen != _gen) return;
@@ -177,6 +180,11 @@ class GameMusic {
   /// सही/ग़लत/जीत की धुन के नीचे संगीत धीमा
   void duck([int ms = 750]) {
     if (audible) unawaited(_safe(() => port.duck(ms)));
+  }
+
+  /// प्रश्न बोला जा रहा हो तब तक संगीत नीचे
+  void dim(bool on) {
+    if (playing) unawaited(_safe(() => port.duck(on ? 120000 : 1)));
   }
 
   /// खेल का अपना रुकना (pause-पर्दा)

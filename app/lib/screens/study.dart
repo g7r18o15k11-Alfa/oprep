@@ -1,10 +1,15 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 
+import '../core/exam_shelf.dart' show sampleExams;
 import '../content/models.dart';
 import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../master/master_screens.dart';
+import 'diary.dart' show DiaryScreen;
+import 'favorites.dart' show FavoritesScreen;
+import 'news.dart' show openNews;
 import 'exam_analysis.dart';
 import 'exam_info.dart';
 import 'papers.dart';
@@ -17,7 +22,7 @@ import 'mcq_setup.dart' show showPyqChooser;
 import '../core/app_state.dart';
 import '../engine/study_pick.dart';
 import 'study_finder.dart';
-import '../widgets/attract.dart' show StudyBotGoldBtn;
+import '../widgets/ai_trio.dart';
 import '../widgets/topic_picker.dart' show GoldStepBox;
 
 /// पढ़ाई टैब (v0.3.6, ux_simplify/PLAN.md §2): ☰ · "पढ़ाई" · परीक्षा-बिल्ला · क़दम 1 डिब्बा (विषय ▾ → भाग ▾ → टॉपिक ▾) ·
@@ -32,6 +37,8 @@ class StudyTab extends StatelessWidget {
     final s = st.s;
     final exam = st.exam;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 2, 16, 16), children: [
+      // 27 दिसं (निदेशक): साइड पैनल वाली ही पट्टी (AI टीचर, Study Bot, माइंड मैप); औज़ार-पंक्ति का "डाउट" इस टैब पर नहीं दोहराता
+      Padding(padding: const EdgeInsets.only(bottom: 6), child: AiTrioStrip(id: 'study', open: (w) => Navigator.push(context, page(w)))),
       TabHeader(
         title: s.t('tab_study'),
         voiceId: 'study',
@@ -39,15 +46,13 @@ class StudyTab extends StatelessWidget {
         aiTeacher: false,
         // चरण A: परीक्षा-चुनाव ☰ वाली पंक्ति में (सिपाही-ऐप: केवल नाम, बदलने लायक़ नहीं)
         exam: Flavor.isConstable
-            ? HeaderExamField(name: st.examName(exam), key: const ValueKey('study_exam_badge'), label: s.t('my_exam'))
+            ? HeaderExamField(name: st.examName(exam), key: const ValueKey('study_exam_badge'), wide: true, label: s.t('my_exam'))
             // आज के पन्ने वाला ही छोटा नाम, ताकि एक परीक्षा दो नामों से न दिखे
             : HeaderExamField(
                 name: s.has('exam_short_$exam') ? s.t('exam_short_$exam') : st.examName(exam),
-                key: const ValueKey('study_exam_badge'),
+                key: const ValueKey('study_exam_badge'), wide: true,
                 label: s.t('exam_sheet_title'),
                 onTap: () => pickExam(context)),
-        // 25 दिसं (निदेशक): Study Bot सुनहरा, लूप में चमकता, सबसे ऊपर — परीक्षा की ही पंक्ति में, अलग पट्टी की जगह बची
-        trailing: const StudyBotGoldBtn(key: ValueKey('study_bot_strip')),
       ),
       // दौर 2: बड़ा शीर्षक "स्टडी एरिया" और AI टीचर अब शेल की PageTitle/PageToolsRow में — यहाँ दोहराव हटा
       // दौर 2 (निदेशक, 20 दिसं): हर परीक्षा में एक ही पूरा लेआउट; लोडिंग / त्रुटि + "दोबारा कोशिश" / ख़ाली — तीनों साफ़
@@ -121,7 +126,7 @@ class StudyLoadError extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: ShapeDecoration(
           shape: ChamferShape(cut: 10, side: BorderSide(color: G.red.withValues(alpha: .7), width: 1.4)),
-          color: const Duo(0xFF1C1217, 0xFFF1E9ED),
+          color: const Duo(0xFF1C1217, 0xFFF1E9ED, 0xFFE6EEFA),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -175,7 +180,7 @@ class StudyLayout extends StatelessWidget {
             icon: Icons.gps_fixed_rounded,
             kind: mistakes > 0 ? GameBtnKind.danger : GameBtnKind.dark,
             color: G.red,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 14,
             onTap: () => startMistakes(context, exam),
           ),
@@ -193,7 +198,7 @@ class StudyLayout extends StatelessWidget {
             icon: narrow ? null : Icons.description_rounded,
             kind: GameBtnKind.dark,
             color: G.blue,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 12.5,
             onTap: () => Navigator.push(context, page(PapersScreen(exam: exam))),
           ),
@@ -202,18 +207,31 @@ class StudyLayout extends StatelessWidget {
         Expanded(
           child: GameBtn(
             key: const ValueKey('study_pyq'),
-            label: s.t('st_pyq'),
+            label: s.t(sampleExams.contains(exam) ? 'army_papers' : 'st_pyq'),
             icon: narrow ? null : Icons.history_edu_rounded,
             kind: GameBtnKind.dark,
             color: G.pyq,
-            height: 40,
+            height: Plain.h(40),
             fontSize: 12.5,
-            // खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
+            // सेना के नमूना पेपर (अग्निवीर); वरना खंड K: जिस परीक्षा के असली पिछले पेपर ही नहीं (अग्निवीर — केवल मॉडल पेपर) वहाँ साफ़ कारण, ख़ाली सेटअप नहीं
             onTap: m == null
                 ? () => openAlfaSoon(context, exam, 2)
+                : sampleExams.contains(exam)
+                ? () => Navigator.push(context, page(PapersScreen(exam: exam, samples: true)))
                 : (manifestPyq(m) == 0 ? () => toast(context, s.t('kcov_no_pyq_model')) : () => showPyqPicker(context, exam)),
           ),
         ),
+      ]),
+      // मेरी डायरी · पसंदीदा · समाचार (निदेशक, 27 दिसं): हर पढ़ाई-पन्ने से एक छुअन पर
+      Row(children: [
+        for (final (i, (k, t, ic, c, f)) in [
+          ('study_mydiary', 'dy_t', Icons.edit_note_rounded, G.gold2, () => Navigator.push(context, page(const DiaryScreen()))),
+          ('study_fav', 'fv_t', Icons.star_rounded, G.gold2, () => Navigator.push(context, page(const FavoritesScreen()))),
+          if (st.news.visible) ('study_news', 'nw_page', Icons.campaign_rounded, G.ca, () => openNews(context)),
+        ].indexed) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(child: GameBtn(key: ValueKey(k), label: s.t(t), icon: narrow ? null : ic, kind: GameBtnKind.dark, color: c, height: 40, fontSize: 12.5, onTap: f)),
+        ],
       ]),
       GameBtn(key: const ValueKey('study_analysis'), label: s.t('ean_title'), icon: Icons.insights_rounded, kind: GameBtnKind.dark, color: G.green, height: 40, onTap: () => Navigator.push(context, page(ExamAnalysisScreen(exam: exam)))),
       if (m == null) ...[
@@ -239,7 +257,7 @@ class _EmptyFinder extends StatelessWidget {
         SlimPickField(key: const ValueKey('finder_part'), label: s.t('pk_f_part'), color: G.violet, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
         SlimPickField(key: const ValueKey('finder_topic'), label: s.t('pk_f_topic'), color: G.orange, value: s.t('kq_soon_short'), enabled: false, onTap: soon),
       ]),
-      const SizedBox(height: GoldStepBox.gap),
+      SizedBox(height: GoldStepBox.gap),
       GoldStepBox(key: const ValueKey('study_step2_box'), children: [
         StepHead(step: 'STEP 2', title: s.t('st_step2'), hint: s.t('st_step2_hint')),
         AlfaSoonStrip(notice),
@@ -273,8 +291,8 @@ class MasterSpotlight extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 3, 3, 3),
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold1, width: 1.6)),
-        gradient: const LinearGradient(colors: [Duo(0xFF3A2A06, 0xFFFBF2E0), Duo(0xFF151A30, 0xFFF4EBD3)], stops: [0, .55]),
-        shadows: [BoxShadow(color: G.gold2.withValues(alpha: .5), blurRadius: 12)],
+        gradient: const OpLinear(colors: [Duo(0xFF3A2A06, 0xFFFBF2E0, 0xFFFFFFFF), Duo(0xFF151A30, 0xFFF4EBD3, 0xFFF3F6FA)], stops: [0, .55]),
+        shadows: [OpGlow(color: G.gold2.withValues(alpha: .5), blurRadius: 12)],
       ),
       child: ShimmerSweep(
         period: const Duration(milliseconds: 3600),

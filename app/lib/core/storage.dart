@@ -47,12 +47,17 @@ class Store {
     'oprep_lang_pick_v1',
     // पढ़ने की जगह: वन-लाइनर, PDF, ऑडियो (core/read_spots.dart) और नोट्स का पन्ना (screens/notes.dart)
     ...placeKeys,
+    favKey,
   ];
+
+  /// ⭐ पसंदीदा (core/favorites.dart); backup में पंक्ति-दर-पंक्ति मिलती है
+  static const favKey = 'oprep_fav_v1';
 
   /// Google-backup में जाने वाली keys (फ़िज़िकल नहीं: दौड़ का रास्ता कभी server पर नहीं — निजता नीति)
   static const backupKeys = [
     'oprep_state_v2', 'oprep_coins_v2', 'oprep_study_v2', 'oprep_progress_v2', 'oprep_room_v2', 'oprep_arcade_v1', 'oprep_essentials_v1', 'oprep_guru_v1',
     ...placeKeys,
+    favKey,
   ];
 
   /// "जहाँ छोड़ा वहीं से" वाले भंडार: backup में पूरी फ़ाइल एक-दूसरे को नहीं दबाती, हर जगह अलग मिलती है ([ReadSpots.union])

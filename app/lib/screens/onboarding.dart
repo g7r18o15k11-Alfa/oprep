@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
@@ -73,10 +74,10 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       toast(context, st.s.t(err));
       return;
     }
-    // login अनिवार्य है और ऐप 16+ के लिए है (निजता नीति) — कम आयु पर आगे नहीं बढ़ते
+    // login अनिवार्य है और न्यूनतम आयु है (निजता नीति; Play में 18, सीधे APK में 13) — कम आयु पर आगे नहीं बढ़ते
     final age = draft.ageOn(st.now);
     if (st.cloud.requireLogin && age != null && age < minAppAge) {
-      toast(context, st.s.t('ob_under13'));
+      toast(context, st.s.t(Flavor.isDirect ? 'ob_under13' : 'ob_under18'));
       return;
     }
     go(_minor ? 2 : 4);
@@ -92,7 +93,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       // v0.3.6 (निदेशक): शीर्षक · एक डिब्बे में "क्यों + निजता" · तीन खंड (सुनहरी पट्टी) · वैकल्पिक बंद
       1 => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           if (step == contentStep) ...[const _BrandLangRow(), const SizedBox(height: 10)],
-          Text(s.t('ob_details_t'), style: h1),
+          Text(s.t('ob_details_t'), style: h1.pg),
           const SizedBox(height: 8),
           const _PrivacyLine(),
           const SizedBox(height: 12),
@@ -111,7 +112,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
     // v0.3.6: चरण-गिनती सूची से (पहले "जानकारी" और "अनुमति" दोनों पर 2/4 लिखा था; 18 से कम = 5 चरण)
     final order = [langStep, if (contentStep == 0) 0, 1, if (_minor) 2, 4, 3];
     final n = order.indexOf(step) + 1;
-    final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'));
+    final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'), inBar: !(step == langStep || step == contentStep));
     // भाषा-चरण और उसके बाद का पहला चरण: बिना AppBar (ऊपर सिर्फ़ चरण-पट्टी); भाषा-चरण पर नीचे का बटन भी नहीं (कार्ड ही बटन)
     final top = step == langStep || step == contentStep;
     return Scaffold(
@@ -140,7 +141,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
               Padding(
                 key: const ValueKey('ob_need_tick'),
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text(s.t('ob_need_tick'), textAlign: TextAlign.center, style: ts(13.5, c: C.yellowText, w: FontWeight.w700)),
+                child: Text(s.t('ob_need_tick'), textAlign: TextAlign.center, style: ts(13.5, c: C.yellowText.pg, w: FontWeight.w700)),
               ),
             PrimaryButton(
             label: step == 3 ? s.t('ob_start') : s.t('next'),
@@ -171,16 +172,17 @@ class OnboardingFlowState extends State<OnboardingFlow> {
 
 /// "चरण 2/4 · आपकी जानकारी" + खानेदार सुनहरी पट्टी
 class _StepBar extends StatelessWidget {
-  const _StepBar({required this.n, required this.t, required this.name});
+  const _StepBar({required this.n, required this.t, required this.name, this.inBar = false});
+  final bool inBar;
   final int n, t;
   final String name;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Column(key: const ValueKey('ob_stepbar'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: C.text)),
+      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: inBar ? (Plain.on ? barInk : C.text) : C.text.pg)),
       const SizedBox(height: 5),
-      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: C.goldLight, color2: C.gold, height: 8)),
+      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: inBar && Plain.on ? Plain.white : C.goldLight, color2: inBar && Plain.on ? Plain.white : C.gold, height: 8)),
     ]);
   }
 }
@@ -214,7 +216,7 @@ class _PrivacyLineState extends State<_PrivacyLine> {
           Text(s.t('ob_privacy_more'), style: ts(13, c: C.greenText, w: FontWeight.w800)),
           DropArrow(open: _open, color: C.greenText, size: 18),
         ]),
-        if (_open) ...[const SizedBox(height: 6), Text(s.t('privacy_trial'), style: ts(13.5, c: C.text, h: 1.45))],
+        if (_open) ...[const SizedBox(height: 6), Text(privacyText(s), style: ts(13.5, c: C.text, h: 1.45))],
       ]),
     );
   }
@@ -229,11 +231,11 @@ class _BrandLangRow extends StatelessWidget {
     return Column(key: const ValueKey('ob_brand_lang'), crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Text.rich(
-          const TextSpan(children: [
-            TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+          TextSpan(children: [
+            TextSpan(text: 'O', style: TextStyle(color: Plain.on ? Plain.green : C.gold.pg)),
             TextSpan(text: 'Prep'),
           ]),
-          style: numStyle(30),
+          style: numStyle(30).pg,
         ),
         const Spacer(),
         for (final l in ['hi', 'en']) ...[
@@ -259,11 +261,11 @@ class LanguageStep extends StatelessWidget {
     const hi = S('hi'), en = S('en');
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
       Text.rich(
-        const TextSpan(children: [
-          TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+        TextSpan(children: [
+          TextSpan(text: 'O', style: TextStyle(color: Plain.on ? Plain.green : C.gold.pg)),
           TextSpan(text: 'Prep'),
         ]),
-        style: numStyle(30),
+        style: numStyle(30).pg,
       ),
       const SizedBox(height: 6),
       SectionBox(
@@ -311,9 +313,9 @@ class _LangCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]),
+                gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]),
               ),
-              child: Text(lang == 'hi' ? 'हिं' : 'EN', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
+              child: Text(lang == 'hi' ? 'अ' : 'A', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -344,10 +346,10 @@ class _ExamStep extends StatelessWidget {
       Row(children: [
         Text.rich(
           TextSpan(children: [
-            const TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+            TextSpan(text: 'O', style: TextStyle(color: Plain.on ? Plain.green : C.gold.pg)),
             const TextSpan(text: 'Prep'),
           ]),
-          style: numStyle(30),
+          style: numStyle(30).pg,
         ),
         const Spacer(),
         for (final l in ['hi', 'en']) ...[
@@ -356,7 +358,7 @@ class _ExamStep extends StatelessWidget {
         ],
       ]),
       const SizedBox(height: 4),
-      Text(s.t('app_tagline'), style: const TextStyle(color: C.muted, fontSize: 15)),
+      Text(s.t('app_tagline'), style: TextStyle(color: C.muted.pg, fontSize: 15)),
       const SizedBox(height: 6),
       // v0.3.6: सवाल सुनहरी पट्टी पर, सारे विकल्प उसी डिब्बे में
       SectionBox(
@@ -445,7 +447,7 @@ class PrivacyNote extends StatelessWidget {
     }
     return Box(
       color: C.greenBg,
-      border: const Duo(0xFF1F3A28, 0xFFE8F3EB),
+      border: const Duo(0xFF1F3A28, 0xFFE8F3EB, 0xFFE6F4EB),
       padding: const EdgeInsets.all(14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(Icons.lock_rounded, color: C.greenText, size: 22),
@@ -454,7 +456,7 @@ class PrivacyNote extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.t('privacy_t'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.greenText, fontSize: 15)),
             const SizedBox(height: 4),
-            Text(s.t('privacy_trial'), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
+            Text(privacyText(s), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
           ]),
         ),
       ]),
@@ -599,7 +601,7 @@ class ProfileFormState extends State<ProfileForm> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: fieldBox(error: error),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
+            child: DropdownButton<T>(elevation: Plain.on ? 0 : 8, 
               value: value,
               isExpanded: true,
               dropdownColor: C.card,
@@ -639,6 +641,7 @@ class ProfileFormState extends State<ProfileForm> {
                   Choice(
                     label: s.t('exam_$e'),
                     selected: p.exams.contains(e),
+                    many: true,
                     onTap: () => setState(() => p.exams.contains(e) ? p.exams.remove(e) : p.exams.add(e)),
                   ),
               ]),
@@ -720,10 +723,10 @@ class ProfileFormState extends State<ProfileForm> {
         child: !bodyOpen
             ? InkWell(
                 key: const ValueKey('pf_body_open'),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: opRadius(10),
                 onTap: () => setState(() => _bodyOpen = true),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: BoxConstraints(minHeight: Plain.h(44)),
                   child: Align(alignment: Alignment.centerLeft, child: Text(s.t('ob_sec_body_open'), style: ts(14.5, w: FontWeight.w800, c: C.physical))),
                 ),
               )
@@ -842,7 +845,7 @@ class _ResultStep extends StatelessWidget {
       builder: (context, rs) {
         final n = rs.where((r) => r.eligible).length;
         return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-          Sensitive(child: Text(s.f('ob_hi_name', {'name': draft.name.split(' ').first}), style: h1)),
+          Sensitive(child: Text(s.f('ob_hi_name', {'name': draft.name.split(' ').first}), style: h1.pg)),
           const SizedBox(height: 12),
           EligSummary(count: n, total: rs.length),
           const SizedBox(height: 4),
@@ -868,8 +871,8 @@ class OnboardingLoginCard extends StatelessWidget {
     final s = st.s;
     return Box(
       key: const ValueKey('ob_login'),
-      color: const Duo(0xFF101A2A, 0xFFFFFDF6),
-      border: const Duo(0xFF26406A, 0xFFCDBF95),
+      color: const Duo(0xFF101A2A, 0xFFFFFDF6, 0xFFFFFFFF),
+      border: const Duo(0xFF26406A, 0xFFCDBF95, 0xFFD5DCE6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(s.t('cl_join_t'), style: h3),
         const SizedBox(height: 2),
@@ -928,6 +931,12 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final err = _form.currentState?.collect();
     if (err != null) {
       toast(context, s.t(err));
+      return;
+    }
+    // Play वाला रूप केवल 18+: कम आयु वाली जन्मतिथि सहेजते ही ऐप बंद हो जाता, इसलिए पहले बताओ
+    final age = draft.ageOn(st.now);
+    if (!Flavor.isDirect && st.cloud.requireLogin && age != null && age < 18) {
+      toast(context, s.t('ob_under18'));
       return;
     }
     final cloud = st.cloud;
@@ -1002,14 +1011,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         else if (cloud.available)
           // Google से जुड़ें → (पहली बार) username बनाने के कदम; सीधे यहीं से
           SizedBox(
-            height: 46,
+            height: Plain.h(46),
             child: GameBtn(
               key: const ValueKey('prof_login'),
               label: s.t(cloud.status == CloudStatus.needsUsername ? 'aaj2_make_username' : 'cl_join'),
               icon: cloud.status == CloudStatus.needsUsername ? Icons.alternate_email_rounded : Icons.login_rounded,
               kind: GameBtnKind.dark,
-              color: const Color(0xFF1D4ED8),
-              height: 40,
+              color: const Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8),
+              height: Plain.h(40),
               fontSize: 13.5,
               expand: false,
               onTap: () async {

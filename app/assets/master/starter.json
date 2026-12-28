@@ -50,6 +50,8 @@
   "exams/alp.json.gz",
   "exams/rpf.json.gz",
   "exams/ntpc_cbt2.json.gz",
-  "exams/bpsc_ldc.json.gz"
+  "exams/bpsc_ldc.json.gz",
+  "exams/bihar_civil_court.json.gz",
+  "exams/bpsc_aedo.json.gz"
  ]
 }

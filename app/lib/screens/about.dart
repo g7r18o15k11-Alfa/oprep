@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/version.dart';
@@ -60,7 +61,7 @@ class AboutScreenState extends State<AboutScreen> {
     final s = st.s;
     final cat = st.master.catalog;
     return Scaffold(
-      backgroundColor: G.bg,
+      backgroundColor: G.page,
       body: Aurora(
         colors: const [G.gold2, G.blue, G.violet],
         child: SafeArea(
@@ -97,7 +98,7 @@ class AboutScreenState extends State<AboutScreen> {
               _LinkStrip(
                 key: ValueKey('about_legal_$i'),
                 icon: const [Icons.lock_rounded, Icons.gavel_rounded][i],
-                color: const [G.green, Duo(0xFF8FA3D9, 0xFF3A59AB)][i],
+                color: const [G.green, Duo(0xFF8FA3D9, 0xFF3A59AB, 0xFF1457B8)][i],
                 title: label,
                 sub: Uri.parse(url).host + Uri.parse(url).path,
                 onTap: () => openLink(context, url),
@@ -105,7 +106,7 @@ class AboutScreenState extends State<AboutScreen> {
             const SizedBox(height: 8),
             const _DangerZone(),
             const SizedBox(height: 10),
-            Text(s.t('about_trial'), style: ts(12, w: FontWeight.w600, c: G.muted, h: 1.4), textAlign: TextAlign.center),
+            Text(s.t(Flavor.isDirect ? 'about_trial' : 'about_fault'), style: ts(12, w: FontWeight.w600, c: G.muted, h: 1.4).pg, textAlign: TextAlign.center),
           ]),
         ),
       ),
@@ -144,14 +145,14 @@ class AboutScreenState extends State<AboutScreen> {
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
             width: 46,
-            height: 46,
-            decoration: ShapeDecoration(shape: ChamferShape(cut: 9, side: BorderSide(color: color, width: 1.4)), gradient: LinearGradient(colors: [G.deep(color, .6), G.deep(color, .3)])),
+            height: Plain.h(46),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 9, side: BorderSide(color: color, width: 1.4)), gradient: OpLinear(colors: [G.deep(color, .6), G.deep(color, .3)])),
             child: Icon(Icons.military_tech_rounded, color: G.lift(color, .3), size: 28),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('f2_al_dir_name'), key: const ValueKey('about_dir_name'), style: ts(17, w: FontWeight.w800, c: G.gold1, h: 1.2)),
+              Text(s.t('f2_al_dir_name'), key: const ValueKey('about_dir_name'), style: ts(17, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
               const SizedBox(height: 2),
               Text(s.t('f2_al_dir_role'), style: ts(13.5, w: FontWeight.w700, c: G.text, h: 1.3)),
               Text(s.t('f2_al_dir_bsf'), style: ts(13.5, w: FontWeight.w700, c: G.lift(color, .35), h: 1.3)),
@@ -177,20 +178,20 @@ class _Back extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: AppScope.of(context).s.t('back'),
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('about_back'),
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.maybePop(context),
           child: SizedBox(
             width: 42,
-            height: 48,
+            height: Plain.h(48),
             child: Center(
               child: Container(
                 width: 36,
                 height: 32,
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.3)),
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(G.gold2, .45), const Duo(0xFF0E1226, 0xFFFFFDF6)]),
+                  gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(G.gold2, .45), const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF)]),
                 ),
                 child: const Icon(Icons.arrow_back_rounded, size: 19, color: G.gold1),
               ),
@@ -210,8 +211,8 @@ class _HeroCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 12, side: BorderSide(color: G.gold2.withValues(alpha: .85), width: 1.4)),
-        gradient: const LinearGradient(colors: [Duo(0xFF3A2A00, 0xFFFBE9B8), Duo(0xFF1A1405, 0xFFFFF8E4), Duo(0xFF0D1122, 0xFFFFFDF6)], stops: [0, .4, 1]),
-        shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.gold2.withValues(alpha: .25), blurRadius: 14)],
+        gradient: const OpLinear(colors: [Duo(0xFF3A2A00, 0xFFFBE9B8, 0xFFF3F6FA), Duo(0xFF1A1405, 0xFFFFF8E4, 0xFFFFFFFF), Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)], stops: [0, .4, 1]),
+        shadows: GfxScope.lite(context) ? null : [OpGlow(color: G.gold2.withValues(alpha: .25), blurRadius: 14)],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -219,13 +220,13 @@ class _HeroCard extends StatelessWidget {
             width: 56,
             height: 56,
             alignment: Alignment.center,
-            decoration: const ShapeDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad), shape: ChamferShape(cut: 11)),
+            decoration: const ShapeDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad), shape: ChamferShape(cut: 11)),
             child: Text('OP', style: numStyle(24, color: G.onGold)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('OPrep', style: numStyle(24, color: G.gold1)),
+              Text('OPrep', style: numStyle(24, color: Plain.title(G.gold1))),
               // सिपाही-ऐप (flavor constable)
               if (Flavor.isConstable) Text(s.t('flavor_bpc'), key: const ValueKey('about_flavor'), style: ts(15, w: FontWeight.w800, c: C.goldLight)),
               Text('Powered by ALFA Academy · $appVersionLabel', key: const ValueKey('about_version'), style: ts(12.5, w: FontWeight.w700, c: G.text, h: 1.3)),
@@ -262,16 +263,16 @@ class _Fold extends StatelessWidget {
       expanded: open,
       label: title,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('about_sec_$id'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 44,
+          height: Plain.h(44),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 10, both: false, side: BorderSide(color: k.withValues(alpha: open ? .95 : .6), width: open ? 1.6 : 1.1)),
-            gradient: LinearGradient(colors: [G.deep(k, open ? .7 : .5), const Duo(0xFF121730, 0xFFFFFDF6)], stops: const [0, .6]),
-            shadows: [BoxShadow(color: G.deep(k, .2), offset: const Offset(0, 3)), if (open && !GfxScope.lite(context)) BoxShadow(color: k.withValues(alpha: .4), blurRadius: 12)],
+            gradient: OpLinear(colors: [G.deep(k, open ? .7 : .5), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .6]),
+            shadows: [OpGlow(color: G.deep(k, .2), offset: const Offset(0, 3)), if (open && !GfxScope.lite(context)) OpGlow(color: k.withValues(alpha: .4), blurRadius: 12)],
           ),
           child: Stack(fit: StackFit.passthrough, children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: k)),
@@ -308,7 +309,7 @@ class _Fold extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
                   decoration: ShapeDecoration(
                     shape: ChamferShape(cut: 8, side: BorderSide(color: k.withValues(alpha: .55))),
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, .28), const Duo(0xF00C1022, 0xF0FFFDF6)]),
+                    gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, .28), const Duo(0xF00C1022, 0xF0FFFDF6, 0xF0FFFFFF)]),
                   ),
                   child: child,
                 ),
@@ -354,7 +355,7 @@ class _FeeTag extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 0, 11, 0),
         decoration: const ShapeDecoration(
           shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFDF6), Duo(0xFF1D1500, 0xFFFBF0D2)]),
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF1D1500, 0xFFFBF0D2, 0xFFF3F6FA)]),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
           Text(amount, style: numStyle(15, color: G.gold1)),
@@ -376,7 +377,7 @@ class _AskBtn extends StatelessWidget {
       icon: Icons.chat_rounded,
       kind: OpBtnKind.dark,
       color: color,
-      height: 38,
+      height: Plain.h(38),
       fontSize: 14,
       onTap: () => openLink(context, '$whatsappUrl?text=${Uri.encodeComponent(s.t('wa_prefill'))}'),
     );
@@ -395,9 +396,9 @@ class _Head extends StatelessWidget {
           height: 30,
           padding: const EdgeInsets.fromLTRB(10, 0, 18, 0),
           decoration: ShapeDecoration(
-            shape: const SlantBorder(slant: 10, both: false, side: BorderSide(color: G.goldLip, width: 1)),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
-            shadows: GfxScope.lite(context) ? null : [BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 8), const BoxShadow(color: G.goldLip, offset: Offset(0, 2))],
+            shape: const SlantBorder(slant: 10, both: false, side: BorderSide(color: G.headLip, width: 1)),
+            gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad),
+            shadows: GfxScope.lite(context) ? null : [OpGlow(color: G.gold2.withValues(alpha: .35), blurRadius: 8), const OpGlow(color: G.goldLip, offset: Offset(0, 2))],
           ),
           child: Row(children: [
             Icon(icon, size: 17, color: G.onGold),
@@ -419,13 +420,13 @@ class _NoticeBox extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 9, side: BorderSide(color: k.withValues(alpha: .6))),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, .3), const Duo(0xEE0C1022, 0xEEFFFDF6)]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, .3), const Duo(0xEE0C1022, 0xFFFFFDF6, 0xEEFFFFFF)]),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           const Icon(Icons.info_rounded, size: 18, color: k),
           const SizedBox(width: 6),
-          Expanded(child: Text(s.t('about_notice_t'), style: ts(15, w: FontWeight.w800, c: G.lift(k, .5), h: 1.2))),
+          Expanded(child: Text(s.t('about_notice_t'), style: ts(15, w: FontWeight.w800, c: Plain.title(G.lift(k, .5)), h: 1.2))),
         ]),
         const SizedBox(height: 4),
         Text(s.t(Flavor.isConstable ? 'about_notgov_bpc' : 'about_notgov'), style: ts(13.5, w: FontWeight.w600, c: G.text, h: 1.45)),
@@ -453,11 +454,11 @@ class _Contacts extends StatelessWidget {
     final s = AppScope.of(context).s;
     final rows = <(String, IconData, Color, String, String, String?)>[
       ('phone', Icons.call_rounded, G.green, s.t('phone'), '9955150786', 'tel:9955150786'),
-      ('whatsapp', Icons.chat_rounded, const Duo(0xFF25D366, 0xFF136C34), s.t('campus_whatsapp'), '+91 99551 50786', '$whatsappUrl?text=${Uri.encodeComponent(s.t('wa_prefill'))}'),
+      ('whatsapp', Icons.chat_rounded, const Duo(0xFF25D366, 0xFF136C34, 0xFF1457B8), s.t('campus_whatsapp'), '+91 99551 50786', '$whatsappUrl?text=${Uri.encodeComponent(s.t('wa_prefill'))}'),
       ('email', Icons.mail_rounded, G.blue, s.t('email'), 'help@alfaacademy.in', 'mailto:help@alfaacademy.in'),
       ('address', Icons.location_on_rounded, G.orange, s.t('address'), s.t('address_v'), null),
       ('website', Icons.language_rounded, G.cyan, s.t('website'), 'www.alfaacademy.in', 'https://www.alfaacademy.in'),
-      ('telegram', Icons.send_rounded, const Duo(0xFF2AABEE, 0xFF0C6492), 'Telegram', 't.me/alfaacademykne', telegramUrl),
+      ('telegram', Icons.send_rounded, const Duo(0xFF2AABEE, 0xFF0C6492, 0xFF1457B8), 'Telegram', 't.me/alfaacademykne', telegramUrl),
     ];
     return ShimmerSweep(
       period: const Duration(milliseconds: 6000),
@@ -483,11 +484,11 @@ class _LinkStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = color;
     final w = Container(
-      constraints: const BoxConstraints(minHeight: 46),
+      constraints: BoxConstraints(minHeight: Plain.h(46)),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 10, both: false, side: BorderSide(color: k.withValues(alpha: .7), width: 1.1)),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(k, .55), G.deep(k, .22), const Duo(0xFF10142A, 0xFFFFFDF6)], stops: const [0, .45, 1]),
-        shadows: [BoxShadow(color: G.deep(k, .18), offset: const Offset(0, 3))],
+        gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.deep(k, .55), G.deep(k, .22), const Duo(0xFF10142A, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .45, 1]),
+        shadows: [OpGlow(color: G.deep(k, .18), offset: const Offset(0, 3))],
       ),
       child: IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -499,7 +500,7 @@ class _LinkStrip extends StatelessWidget {
               height: 30,
               decoration: ShapeDecoration(
                 shape: const ChamferShape(cut: 6),
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(k, Colors.white, .3)!, k, G.deep(k, .6)]),
+                gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [opShade(k, Colors.white, .3), k, G.deep(k, .6)]),
               ),
               child: Icon(icon, size: 17, color: Colors.white),
             ),
@@ -522,7 +523,7 @@ class _LinkStrip extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: onTap == null
           ? w
-          : Semantics(button: true, label: sub == null ? title : '$sub, $title', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: w)),
+          : Semantics(button: true, label: sub == null ? title : '$sub, $title', child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: w)),
     );
   }
 }
@@ -540,31 +541,31 @@ class _DangerZone extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 10, side: BorderSide(color: G.danger1.withValues(alpha: .9), width: 1.6)),
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A0A10, 0xFFFAE1E4), Duo(0xFF1A0608, 0xFFF8E2E4)]),
-        shadows: lite ? null : [BoxShadow(color: G.danger2.withValues(alpha: .35), blurRadius: 14)],
+        gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A0A10, 0xFFFAE1E4, 0xFFFDEBEA), Duo(0xFF1A0608, 0xFFF8E2E4, 0xFFFDEBEA)]),
+        shadows: lite ? null : [OpGlow(color: G.danger2.withValues(alpha: .35), blurRadius: 14)],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Text(s.t('f2_al_danger'), key: const ValueKey('about_danger_title'), style: ts(19, w: FontWeight.w900, c: G.danger1, h: 1.1)),
         ]),
         const SizedBox(height: 4),
-        Text(s.t('f2_al_danger_b'), style: ts(13.5, w: FontWeight.w700, c: const Duo(0xFFFFD6D6, 0xFFBD0505), h: 1.4)),
+        Text(s.t('f2_al_danger_b'), style: ts(13.5, w: FontWeight.w700, c: const Duo(0xFFFFD6D6, 0xFFBD0505, 0xFFC02020), h: 1.4)),
         const SizedBox(height: 8),
         // पूरा लाल बटन
         Semantics(
           button: true,
           label: s.t('del_title'),
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('about_delete_btn'),
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen())),
             child: Container(
-              height: 44,
+              height: Plain.h(44),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 10, side: BorderSide(color: G.dangerLip, width: 1)),
-                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Color(0xFFA5121D)]),
-                shadows: [const BoxShadow(color: G.dangerLip, offset: Offset(0, 3)), if (!lite) BoxShadow(color: G.danger2.withValues(alpha: .6), blurRadius: 12)],
+                gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.danger1, G.danger2, Duo(0xFFA5121D, 0xFFA5121D, 0xFFC02020)]),
+                shadows: [const OpGlow(color: G.dangerLip, offset: Offset(0, 3)), if (!lite) OpGlow(color: G.danger2.withValues(alpha: .6), blurRadius: 12)],
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 21),
@@ -578,19 +579,19 @@ class _DangerZone extends StatelessWidget {
         // वेबसाइट का पन्ना (ऐप के बाहर से खाता मिटाने का अनुरोध)
         Semantics(
           button: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('about_legal_2'),
             behavior: HitTestBehavior.opaque,
             onTap: () => openLink(context, deleteAccountUrl),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: BoxConstraints(minHeight: Plain.h(44)),
               child: Row(children: [
-                const Icon(Icons.open_in_new_rounded, size: 16, color: Duo(0xFFFF9A9A, 0xFFBD0505)),
+                const Icon(Icons.open_in_new_rounded, size: 16, color: Duo(0xFFFF9A9A, 0xFFBD0505, 0xFFC02020)),
                 const SizedBox(width: 7),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(s.t('legal_delete'), style: ts(13.5, w: FontWeight.w800, c: const Duo(0xFFFFB3B3, 0xFFBD0505), h: 1.2)),
-                    Text(s.t('f2_al_web_s'), style: ts(11.5, w: FontWeight.w600, c: const Duo(0xFFD9A0A0, 0xFF9D3F3F), h: 1.3)),
+                    Text(s.t('legal_delete'), style: ts(13.5, w: FontWeight.w800, c: const Duo(0xFFFFB3B3, 0xFFBD0505, 0xFFC02020), h: 1.2)),
+                    Text(s.t('f2_al_web_s'), style: ts(11.5, w: FontWeight.w600, c: const Duo(0xFFD9A0A0, 0xFF9D3F3F, 0xFFC02020), h: 1.3)),
                   ]),
                 ),
               ]),

@@ -1,7 +1,7 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/study_nudge.dart';
-import '../core/theme_mode.dart' show kLooks;
 import '../core/version.dart';
 
 import '../core/flavor.dart';
@@ -18,6 +18,7 @@ import 'record_flow.dart' show startAppRecording;
 import '../cloud/together_service.dart';
 import '../cloud/notify_service.dart';
 import '../widgets/coach_marks.dart';
+import '../widgets/look_strip.dart';
 import '../core/voice_guide.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -46,14 +47,7 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(width: 6),
               ChipX('English', key: const ValueKey('set_lang_en'), selected: st.lang == 'en', onTap: () => st.setLang('en')),
             ])),
-        row(Icons.contrast_rounded, s.t('set_look'),
-            key: const ValueKey('set_look_row'),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (final (i, l) in kLooks.indexed) ...[
-                if (i > 0) const SizedBox(width: 4),
-                ChipX(s.t('look_$l'), key: ValueKey('set_look_$l'), selected: st.look == l, onTap: () => st.setLook(l)),
-              ],
-            ])),
+        const LookStrip(key: ValueKey('set_look_row')),
         row(levelIcon(st.level), s.t('my_level'),
             sub: '${s.t('lv_${st.level.name}')} · ${s.t('lv_${st.level.name}_s')}', color: levelColor(st.level), onTap: () => showLevelPicker(context)),
         // सिपाही-ऐप: परीक्षा बदलती नहीं — "मेरी परीक्षाएँ" पंक्ति नहीं
@@ -119,7 +113,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         // (2026-12 रिलीज़) ऐप-वीडियो ("वीडियो बनाएँ")
         KitHead(s.t('set_rec_section')),
-        row(Icons.videocam_rounded, s.t('set_video'), sub: s.t('set_video_s'), color: const Color(0xFFFF5A5A), onTap: () {
+        row(Icons.videocam_rounded, s.t('set_video'), sub: s.t('set_video_s'), color: const Duo(0xFFFF5A5A, 0xFFFF5A5A, 0xFFC62828), onTap: () {
           Navigator.pop(context);
           startAppRecording(navigatorKey.currentContext ?? context);
         }),
@@ -140,7 +134,7 @@ class SettingsScreen extends StatelessWidget {
         row(Icons.delete_forever_rounded, s.t('del_title'), sub: s.t('del_row_s'), color: C.red,
             onTap: () => Navigator.push(context, page(const DeleteAccountScreen()))),
         const SizedBox(height: 10),
-        Center(child: Text('OPrep $appVersionLabel · ${Flavor.packageId}', key: const ValueKey('settings_version'), style: tiny)),
+        Center(child: Text('OPrep $appVersionLabel · ${Flavor.packageId}', key: const ValueKey('settings_version'), style: tiny.pg)),
         const OldCodeRow(),
       ]),
     );

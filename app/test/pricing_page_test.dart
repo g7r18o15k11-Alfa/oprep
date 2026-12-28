@@ -7,11 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/payment.dart';
 import 'package:oprep/core/premium.dart';
+import 'package:oprep/core/pro_access.dart';
 import 'package:oprep/core/trial.dart';
 import 'package:oprep/screens/ai_teacher.dart';
 import 'package:oprep/screens/ai_teacher_recharge.dart';
 import 'package:oprep/widgets/app_drawer.dart';
 import 'package:oprep/widgets/premium_gate.dart';
+import 'package:oprep/widgets/pro_plan_detail.dart';
+import 'package:oprep/widgets/teacher_interest.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show kArcadeCatalog;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ai_teacher_test.dart' as ait;
@@ -82,46 +86,17 @@ void main() {
     Trial.debugMono = null;
   });
 
-  group('फ़्री दिन नहीं कटते (creditFreeDays)', () {
-    String f(String exp, DateTime today, {DateTime? last}) => creditFreeDays(exp, from: _d(2027, 1, 10), lastFree: last ?? _d(2027, 2, 9), today: today);
-    test('अनलॉकर / पुरानी रिले का कोड (भुगतान के दिन से) → महीना ख़त्म होने के बाद से; कोड बाद में डालें तब भी', () {
-      expect(f('270216', _d(2027, 1, 16)), '270309', reason: '1 माह');
-      expect(f('270716', _d(2027, 1, 16)), '270809', reason: '6 माह');
-      expect(f('280116', _d(2027, 1, 16)), '280209', reason: '1 साल');
-      expect(f('270216', _d(2027, 1, 25)), '270309', reason: '9 दिन बाद डाला');
-      expect(f('270716', _d(2027, 3, 20)), '270809', reason: 'दोबारा इंस्टॉल');
-    });
-    test('नई रिले (free_until जुड़ा हुआ), लाइफ़टाइम, महीने के बाद की ख़रीद: दोबारा कुछ नहीं जुड़ता', () {
-      expect(f('270309', _d(2027, 1, 16)), '270309');
-      expect(f('280209', _d(2027, 1, 16)), '280209');
-      expect(f('991231', _d(2027, 1, 16)), '991231');
-      expect(f('270320', _d(2027, 2, 20)), '270320', reason: 'महीने के 11 दिन बाद लिया');
-      expect(f('270716', _d(2027, 6, 16)), '270716', reason: 'जून में लिया 1 माह, 6 माह वाला नहीं समझना');
-    });
-    test('महीने का छोटा होना: अनलॉकर जैसा (31 जन + 1 = 28 फ़र)', () {
-      expect(yymmdd(addMonths(_d(2027, 1, 31), 1)), '270228');
-      expect(yymmdd(addMonths(_d(2027, 12, 31), 2)), '280229');
-      expect(f('270108', _d(2026, 12, 8)), '270309', reason: 'रिलीज़ के दिन से पहले की जाँच-ख़रीद');
-      expect(f('270228', _d(2027, 1, 30), last: _d(2027, 1, 31)), '270228');
-    });
-    test('हर दिन × हर योजना: भुगतान किसी भी दिन हो, अंत = आख़िरी फ़्री दिन + योजना', () {
-      for (var i = 0; i <= 30; i++) {
-        final day = _d(2027, 1, 10 + i);
-        for (final m in [1, 6, 12]) {
-          final want = yymmdd(addMonths(_d(2027, 2, 9), m));
-          expect(f(yymmdd(addMonths(day, m)), day), want, reason: '$day +$m');
-          expect(f(want, day), want);
-        }
-      }
-    });
+  test('महीने का छोटा होना: अनलॉकर और रिले जैसा (31 जन + 1 = 28 फ़र)', () {
+    expect(yymmdd(addMonths(_d(2027, 1, 31), 1)), '270228');
+    expect(yymmdd(addMonths(_d(2027, 12, 31), 2)), '280229');
   });
 
-  testWidgets('ऐप रिले को आख़िरी फ़्री दिन भेजता है; लाइफ़टाइम में नहीं', (t) async {
+  testWidgets('ऐप रिले को आख़िरी फ़्री दिन भेजता है; पुराने लाइफ़टाइम में नहीं', (t) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    for (final (plan, want) in [(kProPlans[0], '270209'), (kProPlans[3], null)]) {
+    for (final (plan, want) in [(kProPlans[0], '270209'), (kOldPlans.single, null)]) {
       final r = FakeRelay();
-      await RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, redeem: (_) async => (ok: true, expired: false))
+      await RazorpayPay(prefs: prefs, appId: 'ABCDEFGH', http: r.call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, apply: (_) async => true, token: () async => 'tok')
           .buy(plan, freeUntil: '270209');
       expect(r.calls.firstWhere((x) => x.$2.endsWith('/order')).$3!['free_until'], want);
     }
@@ -140,7 +115,7 @@ void main() {
             ..healthTest = false
             ..key = 'rzp_live_X'; // असली भुगतान वाला रूप: TEST का पाठ नहीं
         }
-        final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, http: r.call, checkout: c.call, redeem: (_) async => (ok: true, expired: false));
+        final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, http: r.call, checkout: c.call, apply: (_) async => true, token: () async => 'tok');
         await t.pumpWidget(app(st, PremiumScreen(rzp: pay)));
         await _wait(t);
         expect(t.takeException(), isNull);
@@ -154,6 +129,8 @@ void main() {
           expect(t.getTopLeft(_k('pay_box_ai')).dy - t.getBottomLeft(_k('pay_box_pro')).dy, greaterThanOrEqualTo(12));
           expect(t.getBottomLeft(_k('pay_box_ai')).dy, lessThan(t.getTopLeft(_k('rzp_pay')).dy), reason: 'दोनों बॉक्स एक स्क्रीन में पूरे');
         }
+        await t.ensureVisible(_k('prl_plan_m1'));
+        await settle(t);
         await t.tap(_k('prl_plan_m1'));
         await settle(t);
         await t.tap(_k('rzp_pay'));
@@ -217,6 +194,102 @@ void main() {
         await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/drawer_${lang}_${w.toInt()}.png'));
         await _end(t);
       }
+    });
+  });
+
+  group('प्लान का विवरण (निदेशक, 27 दिसं)', () {
+    for (final (lang, w, h, scale) in [('hi', 360.0, 800.0, 1.0), ('en', 360.0, 800.0, 1.0), ('hi', 320.0, 640.0, 1.3), ('en', 320.0, 640.0, 1.3)]) {
+      testWidgets('छूने पर खुलता है, गिनती असली सामग्री से $lang ${w.toInt()}', (t) async {
+        _phone(t, w: w, h: h, scale: scale);
+        final st = await seeded(t, lang: lang);
+        await t.runAsync(() => Premium.instance.init(st.store.prefs, deviceIdForTest: 'device-123'));
+        await _trial(t, st.store.prefs);
+        final man = (await t.runAsync(() => st.repo.manifest(st.exam)))!;
+        final pay = RazorpayPay(prefs: st.store.prefs, appId: Premium.instance.appId, http: (FakeRelay()..healthTest = false..key = 'rzp_live_X').call, checkout: FakeCheckout(RzpCheckoutStatus.success).call, apply: (_) async => true, token: () async => 'tok');
+        await t.pumpWidget(app(st, PremiumScreen(rzp: pay)));
+        await _wait(t);
+        expect(_k('pay_detail'), findsNothing);
+        expect(find.textContaining('1000'), findsNothing);
+        expect(_k('prl_plan_life'), findsNothing);
+        await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/063_0_${lang}_${w.toInt()}.png'));
+        for (final (id, math) in [('m1', ['50']), ('m6', ['250', '42', '300', '₹50']), ('y1', ['400', '33', '600', '₹200'])]) {
+          await t.ensureVisible(_k('prl_plan_$id'));
+          await settle(t);
+          await t.tap(_k('prl_plan_$id'));
+          await _wait(t, 2);
+          final text = t.widgetList<Text>(find.descendant(of: _k('pd_math'), matching: find.byType(Text))).map((x) => x.data).join();
+          for (final m in math) {
+            expect(text, contains(m), reason: id);
+          }
+          expect(_k('pd_trial'), findsOneWidget, reason: 'फ़्री महीने में "अभी सब खुला" साफ़');
+          expect(t.takeException(), isNull);
+          await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/063_${id}_${lang}_${w.toInt()}.png'));
+        }
+        // तालिका = ताले का असली नियम
+        final n = proTopicCount(man);
+        final open = man.subjects.expand((s) => s.topics).where((x) => ProAccess.topicFree(x) && (x.hasNotes || x.ol > 0 || x.q > 0)).length;
+        expect(n.free, open);
+        expect(n.all, greaterThan(n.free));
+        Finder cell(String row, String v) => find.descendant(of: _k('pd_row_$row'), matching: find.textContaining(v));
+        expect(cell('topics', '${n.free}'), findsOneWidget);
+        expect(cell('topics', '${n.all}'), findsOneWidget);
+        expect(cell('games', '${kArcadeCatalog.length}'), findsOneWidget);
+        expect(kArcadeCatalog.map((g) => g.id).toSet().containsAll(kFreeArcadeGames), isTrue);
+        expect(cell('ai', '5'), findsNWidgets(2), reason: 'PRO में AI डाउट ज़्यादा नहीं');
+        await t.drag(find.byType(ListView), const Offset(0, -3000));
+        await settle(t);
+        // शिक्षक मोड: बंद मिलता है, खुलने पर न दाम न तारीख़; नाम ख़ाली हो तो WhatsApp नहीं
+        expect(_k('ti_send'), findsNothing);
+        await t.tap(_k('ti_head'));
+        await settle(t);
+        expect(find.descendant(of: _k('teacher_interest'), matching: find.textContaining('₹')), findsNothing);
+        expect(_k('ti_18'), findsOneWidget);
+        await t.drag(find.byType(ListView), const Offset(0, -3000));
+        await settle(t);
+        expect(t.takeException(), isNull);
+        await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/pricing/063_teacher_${lang}_${w.toInt()}.png'));
+        await _end(t);
+      });
+    }
+
+    testWidgets('शिक्षक की रुचि: तीनों खाने ज़रूरी, संदेश में वही; WhatsApp न हो तो ईमेल', (t) async {
+      _phone(t);
+      final st = await seeded(t);
+      final sent = <(String, bool)>[];
+      var wa = true;
+      await t.pumpWidget(app(
+          st,
+          Scaffold(
+              body: SingleChildScrollView(
+                  child: TeacherInterest(send: (text, {subject = '', mail = false}) async {
+            sent.add((text, mail));
+            return mail || wa;
+          })))));
+      await settle(t);
+      await t.tap(_k('ti_head'));
+      await settle(t);
+      await t.ensureVisible(_k('ti_send'));
+      await t.tap(_k('ti_send'));
+      await settle(t);
+      expect(sent, isEmpty);
+      await t.enterText(_k('ti_name'), 'रवि कुमार');
+      await t.enterText(_k('ti_subject'), 'गणित');
+      wa = false;
+      await t.tap(_k('ti_send'));
+      await settle(t);
+      expect(sent.single.$1, allOf(contains('रवि कुमार'), contains('गणित'), contains(st.examName(st.exam))));
+      expect(_k('ti_no_wa'), findsOneWidget);
+      expect(_k('ti_sent'), findsNothing);
+      await t.ensureVisible(_k('ti_mail'));
+      await t.tap(_k('ti_mail'));
+      await settle(t);
+      expect(sent.last.$2, isTrue);
+      wa = true;
+      await t.ensureVisible(_k('ti_send'));
+      await t.tap(_k('ti_send'));
+      await settle(t);
+      expect(_k('ti_sent'), findsOneWidget);
+      await _end(t);
     });
   });
 

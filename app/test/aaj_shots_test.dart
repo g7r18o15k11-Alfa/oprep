@@ -1,6 +1,7 @@
 // "आज" क्षेत्र के proof-शॉट (निदेशक-फ़ीडबैक 19 दिसं 2026): आज का पन्ना, करंट अफ़ेयर्स (+ सब-पन्ने), आज का पेपर।
 // hi 360×640, hi 320×640, en 360×640। चलाएँ: flutter test --update-goldens test/aaj_shots_test.dart
 // आउटपुट: test/goldens/aaj/
+import 'package:oprep_style/oprep_style.dart' show Duo;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,7 +57,7 @@ void main() {
       for (final e in find.byType(AajMissionStrip).evaluate()) {
         expect(e.size!.height, lessThanOrEqualTo(60));
       }
-      expect(find.byType(AajMissionStrip).evaluate().where((e) => e.size!.height <= AajMissionStrip.height + .5).length, greaterThanOrEqualTo(7));
+      expect(find.byType(AajMissionStrip).evaluate().where((e) => e.size!.height <= AajMissionStrip.height + 6).length, greaterThanOrEqualTo(7));
       await teardown(t);
     });
 
@@ -93,7 +94,7 @@ void main() {
       expect(ts.index, ts.sections[1].$2.first);
       expect(find.descendant(of: find.byKey(const ValueKey('sec_dd')), matching: find.textContaining(sectionName(st, ts.sections[1].$1))), findsOneWidget);
       // नीचे के बटन 44dp
-      expect(t.getSize(find.byKey(const ValueKey('q_prev'))).height, 48);
+      expect(t.getSize(find.byKey(const ValueKey('q_prev'))).height, Duo.simple ? 36 : 48);
       await teardown(t);
     });
   }

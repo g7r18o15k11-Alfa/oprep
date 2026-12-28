@@ -32,7 +32,7 @@ class PracticeExhausted implements Exception {
 /// मॉक के शुरू-पन्ने, PDF और नतीजे पर उस परीक्षा का ख़ास नियम (null = कुछ अलग नहीं)
 String? mockRuleNote(String exam, S s) => switch (exam) {
   'agniveer' || 'bssc' => s.t('mk_unsure'),
-  'bpsc' || 'bpsc_ldc' => s.t('mk_opt_e'),
+  'bpsc' || 'bpsc_ldc' || 'bpsc_aedo' => s.t('mk_opt_e'),
   'ssc_cpo' => s.t('mk_timer15'),
   _ => noCutSubjects.containsKey(exam) ? s.t('mk_session') : null,
 };

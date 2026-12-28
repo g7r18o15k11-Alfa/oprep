@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -136,7 +137,7 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
                 label: _st == _St.loading ? s.t('tm_audio_loading') : (on ? s.t('tm_audio_stop') : s.t('ol2_audio')),
                 kind: GameBtnKind.accent,
                 color: G.cyan,
-                height: 40,
+                height: Plain.h(40),
                 // दौर 2 (निदेशक): एक ही बटन, केवल "ऑडियो नोट्स" — उसी टॉपिक का पूरा रिकॉर्ड किया ऑडियो
                 icon: on ? Icons.pause_rounded : Icons.headphones_rounded,
                 onTap: _toggle,
@@ -150,7 +151,7 @@ class _TopicMediaBarState extends State<TopicMediaBar> {
                 label: s.t('tm_video_btn'),
                 icon: Icons.play_arrow_rounded,
                 kind: GameBtnKind.danger,
-                height: 40,
+                height: Plain.h(40),
                 onTap: () {
                   final t = widget.topicRef;
                   if (t != null) _guru.addVideoTap(t);

@@ -3,6 +3,7 @@
 // "आज", "पढ़ाई" और "सेल्फ़ स्टडी रूम" पर अधिकतम 2-2। "छोड़ें" हर क़दम पर; सेटिंग/मेनू में "मार्गदर्शन फिर से दिखाएँ"।
 // • पुराना छात्र (v0.3.3 से पहले onboarding कर चुका) — कभी नहीं रोका जाता। सब इसी फ़ोन में याद।
 // • लक्ष्य-widget को उसकी मौजूदा ValueKey से ढूँढते हैं (स्क्रीन का कोड नहीं बदलना पड़ता); न मिले तो बीच में संदेश।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -195,15 +196,15 @@ class TourOverlayState extends State<TourOverlay> {
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: 1.6)),
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFA1A2042, 0xFAF4EBD3), Duo(0xFA0D1122, 0xFAFFFDF6)]),
-              shadows: [BoxShadow(color: G.gold2.withValues(alpha: .35), blurRadius: 16), const BoxShadow(color: Color(0x88000000), blurRadius: 12)],
+              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFA1A2042, 0xFAF4EBD3, 0xFAF3F6FA), Duo(0xFA0D1122, 0xFAFFFDF6, 0xFAFFFFFF)]),
+              shadows: [OpGlow(color: G.gold2.withValues(alpha: .35), blurRadius: 16), const OpGlow(color: Color(0x88000000), blurRadius: 12)],
             ),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Container(
                 height: 28,
                 margin: const EdgeInsets.fromLTRB(10, 0, 60, 0),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: const ShapeDecoration(shape: SlantBorder(slant: 8), gradient: LinearGradient(colors: G.goldGrad)),
+                decoration: const ShapeDecoration(shape: SlantBorder(slant: 8), gradient: OpLinear(colors: G.headGrad)),
                 child: Row(children: [
                   const Icon(Icons.lightbulb_rounded, size: 16, color: G.onGold),
                   const SizedBox(width: 5),
@@ -236,7 +237,7 @@ class TourOverlayState extends State<TourOverlay> {
                         label: s.t(last ? 'tour_done' : 'tour_next'),
                         icon: last ? Icons.check_rounded : null,
                         trailing: last ? null : const Icon(Icons.arrow_forward_rounded, size: 18, color: G.onGold),
-                        height: 40,
+                        height: Plain.h(40),
                         fontSize: 15,
                         onTap: next),
                   ),
@@ -250,7 +251,7 @@ class TourOverlayState extends State<TourOverlay> {
     return Stack(children: [
       // पीछे छूने से कुछ न खुले; छूने पर अगला क़दम (परदा लगभग पारदर्शी)
       Positioned.fill(
-        child: GestureDetector(
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTap: next,
           child: CustomPaint(key: const ValueKey('tour_scrim'), painter: SpotlightPainter(r)),
@@ -279,9 +280,9 @@ class SpotlightPainter extends CustomPainter {
       canvas.drawPath(all, dim);
       return;
     }
-    final rr = RRect.fromRectAndRadius(hole!, const Radius.circular(14));
+    final rr = RRect.fromRectAndRadius(hole!, Radius.circular(Plain.on ? Plain.corner : 14));
     canvas.drawPath(Path.combine(PathOperation.difference, all, Path()..addRRect(rr)), dim);
-    canvas.drawRRect(
+    if (!Plain.on) canvas.drawRRect(
         rr.inflate(2),
         Paint()
           ..color = C.gold.withValues(alpha: .45)

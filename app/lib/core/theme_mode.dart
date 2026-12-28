@@ -2,23 +2,34 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oprep_style/plain.dart';
+
 import 'app_state.dart';
 import 'theme.dart';
 
-/// थीम का चुनाव: डार्क (पहले से), लाइट, फ़ोन जैसा। रंग [Duo] से; यहाँ केवल "अभी कौन-सी" और बदलते ही पूरा पेड़ ताज़ा।
-const kLooks = ['dark', 'light', 'system'];
+/// थीम का चुनाव: डार्क (पहले से), लाइट (सुनहरा), सफ़ेद (सादा), फ़ोन जैसा (डार्क/लाइट)। रंग [Duo] से; यहाँ केवल "अभी कौन-सी" और बदलते ही पूरा पेड़ ताज़ा।
+const kLooks = ['dark', 'light', 'white', 'system'];
 
 bool lookIsLight(AppState st) => switch (st.look) {
-      'light' => true,
+      'light' || 'white' => true,
       'system' => WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.light,
       _ => false,
     };
 
+/// [Duo] को चुनी थीम पर रखता है; true = कुछ बदला
+bool applyLook(AppState st) {
+  final light = lookIsLight(st), white = st.look == 'white';
+  if (light == Duo.light && white == Duo.simple) return false;
+  Duo.light = light;
+  Duo.simple = white;
+  return true;
+}
+
 /// status bar / नीचे की पट्टी के चिह्न, थीम के हिसाब से
 SystemUiOverlayStyle lookOverlay() => SystemUiOverlayStyle(
       statusBarColor: const Color(0x00000000),
-      statusBarIconBrightness: Duo.light ? Brightness.dark : Brightness.light,
-      statusBarBrightness: Duo.light ? Brightness.light : Brightness.dark,
+      statusBarIconBrightness: Plain.on ? Brightness.dark : Brightness.light,
+      statusBarBrightness: Plain.on ? Brightness.light : Brightness.dark,
       systemNavigationBarColor: C.nav.withValues(),
       systemNavigationBarIconBrightness: Duo.light ? Brightness.dark : Brightness.light,
     );
@@ -37,7 +48,7 @@ class _LookScopeState extends State<LookScope> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    Duo.light = lookIsLight(widget.st);
+    applyLook(widget.st);
     widget.st.addListener(_sync);
     WidgetsBinding.instance.addObserver(this);
   }
@@ -55,11 +66,7 @@ class _LookScopeState extends State<LookScope> with WidgetsBindingObserver {
   void didChangePlatformBrightness() => _sync();
 
   void _sync() {
-    if (!mounted) return;
-    final v = lookIsLight(widget.st);
-    if (v == Duo.light) return;
-    Duo.light = v;
-    refreshLook();
+    if (mounted && applyLook(widget.st)) refreshLook();
   }
 
   @override

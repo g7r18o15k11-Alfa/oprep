@@ -26,6 +26,8 @@ class CoinRules {
   static const mistakeFixed = 5; // ग़लत प्रश्न "पक्का" होने पर
   static const missionTask = 5; // आज के मिशन का हर काम
   static const missionAll = 25; // पूरा मिशन
+  static const weekTask = 20; // इस हफ़्ते का हर काम
+  static const weekAll = 100; // हफ़्ते के सारे काम
   static const star = 10; // टॉपिक का हर नया ⭐
   static const bossWin = 50; // बॉस चैलेंज जीतने पर (80%+)
 
@@ -58,6 +60,8 @@ class CoinRules {
     ('cr_mistake', mistakeFixed),
     ('cr_task', missionTask),
     ('cr_mission', missionAll),
+    ('cr_week_task', weekTask),
+    ('cr_week', weekAll),
     ('cr_star', star),
     ('cr_boss', bossWin),
     ('cr_ess_card', 1), // OP Essentials: कार्ड पक्का (KitPrices.cardPakka)

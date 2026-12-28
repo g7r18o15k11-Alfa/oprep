@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -34,11 +35,11 @@ class PillButton extends StatelessWidget {
     final enabled = onTap != null;
     final gold = color == AC.lime;
     final grad = !enabled
-        ? const [Duo(0xFF2A3256, 0xFFCDBF95), Duo(0xFF1C2240, 0xFFF4EBD3)]
+        ? const [Duo(0xFF2A3256, 0xFFCDBF95, 0xFFD5DCE6), Duo(0xFF1C2240, 0xFFF4EBD3, 0xFFF3F6FA)]
         : gold
             ? G.goldGrad
-            : [Color.lerp(color, Colors.white, .12)!, color, Color.lerp(color, Colors.black, .22)!];
-    final lip = !enabled ? const Duo(0xFF0B0F22, 0xFFFFFDF6) : (gold ? G.goldLip : Color.lerp(color, Colors.black, .55)!);
+            : [opShade(color, Colors.white, .12), color, opShade(color, Colors.black, .22)];
+    final lip = !enabled ? const Duo(0xFF0B0F22, 0xFFFFFDF6, 0xFFFFFFFF) : (gold ? G.goldLip : opShade(color, Colors.black, .55));
     final f = !enabled ? AC.muted : (gold ? G.onGold : fg);
     return Semantics(
       button: true,
@@ -52,12 +53,12 @@ class PillButton extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 3),
             child: Container(
               width: expand ? double.infinity : null,
-              constraints: BoxConstraints(minHeight: dense ? 42 : 46),
-              padding: EdgeInsets.symmetric(horizontal: dense ? 14 : 18, vertical: 5),
+              constraints: BoxConstraints(minHeight: Plain.on ? (dense ? 30 : 34) : (dense ? 42 : 46)),
+              padding: EdgeInsets.symmetric(horizontal: dense ? 14 : 18, vertical: Plain.on ? 3 : 5),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 10),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
-                shadows: [BoxShadow(color: lip, offset: const Offset(0, 3.5))],
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
+                shadows: [OpGlow(color: lip, offset: const Offset(0, 3.5))],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -70,7 +71,7 @@ class PillButton extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: (dense ? body : h3).copyWith(color: f, fontWeight: FontWeight.w800, height: 1.15),
+                      style: (dense || Plain.on ? body : h3).copyWith(color: f, fontWeight: FontWeight.w800, height: 1.15),
                     ),
                   ),
                   if (trailing != null) ...[
@@ -109,11 +110,11 @@ class GhostButton extends StatelessWidget {
       customBorder: const SlantBorder(slant: 9),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: BoxConstraints(minHeight: Plain.h(44)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: const ShapeDecoration(
-          shape: SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.3)),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2]),
+          shape: SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.3)),
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2]),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -137,7 +138,10 @@ class GhostButton extends StatelessWidget {
 
 /// 48 px round icon button.
 class RoundIcon extends StatelessWidget {
-  const RoundIcon({super.key, required this.icon, required this.onTap, required this.label, this.color = AC.text, this.bg = AC.card});
+  const RoundIcon({super.key, required this.icon, required this.onTap, required this.label, this.color = AC.text, this.bg = AC.card, this.onCard = false});
+
+  /// बिना भराव वाला बटन हल्के कार्ड पर है (वरना सीधे पन्ने पर माना जाता है)
+  final bool onCard;
   final IconData icon;
   final VoidCallback? onTap;
   final String label;
@@ -154,7 +158,7 @@ class RoundIcon extends StatelessWidget {
       child: InkWell(
         customBorder: const SlantBorder(slant: 8),
         onTap: onTap,
-        child: SizedBox(width: 46, height: 46, child: Icon(icon, color: color, size: 22)),
+        child: SizedBox(width: 46, height: 46, child: Icon(icon, color: bg.a == 0 && !onCard ? color.pg : color, size: 22)),
       ),
     ),
   );
@@ -176,11 +180,11 @@ class ArcadeScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AC.bg,
+      backgroundColor: AC.page,
       body: DecoratedBox(
         decoration: BoxDecoration(
           // मुख्य (सुनहरा) accent पर भूरा धब्बा नहीं — हल्का नीला; बाकी खेलों का अपना रंग
-          gradient: RadialGradient(center: const Alignment(0.9, -1.1), radius: 1.3, colors: [(accent == AC.lime ? G.blue : accent).withValues(alpha: 0.07), AC.bg]),
+          gradient: OpRadial(center: const Alignment(0.9, -1.1), radius: 1.3, colors: [(accent == AC.lime ? G.blue : accent).withValues(alpha: 0.07), AC.page]),
         ),
         child: SafeArea(
           child: Column(
@@ -196,9 +200,9 @@ class ArcadeScaffold extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          titleWidget ?? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: h2)),
+                          titleWidget ?? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: h2.pg)),
                           if (subtitle != null)
-                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(subtitle!, maxLines: 1, style: tiny.copyWith(color: AC.muted))),
+                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(subtitle!, maxLines: 1, style: tiny.copyWith(color: AC.muted.pg))),
                         ],
                       ),
                     ),
@@ -206,6 +210,7 @@ class ArcadeScaffold extends StatelessWidget {
                   ],
                 ),
               ),
+              if (Plain.on) const SizedBox(width: double.infinity, height: 2, child: ColoredBox(color: Plain.green)),
               Expanded(child: body),
             ],
           ),
@@ -304,7 +309,7 @@ class StarRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (var i = 0; i < max; i++) Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < stars ? const Duo(0xFFF5C451, 0xFFC77700) : AC.muted.withValues(alpha: .7)),
+      for (var i = 0; i < max; i++) Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: i < stars ? const Duo(0xFFF5C451, 0xFFC77700, 0xFF157A3C) : (Duo.golden ? const Duo(0xFF9A8F78, 0xFF9A8F78, 0xFFB9C4D3) : AC.muted.withValues(alpha: .7))),
     ],
   );
 }
@@ -319,7 +324,7 @@ class Chip2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: ShapeDecoration(color: bg ?? color.withValues(alpha: 0.13), shape: const SlantBorder(slant: 5)),
+    decoration: ShapeDecoration(color: bg ?? G.soft(color, 0.13), shape: const SlantBorder(slant: 5)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -349,7 +354,7 @@ class Meter extends StatelessWidget {
   final Color bg;
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(height),
+    borderRadius: opRadius(height),
     child: SizedBox(
       height: height,
       child: Stack(
@@ -363,8 +368,8 @@ class Meter extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: graded ? null : color,
-                  gradient: graded ? LinearGradient(colors: ProgressHue.gradient(value)) : null,
-                  borderRadius: BorderRadius.circular(height),
+                  gradient: graded ? OpLinear(colors: ProgressHue.gradient(value)) : null,
+                  borderRadius: opRadius(height),
                 ),
               ),
             ),
@@ -437,10 +442,10 @@ class HowToCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const colors = [G.gold2, AC.blue, AC.pink];
+    final colors = Plain.on ? const [Plain.green, Plain.green, Plain.green] : const [G.gold2, AC.blue, AC.pink];
     // छोटा कार्ड नीचे की ओर: पीछे का खेल-पन्ना हल्का दिखता रहे, एक ही साफ़ बटन
     return ColoredBox(
-      color: const Duo(0x9907090F, 0x99F3ECDA),
+      color: const Duo(0x9907090F, 0x9907090F, 0x99F3F6FA),
       child: SafeArea(
         child: Align(
           alignment: Alignment.bottomCenter,
@@ -456,12 +461,12 @@ class HowToCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      if (icon != null) ...[SizedBox(width: 36, height: 36, child: icon), const SizedBox(width: 10)],
+                      if (icon != null) ...[SizedBox(width: 36, height: Plain.h(36), child: icon), const SizedBox(width: 10)],
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(title, style: tiny.copyWith(color: G.gold1, fontWeight: FontWeight.w800, letterSpacing: 0.3)),
+                            Text(title, style: tiny.copyWith(color: Plain.title(G.gold1), fontWeight: FontWeight.w800, letterSpacing: 0.3)),
                             Text(gameTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
                           ],
                         ),
@@ -541,10 +546,12 @@ class GoldRibbon extends StatelessWidget {
   /// पट्टी के अंदर दाईं ओर (जैसे भाषा बदलने का बटन) — null = कुछ नहीं
   final Widget? trailing;
 
-  static const ink = Color(0xFF1A1205);
-  static const shape = BeveledRectangleBorder(
-    borderRadius: BorderRadius.only(topLeft: Radius.circular(9), bottomRight: Radius.circular(9)),
-  );
+  static const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
+  static ShapeBorder get shape => Plain.on
+      ? RoundedRectangleBorder(borderRadius: opRadius(Plain.corner))
+      : const BeveledRectangleBorder(
+          borderRadius: BorderRadius.only(topLeft: Radius.circular(9), bottomRight: Radius.circular(9)), // plain-ok: केवल डार्क
+        );
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -552,9 +559,9 @@ class GoldRibbon extends StatelessWidget {
     child: Container(
       constraints: const BoxConstraints(minHeight: 30),
       padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
-      decoration: const ShapeDecoration(
+      decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(colors: [Color(0xFFC9962A), Color(0xFFF5C451), Color(0xFFFFE08A), Color(0xFFF5C451)], stops: [0, .35, .7, 1]),
+        gradient: const OpLinear(colors: [Duo(0xFFC9962A, 0xFFC9962A, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C)], stops: [0, .35, .7, 1]),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -580,7 +587,7 @@ class QuestionBand extends StatefulWidget {
   final double size;
   final IconData? icon;
 
-  static const ink = Color(0xFF1A1205);
+  static const ink = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
 
   @override
   State<QuestionBand> createState() => _QuestionBandState();
@@ -597,7 +604,7 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
   }
 
   void _sync() {
-    if (widget.still) {
+    if (widget.still || Plain.on) {
       _shine.stop();
       _enter.value = 1;
     } else {
@@ -626,13 +633,13 @@ class _QuestionBandState extends State<QuestionBand> with TickerProviderStateMix
       child: CustomPaint(
         foregroundPainter: widget.still ? null : _ShinePainter(_shine),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 36),
-          padding: const EdgeInsets.fromLTRB(10, 4, 22, 4),
+          constraints: BoxConstraints(minHeight: Plain.on ? 28 : 36),
+          padding: Plain.on ? const EdgeInsets.fromLTRB(8, 2, 10, 2) : const EdgeInsets.fromLTRB(10, 4, 22, 4),
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
+            gradient: OpLinear(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFE9A8), Color(0xFFF5C451), Color(0xFFC9962A)],
+              colors: [Duo(0xFFFFE9A8, 0xFFFFE9A8, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFC9962A, 0xFFC9962A, 0xFF157A3C)],
               stops: [0, .55, 1],
             ),
           ),
@@ -676,6 +683,7 @@ class _SlantClip extends CustomClipper<Path> {
   const _SlantClip();
   @override
   Path getClip(Size s) {
+    if (Plain.on) return Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & s, opCorner(Plain.corner)));
     const cut = 12.0;
     return Path()
       ..moveTo(0, 0)
@@ -702,7 +710,7 @@ class _ShinePainter extends CustomPainter {
     final x = -w + (size.width + 2 * w) * p;
     final rect = Rect.fromLTWH(x - w / 2, 0, w, size.height);
     final paint = Paint()
-      ..shader = LinearGradient(
+      ..shader = OpLinear(
         colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.6), Colors.white.withValues(alpha: 0)],
         transform: const GradientRotation(0.35),
       ).createShader(rect);

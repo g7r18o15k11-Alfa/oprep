@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/hooks.dart' show ArcadeCalls;
 import 'common.dart';
 import 'env.dart';
 import 'icons.dart';
@@ -37,6 +38,7 @@ class GameShellState extends State<GameShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ArcadeCalls.on.addListener(_onCall);
     final env = widget.env;
     env.progress.beginSession(env.now);
     if (!_howTo) env.clock.start();
@@ -78,9 +80,15 @@ class GameShellState extends State<GameShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    ArcadeCalls.on.removeListener(_onCall);
     _tick?.cancel();
     _mission?.cancel();
     super.dispose();
+  }
+
+  /// फ़ोन आया या कॉल ख़त्म: वही जो ऐप पीछे जाने और लौटने पर
+  void _onCall() {
+    if (mounted) didChangeAppLifecycleState(ArcadeCalls.on.value ? AppLifecycleState.paused : AppLifecycleState.resumed);
   }
 
   void _closeHowTo() {

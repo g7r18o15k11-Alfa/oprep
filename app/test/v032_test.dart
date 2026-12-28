@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/content/models.dart';
+import 'package:oprep/core/flavor.dart';
+import 'package:oprep/core/pro_access.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:oprep/engine/paper_access.dart';
@@ -234,6 +236,13 @@ void main() {
         await t.scrollUntilVisible(f, 250, scrollable: sc, maxScrolls: 400);
       }
 
+      // मुफ़्त/ट्रायल के निशान केवल Direct में (Play में: test/play_words_test.dart)
+      Flavor.debugOverride = Flavor.direct;
+      ProAccess.debugEnforce = false; // यहाँ केवल PaperAccess का switch परखा जाता है
+      addTearDown(() {
+        Flavor.debugOverride = null;
+        ProAccess.debugEnforce = null;
+      });
       // PR 13: मॉक/PYQ अब खुलने वाली पंक्तियाँ हैं; sipahi के मॉक जनरेटर से आते हैं (सूची में नहीं)
       for (final k in const ['mt_mock_row', 'mt_pyq_row']) {
         final row = find.byKey(ValueKey(k));
@@ -376,7 +385,7 @@ void main() {
       Future<void> openAndPick(String exam) async {
         expect(find.text(s.t('exam_sheet_title')), findsOneWidget);
         expect(find.byKey(const ValueKey('exam_sheet_note')), findsOneWidget);
-        for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc']) {
+        for (final e in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court']) {
           expect(find.byKey(ValueKey('exam_pick_$e')), findsOneWidget, reason: e);
         }
         await t.ensureVisible(find.byKey(ValueKey('exam_pick_$exam')));
@@ -414,7 +423,6 @@ void main() {
       await t.scrollUntilVisible(find.text(s.t('dr_settings')), 200, scrollable: drawerScroll);
       expect(find.text(s.t('dr_change_exam')), findsNothing);
       expect(find.text(s.t('dr_profile')), findsNothing);
-      expect(find.text(s.t('dr_lang')), findsNothing); // v0.3.6: भाषा हर टैब के हिं/EN और सेटिंग में
       expect(s.t('mistake_diary'), 'आपकी ग़लतियों की डायरी');
       await t.scrollUntilVisible(find.byKey(const ValueKey('drawer_exam')), -300, scrollable: drawerScroll);
       await tapKey(t, 'drawer_exam');
@@ -431,20 +439,15 @@ void main() {
       for (var i = 0; i < 5; i++) {
         t.state<HomeShellState>(find.byType(HomeShell)).setTab(i);
         await pumpN(t, 4);
-        // गेम-रूप (19 दिसं 2026): गोल हिं/EN (LangPill) या सुनहरा "भाषा: हिंदी ▾" ड्रॉपडाउन (LangDropChip → मेनू से चुनें)
-        final drop = find.byType(LangDropChip);
-        final pill = drop.evaluate().isNotEmpty ? drop : find.byType(LangPill);
+        // 27 दिसं (निदेशक): हर जगह एक ही बटन "हिंदी | English"
+        final pill = find.byType(LangDropChip);
         expect(pill, findsOneWidget, reason: 'tab $i');
         final r = t.getRect(pill);
         expect(r.right, lessThanOrEqualTo(320), reason: 'tab $i');
         expect(r.top, lessThan(120), reason: 'tab $i: ऊपर');
         final before = st.lang;
-        await t.tap(pill);
+        await t.tap(find.descendant(of: pill, matching: find.byKey(ValueKey('lang_seg_${before == 'hi' ? 'en' : 'hi'}'))));
         await pumpN(t, 3);
-        if (pill == drop) {
-          await t.tap(find.byKey(ValueKey('lang_opt_${before == 'hi' ? 'en' : 'hi'}')));
-          await pumpN(t, 3);
-        }
         expect(st.lang, before == 'hi' ? 'en' : 'hi', reason: 'tab $i');
         final e = t.takeException();
         expect(e, isNull, reason: 'tab $i (${st.lang}): ${e is FlutterError ? e.diagnostics.map((d) => d.toString()).where((l) => l.contains('file:///')).join(' | ') : e}');

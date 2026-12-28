@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -99,7 +100,7 @@ class FxPainter extends CustomPainter {
               fontSize: 24,
               fontWeight: FontWeight.w800,
               color: b.color.withValues(alpha: a),
-              shadows: [Shadow(color: Colors.black.withValues(alpha: 0.6 * a), blurRadius: 6)],
+              shadows: [OpTextGlow(color: Colors.black.withValues(alpha: 0.6 * a), blurRadius: 6)],
             ),
           ),
           textDirection: TextDirection.ltr,
@@ -201,7 +202,7 @@ class _PressButtonState extends State<PressButton> {
   @override
   Widget build(BuildContext context) {
     const d = FeelTimings.pressDepth;
-    final edge = widget.edge ?? Color.lerp(widget.color, Colors.black, 0.45)!;
+    final edge = widget.edge ?? opShade(widget.color, Colors.black, 0.45);
     final enabled = widget.onDown != null || widget.onTapDownAt != null;
     return Semantics(
       button: true,
@@ -228,17 +229,17 @@ class _PressButtonState extends State<PressButton> {
                   color: widget.color,
                   shape: SlantBorder(slant: widget.slant, side: BorderSide(color: widget.border ?? G.lift(widget.color, 0.18), width: 1.5)),
                   shadows: [
-                    BoxShadow(color: edge, offset: Offset(0, _down ? 0 : d)),
-                    if (widget.glow != null) BoxShadow(color: widget.glow!.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 1),
+                    OpGlow(color: edge, offset: Offset(0, _down ? 0 : d)),
+                    if (widget.glow != null) OpGlow(color: widget.glow!.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 1),
                   ],
                 )
               : BoxDecoration(
                   color: widget.color,
-                  borderRadius: BorderRadius.circular(widget.radius),
+                  borderRadius: opRadius(widget.radius),
                   border: Border.all(color: widget.border ?? G.lift(widget.color, 0.18), width: 1.5),
                   boxShadow: [
-                    BoxShadow(color: edge, offset: Offset(0, _down ? 0 : d)),
-                    if (widget.glow != null) BoxShadow(color: widget.glow!.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 1),
+                    OpGlow(color: edge, offset: Offset(0, _down ? 0 : d)),
+                    if (widget.glow != null) OpGlow(color: widget.glow!.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 1),
                   ],
                 ),
           padding: widget.padding,
@@ -273,10 +274,10 @@ class StreakBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
         decoration: BoxDecoration(
-          color: const Duo(0xE6141821, 0xE6FFFDF6),
-          borderRadius: BorderRadius.circular(20),
+          color: const Duo(0xE6141821, 0xFFFFFDF6, 0xE6FFFFFF),
+          borderRadius: opRadius(20),
           border: Border.all(color: c, width: 1.6),
-          boxShadow: [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 14)],
+          boxShadow: [OpGlow(color: c.withValues(alpha: 0.35), blurRadius: 14)],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -311,12 +312,12 @@ class BigStreakBanner extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: w * 0.86),
         padding: EdgeInsets.symmetric(horizontal: big ? 22 : 18, vertical: big ? 10 : 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
-          gradient: LinearGradient(
-            colors: big ? const [Color(0xFF8B5CF6), Color(0xFFEC4899), Color(0xFFF5C451)] : const [Color(0xFFFF7A18), Color(0xFFFFB020), Color(0xFFFFE08A)],
+          borderRadius: opRadius(6),
+          gradient: OpLinear(
+            colors: big ? const [Duo(0xFF8B5CF6, 0xFF8B5CF6, 0xFF1457B8), Duo(0xFFEC4899, 0xFFEC4899, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)] : const [Duo(0xFFFF7A18, 0xFFFF7A18, 0xFF1457B8), Duo(0xFFFFB020, 0xFFFFB020, 0xFF1457B8), Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8)],
           ),
-          border: Border.all(color: big ? const Duo(0xFFFFE08A, 0xFF775903) : const Duo(0xFFFFF1C2, 0xFF725903), width: 1.6),
-          boxShadow: [BoxShadow(color: (big ? AC.pink : AC.orange).withValues(alpha: 0.55), blurRadius: 22, spreadRadius: 1)],
+          border: Border.all(color: big ? const Duo(0xFFFFE08A, 0xFF775903, 0xFF1457B8) : const Duo(0xFFFFF1C2, 0xFF725903, 0xFF1457B8), width: 1.6),
+          boxShadow: [OpGlow(color: (big ? AC.pink : AC.orange).withValues(alpha: 0.55), blurRadius: 22, spreadRadius: 1)],
         ),
         child: Transform(
           alignment: Alignment.center,
@@ -328,7 +329,7 @@ class BigStreakBanner extends StatelessWidget {
               maxLines: 1,
               style: numStyle(big ? 34 : 28, color: G.hi, weight: FontWeight.w900).copyWith(
                 fontStyle: FontStyle.italic,
-                shadows: const [Shadow(color: Duo(0x99000000, 0x00000000), offset: Offset(0, 2), blurRadius: 4)],
+                shadows: const [OpTextGlow(color: Duo(0x99000000, 0x00000000), offset: Offset(0, 2), blurRadius: 4)],
               ),
             ),
           ),
@@ -343,7 +344,7 @@ class BigStreakBanner extends StatelessWidget {
         Container(
           constraints: BoxConstraints(maxWidth: w * 0.92),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: const Duo(0xE6141821, 0xE6FFFDF6), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: const Duo(0xE6141821, 0xFFFFFDF6, 0xE6FFFFFF), borderRadius: opRadius(8)),
           child: Text(sub, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(fontSize: 14.5, color: AC.gold, height: 1.2)),
         ),
       ],
@@ -433,20 +434,20 @@ class RoundBar extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: opRadius(8),
     child: SizedBox(
       height: 10,
       child: LayoutBuilder(
         builder: (_, c) => Stack(
           children: [
-            const Positioned.fill(child: ColoredBox(color: Duo(0xFF263040, 0xFFF4EBD3))),
+            const Positioned.fill(child: ColoredBox(color: Duo(0xFF263040, 0xFFF4EBD3, 0xFFF3F6FA))),
             Positioned(
               left: 0,
               top: 0,
               bottom: 0,
               width: c.maxWidth * value.clamp(0.0, 1.0),
               child: DecoratedBox(
-                decoration: BoxDecoration(gradient: LinearGradient(colors: [color, Color.lerp(color, Colors.white, 0.35)!])),
+                decoration: BoxDecoration(gradient: OpLinear(colors: [color, opShade(color, Colors.white, 0.35)])),
               ),
             ),
           ],
@@ -466,7 +467,7 @@ class TimerBar extends StatelessWidget {
   final double height;
   final String? semanticsLabel;
 
-  static Color colorFor(double f) => f > 0.5 ? AC.lime : (f > 0.25 ? AC.yellow : AC.orange);
+  static Color colorFor(double f) => Plain.on ? (f > 0.25 ? Plain.green : Plain.red) : f > 0.5 ? AC.lime : (f > 0.25 ? AC.yellow : AC.orange);
 
   @override
   Widget build(BuildContext context) {
@@ -513,9 +514,9 @@ class TimerBar extends StatelessWidget {
                 child: Container(
                   height: height,
                   decoration: BoxDecoration(
-                    color: const Duo(0xFF242C3B, 0xFFF4EBD3),
-                    borderRadius: BorderRadius.circular(height),
-                    border: Border.all(color: const Duo(0xFF3A4458, 0xFFCDBF95)),
+                    color: const Duo(0xFF242C3B, 0xFFF4EBD3, 0xFFF3F6FA),
+                    borderRadius: opRadius(height),
+                    border: Border.all(color: const Duo(0xFF3A4458, 0xFFCDBF95, 0xFFD5DCE6)),
                   ),
                   child: Align(
                     alignment: Alignment.centerLeft,
@@ -525,8 +526,8 @@ class TimerBar extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: c,
-                          borderRadius: BorderRadius.circular(height),
-                          boxShadow: [BoxShadow(color: c.withValues(alpha: 0.45), blurRadius: 6)],
+                          borderRadius: opRadius(height),
+                          boxShadow: [OpGlow(color: c.withValues(alpha: 0.45), blurRadius: 6)],
                         ),
                       ),
                     ),

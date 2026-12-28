@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 import 'package:oprep_style/oprep_style.dart' show G, SlantBorder;
@@ -28,7 +29,7 @@ class StatChip extends StatelessWidget {
       height: height,
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: color.withValues(alpha: .45), width: 1)),
-        gradient: LinearGradient(colors: [G.deep(color, .62), const Duo(0xFF111629, 0xFFFFFDF6)], stops: const [0, .8]),
+        gradient: OpLinear(colors: [G.deep(color, .62), const Duo(0xFF111629, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .8]),
       ),
       child: LayoutBuilder(
         // 320 dp पर (चिप ~94 dp) आइकन नहीं — समीक्षा 12 🟠6: पीछे का हल्का आइकन मान ("4 घं 20 मि") को छू रहा था;
@@ -69,7 +70,7 @@ class StatChip extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: p,
                 heightFactor: 1,
-                child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(p)))),
+                child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(colors: ProgressHue.gradient(p)))),
               ),
             ),
           ),
@@ -81,7 +82,7 @@ class StatChip extends StatelessWidget {
       button: onTap != null,
       label: '$label: $value',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: chip),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: chip),
     );
   }
 }
@@ -108,7 +109,7 @@ class ChipGrid extends StatelessWidget {
   }
 }
 
-/// विषय-वार प्रगति का सघन खाना (52 dp): नाम · % (ProgressHue रंग) · भरती रेखा। छूते ही वह विषय।
+/// विषय-वार प्रगति की आड़ी डंडी (40 dp, पूरी चौड़ाई): नाम · % · भरती डंडी (ProgressHue रंग)। छूते ही वह विषय।
 class SubjectTile extends StatelessWidget {
   const SubjectTile({super.key, required this.cov, required this.name, required this.pctLabel, this.onTap, this.delay = Duration.zero});
   final SubjectCoverage cov;
@@ -125,26 +126,26 @@ class SubjectTile extends StatelessWidget {
       button: true,
       label: '$name, $pctLabel',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 52,
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+          height: 40 * (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(1.0, 1.2),
+          padding: const EdgeInsets.fromLTRB(10, 3, 10, 0),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 7, both: false, side: BorderSide(color: (active ? hue : C.faint).withValues(alpha: .35))),
-            color: const Duo(0xFF121829, 0xFFFFFDF6),
+            color: const Duo(0xFF121829, 0xFFFFFDF6, 0xFFFFFFFF),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(children: [
               Expanded(
                 child: Text(name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.15, color: active ? C.hi : C.muted)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.15, color: active ? C.hi : C.muted)),
               ),
               const SizedBox(width: 4),
-              Text(pctLabel, style: numStyle(12.5, color: active ? hue : C.faint)),
+              Text(pctLabel, style: numStyle(12.5, color: active ? C.hi : C.faint)),
             ]),
-            RevealFillBar(id: 'sub_${cov.subject.id}', value: f, graded: true, height: 5, delay: delay),
+            RevealFillBar(id: 'sub_${cov.subject.id}', value: f, graded: true, height: 8, delay: delay),
           ]),
         ),
       ),

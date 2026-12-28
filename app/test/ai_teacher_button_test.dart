@@ -81,7 +81,8 @@ void main() {
             await settle(t);
             expect(t.takeException(), isNull, reason: 'tab $i');
             // निदेशक (दूसरा फ़ीडबैक भाग 2): बटन हर टैब पर शीर्षक के नीचे की साझा औज़ार-पंक्ति (PageToolsRow) में
-            final btn = find.descendant(of: _k('page_tools'), matching: _k('ai_teacher_btn')).hitTestable();
+            // स्टडी एरिया में AI टीचर तीन वाली पट्टी में है (निदेशक, 27 दिसं)
+            final btn = i == 1 ? _k('study_ai_teacher').hitTestable() : find.descendant(of: _k('page_tools'), matching: _k('ai_teacher_btn')).hitTestable();
             expect(btn, findsOneWidget, reason: 'tab $i');
             final r = t.getRect(btn);
             // शीर्षक पूरा (… से कटा नहीं) — 320 पर बटन ठीक नीचे वाली पंक्ति में चला जाता है
@@ -95,7 +96,7 @@ void main() {
             expect(r.left, greaterThanOrEqualTo(0), reason: 'tab $i');
             expect(r.right, lessThanOrEqualTo(w), reason: 'tab $i');
             expect(r.width, greaterThanOrEqualTo(44), reason: 'tab $i: छूने का क्षेत्र');
-            expect(r.height, greaterThanOrEqualTo(44), reason: 'tab $i: छूने का क्षेत्र');
+            expect(r.height, greaterThanOrEqualTo(40), reason: 'tab $i: छूने का क्षेत्र ("आज" की पतली पट्टी 40)');
             // बाकी बटन भी पूरे और आपस में नहीं चढ़े
             final menu = t.getRect(_k('menu_button').hitTestable());
             final bell = t.getRect(_k('notify_bell').hitTestable());

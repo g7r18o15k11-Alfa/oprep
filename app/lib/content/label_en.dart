@@ -6,6 +6,13 @@ final _dev = RegExp(r'[\u0900-\u097F]');
 
 const _exam = <(String, String)>[
   // लंबे वाक्यांश पहले
+  ('बिहार सिविल कोर्ट लिपिक प्रारंभिक', 'Bihar Civil Court Clerk Prelims'),
+  ('बिहार सिविल कोर्ट लिपिक मुख्य', 'Bihar Civil Court Clerk Mains'),
+  ('बिहार सिविल कोर्ट लिपिक', 'Bihar Civil Court Clerk'),
+  ('बिहार सिविल कोर्ट परिचारी', 'Bihar Civil Court Peon'),
+  ('AEDO सामान्य योग्यता (गणित, तर्क)', 'AEDO General Aptitude (Maths, Reasoning)'),
+  ('AEDO सामान्य अध्ययन', 'AEDO General Studies'),
+  ('AEDO सामान्य भाषा', 'AEDO General Language'),
   ('सचिवालय सहायक', 'Secretariat Assistant'),
   ('प्रथम इंटर स्तरीय', '1st Inter Level'),
   ('द्वितीय स्नातक स्तरीय', '2nd Graduate Level'),
@@ -72,6 +79,8 @@ const _exam = <(String, String)>[
   ('खाद्य सुरक्षा निरीक्षक', 'Food Safety Inspector'),
   ('डाटा एंट्री ऑपरेटर', 'Data Entry Operator'),
   ('लेखा सेवा प्रशिक्षु', 'Accounts Service Apprentice'),
+  ('अग्निवीर', 'Agniveer'),
+  ('(याद पर)', '(from memory)'),
   ('सांख्यिकीय अन्वेषक', 'Statistical Investigator'),
   ('सिविल सेवा', 'Civil Services'),
   ('सेलेक्शन पोस्ट', 'Selection Post'),

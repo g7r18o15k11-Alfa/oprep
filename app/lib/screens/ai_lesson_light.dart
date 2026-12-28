@@ -1,3 +1,7 @@
+import 'package:oprep_style/plain.dart';
+
+import '../core/plain_web.dart';
+
 /// AI टीचर का पाठ (WebView) लाइट थीम में: पैकेज की फ़ाइलें अपरिवर्तित रहती हैं, यह CSS पेज खुलने के बाद ऊपर से लगता है।
 /// बीच का पीला बोर्ड, रंगीन बटन और टीचर का वीडियो वैसे ही; चारों ओर की गहरी पट्टियाँ, कार्ड और पाठ क्रीम + स्याही में।
 /// पैकेज में `--ink` सुनहरे बटन के अक्षर भी है, इसलिए वह चर नहीं बदलता; हर सतह अलग से।
@@ -44,9 +48,11 @@ nav{background:linear-gradient(180deg,#F4EBD3,#FFFDF6)}
 #pad button:not([data-k=ok]){background:linear-gradient(180deg,#FFFFFF,#F4EBD3);color:#14192E;box-shadow:inset 0 -3px 0 #D9CBA0,inset 0 0 0 1px #CDBF95}
 ''';
 
-/// वही CSS पेज में डालने (या थीम बदलने पर हटाने) का JS
-String aiLessonLookJs(bool light) => light
-    ? "(function(){var e=document.getElementById('oprepLight');if(e)return;e=document.createElement('style');e.id='oprepLight';e.textContent=${_js(kAiLessonLightCss)};document.head.appendChild(e);})();"
+/// WebView वाले पन्ने (AI पाठ, Study Bot, माइंड मैप) लाइट थीम में: पैकेज की फ़ाइलें अपरिवर्तित रहती हैं,
+/// सादे रूप की CSS (core/plain_web.dart, tools/plain_web.py से बनी) पेज के ऊपर से लगती है।
+/// यह वही CSS पेज में डालने (या थीम बदलने पर हटाने) का JS है।
+String plainWebJs(String css, bool light) => light
+    ? "(function(){if(document.getElementById('oprepLight'))return;var e=document.createElement('style');e.id='oprepLight';e.textContent='${css.replaceAll('\n', ' ')}';(document.body||document.documentElement).appendChild(e);})();"
     : "(function(){var e=document.getElementById('oprepLight');if(e)e.remove();})();";
 
-String _js(String s) => "'${s.replaceAll('\n', ' ')}'";
+String aiLessonLookJs(bool light) => plainWebJs(Plain.on ? kPlainWebLesson : kAiLessonLightCss, light);

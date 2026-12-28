@@ -21,6 +21,7 @@ import 'package:oprep/engine/mission.dart';
 import 'package:oprep/engine/paper.dart';
 import 'package:oprep/engine/progress.dart';
 import 'package:oprep/engine/schedule.dart';
+import 'package:oprep_physical/oprep_physical.dart' show PStrings;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Question q(String id, {String s = 'bio', String? t, String? c, int a = 0}) =>
@@ -158,22 +159,28 @@ void main() {
       final s = await store();
       final coins = CoinLedger(s, clock);
       final p = Progress(s, clock, coins);
-      var items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
-      expect(items.map((i) => i.id), ['notes', 'ol', 'quiz', 'paper', 'room', 'arcade']);
-      for (final t in ['quiz', 'paper', 'room', 'arcade']) {
+      var items = buildMission(clock.now(), p);
+      expect(items.map((i) => i.id), ['room', 'ol', 'quiz', 'paper']);
+      expect(buildMission(clock.now(), p, newsToday: true, caToday: true, hasMistakes: true, essentialsToday: 0).map((i) => i.id),
+          ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
+      for (final t in ['quiz']) {
         p.markTask(t);
       }
       p.readByDay['2026-12-02'] = ['sipahi|a', 'sipahi|b'];
       p.olByDay['2026-12-02'] = 50;
-      items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
-      expect(items.every((i) => i.done), true);
+      items = buildMission(clock.now(), p);
+      expect(items.where((i) => !i.optional).every((i) => i.done), true, reason: '2 नोट्स = स्टडी रूम वाला मिशन पूरा');
+      expect(items.singleWhere((i) => i.id == 'paper').optional, true, reason: 'पूरा पेपर बोनस');
       settleMission(items, p);
       settleMission(items, p);
       expect(coins.byReason['mission'], CoinRules.missionAll);
-      // सोमवार: PET काम
+      // PET: रोज़ की सूची में कभी नहीं (सोमवार को भी), हफ़्ते के कामों में एक बार
       clock.set(DateTime(2026, 11, 30, 10));
-      expect(buildMission(clock.now(), p, petExam: true, physicalReady: true).last.id, 'pet');
-      expect(buildMission(clock.now(), p, petExam: false, physicalReady: true).any((i) => i.id == 'pet'), false);
+      expect(buildMission(clock.now(), p).any((i) => i.id == 'pet'), false);
+      expect(buildWeek(p, loot: true, hasMistakes: true, pet: true).map((i) => i.id), ['wfix', 'wtest', 'loot', 'mock', 'rec', 'pyq', 'pet']);
+      expect(buildWeek(p, loot: true, hasMistakes: true).any((i) => i.id == 'pet'), false);
+      p.markWeek('pet', 'pet');
+      expect(buildWeek(p, loot: true, hasMistakes: true, pet: true).last.done, true);
     });
   });
 
@@ -370,7 +377,10 @@ void main() {
       final missing = <String>{};
       for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final m in re.allMatches(f.readAsStringSync())) {
-          if (!stringsHi.containsKey(m.group(1))) missing.add('${m.group(1)} (${f.path})');
+          final k = m.group(1)!;
+          // lib/physical फ़िज़िकल पैकेज के पाठ (PStrings) भी लेता है; वहाँ न मिली key ख़ुद लौटती है
+          final inPhysical = f.path.contains('/physical/') && const PStrings('hi').t(k) != k;
+          if (!stringsHi.containsKey(k) && !inPhysical) missing.add('$k (${f.path})');
         }
       }
       // गतिशील keys
@@ -381,7 +391,7 @@ void main() {
         for (var i = 1; i <= 3; i++) 'df_$i',
         for (final l in ['beginner', 'intermediate', 'advanced']) ...['lv_$l', 'lv_${l}_s', 'lv_${l}_short'],
         for (final k in ['exams', 'name', 'dob', 'gender', 'category', 'domicile', 'education', 'height', 'chest', 'weight']) ...['f_$k', 'why_$k'],
-        for (final r in ['study5', 'study', 'note', 'ol', 'quiz', 'paper', 'mock', 'mistake', 'task', 'mission', 'star', 'boss', 'bonus2x', 'physical', 'arcade_unlock', 'arcade_energy', 'ess_card', 'ess_deck', 'ess_unlock']) 'coin_r_$r',
+        for (final r in ['week_task', 'week', 'study5', 'study', 'note', 'ol', 'quiz', 'paper', 'mock', 'mistake', 'task', 'mission', 'star', 'boss', 'bonus2x', 'physical', 'arcade_unlock', 'arcade_energy', 'ess_card', 'ess_deck', 'ess_unlock']) 'coin_r_$r',
         for (final g in genders) 'g_$g',
         for (final c in categories) 'cat_$c',
         for (final d in domicileStates) 'st_$d',

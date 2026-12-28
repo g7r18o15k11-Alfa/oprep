@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,8 @@ import '../core/read_spots.dart';
 import '../core/tts.dart';
 import '../engine/builder.dart';
 import '../media/topic_media.dart';
+import '../widgets/q_tools.dart';
+import '../widgets/diary_edge.dart';
 import '../widgets/common.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/mcq_result_box.dart' show SlimBtn;
@@ -473,7 +476,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
   void _showLine() => WidgetsBinding.instance.addPostFrameCallback((_) {
         final c = _line == null ? null : _rowKeys[_line]?.currentContext;
         if (c == null || !c.mounted) return;
-        Scrollable.ensureVisible(c, alignment: .25, duration: GfxScope.still(c) ? Duration.zero : const Duration(milliseconds: 250));
+        Scrollable.ensureVisible(c, alignment: .25, duration: GfxScope.calm(c) ? Duration.zero : const Duration(milliseconds: 250));
       });
 
   String? _lang;
@@ -658,7 +661,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
     final s = st.s;
     if (widget.items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(title: BarTitle(widget.title)),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: EmptyState(illo: 'empty', text: s.t('ol_not_yet')),
@@ -694,7 +697,12 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && fullscreen) setFullscreen(false);
       },
+      child: DiaryEdge(
+      target: widget.topic != null
+          ? DiaryTarget.topic(widget.exam, widget.topic!, st.lang)
+          : DiaryTarget('s:${widget.exam}|${widget.title}', {'kind': 'ol', 'exam': widget.exam, 'topicName': widget.title}),
       child: Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: full ? null : AppBar(
         titleSpacing: narrow ? 0 : null,
         title: FittedBox(
@@ -744,6 +752,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
                     final card = OneLinerCard(
                       key: ValueKey('ol_${from + i}'),
                       item: items[i],
+                      exam: widget.exam,
                       active: _playing && _line == from + i,
                       back: _back == from + i,
                       onOpen: () => _openFacts(items[i]),
@@ -788,6 +797,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
       ),
       ),
       ),
+      ),
     );
   }
 
@@ -801,7 +811,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
               builder: (_, i, _) => FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text('${i + 1}/${widget.items.length}', key: const ValueKey('ol_spot'), maxLines: 1, style: numStyle(16, color: C.ol)),
+                child: Text('${i + 1}/${widget.items.length}', key: const ValueKey('ol_spot'), maxLines: 1, style: numStyle(16, color: C.ol).pg),
               ),
             ),
           ),
@@ -837,7 +847,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
         key: const ValueKey('ol_full_bar'),
         padding: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
-          color: const Duo(0xF0101524, 0xF0FFFDF6),
+          color: const Duo(0xF0101524, 0xF0FFFDF6, 0xF0FFFFFF),
           border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .6), width: 1.2)),
         ),
         child: SafeArea(
@@ -847,7 +857,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
               button: true,
               label: s.t('ns2_full_exit'),
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('ol_full_exit'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setFullscreen(false),
@@ -856,12 +866,12 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
             ),
             if (MediaQuery.sizeOf(context).width >= 350) ...[
               // गिनती छूने पर वही "नंबर पर जाएँ"
-              GestureDetector(
+              OpGesture(
                 key: const ValueKey('ol_full_goto'),
                 behavior: HitTestBehavior.opaque,
                 onTap: askLine,
                 child: SizedBox(
-                  height: 48,
+                  height: Plain.h(48),
                   child: Center(
                     child: ValueListenableBuilder<int>(
                       valueListenable: _cur,
@@ -872,7 +882,7 @@ class OneLinerPagerState extends State<OneLinerPager> with WidgetsBindingObserve
               ),
               const SizedBox(width: 6),
             ],
-            if (listen) Expanded(child: _listenBtn(s, height: 36)) else const Spacer(),
+            if (listen) Expanded(child: _listenBtn(s, height: Plain.h(36))) else const Spacer(),
             const OlLangChip(),
             const ReadSizeButtons(compact: true),
           ]),
@@ -990,12 +1000,12 @@ class _SizeChip extends StatelessWidget {
         selected: on,
         label: s.f('ol_per_page', {'n': n}),
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: ValueKey('ol_size_$n'),
           behavior: HitTestBehavior.opaque,
           onTap: () => onPick(n),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 30, minWidth: 34),
+            constraints: BoxConstraints(minHeight: Plain.on ? 24 : 30, minWidth: 34),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
@@ -1009,7 +1019,7 @@ class _SizeChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: ShapeDecoration(
-        color: const Duo(0xFF1A2130, 0xFFF4EBD3),
+        color: const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA),
         shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7))),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final n in OneLinerPagerState.sizes) seg(n)]),
@@ -1050,13 +1060,12 @@ class OlLangChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LangDropChip(
         key: const ValueKey('ol_lang'),
-        compact: true,
         enMissing: EnMissing.of(context),
-        // सूची खुलने पर बोलना रुकता है; चुनने (या बाहर छूने) के बाद वहीं से फिर चले
-        around: (open) async {
+        // बदलते समय बोलना रुकता है, फिर वहीं से नई भाषा में चले
+        around: (change) async {
           final p = context.findAncestorStateOfType<OneLinerPagerState>();
           final was = p != null && p.listening;
-          await open();
+          await change();
           if (was && p.mounted && !p.listening) p.resumeListen();
         },
       );
@@ -1066,7 +1075,10 @@ class OlLangChip extends StatelessWidget {
 /// दौर 2 (निदेशक): क्रम-संख्या और 🔊 नहीं (बाएँ-दाएँ का हाशिया ख़त्म, पाठ पूरी चौड़ाई में); प्रश्न और उत्तर का फ़ॉन्ट-आकार,
 /// प्रकार और मोटाई एक ही — केवल रंग अलग (उत्तर वन-लाइनर के फ़िरोज़ी रंग में)।
 class OneLinerCard extends StatelessWidget {
-  const OneLinerCard({super.key, required this.item, this.onOpen, this.active = false, this.back = false});
+  const OneLinerCard({super.key, required this.item, this.exam, this.onOpen, this.active = false, this.back = false});
+
+  /// ⭐ के लिए; null = ⭐ नहीं
+  final String? exam;
 
   /// "यहीं छोड़ा था": खुलते ही जिस पंक्ति पर लौटे (हल्की सुनहरी किनार)
   final bool back;
@@ -1091,21 +1103,23 @@ class OneLinerCard extends StatelessWidget {
     final arrow = text.indexOf('→');
     final hasFacts = (item.oneLiner?.facts.isNotEmpty ?? false) || (item.question?.facts.isNotEmpty ?? false);
     const base = textStyle;
+    final e = exam, o = item.oneLiner, q = item.question;
+    final fav = e == null ? null : (o != null ? favOfOneLiner(o, e, st.lang) : (q != null ? favOfQuestion(q, exam: e, lang: st.lang) : null));
     final edge = active ? G.cyan : back ? G.gold2 : item.isMistake ? C.medium : C.line;
     return Material(
-      color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xD9FFFDF6),
-      borderRadius: BorderRadius.circular(14),
+      color: item.isMistake ? C.tint(C.medium, .10) : const Duo(0xD9151A23, 0xFFFFFDF6, 0xD9FFFFFF),
+      borderRadius: opRadius(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: opRadius(14),
         onTap: onOpen,
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: opRadius(14),
             border: Border.all(color: edge, width: active || back ? 2 : 1),
           ),
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-          child: Column(
+          padding: EdgeInsets.fromLTRB(10, 8, fav == null ? 10 : 8, 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (item.isMistake) ...[
@@ -1116,7 +1130,7 @@ class OneLinerCard extends StatelessWidget {
               if (arrow > 0) ...[
                 Text(text.substring(0, arrow).trimRight(), key: const ValueKey('ol_q'), style: base),
                 const SizedBox(height: 2),
-                Text(text.substring(arrow + 1).trim(), key: const ValueKey('ol_a'), style: base.copyWith(color: C.ol)),
+                Text(text.substring(arrow + 1).trim(), key: const ValueKey('ol_a'), style: base.copyWith(color: const Duo(0xFF2DD4BF, 0xFF0B746A, 0xFF157A3C))),
               ] else
                 Text(text, style: base),
               if ((pyqYears != null && pyqYears.isNotEmpty) || hasFacts) ...[
@@ -1132,7 +1146,7 @@ class OneLinerCard extends StatelessWidget {
                 ),
               ],
             ],
-          ),
+          )), if (fav != null) Plain.on ? SizedBox(width: 34, height: 24, child: FavStar(fav, width: 34, size: 21)) : Transform.translate(offset: const Offset(0, -10), child: FavStar(fav, width: 34, size: 21))]),
         ),
       ),
     );
@@ -1145,7 +1159,7 @@ Future<void> showFactsSheet(BuildContext context, {required String text, require
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) {
       final s = AppScope.of(c).s;
       return ConstrainedBox(

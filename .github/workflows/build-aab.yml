@@ -66,13 +66,12 @@ jobs:
           fi
       - name: Build
         working-directory: app
-        env:
-          UNLOCK: ${{ secrets.OPREP_UNLOCK_SECRET }}
         run: |
           flutter pub get
-          if [ "${{ inputs.flavor }}" = "direct" ] && [ -z "$UNLOCK" ]; then echo "OPREP_UNLOCK_SECRET Secret नहीं जुड़ा"; exit 1; fi
-          # अनलॉक-चाबी केवल direct build में जाती है; Play वाले build में UPI/कोड का तंत्र बंद है
-          [ "${{ inputs.flavor }}" = "direct" ] || UNLOCK=""
+          # PRO की पर्ची जाँचने वाली सार्वजनिक चाबी (पे-रिले v7 के /pay/health का "pub")। ख़ाली हो तो Direct में ताले ही न लगें, इसलिए बिल्ड रुके।
+          if [ "${{ inputs.flavor }}" = "direct" ] && ! grep -qE "^const kProRelayKey = '[0-9a-f]{64}';" lib/core/pro_keys.dart; then
+            echo "::error::lib/core/pro_keys.dart में kProRelayKey ख़ाली है: पहले VM पर पे-रिले v7 लगे"; exit 1
+          fi
           # केवल direct: 1 महीना फ़्री और Razorpay का सार्वजनिक key-id (secret नहीं)। EPOCH हर अगले बिल्ड में यही रहे।
           DEFS=()
           if [ "${{ inputs.flavor }}" = "direct" ]; then
@@ -80,23 +79,15 @@ jobs:
           fi
           # Direct APK में केवल फ़ोन वाले ABI; x86_64 (emulator, 30 MB) नहीं
           if [ "${{ inputs.flavor }}-${{ inputs.kind }}" = "direct-apk" ]; then DEFS+=(--target-platform android-arm,android-arm64); fi
-          flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} --dart-define=OPREP_UNLOCK_SECRET="$UNLOCK" "${DEFS[@]}"
+          flutter build ${{ inputs.kind }} --release --flavor ${{ inputs.flavor }} "${DEFS[@]}"
       - name: AAB की जाँच (पैकेज, version)
         working-directory: app
         run: |
           f=$(ls build/app/outputs/bundle/*Release/*.aab build/app/outputs/flutter-apk/*.apk 2>/dev/null | head -1)
           echo "$f"; sha256sum "$f"; ls -l "$f"
           grep -n "^version" pubspec.yaml
-      - uses: actions/upload-artifact@v4
-        with:
-          name: oprep-${{ inputs.flavor }}
-          path: |
-            app/build/app/outputs/bundle/*Release/*.aab
-            app/build/app/outputs/flutter-apk/*.apk
-          retention-days: 7
-          if-no-files-found: error
-      # artifact की zip हर जगह से नहीं उतरती, इसलिए बनी फ़ाइल एक draft release में भी रखी जाती है
-      # (draft release सिर्फ़ repo-मालिक को दिखता है, public repo में भी)।
+      # ★ upload-artifact यहाँ कभी न जोड़ें: repo सार्वजनिक है, Actions की artifact कोई भी GitHub खाते वाला उतार सकता है,
+      # और यह APK सबके लिए नहीं है। बनी फ़ाइल केवल draft release में जाती है, जो सिर्फ़ repo में लिखने वालों को दिखती है।
       - name: APK/AAB को draft release में रखना
         working-directory: app
         env:

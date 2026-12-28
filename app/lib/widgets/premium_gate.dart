@@ -2,6 +2,7 @@
 // नियम (फ़्री-प्रो दस्तावेज़ v1.2 भाग 4.1/4.3/6/10): बंद चीज़ छिपे नहीं (🔒 दिखे); ताला केवल छात्र के छूने पर; कोई
 // अपने-आप पॉपअप/नकली जल्दबाज़ी नहीं। भुगतान का एक ही पन्ना: screens/pay_screen.dart (Razorpay; UPI + कोड का रास्ता 25 दिसं 2026 को हटा)।
 // Play build: ताले लगते ही नहीं (ProAccess.enforced = false); फिर भी यह पन्ना कभी खुले तो केवल जानकारी।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -79,7 +80,7 @@ class ProLockStrip extends StatelessWidget {
     return GameStrip(
       key: const ValueKey('prl_strip'),
       color: G.gold2,
-      height: 38,
+      height: Plain.h(38),
       tilt: false,
       lead: const Icon(Icons.lock_rounded, size: 18, color: G.gold1),
       title: s.f('prl_strip', {'n': kFreeTopicsPerSubject}),
@@ -95,28 +96,66 @@ String trialDate(S s) => '${Trial.instance.lastDay.day} ${s.t('mo_${Trial.instan
 /// पहला महीना: "सब कुछ फ़्री · 24 दिन बाकी" — असली तारीख़ के साथ; आख़िरी 7 दिन नारंगी, आख़िरी 2 दिन लाल; ख़त्म होने के बाद
 /// 3 दिन "प्रगति सुरक्षित है", फिर ग़ायब। स्विच बंद / Play / PRO = कुछ नहीं (शून्य ऊँचाई)। अपने-आप कोई पॉपअप नहीं।
 class TrialStrip extends StatelessWidget {
-  const TrialStrip({super.key, this.padding = EdgeInsets.zero});
+  const TrialStrip({super.key, this.padding = EdgeInsets.zero, this.slim = false});
+
+  /// "आज" पन्ने पर एक ही पतली पंक्ति (तारीख़ PRO पन्ने पर)
+  final bool slim;
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Trial.instance,
         builder: (context, _) {
           final tr = Trial.instance;
+          if (ProAccess.enforced && Premium.instance.needNet) {
+            final s = AppScope.of(context).s;
+            return Padding(
+              padding: padding,
+              child: GameStrip(
+                key: const ValueKey('pro_net'),
+                color: G.orange,
+                height: Plain.h(48),
+                tilt: false,
+                titleLines: 2,
+                lead: Icon(Icons.wifi_rounded, size: 20, color: G.lift(G.orange, .4)),
+                title: s.t('pro_net'),
+                sub: s.t('pro_net_s'),
+                trailing: StripGo(color: G.gold2, label: s.t('tri_net_go')),
+                onTap: () => Premium.instance.refresh?.call(),
+              ),
+            );
+          }
           if (!tr.on || !ProAccess.enforced || ProAccess.paid || tr.daysLeft < -Trial.endedNoticeDays) return const SizedBox.shrink();
           final s = AppScope.of(context).s;
           final left = tr.daysLeft, over = left < 0;
+          if (tr.needNet) {
+            return Padding(
+              padding: padding,
+              child: GameStrip(
+                key: const ValueKey('trial_net'),
+                color: G.orange,
+                height: Plain.h(48),
+                tilt: false,
+                titleLines: 2,
+                lead: Icon(Icons.wifi_rounded, size: 20, color: G.lift(G.orange, .4)),
+                title: s.t('tri_net'),
+                sub: s.t('tri_net_s'),
+                trailing: StripGo(color: G.gold2, label: s.t('tri_net_go')),
+                onTap: () => tr.sync(null, force: true),
+              ),
+            );
+          }
           final color = over ? G.gold2 : (left <= 1 ? G.red : (left <= 7 ? G.orange : G.green));
           return Padding(
             padding: padding,
             child: GameStrip(
               key: const ValueKey('trial_strip'),
               color: color,
-              height: 48,
+              height: slim ? 34 : 48,
               tilt: false,
-              titleLines: 2,
+              titleLines: slim ? 1 : 2,
               lead: Icon(over ? Icons.verified_user_rounded : Icons.lock_open_rounded, size: 20, color: G.lift(color, .4)),
               title: over ? s.t('tri_over') : (left == 0 ? s.t('tri_last') : s.f('tri_left', {'n': left})),
-              sub: over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
+              sub: slim ? null : over ? s.t('tri_over_s') : s.f('tri_until', {'d': trialDate(s)}),
               trailing: const StripGo(color: G.gold2, label: 'PRO ▶'),
               onTap: () => Navigator.push(context, MaterialPageRoute<bool>(builder: (_) => const PremiumScreen())),
             ),
@@ -169,7 +208,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 PayDesk openPayDesk(BuildContext context, {RazorpayPay? rzp, AitApi? ait}) {
   final prefs = AppScope.read(context).store.prefs, id = Premium.instance.appId;
   return PayDesk(
-    pay: rzp ?? RazorpayPay(prefs: prefs, appId: id, checkout: openRazorpayCheckout, redeem: (c) => Premium.instance.unlock(c)),
+    pay: rzp ?? RazorpayPay(prefs: prefs, appId: id, checkout: openRazorpayCheckout, apply: Premium.instance.apply),
     ait: ait ?? AitApi(prefs: prefs, appId: id),
   );
 }

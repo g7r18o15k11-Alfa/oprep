@@ -1,5 +1,6 @@
 // PET rules per exam & gender — taken ONLY from content/<exam>/info.json (checked 2026-11-28).
 // Every rule carries the source_url given there. Do not edit numbers without updating info.json.
+// Exception: Bihar Home Guard has no info.json; its numbers were read from the advert itself (see PetExam.homeguard).
 
 import 'models.dart';
 
@@ -31,6 +32,7 @@ class EventRule {
     this.noteKey,
     this.boolean = false,
     this.wholeFeet = false,
+    this.zeroBelow = false,
   });
 
   final PetEvent event;
@@ -43,9 +45,12 @@ class EventRule {
   /// Pass/fail events with no measurement (Agniveer 9 ft ditch, zig-zag balance).
   final bool boolean;
 
-  /// Director's decision (shot put): distance counts in WHOLE feet only — inches never change marks.
+  /// Director's decision (daroga shot put; Sipahi and Home Guard count inches): distance counts in WHOLE feet only — inches never change marks.
   /// Values are floored to a multiple of 12 inches before scoring.
   final bool wholeFeet;
+
+  /// A value outside every band gets 0 marks but is NOT a fail (Home Guard field events: "00 अंक", no pass mark).
+  final bool zeroBelow;
 
   /// Race distance in metres (run only).
   final double? distanceMeters;
@@ -59,7 +64,7 @@ class EventRule {
 
   int get maxMarks => scored ? bands.first.marks : 0;
 
-  /// The minimum passing band (last in the list).
+  /// The minimum passing band (last in the list). With [zeroBelow]: the first band that gives marks.
   Band get passBand => bands.last;
 }
 
@@ -81,7 +86,7 @@ class ExamPetRules {
   final PetRegion region;
   final List<EventRule> events;
 
-  /// Sipahi: final merit list = PET total. Others: PET only qualifying.
+  /// Sipahi, Home Guard: final merit list = PET total. Others: PET only qualifying.
   final bool meritByPet;
 
   /// When non-null, there is no usable PET for this exam/gender (strings.dart key explains why).
@@ -114,10 +119,16 @@ const _armyWmp =
     'https://www.joinindianarmy.nic.in/writereaddata/Portal/BRAVO_NotificationPDF/RALLY_NOTIFICATION_OF_BIHAR_AND_JHARKHAND_FOR_AVWMP_FOR_YEAR_2027.pdf';
 const _rrb = 'https://globaldrishti.in/pdfs/rrb-ntpc-cen-06-2026-notification.pdf';
 
+/// Scanned advert (9 pages). The site is the one named in the advert (p. 4, para 05).
+const _bhg = 'बिहार गृह रक्षा वाहिनी विज्ञापन सं. 01/2025 (https://onlinebhg.bihar.gov.in)';
+
 /// 1 mile in metres. CSBC/BPSSC say "1 मील (1.6 कि.मी.)"; the GPS watch stops at the full mile.
 const double oneMileMeters = 1609.344;
 
 int ftIn(int ft, [int inch = 0]) => ft * 12 + inch;
+
+/// Home Guard: more than [ft] feet = 1 mark, one more for each further foot passed, up to 5.
+List<Band> _overFeet(int ft) => [for (var k = 5; k >= 1; k--) Band(ftIn(ft + k - 1).toDouble(), k, inclusive: false)];
 
 ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = PetRegion.general}) {
   final m = gender == PetGender.male;
@@ -158,29 +169,27 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
                 ? [Band(ftIn(5).toDouble(), 25), Band(ftIn(4, 8).toDouble(), 21), Band(ftIn(4, 4).toDouble(), 17), Band(ftIn(4).toDouble(), 13)]
                 : [Band(ftIn(4).toDouble(), 25), Band(ftIn(3, 8).toDouble(), 21), Band(ftIn(3, 4).toDouble(), 17), Band(ftIn(3).toDouble(), 13)],
           ),
-          // Advert bands ("17 से ज़्यादा और 18 फीट तक = 13" …) read in WHOLE feet, as decided by the
-          // director (27-11-2026) and as on alfaacademy.in's calculator: male slabs [16,9],[18,13],[19,17],
-          // [20,21],[21,25]; female [12,9],[14,13],[15,17],[16,21],[17,25]. Inches are ignored.
+          // CSBC विज्ञापन 01/2025 (पन्ना 6–7) के खाँचे, जैसे छपे हैं: "16 से 17 फ़ीट तक = 9",
+          // "17 से ज़्यादा और 18 फ़ीट तक = 13" … "20 फ़ीट से ज़्यादा = 25"। इंच गिने जाते हैं:
+          // ठीक 17 फ़ीट = 9, 17 फ़ीट 1 इंच = 13। (27-12-2026: पूरे-फ़ीट वाला पुराना नियम हटा।)
           EventRule(
             event: PetEvent.shotPut,
             source: _csbc,
-            wholeFeet: true,
             implementKey: m ? 'impl_16lb' : 'impl_12lb',
-            noteKey: 'note_shot_whole_feet',
             bands: m
                 ? [
-                    Band(ftIn(21).toDouble(), 25), // 21 फ़ीट या ज़्यादा
-                    Band(ftIn(20).toDouble(), 21),
-                    Band(ftIn(19).toDouble(), 17),
-                    Band(ftIn(18).toDouble(), 13),
-                    Band(ftIn(16).toDouble(), 9), // 16–17 फ़ीट; 16 से कम असफल
+                    Band(ftIn(20).toDouble(), 25, inclusive: false), // 20 फ़ीट से ज़्यादा
+                    Band(ftIn(19).toDouble(), 21, inclusive: false),
+                    Band(ftIn(18).toDouble(), 17, inclusive: false),
+                    Band(ftIn(17).toDouble(), 13, inclusive: false),
+                    Band(ftIn(16).toDouble(), 9), // 16 से 17 फ़ीट तक; 16 से कम असफल
                   ]
                 : [
-                    Band(ftIn(17).toDouble(), 25),
-                    Band(ftIn(16).toDouble(), 21),
-                    Band(ftIn(15).toDouble(), 17),
-                    Band(ftIn(14).toDouble(), 13),
-                    Band(ftIn(12).toDouble(), 9), // 12–13 फ़ीट; 12 से कम असफल
+                    Band(ftIn(16).toDouble(), 25, inclusive: false),
+                    Band(ftIn(15).toDouble(), 21, inclusive: false),
+                    Band(ftIn(14).toDouble(), 17, inclusive: false),
+                    Band(ftIn(13).toDouble(), 13, inclusive: false),
+                    Band(ftIn(12).toDouble(), 9), // 12 से 13 फ़ीट तक; 12 से कम असफल
                   ],
           ),
         ],
@@ -300,5 +309,46 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
       // info.json → ntpc.sections.pet: "RRB NTPC में कोई PET नहीं" (secondary source).
       return ExamPetRules(
           exam: exam, gender: gender, events: const [], sources: const [_rrb], unavailableKey: 'ntpc_no_pet', secondary: true);
+    case PetExam.homeguard:
+      // Advert 01/2025, read from the scan on 27-12-2026. Third-gender candidates: women's standard (p. 4 note, p. 6).
+      // p. 5 para 08: total 15 marks; run first, over time = out; 5 marks each for the three field events, 3 attempts.
+      // p. 6 para 11: merit = total of high jump + long jump + shot put. No minimum marks are stated.
+      return ExamPetRules(
+        exam: exam,
+        gender: gender,
+        meritByPet: true,
+        sources: const [_bhg],
+        noteKeys: const ['note_homeguard_rules'],
+        events: [
+          // p. 6 para 09: "एक मील (1600 मीटर) … 06 मिनट से अधिक … असफल"; "800 मीटर … 05 मिनट से अधिक … असफल".
+          EventRule(
+            event: PetEvent.run,
+            scored: false,
+            lowerIsBetter: true,
+            distanceMeters: m ? 1600 : 800,
+            implementKey: m ? 'impl_1mile_1600' : 'impl_800m',
+            source: _bhg,
+            bands: [Band(m ? 360 : 300, 0)],
+          ),
+          // p. 6: men under 4 ft = 0; 4' = 1, 4'3" = 2, 4'6" = 3, 4'9" = 4, 5' = 5. Women: the same from 3 ft.
+          EventRule(
+            event: PetEvent.highJump,
+            source: _bhg,
+            zeroBelow: true,
+            bands: [for (var k = 5; k >= 1; k--) Band((ftIn(m ? 4 : 3) + 3 * (k - 1)).toDouble(), k)],
+          ),
+          // p. 6: men "12 फीट तक" = 0, "12 से अधिक एवं 13 तक" = 1 … "16 से अधिक" = 5. Women: the same from 9 ft.
+          EventRule(event: PetEvent.longJump, source: _bhg, zeroBelow: true, bands: _overFeet(m ? 12 : 9)),
+          // p. 6: men (16 lb) "16 फीट तक" = 0, "16 से अधिक एवं 17 तक" = 1 … "20 से अधिक" = 5. Women (12 lb): from 10 ft.
+          // The advert does not say whole feet, so inches count.
+          EventRule(
+            event: PetEvent.shotPut,
+            source: _bhg,
+            zeroBelow: true,
+            implementKey: m ? 'impl_16lb' : 'impl_12lb',
+            bands: _overFeet(m ? 16 : 10),
+          ),
+        ],
+      );
   }
 }

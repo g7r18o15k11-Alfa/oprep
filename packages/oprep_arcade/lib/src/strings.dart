@@ -2,6 +2,7 @@
 // data files. Placeholders use {name}.
 
 import 'package:oprep_style/oprep_style.dart' show isCountOne, singularAfterCount;
+import 'package:oprep_style/plain.dart' show Plain;
 
 /// Lookup: `ArcadeStrings(lang).t('key')`, `.f('key', {'n': 5})`.
 class ArcadeStrings {
@@ -13,7 +14,7 @@ class ArcadeStrings {
   String t(String key) {
     final e = kArcadeStrings[key];
     if (e == null) return key;
-    return isEn ? e.$2 : e.$1;
+    return Plain.words(isEn ? e.$2 : e.$1);
   }
 
   String f(String key, Map<String, Object?> args) {
@@ -518,6 +519,7 @@ const Map<String, (String, String)> kArcadeStrings = {
   'ff.timeout': ('समय ख़त्म', "Time's up"),
   'ff.tapRight': ('सही विकल्प छुएँ', 'Tap the right one'),
   'ff.speakQ': ('प्रश्न सुनें', 'Listen to the question'),
+  'ff.speakStop': ('आवाज़ बंद करें', 'Stop the voice'),
   'ff.ruleLabel': ('नियम', 'Rule'),
   'ff.redeem': ('ग़लतियाँ सुधारें ({n})', 'Fix my mistakes ({n})'),
   'ff.redeemHint': ('मुफ़्त · हर प्रश्न के साथ एक पंक्ति का नियम', 'Free · each with a one-line rule'),
@@ -657,8 +659,8 @@ const Map<String, (String, String)> kArcadeStrings = {
   // ---------------- खंड C (निदेशक फ़ोन-जाँच 20 दिसं): सेटअप की भाषा + रिकॉर्ड-शेयर पंक्ति ----------------
   'mcqc.share_line': ('रिकॉर्ड करके खेलें और दोस्तों को सोशल मीडिया पर शेयर करें', 'Record your game and share it with friends on social media'),
   'mcqc.lang': ('प्रश्नों की भाषा', 'Question language'),
-  'mcqc.lang_hi': ('हिं', 'हिं'),
-  'mcqc.lang_en': ('EN', 'EN'),
+  'mcqc.lang_hi': ('हिंदी', 'हिंदी'),
+  'mcqc.lang_en': ('English', 'English'),
   // ---------------- v0.5.1 (निदेशक 19 दिसं): सीढ़ी का popup, असली गतिविधि के नाम, फ़्लैश कार्ड ----------------
   'lad.choose': ('इनमें से चुनें', 'Choose one'),
   'lad.lockedPrev': ('पहले पिछला स्टेज पूरा करें', 'Finish the previous stage first'),
@@ -715,6 +717,41 @@ const Map<String, (String, String)> kArcadeStrings = {
   'mrb.back': ('खेल पर लौटें', 'Back to game'),
   'mrb.resumeT': ('अधूरा MCQ', 'Unfinished MCQ'),
   'mrb.resume': ('आप प्रश्न {n} तक कर चुके हैं, प्रश्न {m} से आगे करें', 'You have done up to question {n}. Continue from question {m}'),
+  'mcqo.time': ('हर प्रश्न का समय', 'Time per question'),
+  'mcqo.off': ('बिना घड़ी', 'No timer'),
+  'mcqo.auto': ('विषय अनुसार', 'By subject'),
+  'mcqo.music': ('संगीत', 'Music'),
+  'mcqo.on': ('चालू', 'On'),
+  'mcqo.mOff': ('बंद', 'Off'),
+  'mcqo.timerOff': ('घड़ी बंद है, छूकर चालू करें', 'Timer is off, tap to turn on'),
+  'mcqo.timerOn': ('{n} सेकंड बचे, छूकर घड़ी बंद करें', '{n} seconds left, tap to turn the timer off'),
+  'mcqo.clockOff': ('घड़ी बंद', 'Timer off'),
+  'mcqo.held': ('रिकॉर्डिंग बंद हुई। खेल यहीं रुका है।', 'Recording has stopped. The game is paused here.'),
+  'mcqo.go': ('आगे खेलें', 'Keep playing'),
+  'mrb.marks': ('अंक', 'Marks'),
+  'mrb.fSlow': ('ज़्यादा समय लगा {n}', 'Took longer {n}'),
+  'mrb.took': ('कुल समय {t} · औसत {a}', 'Total time {t} · average {a}'),
+  'mrb.more': ('छूकर पूरी व्याख्या देखें', 'Tap for the full explanation'),
+  'mrb.less': ('बंद करें', 'Close'),
+  'mrb.noExp': ('इस प्रश्न की व्याख्या अभी नहीं है।', 'No explanation for this question yet.'),
+  'fav.add': ('पसंदीदा में जोड़ें', 'Add to favourites'),
+  'fav.del': ('पसंदीदा से हटाएँ', 'Remove from favourites'),
+  'rgh.handle': ('रफ़ / नोट्स', 'Rough / Notes'),
+  'rgh.mine': ('मेरा नोट', 'My note'),
+  'rgh.draw': ('लिखें', 'Write'),
+  'rgh.type': ('टाइप', 'Type'),
+  'rgh.calc': ('कैलकुलेटर', 'Calculator'),
+  'rgh.close': ('रफ़ पन्ना बंद करें', 'Close the rough page'),
+  'rgh.hint': ('यहाँ अपना नोट टाइप करें', 'Type your note here'),
+  'rgh.drawHint': ('उँगली या पेन से यहाँ लिखें।\nइस प्रश्न का पन्ना अपने-आप सहेजा जाता है।', 'Write here with a finger or pen.\nThis question’s page is saved by itself.'),
+  'rgh.pen': ('पेन', 'Pen'),
+  'rgh.erase': ('रबर', 'Eraser'),
+  'rgh.undo': ('वापस लें', 'Undo'),
+  'rgh.clear': ('सब मिटाएँ', 'Clear all'),
+  'rgh.clearQ': ('यह पूरा पन्ना मिटाएँ?', 'Clear this whole page?'),
+  'rgh.clearYes': ('मिटाएँ', 'Clear'),
+  'rgh.no': ('नहीं', 'No'),
+  'rgh.err': ('हिसाब नहीं बनता', 'Cannot calculate'),
   'mrb.go': ('आगे करें', 'Continue'),
   'mrb.fresh': ('नए सिरे से', 'Start afresh'),
 };

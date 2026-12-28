@@ -78,9 +78,7 @@ void main() {
   }
 
   Future<void> pick(WidgetTester t, String lang) async {
-    await t.tap(find.byKey(const ValueKey('ol_lang')));
-    await tick(t);
-    await t.tap(find.byKey(ValueKey('lang_opt_$lang')).last);
+    await t.tap(find.byKey(ValueKey('lang_seg_$lang')).last);
     await tick(t);
   }
 
@@ -101,7 +99,7 @@ void main() {
     expect(find.text('ऑडियो सुनिए'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('ol_listen')));
     await tick(t);
-    expect(awake, ['awake_on']);
+    expect(awake.where((c) => c.startsWith('awake')), ['awake_on']);
     for (var i = 1; i <= 12; i++) {
       expect(sp.said.length, i);
       expect(sp.said.last, ('प्रश्न $i क्या है? → उत्तर $i ★ 2021', 'hi'));

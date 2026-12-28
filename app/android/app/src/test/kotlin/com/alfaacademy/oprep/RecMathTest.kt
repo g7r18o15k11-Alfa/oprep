@@ -39,6 +39,34 @@ class RecMathTest {
         assertEquals(0, p.due(1_000_100, 0, 1024)) // अभी कुछ बकाया नहीं
     }
 
+    @Test fun slowEncoderStaysWithinTwoSeconds() {
+        val p = AudioPacer(44100, 0)
+        var worst = 0L
+        for (ms in 0L..600_000L step 43) { // आधी गति का encoder: हर 43 ms में 23 ms की आवाज़
+            val now = ms * 1000
+            p.catchUp(now, 0)
+            val n = p.due(now, 0, 1024)
+            worst = maxOf(worst, now - p.advance(n))
+        }
+        assertTrue("$worst", worst <= 2_050_000)
+        assertTrue("${p.lostMs}", p.lostMs in 270_000..285_000) // लगभग आधी आवाज़ छूटी, और गिनी गई
+    }
+
+    @Test fun batchKeepsAllSoundWhenEachCallIsSlow() {
+        val p = AudioPacer(44100, 0)
+        var next = 0L
+        var made = 0L
+        for (ms in 0L..600_000L step 43) { // हर बार देने में 43 ms, चाहे टुकड़ा कितना भी बड़ा हो
+            p.catchUp(ms * 1000, 0)
+            val n = p.due(ms * 1000, 0, 1024, 4096)
+            assertEquals(made * 1_000_000L / 44100, p.advance(n)) // बीच में कुछ नहीं छूटा
+            made += n
+            next = ms * 1000
+        }
+        assertTrue(next - made * 1_000_000L / 44100 < 100_000)
+        assertEquals(0L, p.lost)
+    }
+
     @Test fun fifoDropsOldestAndPadsSilence() {
         val f = PcmFifo(4)
         f.push(shortArrayOf(1, 2, 3), 3)

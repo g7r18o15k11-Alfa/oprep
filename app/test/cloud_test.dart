@@ -10,6 +10,7 @@ import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/cloud/sync_logic.dart';
 import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/profile.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -157,7 +158,9 @@ void main() {
       expect(await st.cloud.signIn(), 'cl_unavailable');
     });
 
-    test('13 से कम: login नहीं; 13–18: सहमति के बिना नहीं', () async {
+    test('सीधा APK · 13 से कम: login नहीं; 13–18: सहमति के बिना नहीं', () async {
+      Flavor.debugOverride = Flavor.direct;
+      addTearDown(() => Flavor.debugOverride = null);
       final st = await make();
       st.profile.dob = '2015-01-01';
       expect(await st.cloud.signIn(), 'cl_under13');

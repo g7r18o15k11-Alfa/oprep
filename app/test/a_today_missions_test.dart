@@ -114,8 +114,9 @@ Future<void> _mission(WidgetTester t, AppState st, String id, Future<void> Funct
 
 /// 1. नोट्स: पट्टी → अगले न-पढ़े टॉपिक के नोट्स → आख़िरी पन्ना + पढ़ने का समय → फिर दूसरा टॉपिक
 Future<void> doNotes(WidgetTester t, AppState st) async {
+  final notes = st.repo.manifestIfLoaded(st.exam)!.subjects.expand((x) => x.topics).where((x) => x.hasNotes).take(2).toList();
   for (var k = 0; k < 2; k++) {
-    await _tapStrip(t, 'notes');
+    navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => NotesScreen(exam: st.exam, topic: notes[k])));
     await _until(t, find.byType(NotesScreen));
     final s = t.state<NotesScreenState>(find.byType(NotesScreen));
     await _until(t, find.byWidgetPredicate((_) => s.words > 0), tries: 60);
@@ -175,17 +176,13 @@ Future<void> doQuiz(WidgetTester t, AppState st) async {
   expect(GamePractice.last!.first.length, 20);
 }
 
-/// 5. सीखने वाला खेल: पट्टी → आर्केड मिशन-सत्र → मिशन-नियम पूरा (लेवल-टेस्ट) → पीछे (खेल नतीजा भेजता है)
-Future<void> doArcade(WidgetTester t, AppState st) async {
-  await _tapStrip(t, 'arcade');
-  // package का GameShell (export नहीं) — उसी का env: लेवल-टेस्ट पूरा = मिशन-नियम पूरा
-  final shell = find.byWidgetPredicate((w) => w.runtimeType.toString() == 'GameShell');
-  await _until(t, shell);
-  final dynamic env = (t.widget(shell) as dynamic).env;
-  env.checkMission(testFinished: true);
-  await t.pump();
-  await navigatorKey.currentState!.maybePop();
-  await settle(t);
+/// ग़लतियाँ: पट्टी → वही प्रश्न खेल में → 5+ (या सारी) के उत्तर = पूरा
+Future<void> doFix(WidgetTester t, AppState st) async {
+  GamePractice.opener = _playAll;
+  addTearDown(() => GamePractice.opener = ArcadePractice.open);
+  GamePractice.last = null;
+  await _tapStrip(t, 'fix');
+  await _until(t, find.byWidgetPredicate((_) => GamePractice.last?.recordCount == 1), tries: 80);
 }
 
 /// परीक्षा-runner (पूरा पेपर / मॉक): कुछ उत्तर देकर "जमा करें"
@@ -222,12 +219,6 @@ Future<void> doRoom(WidgetTester t, AppState st) async {
   await settle(t);
 }
 
-/// 8. साप्ताहिक मॉक (रविवार): पट्टी → मॉक → जमा
-Future<void> doMock(WidgetTester t, AppState st) async {
-  await _tapStrip(t, 'mock');
-  await _examRun(t);
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -237,11 +228,11 @@ void main() {
   });
   setUp(() => RecordingController.instance = RecordingController(port: FakeRecorderPort()));
 
-  testWidgets('1 नोट्स: 2 टॉपिक पढ़े → ✔', (t) async {
+  testWidgets('1 स्टडी नोट्स: घड़ी के बिना भी 2 टॉपिक पूरे पढ़े → ✔', (t) async {
     _phone(t);
     final st = await _fresh(t);
     await _home(t, st);
-    await _mission(t, st, 'notes', () => doNotes(t, st));
+    await _mission(t, st, 'room', () => doNotes(t, st));
     await teardown(t);
   });
 
@@ -292,14 +283,6 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('5 सीखने वाला खेल: आर्केड मिशन-सत्र पूरा → ✔', (t) async {
-    _phone(t);
-    final st = await _fresh(t);
-    await _home(t, st);
-    await _mission(t, st, 'arcade', () => doArcade(t, st));
-    await teardown(t);
-  });
-
   testWidgets('6 पूरा पेपर: जमा → ✔', (t) async {
     _phone(t);
     final st = await _fresh(t);
@@ -327,34 +310,6 @@ void main() {
     st.room.dismissSummary();
     await settle(t);
     expect(_ticked(t, 'room'), isTrue);
-    await teardown(t);
-  });
-
-  testWidgets('8 साप्ताहिक मॉक (रविवार): जमा → ✔', (t) async {
-    _phone(t);
-    final st = await _fresh(t, now: sunday);
-    await _home(t, st);
-    await _mission(t, st, 'mock', () => doMock(t, st));
-    await teardown(t);
-  });
-
-  testWidgets('8b छूटा मॉक (बुधवार) बाद में दिया → आज की आठवीं पट्टी ✔ (पहले 🔒 रवि बन जाती थी)', (t) async {
-    _phone(t);
-    final st = await _fresh(t);
-    st.profile.createdAt = '2026-11-28'; // 29 नवं का रविवार छूटा
-    await _home(t, st);
-    expect(find.byKey(const ValueKey('mission_bar_missed')), findsOneWidget);
-    final c0 = _count(t);
-    await _tapStrip(t, 'missed');
-    await settle(t);
-    // छूटे मॉक की सूची → पहला
-    await t.tap(find.byIcon(Icons.play_arrow_rounded).hitTestable().first);
-    await t.pump();
-    await _examRun(t);
-    await _backHome(t);
-    expect(find.byKey(const ValueKey('mission_bar_mock')), findsOneWidget);
-    expect(_ticked(t, 'mock'), isTrue);
-    expect(_count(t), c0 + 1);
     await teardown(t);
   });
 
@@ -386,17 +341,22 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('PET (सोमवार): PET टेस्ट दर्ज → ✔', (t) async {
+  testWidgets('PET (हफ़्ते का काम, किसी भी दिन): इस हफ़्ते की नाप → ✔, पुराने हफ़्ते की नाप से नहीं', (t) async {
     _phone(t);
-    final st = await _fresh(t, now: monday);
+    final st = await _fresh(t, now: monday.add(const Duration(days: 2)));
     await _home(t, st);
-    await _mission(t, st, 'pet', () async {
-      await _tapStrip(t, 'pet');
+    expect(_ticked(t, 'w_pet'), isFalse);
+    {
+      await _tapStrip(t, 'w_pet');
       await _until(t, find.byType(PhysicalHome));
       final home = t.widget<PhysicalHome>(find.byType(PhysicalHome));
-      home.onPetTestSaved!(PetTestEntry(date: st.now, exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 360)));
+      home.onPetTestSaved!(PetTestEntry(date: st.now.subtract(const Duration(days: 9)), exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 380)));
+      expect(st.progress.weekCount('pet'), 0);
+      home.onPetTestSaved!(PetTestEntry(date: monday, exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 360)));
       await settle(t);
-    });
+    }
+    await _backHome(t);
+    expect(_ticked(t, 'w_pet'), isTrue);
     await teardown(t);
   });
 
@@ -433,24 +393,22 @@ void main() {
       expect(_count(t), 0);
       await shot('before');
       for (final (id, run) in [
-        ('notes', () => doNotes(t, st)),
         ('ol', () => doOneLiners(t, st)),
         ('ca', () => doCa(t, st)),
+        ('fix', () => doFix(t, st)),
         ('quiz', () => doQuiz(t, st)),
-        ('arcade', () => doArcade(t, st)),
         ('paper', () => doPaper(t, st)),
         ('room', () => doRoom(t, st)),
-        ('mock', () => doMock(t, st)),
       ]) {
         await run();
         await _backHome(t);
         if (id == 'ol') await shot('after_ol'); // निदेशक वाली हालत: 50 वन-लाइनर के ठीक बाद
         expect(_ticked(t, id), isTrue, reason: id);
       }
-      expect(_count(t), 8);
-      expect(_bar(t), 1.0);
+      expect(_count(t), st.mission().where((m) => m.done).length);
+      expect(st.progress.tasksToday, contains('mission_all'), reason: 'फ़िज़िकल/पेपर जैसे वैकल्पिक को छोड़ सब पूरे = बोनस');
       await shot('after');
-      await t.ensureVisible(find.byKey(const ValueKey('mission_bar_mock')));
+      await t.ensureVisible(find.byKey(const ValueKey('mission_bar_paper')));
       await settle(t);
       await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/a_today/$lang${w.toInt()}_after_list.png'));
       await teardown(t);

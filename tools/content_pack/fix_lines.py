@@ -90,6 +90,8 @@ def main():
         was = json.dumps(n)
         for k, a, b in rows:
             v = (n.get(k) or '').split('\n')
+            if '\n' in b and f'\n{b}\n' in '\n'.join(['', *v, '']):  # पंक्ति के नीचे नई पंक्ति: पहले से लगी है
+                continue
             if a in v and a != b:
                 n[k] = '\n'.join(b if x == a else x for x in v)
                 c['नोट की पंक्ति'] += 1

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -72,7 +73,7 @@ Future<void> startFiltered(
 
 /// ग़लती-डायरी (पढ़ाई टैब की "ग़लतियाँ" पट्टी, साइड पैनल, आज, प्रगति): दबाते ही साझा सेटअप का **ग़लतियाँ-रूप** — केवल "किस तरह के
 /// प्रश्न" (जिस प्रकार में ग़लती नहीं की वह फीका, "इसमें आपने ग़लती नहीं की") + गिनती + स्टार्ट। ग़लती ही नहीं = ख़ाली-पन्ना।
-Future<void> startMistakes(BuildContext context, String exam) async {
+Future<void> startMistakes(BuildContext context, String exam, {String? subject, String? topic}) async {
   final st = AppScope.read(context);
   if (st.progress.openMistakes(exam).isEmpty) {
     // पहले सिर्फ़ "प्रश्न नहीं मिले" का toast — टूटा हुआ लगता था। अब साफ़ खाली-पन्ना + "MCQ खेलें"।
@@ -80,7 +81,7 @@ Future<void> startMistakes(BuildContext context, String exam) async {
     return;
   }
   // समीक्षा 09: खेल-पन्ने का शीर्षक "MCQ टेस्ट" (तीसरा नाम) नहीं — "ग़लतियों का अभ्यास"
-  await openMcqSetup(context, McqSetup.mistakes(exam), pageTitle: st.s.t('mk_page_title'), tag: 'mistakes');
+  await openMcqSetup(context, McqSetup.mistakes(exam, subject: subject, topic: topic), pageTitle: st.s.t('mk_page_title'), tag: 'mistakes');
 }
 
 /// ग़लती-डायरी खाली: "अभी कोई ग़लती नहीं 🎉" + [MCQ खेलें] (पढ़ाई टैब → चुने टॉपिक का MCQ)
@@ -143,8 +144,8 @@ class LevelCards extends StatelessWidget {
           child: Row(children: [
             Container(
               width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: levelColor(l).withValues(alpha: .15), borderRadius: BorderRadius.circular(12)),
+              height: Plain.h(44),
+              decoration: BoxDecoration(color: levelColor(l).withValues(alpha: .15), borderRadius: opRadius(12)),
               child: Icon(levelIcon(l), color: levelColor(l)),
             ),
             const SizedBox(width: 12),
@@ -154,7 +155,7 @@ class LevelCards extends StatelessWidget {
                 Text(s.t('lv_${l.name}_s'), style: small),
               ]),
             ),
-            if (value == l) const Icon(Icons.check_circle_rounded, color: C.mcq),
+            if (value == l) Icon(Icons.check_circle_rounded, color: Plain.on ? Plain.green : C.mcq),
           ]),
         ),
         const SizedBox(height: 10),

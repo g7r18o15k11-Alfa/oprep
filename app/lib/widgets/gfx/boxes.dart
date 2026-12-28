@@ -2,6 +2,7 @@
 //   • जानकारी का हर हिस्सा अपने डिब्बे में: अलग रंगीन भराव + दिखने वाला किनारा (≥3:1) + गोल कोने।
 //   • हर खंड-शीर्षक सुनहरी पट्टी पर (गहरे अक्षर, 7.6:1 से ज़्यादा) — सिर्फ़ सुनहरे अक्षर नहीं।
 //   • गेम जैसी चमक बनी रहे (पट्टी पर धीमी लकीर), पर साफ़ पढ़ना पहले। lite/कम-एनिमेशन में स्थिर।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
@@ -17,13 +18,13 @@ class Bx {
   static const edgeWidth = 1.4;
 
   /// रंग वाले डिब्बे का भराव (रंग 9% — पाठ 12.9:1, muted 6.4:1)
-  static Color fill(Color tone) => Color.alphaBlend(tone.withValues(alpha: .09), C.boxFill);
+  static Color fill(Color tone) => Plain.on ? Plain.white : Color.alphaBlend(tone.withValues(alpha: .09), C.boxFill);
 
   /// रंग वाले डिब्बे का किनारा (रंग 70% — हर अर्थ-रंग पर पन्ने से ≥4.1:1)
-  static Color edge(Color tone) => Color.alphaBlend(tone.withValues(alpha: .70), C.boxFill);
+  static Color edge(Color tone) => Plain.on ? Plain.line : Color.alphaBlend(tone.withValues(alpha: .70), C.boxFill);
 
   /// डिब्बे के अंदर पंक्तियों के बीच पतली रेखा
-  static const divider = Color(0x3366718A);
+  static const divider = Duo(0x3366718A, 0x3366718A, 0x33B9C4D3);
 }
 
 /// सुनहरी पट्टी वाली हेडिंग ("रिबन")। पट्टी पाठ जितनी चौड़ी (पूरी लाइन नहीं), ताकि दाईं ओर का
@@ -41,6 +42,7 @@ class GoldStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lite = GfxScope.lite(context);
+    if (Plain.on) return PlainHead(text, icon: icon, maxLines: maxLines);
     return Semantics(
       header: true,
       child: ShimmerSweep(
@@ -53,8 +55,8 @@ class GoldStrip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
           decoration: ShapeDecoration(
             shape: shape,
-            gradient: const LinearGradient(colors: [Color(0xFFD99A1E), Color(0xFFF5C451), Color(0xFFFFE6A3), Color(0xFFF5C451)], stops: [0, .35, .7, 1]),
-            shadows: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .22), blurRadius: 10, spreadRadius: -3)],
+            gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]),
+            shadows: lite ? null : [OpGlow(color: C.gold.withValues(alpha: .22), blurRadius: 10, spreadRadius: -3)],
           ),
           // बहुत कम जगह हो (320 dp + बड़े अक्षर + trailing) तो आइकन छोड़ें — कभी overflow नहीं
           child: LayoutBuilder(
@@ -71,6 +73,29 @@ class GoldStrip extends StatelessWidget {
   }
 }
 
+/// सादे रूप की हेडिंग: हल्की हरी पट्टी, बाईं ओर 3 की हरी रेखा, हरे अक्षर ([bad] = ग़लती/बाकी: लाल); [trailing] उसी पट्टी के भीतर दाएँ
+class PlainHead extends StatelessWidget {
+  const PlainHead(this.text, {super.key, this.icon, this.trailing, this.maxLines = 2, this.bad = false});
+  final bool bad;
+  final String text;
+  final IconData? icon;
+  final Widget? trailing;
+  final int maxLines;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: Plain.head + 2),
+          padding: const EdgeInsets.fromLTRB(8, 1, 8, 1),
+          decoration: BoxDecoration(color: bad ? Plain.redTint : Plain.greenTint, border: Border(left: BorderSide(color: bad ? Plain.red : Plain.green, width: 3))),
+          child: Row(children: [
+            Expanded(child: Text(text, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: ts(14, w: FontWeight.w700, c: bad ? Plain.redInk : Plain.greenInk, h: 1.2))),
+            if (trailing != null) ...[const SizedBox(width: 8), Flexible(child: trailing!)],
+          ]),
+        ),
+      );
+}
+
 /// सुनहरी पट्टी + दाईं ओर कुछ (गिनती, toggle…) — डिब्बे के बाहर वाली हेडिंग
 class StripRow extends StatelessWidget {
   const StripRow(this.text, {super.key, this.icon, this.trailing, this.size = 16.5, this.offset = 0});
@@ -79,7 +104,9 @@ class StripRow extends StatelessWidget {
   final Widget? trailing;
   final double size, offset;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => Plain.on
+      ? PlainHead(text, trailing: trailing)
+      : LayoutBuilder(
         // trailing 70% से ज़्यादा न ले — 320 dp + बड़े अक्षर पर भी पट्टी के लिए जगह रहे
         builder: (context, c) => Row(children: [
           Expanded(child: Align(alignment: Alignment.centerLeft, child: GoldStrip(text, icon: icon, size: size, offset: offset))),
@@ -125,11 +152,11 @@ class SectionBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lite = GfxScope.lite(context);
-    final r = BorderRadius.circular(Bx.radius);
+    final r = opRadius(Bx.radius);
     final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       if (title != null)
         Padding(
-          padding: EdgeInsets.fromLTRB(padding.left - 4, 10, padding.right - 2, sub == null ? 2 : 0),
+          padding: Plain.on ? EdgeInsets.zero : EdgeInsets.fromLTRB(padding.left - 4, 10, padding.right - 2, sub == null ? 2 : 0),
           child: StripRow(title!, icon: icon, trailing: trailing, offset: offset, size: titleSize),
         ),
       if (sub != null) Padding(padding: EdgeInsets.fromLTRB(padding.left, 6, padding.right, 0), child: Text(sub!, style: ts(13, c: C.muted, h: 1.3))),
@@ -146,7 +173,7 @@ class SectionBox extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: r,
-            boxShadow: glow && !lite ? [BoxShadow(color: tone.withValues(alpha: .22), blurRadius: 18, spreadRadius: -6)] : null,
+            boxShadow: glow && !lite ? [OpGlow(color: tone.withValues(alpha: .22), blurRadius: 18, spreadRadius: -6)] : null,
           ),
           child: onTap == null ? body : InkWell(onTap: onTap, child: body),
         ),
@@ -171,7 +198,7 @@ class InfoBox extends StatelessWidget {
       padding: margin,
       child: Material(
         color: t == null ? C.boxFill : Bx.fill(t),
-        shape: ChamferShape(cut: 9, side: BorderSide(color: t == null ? C.fieldLine : Bx.edge(t), width: 1.2)),
+        shape: ChamferShape(cut: 9, side: BorderSide(color: Plain.on ? Plain.line : (t == null ? C.fieldLine : Bx.edge(t)), width: 1.2)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
       ),
@@ -204,10 +231,11 @@ class GoldPanel extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Bx.radius + 2),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF3A2B0B, 0xFFF9F2E1), Duo(0xFF241B09, 0xFFF8F1E2), Duo(0xFF33270C, 0xFFF8F1E2)]),
+        borderRadius: opRadius(Bx.radius + 2),
+        color: Plain.on ? Plain.white : null,
+        gradient: Plain.on ? null : const OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFF3A2B0B, 0xFFF9F2E1, 0xFFF3F6FA), Duo(0xFF241B09, 0xFFF8F1E2, 0xFFF3F6FA), Duo(0xFF33270C, 0xFFF8F1E2, 0xFFF3F6FA)]),
         border: Border.all(color: Bx.edge(C.gold), width: 1.5),
-        boxShadow: lite ? null : [BoxShadow(color: C.gold.withValues(alpha: .18), blurRadius: 16, spreadRadius: -6)],
+        boxShadow: lite ? null : [OpGlow(color: C.gold.withValues(alpha: .18), blurRadius: 16, spreadRadius: -6)],
       ),
       child: child,
     );

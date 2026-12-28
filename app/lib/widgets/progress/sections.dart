@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -76,7 +77,7 @@ class _RingPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 4
             ..strokeCap = StrokeCap.round
-            ..shader = ui.Gradient.sweep(r.center, [c, Color.lerp(c, Colors.white, .5)!, c], const [0, .5, 1]));
+            ..shader = ui.Gradient.sweep(r.center, [c, opShade(c, Colors.white, .5), c], const [0, .5, 1]));
     }
   }
 
@@ -107,6 +108,13 @@ class _HexPainter extends CustomPainter {
   final bool lite;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) {
+      final box = Plain.box(Offset.zero & s);
+      canvas
+        ..drawPath(box, Paint()..color = Plain.pale(c))
+        ..drawPath(box, Paint()..style = PaintingStyle.stroke..color = c);
+      return;
+    }
     final w = s.width, h = s.height;
     final p = Path()
       ..moveTo(w * .5, 0)
@@ -117,7 +125,7 @@ class _HexPainter extends CustomPainter {
       ..lineTo(0, h * .25)
       ..close();
     if (!lite) canvas.drawPath(p, Paint()..color = c.withValues(alpha: .30)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6)]));
+    canvas.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [c.withValues(alpha: .40), const Duo(0xFF0E1420, 0xFFFFFDF6, 0xFFFFFFFF)]));
     canvas.drawPath(
         p,
         Paint()
@@ -146,7 +154,7 @@ class SubjectPrepRow extends StatelessWidget {
     final m = cov.mastery;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: opRadius(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -198,7 +206,7 @@ class _MasteryChip extends StatelessWidget {
     final c = pct >= 80 ? PX.easy : (pct >= 60 ? C.lime : (pct >= 40 ? PX.medium : PX.hard));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(color: PX.tint(c, .16), borderRadius: BorderRadius.circular(6), border: Border.all(color: c.withValues(alpha: .5))),
+      decoration: BoxDecoration(color: PX.tint(c, .16), borderRadius: opRadius(6), border: Border.all(color: c.withValues(alpha: .5))),
       child: Text(s.f('pg_correct_pct', {'p': pct}), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c, height: 1.2)),
     );
   }
@@ -239,7 +247,7 @@ class _DotsPainter extends CustomPainter {
       switch (st[i]) {
         case 2:
           if (!lite) canvas.drawCircle(o, r + 1.5, Paint()..color = c.withValues(alpha: .35)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
-          canvas.drawCircle(o, r, Paint()..shader = ui.Gradient.radial(o.translate(-r * .3, -r * .3), r * 1.6, [Color.lerp(c, Colors.white, .45)!, c]));
+          canvas.drawCircle(o, r, Paint()..shader = ui.Gradient.radial(o.translate(-r * .3, -r * .3), r * 1.6, [opShade(c, Colors.white, .45), c]));
         case 1:
           canvas.drawCircle(o, r - .6, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = c);
           canvas.drawCircle(o, r * .42, Paint()..color = c);
@@ -251,117 +259,6 @@ class _DotsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DotsPainter o) => o.st != st || o.c != c;
-}
-
-// ------------------------------------------------------------------ मॉक रुझान
-/// neon रेखा-चार्ट: दिखते ही बाएँ से दाएँ खिंचती है; आख़िरी बिंदु चमकता
-class NeonLineChart extends StatelessWidget {
-  const NeonLineChart({super.key, required this.id, required this.values, required this.labels, this.height = 170});
-  final String id;
-  final List<double> values;
-  final List<String> labels;
-  final double height;
-  @override
-  Widget build(BuildContext context) {
-    final lite = FxScope.lite(context);
-    return Reveal(
-      id: id,
-      value: values.fold(0.0, (a, b) => a + b) + values.length * 1000,
-      duration: const Duration(milliseconds: 1100),
-      builder: (context, p, from, to) => SizedBox(
-        height: height,
-        width: double.infinity,
-        child: CustomPaint(painter: _NeonLinePainter(values, labels, Curves.easeInOutCubic.transform(p), lite)),
-      ),
-    );
-  }
-}
-
-class _NeonLinePainter extends CustomPainter {
-  _NeonLinePainter(this.v, this.labels, this.p, this.lite);
-  final List<double> v;
-  final List<String> labels;
-  final double p;
-  final bool lite;
-
-  TextPainter _tp(String s, double size, Color c, {FontWeight w = FontWeight.w700}) =>
-      TextPainter(text: TextSpan(text: s, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontSize: size, color: c, fontWeight: w)), textDirection: TextDirection.ltr)
-        ..layout();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const left = 30.0, bottom = 20.0, top = 20.0, right = 14.0;
-    final w = size.width - left - right, h = size.height - bottom - top;
-    final grid = Paint()
-      ..color = C.hi.withValues(alpha: .06)
-      ..strokeWidth = 1;
-    for (var i = 0; i <= 4; i++) {
-      final y = top + h * i / 4;
-      canvas.drawLine(Offset(left, y), Offset(size.width - right, y), grid);
-      _tp('${100 - 25 * i}', 10, C.faint).paint(canvas, Offset(0, y - 6));
-    }
-    if (v.isEmpty) return;
-    Offset pt(int i) => Offset(left + (v.length == 1 ? w / 2 : w * i / (v.length - 1)), top + h * (1 - (v[i] / 100).clamp(0.0, 1.0)));
-    final path = Path()..moveTo(pt(0).dx, pt(0).dy);
-    for (var i = 1; i < v.length; i++) {
-      final a = pt(i - 1), b = pt(i);
-      final mx = (a.dx + b.dx) / 2;
-      path.cubicTo(mx, a.dy, mx, b.dy, b.dx, b.dy);
-    }
-    final clipW = left + (w + right) * p;
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, 0, v.length == 1 ? size.width : clipW, size.height));
-    final fill = Path.from(path)
-      ..lineTo(pt(v.length - 1).dx, top + h)
-      ..lineTo(pt(0).dx, top + h)
-      ..close();
-    canvas.drawPath(fill, Paint()..shader = ui.Gradient.linear(Offset(0, top), Offset(0, top + h), [PX.violet.withValues(alpha: .30), PX.violet.withValues(alpha: 0)]));
-    if (!lite) {
-      canvas.drawPath(
-          path,
-          Paint()
-            ..color = PX.pink.withValues(alpha: .5)
-            ..strokeWidth = 6
-            ..style = PaintingStyle.stroke
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
-    }
-    canvas.drawPath(
-        path,
-        Paint()
-          ..shader = ui.Gradient.linear(Offset(left, 0), Offset(left + w, 0), const [PX.blue, PX.violet, PX.pink], const [0, .5, 1])
-          ..strokeWidth = 2.8
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round);
-    canvas.restore();
-    var best = 0;
-    for (var i = 1; i < v.length; i++) {
-      if (v[i] > v[best]) best = i;
-    }
-    for (var i = 0; i < v.length; i++) {
-      final o = pt(i);
-      if (v.length > 1 && o.dx > clipW + 1) continue;
-      final last = i == v.length - 1;
-      if (last) {
-        canvas.drawCircle(o, 9, Paint()..color = PX.pink.withValues(alpha: .25));
-        canvas.drawCircle(o, 5.5, Paint()..color = C.hi);
-        canvas.drawCircle(o, 3.5, Paint()..color = PX.pink);
-      } else {
-        canvas.drawCircle(o, 4, Paint()..color = PX.violet);
-        canvas.drawCircle(o, 2, Paint()..color = C.bg);
-      }
-      if (last || i == best || v.length <= 6) {
-        final t = _tp('${v[i].round()}%', 10.5, last ? C.hi : C.muted);
-        t.paint(canvas, Offset((o.dx - t.width / 2).clamp(0, size.width - t.width), o.dy - 19));
-      }
-      if (i < labels.length && (v.length <= 6 || i % (v.length / 6).ceil() == 0 || last)) {
-        final t = _tp(labels[i], 9.5, C.faint, w: FontWeight.w500);
-        t.paint(canvas, Offset((o.dx - t.width / 2).clamp(left - 4, size.width - t.width), top + h + 5));
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_NeonLinePainter o) => o.p != p || o.v != v;
 }
 
 // ------------------------------------------------------------------ छोटे हिस्से
@@ -392,9 +289,9 @@ class EmptyHint extends StatelessWidget {
   final VoidCallback? onAction;
   @override
   Widget build(BuildContext context) => Row(children: [
-        HexBadgeIcon(icon: icon, color: color, size: 38),
-        const SizedBox(width: 12),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 15, color: C.text, height: 1.4, fontWeight: FontWeight.w600))),
+        HexBadgeIcon(icon: icon, color: color, size: 30),
+        const SizedBox(width: 9),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: C.text, height: 1.35, fontWeight: FontWeight.w600))),
         if (action != null) ...[
           const SizedBox(width: 8),
           NeonButton(label: action!, color: color, onTap: onAction, compact: true),
@@ -420,12 +317,12 @@ class NeonButton extends StatelessWidget {
         // दौर 2 (निदेशक): कहीं भी ओवल/पिल बटन नहीं — तिरछे किनारे वाला आयत
         customBorder: const SlantBorder(slant: 8),
         child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 40 : 44),
+          constraints: BoxConstraints(minHeight: Plain.b(compact ? 40 : 44)),
           padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 20),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 8),
-            gradient: LinearGradient(colors: [Color.lerp(color, Colors.white, .25)!, color, Color.lerp(color, Colors.black, .2)!]),
-            shadows: lite ? null : [BoxShadow(color: color.withValues(alpha: .40), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 3))],
+            gradient: OpLinear(colors: [opShade(color, Colors.white, .25), color, opShade(color, Colors.black, .2)]),
+            shadows: lite ? null : [OpGlow(color: color.withValues(alpha: .40), blurRadius: 16, spreadRadius: -3, offset: const Offset(0, 3))],
           ),
           child: Row(mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
             if (icon != null) ...[Icon(icon, size: 19, color: C.onAccent), const SizedBox(width: 6)],
@@ -449,12 +346,12 @@ class SegToggle extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         // समीक्षा 12 🟠8(ख): ओवल कैप्सूल नहीं — तिरछा आयताकार (बाक़ी बटनों जैसा)
         decoration: ShapeDecoration(
-          color: const Duo(0x4D000000, 0xCCFFFDF6),
+          color: const Duo(0x4D000000, 0xCCFFFDF6, 0xCCFFFFFF),
           shape: SlantBorder(slant: 8, side: BorderSide(color: C.hi.withValues(alpha: .10))),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < labels.length; i++)
-            GestureDetector(
+            OpGesture(
               onTap: () => onChanged(i),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
@@ -463,7 +360,7 @@ class SegToggle extends StatelessWidget {
                 decoration: ShapeDecoration(
                   shape: const SlantBorder(slant: 6),
                   // निदेशक (20 दिसं): चुना = सुनहरा, बाक़ी = डिम
-                  gradient: i == index ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB]) : null,
+                  gradient: i == index ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB]) : null,
                 ),
                 child: Text(labels[i], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: i == index ? G.onGold : C.muted, height: 1.1)),
               ),
@@ -481,7 +378,7 @@ class FactToast extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => OpGesture(
         onTap: onTap,
         child: Material(
           type: MaterialType.transparency,

@@ -1,16 +1,20 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ProgressHue;
 
+import '../content/mind_map_access.dart' show ncertRefsOf;
 import '../content/models.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart' show S;
 import '../engine/study_pick.dart';
 import '../master/master_models.dart' show NoteRef, noteMdForReading;
 import '../pdf/notes_pdf_repo.dart';
+import '../widgets/note_view.dart';
 import '../widgets/common.dart';
+import '../widgets/diary_edge.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
@@ -35,7 +39,7 @@ class NotesScreen extends StatefulWidget {
   State<NotesScreen> createState() => NotesScreenState();
 }
 
-class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScreen> {
+class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScreen>, NoteViewMixin<NotesScreen> {
   late final Future<Note?> _note = AppScope.read(context).repo.note(widget.exam, widget.topic.id);
   /// ALFA पाठ (हिंदी, अंग्रेज़ी?) — एक बार लाया, भाषा बदलने पर उसी से (हिं/EN)
   late final Future<(String, String?)?> _alfaBoth = _note.then((n) async => n == null ? await _masterAlfa() : (n.md, n.mdEn));
@@ -97,24 +101,11 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
     final refs = <NoteRef>[];
     try {
       final tree = await st.master.tree();
-      final id = 'alfa-${widget.exam}-${widget.topic.id}';
-      // खंड K (exam_coverage.py): टॉपिक सीधे मास्टर-टॉपिक से जुड़ा (NTPC/SSC GD/अग्निवीर का पेड़, दरोगा के सबूत-लिंक)
-      final direct = widget.topic.mt == null ? null : tree.topicByCode[widget.topic.mt!];
-      for (final n in direct?.notes ?? const <NoteRef>[]) {
-        if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-      }
-      for (final sj in tree.subjects) {
-        for (final c in sj.chapters) {
-          for (final tp in c.topics) {
-            if (!tp.notes.any((n) => n.kind == 'alfa' && n.id == id)) continue;
-            for (final n in tp.notes) {
-              if (n.kind == 'ncert' && !refs.any((r) => r.id == n.id)) refs.add(n);
-            }
-          }
-        }
-      }
+      refs.addAll(ncertRefsOf(tree, widget.exam, widget.topic)); // माइंड मैप का ताला भी इसी सूची से
     } catch (_) {}
-    if (mounted) setState(() => ncertRefs = refs);
+    if (!mounted) return;
+    setState(() => ncertRefs = refs);
+    unawaited(offerPdf());
   }
 
   /// NCERT पाठ (कई मास्टर-टॉपिक हों तो क्रम से जुड़े); अंग्रेज़ी चुनी हो और प्रति हो तो वही
@@ -143,6 +134,26 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
   /// किस भाषा के लिए NCERT पाठ लाया गया (हिं/EN बदलते ही फिर से)
   String? _ncertLang;
 
+  @override
+  String get noteSrc => source;
+  @override
+  List<String> get noteSources => [if (widget.topic.alfaNotes) 'alfa', if ((ncertRefs ?? const []).isNotEmpty) 'ncert'];
+  @override
+  List<NotesPdfRef> get notePdfs {
+    final lang = AppScope.read(context).lang, t = widget.topic;
+    return [
+      if (source == 'ncert')
+        for (final r in ncertRefs ?? const <NoteRef>[]) (key: NotesPdfRepo.ncertKey(r.id), title: r.name(lang))
+      else
+        (key: NotesPdfRepo.examKey(widget.exam, t.id), title: t.name(lang)),
+    ];
+  }
+
+  /// PDF के नीचे वाला पन्ना भी यही है, इसलिए इनाम की खिड़की PDF के ऊपर खुलती है
+  @override
+  void onPdfRead() => complete();
+
+  @override
   void pickSource(String v) {
     final st = AppScope.read(context);
     final s = st.s;
@@ -189,7 +200,9 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
       check();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) st.progress.setLastTopic(widget.exam, widget.topic.id);
+      if (!mounted) return;
+      st.progress.setLastTopic(widget.exam, widget.topic.id);
+      if (source == 'alfa') unawaited(offerPdf());
     });
   }
 
@@ -282,7 +295,6 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
       context,
       SafeArea(
           top: full,
-          bottom: false,
           child: Column(children: [
           // चरण A (मॉकअप ④): ऊपर की जगह ~1/6 — एक पंक्ति: ← · घड़ी · फ़ॉन्ट ▾ · A− · A+ · 🎨 · ☀
           if (!full) ReaderTopBar(key: const ValueKey('notes_gold_bar'), amoled: theme == ReadTheme.amoled),
@@ -301,19 +313,14 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
                     onPick: pickSource,
                     onFullscreen: () => setFullscreen(true),
                     scrollToggle: ReaderScrollToggle(vertical: verticalScroll, onTap: toggleScroll),
-                    pdf: NotesPdfButton(pdfs: [
-                      if (src == 'ncert')
-                        for (final r in ncertRefs ?? const <NoteRef>[]) (key: NotesPdfRepo.ncertKey(r.id), title: r.name(st.lang))
-                      else
-                        (key: NotesPdfRepo.examKey(widget.exam, t.id), title: t.name(st.lang)),
-                    ]),
+                    pdf: NotesPdfButton(pdfs: notePdfs, onOpen: openNotePdf),
                     trailing: const VoiceReplayButton('notes', intro: true, size: 24, minHeight: 40),
                   ),
                   // समीक्षा 08: हौसला-पट्टी अब केवल पतली रंगीन रेखा; "~9 मिनट" नीचे पन्ना-संख्या के साथ
                   ReaderProgressLine(value: done ? 1 : scrolled),
                 ],
                 Expanded(
-                  child: ReaderSurface(
+                  child: pdfPending ? const Loading() : ReaderSurface(
                     child: FutureBuilder<String?>(
                       key: ValueKey('notes_body_$src'),
                       future: src == 'ncert' ? (ncertRefs == null ? null : (_ncert ??= _loadNcert())) : _alfa,
@@ -393,6 +400,7 @@ class NotesScreenState extends State<NotesScreen> with BookReaderChrome<NotesScr
           ),
         ]),
         ),
+        diary: DiaryTarget.topic(widget.exam, t, st.lang),
       ),
     );
   }
@@ -410,16 +418,16 @@ class ReaderProgressLine extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: Container(
         height: 3,
-        decoration: BoxDecoration(color: C.hi.withValues(alpha: .10), borderRadius: BorderRadius.circular(2)),
+        decoration: BoxDecoration(color: C.hi.withValues(alpha: .10), borderRadius: opRadius(2)),
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
           widthFactor: v,
           heightFactor: 1, // बिना इसके भराव की ऊँचाई 0 हो जाती थी
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: ProgressHue.gradient(v)),
-              borderRadius: BorderRadius.circular(2),
-              boxShadow: [BoxShadow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 4)],
+              gradient: OpLinear(colors: ProgressHue.gradient(v)),
+              borderRadius: opRadius(2),
+              boxShadow: [OpGlow(color: ProgressHue.at(v).withValues(alpha: .6), blurRadius: 4)],
             ),
           ),
         ),
@@ -466,24 +474,24 @@ class ReaderSurface extends StatelessWidget {
 
   /// सतह का रंग (फ़िल्टर से पहले)। गहरे रंगों में सिर्फ़ पृष्ठभूमि बदलती है, अक्षर वही सफ़ेद/रंगीन।
   static Color bgFor(ReadTheme t) => Duo.light
-      ? const Color(0xFFFFFDF6)
+      ? const Duo(0xFFFFFDF6, 0xFFFFFDF6, 0xFFFFFFFF)
       : switch (t) {
         ReadTheme.amoled => Colors.black,
-        ReadTheme.dark => const Color(0xFF0C1020),
-        ReadTheme.slate => const Color(0xFF1C2026),
-        ReadTheme.green => const Color(0xFF0C1A15),
+        ReadTheme.dark => const Color(0xFF0C1020), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.slate => const Color(0xFF1C2026), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.green => const Color(0xFF0C1A15), // plain-ok: छात्र का चुना पढ़ने का रंग
         // उलटने पर लगभग सफ़ेद/सेपिया
-        ReadTheme.sepia || ReadTheme.light => const Color(0xFF0E0E10),
+        ReadTheme.sepia || ReadTheme.light => const Color(0xFF0E0E10), // plain-ok: छात्र का चुना पढ़ने का रंग
       };
 
   /// 🎨 पत्रक के नमूने का रंग (जैसा पन्ना दिखेगा)
   static Color swatchFor(ReadTheme t) => switch (t) {
         ReadTheme.amoled => Colors.black,
-        ReadTheme.dark => const Color(0xFF0C1020),
-        ReadTheme.slate => const Color(0xFF1C2026),
-        ReadTheme.green => const Color(0xFF0C1A15),
-        ReadTheme.sepia => const Color(0xFFF1E0BC),
-        ReadTheme.light => Duo.light ? const Color(0xFFFFFDF6) : const Color(0xFFF2F2F2),
+        ReadTheme.dark => const Color(0xFF0C1020), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.slate => const Color(0xFF1C2026), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.green => const Color(0xFF0C1A15), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.sepia => const Color(0xFFF1E0BC), // plain-ok: छात्र का चुना पढ़ने का रंग
+        ReadTheme.light => Duo.light ? const Duo(0xFFFFFDF6, 0xFFFFFDF6, 0xFFFFFFFF) : const Color(0xFFF2F2F2), // plain-ok: छात्र का चुना पढ़ने का रंग
       };
 
   @override
@@ -506,7 +514,9 @@ class ReaderTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    return Container(
+    return StatusIcons(
+      dark: Duo.light,
+      child: Container(
       decoration: BoxDecoration(
         color: amoled && !Duo.light ? Colors.black : G.bg,
         border: Border(bottom: BorderSide(color: G.gold2.withValues(alpha: .35))),
@@ -552,6 +562,7 @@ class ReaderTopBar extends StatelessWidget {
           ]),
         ),
       ),
+      ),
     );
   }
 
@@ -559,7 +570,7 @@ class ReaderTopBar extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
       barrierColor: Colors.transparent,
       builder: (c) => SafeArea(
         child: Builder(builder: (c) {
@@ -607,10 +618,10 @@ class _BarBtn extends StatelessWidget {
           button: true,
           label: tip,
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
-            child: SizedBox(width: width, height: 44, child: Center(child: _barBox(child, width - 2))),
+            child: SizedBox(width: width, height: Plain.h(44), child: Center(child: _barBox(child, width - 2))),
           ),
         ),
       );
@@ -621,8 +632,8 @@ Widget _barBox(Widget child, double w) => Container(
       height: 30,
       alignment: Alignment.center,
       decoration: const ShapeDecoration(
-        shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.2)),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF1A2140, 0xFFF4EBD3)]),
+        shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.2)),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF1A2140, 0xFFF4EBD3, 0xFFF3F6FA)]),
       ),
       child: child,
     );
@@ -637,7 +648,7 @@ class _FontMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       key: const ValueKey('reader_font'),
       tooltip: s.t('rd_font'),
-      color: const Duo(0xFF151A33, 0xFFF4EBD3),
+      color: const Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA),
       initialValue: st.readFont,
       onSelected: st.setReadFont,
       itemBuilder: (_) => [
@@ -656,15 +667,15 @@ class _FontMenu extends StatelessWidget {
           ),
       ],
       child: SizedBox(
-        height: 44,
+        height: Plain.h(44),
         child: Center(
           child: Container(
             height: 30,
             constraints: const BoxConstraints(maxWidth: 96),
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: const ShapeDecoration(
-              shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95), width: 1.2)),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF1A2140, 0xFFF4EBD3)]),
+              shape: SlantBorder(slant: 5, side: BorderSide(color: Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.2)),
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF1A2140, 0xFFF4EBD3, 0xFFF3F6FA)]),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Text('Aa ', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 11.5, color: G.gold1, height: 1)),
@@ -700,7 +711,7 @@ class _ThemeMenu extends StatelessWidget {
 Future<void> showReadThemeSheet(BuildContext context) => showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+      backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
       barrierColor: Colors.black26,
       builder: (c) => const SafeArea(child: ReadThemeSheet()),
     );
@@ -716,7 +727,7 @@ class ReadThemeSheet extends StatelessWidget {
       key: const ValueKey('reader_theme_sheet'),
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('rd_theme'), style: ts(17, w: FontWeight.w800, c: G.gold1)),
+        Text(s.t('rd_theme'), style: ts(17, w: FontWeight.w800, c: Plain.title(G.gold1))),
         const SizedBox(height: 10),
         for (var r = 0; r < order.length; r += 3) ...[
           if (r > 0) const SizedBox(height: 8),
@@ -749,24 +760,24 @@ class _Swatch extends StatelessWidget {
       selected: selected,
       label: name,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: ValueKey('reader_theme_${theme.name}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            height: 48,
+            height: Plain.h(48),
             decoration: ShapeDecoration(
               color: bg,
-              shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold1 : const Duo(0xFF3A4677, 0xFFCDBF95), width: selected ? 2.5 : 1.2)),
+              shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold1 : const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: selected ? 2.5 : 1.2)),
             ),
             child: Stack(children: [
               Center(
                 child: Text('अ',
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Color(0xFF1B1B1F) : Colors.white)),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 20, height: 1.1, color: light ? const Duo(0xFF1B1B1F, 0xFF1B1B1F, 0xFF17212F) : Colors.white)),
               ),
               if (selected)
-                Positioned(right: 6, top: 4, child: Icon(Icons.check_circle_rounded, size: 16, color: light ? const Color(0xFF7F5200) : const Color(0xFFFFB300))),
+                Positioned(right: 6, top: 4, child: Icon(Icons.check_circle_rounded, size: 16, color: light ? const Duo(0xFF7F5200, 0xFF7F5200, 0xFF157A3C) : const Duo(0xFFFFB300, 0xFFFFB300, 0xFF157A3C))),
             ]),
           ),
           const SizedBox(height: 4),
@@ -855,46 +866,50 @@ class NoteSourceToggle extends StatelessWidget {
           selected: on,
           label: ok ? label : '$label · ${s.t('ns_na')}',
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: ValueKey('note_src_$id'),
             behavior: HitTestBehavior.opaque,
             onTap: () => onPick(id),
             child: SizedBox(
-              height: 40,
+              height: Plain.h(40),
               child: Center(
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   width: double.infinity,
-                  height: 36,
+                  height: Plain.h(36),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: ShapeDecoration(
-                    shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Duo(0xFF3A4677, 0xFFCDBF95), width: 1.3)),
-                    gradient: LinearGradient(
+                    shape: SlantBorder(slant: 7, side: BorderSide(color: on ? fill.last : const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: 1.3)),
+                    gradient: OpLinear(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: on ? fill : const [Duo(0xFF1C2342, 0xFFF4EBD3), Duo(0xFF151A33, 0xFFF4EBD3)],
+                      colors: on ? fill : const [Duo(0xFF1C2342, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA)],
                     ),
                   ),
                   child: Opacity(
                     opacity: on ? 1 : (ok ? .62 : .42),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      LayoutBuilder(builder: (context, box) {
-                        // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
-                        final two = ok && box.maxWidth < 78;
-                        return FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(two ? label.replaceFirst(' ', '\n') : label,
-                              maxLines: two ? 2 : 1,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? 1.15 : 1.1, color: on ? ink : C.hi)),
-                        );
-                      }),
-                      if (!ok)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
-                        ),
-                    ]),
+                    // पट्टी की ऊँचाई तय है: बड़े अक्षर (1.3) पर दूसरी पंक्ति बाहर न जाए
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: Plain.on ? 1.0 : 1.15,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        LayoutBuilder(builder: (context, box) {
+                          // छोटा फ़ोन: एक पंक्ति में अक्षर ~8 रह जाते थे; जगह कम हो तो दो पंक्तियाँ ("ALFA / स्टडी नोट्स")
+                          final two = ok && box.maxWidth < 78;
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(two ? label.replaceFirst(' ', '\n') : label,
+                                maxLines: two ? 2 : 1,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: two ? 12 : 15, height: two ? (Plain.on ? 1.08 : 1.15) : 1.1, color: on ? ink : C.hi)),
+                          );
+                        }),
+                        if (!ok)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(s.t('ns_na'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10, height: 1.1, color: G.muted)),
+                          ),
+                      ]),
+                    ),
                   ),
                 ),
               ),
@@ -933,20 +948,20 @@ class ReaderFullBtn extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 40,
+          height: Plain.h(40),
           child: Center(
             child: Container(
               width: double.infinity,
-              height: 36,
+              height: Plain.h(36),
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 7),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3D7BFF), Color(0xFF1F55E0)]),
-                shadows: [BoxShadow(color: Color(0xFF13348F), offset: Offset(0, 2.5))],
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3D7BFF, 0xFF3D7BFF, 0xFF1457B8), Duo(0xFF1F55E0, 0xFF1F55E0, 0xFF1457B8)]),
+                shadows: [OpGlow(color: Duo(0xFF13348F, 0xFF13348F, 0xFF1457B8), offset: Offset(0, 2.5))],
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -1067,7 +1082,7 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
   }
 
   /// पूरा पन्ना: PopScope (फुल स्क्रीन में बैक = बाहर) + Scaffold + ऊपर की परतें
-  Widget readerShell(BuildContext context, Widget body) {
+  Widget readerShell(BuildContext context, Widget body, {DiaryTarget? diary}) {
     final st = AppScope.of(context);
     final full = fullscreen;
     return PopScope(
@@ -1075,7 +1090,11 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && fullscreen) setFullscreen(false);
       },
-      child: Scaffold(
+      child: DiaryEdge(
+        target: diary,
+        child: Scaffold(
+        // डायरी में टाइप करते समय कीबोर्ड से किताब के पन्ने दोबारा न बँटें
+        resizeToAvoidBottomInset: false,
         backgroundColor: st.readTheme == ReadTheme.amoled && !Duo.light ? Colors.black : G.bg,
         body: Stack(children: [
           body,
@@ -1088,7 +1107,7 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
           if (!full)
             Positioned(
               right: 6,
-              bottom: MediaQuery.paddingOf(context).bottom,
+              bottom: MediaQuery.paddingOf(context).bottom + 1,
               child: const NoteLangButton(key: ValueKey('reader_lang_fab')),
             ),
           if (full)
@@ -1103,6 +1122,7 @@ mixin BookReaderChrome<T extends StatefulWidget> on State<T> {
               child: ReaderScrollToggle(key: const ValueKey('reader_scroll_toggle_full'), vertical: verticalScroll, onTap: toggleScroll, translucent: !controls),
             ),
         ]),
+      ),
       ),
     );
   }
@@ -1134,7 +1154,7 @@ class ReaderScrollToggle extends StatelessWidget {
         button: true,
         label: tip,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: OpGesture(
           key: const ValueKey('reader_scroll_toggle'),
           behavior: HitTestBehavior.opaque,
           onTap: () {
@@ -1143,7 +1163,7 @@ class ReaderScrollToggle extends StatelessWidget {
           },
           child: SizedBox(
             width: 44,
-            height: 40,
+            height: Plain.h(40),
             child: Center(
               child: Opacity(
                 opacity: translucent ? .72 : 1,
@@ -1152,7 +1172,7 @@ class ReaderScrollToggle extends StatelessWidget {
                   height: 34,
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
-                    color: const Duo(0xE6121830, 0xE6FFFDF6),
+                    color: const Duo(0xE6121830, 0xFFFFFDF6, 0xE6FFFFFF),
                     shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2.withValues(alpha: .85), width: 1.2)),
                   ),
                   child: Icon(
@@ -1179,7 +1199,7 @@ void applyReaderSystemUi(bool immersive) {
   }
 }
 
-/// "हिं | EN" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
+/// "हिंदी | English" — नोट्स की भाषा (ऐप की भाषा बदलती है; पन्ना और पढ़ने की जगह वही)। चुना = सुनहरा, दूसरा डिम; तिरछा आयत।
 class NoteLangButton extends StatelessWidget {
   const NoteLangButton({super.key, this.height = 30});
   final double height;
@@ -1196,7 +1216,7 @@ class NoteLangButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
           shape: const SlantBorder(slant: 5),
-          gradient: on ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
+          gradient: on ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : null,
         ),
         child: Text(label, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, height: 1, color: on ? G.onGold : C.hi.withValues(alpha: noEn ? EnMissing.dim : (Duo.light ? .75 : .6)))),
       );
@@ -1204,9 +1224,9 @@ class NoteLangButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: noEn ? st.s.t('en_missing') : st.s.t('d3_lang'),
+      label: noEn ? st.s.t('en_missing') : 'हिंदी / English',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('reader_lang'),
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -1219,10 +1239,10 @@ class NoteLangButton extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: ShapeDecoration(
-                color: const Duo(0xE6121830, 0xE6FFFDF6),
+                color: const Duo(0xE6121830, 0xFFFFFDF6, 0xE6FFFFFF),
                 shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .8), width: 1.2)),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
             ),
           ),
         ),
@@ -1245,7 +1265,7 @@ class NoteLangSoonStrip extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
         decoration: ShapeDecoration(
           shape: SlantBorder(slant: 7, side: BorderSide(color: G.gold2.withValues(alpha: .7), width: 1.1)),
-          gradient: const LinearGradient(colors: [Duo(0xFF3A2C0C, 0xFFF9F2E1), Duo(0xFF181A26, 0xFFFFFDF6)], stops: [0, .75]),
+          gradient: const OpLinear(colors: [Duo(0xFF3A2C0C, 0xFFF9F2E1, 0xFFF3F6FA), Duo(0xFF181A26, 0xFFFFFDF6, 0xFFFFFFFF)], stops: [0, .75]),
         ),
         child: Row(children: [
           const Icon(Icons.translate_rounded, size: 16, color: G.gold1),
@@ -1267,7 +1287,7 @@ class ReaderControls extends StatelessWidget {
   final bool visible;
   final VoidCallback onExit, onPoke;
 
-  static const _panel = Duo(0xF0101524, 0xF0FFFDF6);
+  static const _panel = Duo(0xF0101524, 0xF0FFFDF6, 0xF0FFFFFF);
 
   @override
   Widget build(BuildContext context) {
@@ -1339,7 +1359,7 @@ class ReaderControls extends StatelessWidget {
               child: const _SunStep(sign: '+', color: G.gold1),
             ),
             const SizedBox(width: 6),
-            const NoteLangButton(key: ValueKey('reader_ctl_lang'), height: 36),
+            NoteLangButton(key: const ValueKey('reader_ctl_lang'), height: Plain.h(36)),
           ]),
         ),
       ),

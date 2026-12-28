@@ -11,6 +11,7 @@
 // नहीं गिनते); अंत में test_runner.dart का recordRun — वही अंक, रिकॉर्ड, सिक्के, मिशन, टॉपिक-रिकॉर्ड।
 // पढ़ाई-समय: खेल खुला रहने तक StudyTracker.enter('test') (TestScreen के StudyZone जैसा) — creditStudy नहीं,
 // इसलिए दोहरी गिनती नहीं।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
 
@@ -32,10 +33,10 @@ import 'mcq_setup.dart' show mcqScopeButtons;
 import 'test_runner.dart';
 
 /// अभ्यास वाले kind जो खेल बनकर खुलते हैं (परीक्षा-मोड कभी नहीं)
-const gameKinds = {'topic', 'weak', 'subject', 'pyq_practice', 'daily_quiz', 'mistakes', 'ca_quiz'};
+const gameKinds = {'topic', 'weak', 'subject', 'pyq_practice', 'daily_quiz', 'mistakes', 'ca_quiz', 'week_fix', 'news_quiz'};
 
 /// असली परीक्षा जैसे runner में रहने वाले kind
-const examRunnerKinds = {'daily_paper', 'weekly_mock', 'full_paper', 'boss'};
+const examRunnerKinds = {'daily_paper', 'weekly_mock', 'full_paper', 'boss', 'week_test'};
 
 bool opensAsGame(TestSpec spec) => !spec.examMode && gameKinds.contains(spec.kind);
 
@@ -167,7 +168,7 @@ class GamePractice {
 /// (सही, ग़लत पर कटौती) = उस परीक्षा का आयोग जितना देता/काटता है (निदेशक, 25 दिसं 2026)। स्रोत: परीक्षा-पैक (info.json
 /// `rules.written`, practice.json; test/mcq_marks_test.dart दोनों से मिलाता है)। छोड़ने पर कहीं कटौती नहीं।
 /// मास्टर बैंक/NCERT और करंट अफ़ेयर्स किसी एक परीक्षा के नहीं → सही 1, कटौती 0।
-const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0), 'bssc': (4, 1), 'ssc_chsl': (2, .5), 'ssc_cgl': (2, .5), 'capf': (2, 2 / 3), 'rpf': (1, 1 / 3), 'alp': (1, 1 / 3), 'rrb_groupd': (1, 1 / 3), 'ntpc_cbt2': (1, 1 / 3), 'ssc_mts': (3, 1), 'ssc_cpo': (1, .25), 'bpsc': (1, 1 / 3), 'bpsc_ldc': (4, 1)};
+const kCommissionMarking = <String, (double, double)>{'sipahi': (1, 0), 'daroga': (2, .2), 'ntpc': (1, 1 / 3), 'sscgd': (2, .25), 'agniveer': (2, 0), 'bssc': (4, 1), 'ssc_chsl': (2, .5), 'ssc_cgl': (2, .5), 'capf': (2, 2 / 3), 'rpf': (1, 1 / 3), 'alp': (1, 1 / 3), 'rrb_groupd': (1, 1 / 3), 'ntpc_cbt2': (1, 1 / 3), 'ssc_mts': (3, 1), 'ssc_cpo': (1, .25), 'bpsc': (1, 1 / 3), 'bpsc_ldc': (4, 1), 'bpsc_aedo': (1, 1 / 3), 'bihar_civil_court': (1, 0)};
 
 /// अग्निवीर: कटौती 0 (निदेशक, 25 दिसं; सेना की ई-बुक पैरा 27.3), पर 2027 की अधिसूचना में ज़िक्र नहीं, इसलिए साथ में "आधिकारिक अधिसूचना से मिलाएँ"।
 /// BSSC: 4 और 1 कई स्रोतों में एक-सा है, पर आयोग की अपनी वेबसाइट से मिलान बाकी (26 दिसं 2026)।
@@ -201,6 +202,8 @@ Future<GamePractice?> openGamePractice(BuildContext context, TestSpec spec0, {Ar
   GamePractice.last = session;
   if (spec.kind == 'topic' && spec.ref != null) st.room.noteTopic('${spec.exam}|${spec.ref}');
   st.tracker.enter('test');
+  final hold = challenge; // दोस्त की चुनौती के बीच शेयर-पन्ना ऊपर न खुले
+  if (hold) RecordingController.instance.holdShare();
   RecordingController.instance.enterGame(); // 🔴 रिकॉर्ड करें (v0.3.3)
   PracticeOutcome? out;
   try {
@@ -211,7 +214,9 @@ Future<GamePractice?> openGamePractice(BuildContext context, TestSpec spec0, {Ar
       openExamRunner: () => Navigator.push(context, page(TestScreen(spec: spec))),
     );
   } finally {
+    appGameMusic(st).stop(); // खेल किसी भी रास्ते से बंद हो, संगीत पीछे न बजे
     RecordingController.instance.exitGame();
+    if (hold) RecordingController.instance.releaseShare();
     st.tracker.exit('test');
     session.finish(out);
   }
@@ -274,8 +279,8 @@ class _LiveOffer extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: Material(
           key: const ValueKey('ch_after_game'),
-          color: const Duo(0xF2151A23, 0xF2FFFDF6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.gold, width: 1.5)),
+          color: const Duo(0xF2151A23, 0xF2FFFDF6, 0xF2FFFFFF),
+          shape: RoundedRectangleBorder(borderRadius: opRadius(18), side: const BorderSide(color: C.gold, width: 1.5)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),
             child: Padding(

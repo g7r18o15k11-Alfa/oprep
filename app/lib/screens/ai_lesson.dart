@@ -10,6 +10,7 @@
 //  • आवाज़: window.speechSynthesis की जगह शिम → फ़ोन TTS (Speaker, सर = पुरुष hi-IN; pitch/गति नहीं छेड़ते)
 //  • डाउट-बैटरी: `window.__S.qLeft` = रिले की असली गिनती (मुफ़्त + रिचार्ज)। QMAX (=35) app.js में block-const है, window से
 //    नहीं बदलता → शिम बैटरी/शीट के अंक-पाठ ("N/35") को असली कुल से दोबारा लिखता है (MutationObserver)।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -24,6 +25,7 @@ import '../core/ai_teacher_api.dart';
 import '../core/flavor.dart';
 import '../core/premium.dart';
 import '../core/tts.dart';
+import '../widgets/ai_report.dart';
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart' show G;
 import 'ai_teacher_recharge.dart';
@@ -37,7 +39,7 @@ const _kAndroidBase = 'file:///android_asset/flutter_assets/assets/ai_lesson/sit
 const kAiLessonChannel = 'OPrepLesson';
 
 /// पाठ का पृष्ठ-रंग (index.html body: #07090F के आसपास)
-const kAiLessonBg = Duo(0xFF0A0D1C, 0xFFF3ECDA);
+const kAiLessonBg = Duo(0xFF0A0D1C, 0xFFF3ECDA, 0xFFF3F6FA);
 
 @visibleForTesting
 String aiLessonUrl() => '${_kAndroidBase}index.html';
@@ -259,6 +261,9 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
   AitQuota? _quota;
   bool _pageReady = false;
 
+  /// पाठ में पूछे डाउट का ताज़ा AI जवाब (नीचे शिकायत की पंक्ति इसी पर)
+  ({String ask, String answer})? _said;
+
   @override
   void initState() {
     super.initState();
@@ -377,6 +382,7 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
     final a = aiLessonAnswer(r);
     final quota = AitQuota.from(r.json['quota']);
     if (a.ok != null) {
+      setState(() => _said = (ask: q, answer: jsonEncode(a.ok)));
       await _js('window.__oprepAns && window.__oprepAns($id, ${jsonEncode(a.ok)})');
     } else {
       await _js('window.__oprepAns && window.__oprepAns($id, null, ${jsonEncode(a.code)})');
@@ -442,9 +448,14 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
           backgroundColor: kAiLessonBg,
           // पाठ जस का तस पूरे पन्ने पर (अपना शीर्ष/पट्टियाँ पाठ के अंदर हैं)
           body: SafeArea(
-            child: Stack(children: [
-              Positioned.fill(child: over != null ? over(aiLessonUrl()) : WebViewWidget(controller: _c!)),
-              if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+            child: Column(children: [
+              Expanded(
+                child: Stack(children: [
+                  Positioned.fill(child: over != null ? over(aiLessonUrl()) : WebViewWidget(controller: _c!)),
+                  if (_loading && over == null) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 3, color: G.gold2, backgroundColor: Colors.transparent)),
+                ]),
+              ),
+              if (_said case final x?) aiReportLink(context, () => reportAiAnswer(context, ask: x.ask, answer: x.answer)),
             ]),
           ),
         ),

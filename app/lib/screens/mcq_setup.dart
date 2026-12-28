@@ -7,11 +7,13 @@
 // प्रश्न-प्रकार का चयन पुराने "question type filter" (engine/qfilter.dart → QFilter.types → builder.filteredPractice) से ही जुड़ा
 // है: "सब मिक्स" = छात्र-स्तर के अनुपात वाला मिश्रण (pickFiltered), हर प्रकार = उसी प्रकार के प्रश्न (QFilter(types: {t}))।
 // दोनों एक ही सेट में जाते हैं (पहले मिश्रण, फिर हर प्रकार के बचे प्रश्न) ताकि शुरू-पन्ने पर प्रकार बदलते ही गिनती बदल जाए।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show PracticeScopeButton;
 
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../engine/progress.dart' show Mistake;
 import '../engine/qfilter.dart';
 import '../engine/study_pick.dart';
 import '../widgets/common.dart';
@@ -41,14 +43,15 @@ enum McqMode {
 class McqSetup {
   const McqSetup.scope(this.exam, this.pick)
       : mode = McqMode.scope,
+        topic = null,
         subject = null;
   const McqSetup.pyq(this.exam, {this.subject})
       : mode = McqMode.pyq,
+        topic = null,
         pick = null;
-  const McqSetup.mistakes(this.exam)
+  const McqSetup.mistakes(this.exam, {this.subject, this.topic})
       : mode = McqMode.mistakes,
-        pick = null,
-        subject = null;
+        pick = null;
 
   final McqMode mode;
   final String exam;
@@ -56,8 +59,14 @@ class McqSetup {
   /// scope-रूप: चुना विषय/भाग/टॉपिक; null = सब विषयों से मिला-जुला
   final StudyPick? pick;
 
-  /// pyq-रूप: विषय-id; null = सब विषयों से मिला-जुला
+  /// pyq/ग़लतियाँ-रूप: विषय-id; null = सब विषयों से मिला-जुला
   final String? subject;
+
+  /// ग़लतियाँ-रूप: केवल इस टॉपिक की ([subject] के साथ); '' = जिन पर टॉपिक नहीं लिखा
+  final String? topic;
+
+  /// इस चुनाव की खुली ग़लतियाँ
+  Iterable<Mistake> mistakesOf(Iterable<Mistake> all) => all.where((m) => (subject == null || m.subject == subject) && (topic == null || (m.topic ?? '') == topic));
 }
 
 /// "सब मिक्स" का सेट एक बार में अधिकतम इतने; हर प्रकार के भी अधिकतम इतने (शुरू-पन्ने की "सभी (N)" सीमा)
@@ -100,6 +109,11 @@ TypeCounts? setupCounts(Manifest m, McqSetup s) {
   }
 }
 
+/// "इतिहास" या "इतिहास · मौर्य काल"; सारी ग़लतियाँ = null
+String? _mistakeScope(AppState st, Manifest m, McqSetup x) => x.subject == null
+    ? null
+    : [m.subject(x.subject!)?.name(st.lang) ?? x.subject!, if (x.topic != null) m.topicById[x.topic]?.name(st.lang) ?? st.s.t('pgc_no_topic')].join(' · ');
+
 /// सेटअप का पूरा सेट: पहले "सब मिक्स" (अनुपात वाला), फिर हर प्रकार के बचे प्रश्न (अधिकतम [mcqSetupPool] हर प्रकार)।
 Future<TestSpec?> buildMcqSpec(AppState st, McqSetup setup, {String? pageTitle}) async {
   final s = st.s;
@@ -115,7 +129,7 @@ Future<TestSpec?> buildMcqSpec(AppState st, McqSetup setup, {String? pageTitle})
   };
   final pyqSub = setup.subject == null ? null : m.subject(setup.subject!);
   final title = switch (setup.mode) {
-    McqMode.mistakes => s.t('mistake_review'),
+    McqMode.mistakes => [s.t('mistake_review'), ?_mistakeScope(st, m, setup)].join(' · '),
     McqMode.pyq => pyqSub == null ? s.t('pyq_mix') : 'PYQ · ${pyqSub.name(st.lang)}',
     McqMode.scope => p == null
         ? s.t('kq_all_subjects')
@@ -144,7 +158,7 @@ Future<TestSpec?> buildMcqSpec(AppState st, McqSetup setup, {String? pageTitle})
   int? mixCount;
   if (setup.mode == McqMode.mistakes) {
     // सारी खुली ग़लतियाँ (प्रकार शुरू-पन्ने पर) — मिक्स = सब
-    all = (await st.builder.resolveMistakes(st.progress.openMistakes(exam))).take(mcqSetupPool).toList();
+    all = (await st.builder.resolveMistakes(setup.mistakesOf(st.progress.openMistakes(exam)).toList())).take(mcqSetupPool).toList();
   } else {
     final total = tc == null ? mcqSetupPool : countFor(tc);
     final mix = await pick(const QFilter(), total <= 0 ? mcqSetupPool : total.clamp(1, mcqSetupPool));
@@ -252,7 +266,7 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6),
+    backgroundColor: const Duo(0xFF121722, 0xFFFFFDF6, 0xFFFFFFFF),
     builder: (c) {
       final s = AppScope.of(c).s;
       return SafeArea(
@@ -260,7 +274,7 @@ Future<void> showMcqSubjectSheet(BuildContext context, {required Manifest m, req
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(14, 0, 14, 14), children: [
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('pk_subject_l'), style: ts(18, w: FontWeight.w800, c: C.gold))),
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('pk_subject_l'), style: ts(18, w: FontWeight.w800, c: Plain.title(C.gold)))),
           _SubjectRow(
             key: const ValueKey('kq_subj_mix'),
             title: s.t('pyq_mix'),
@@ -304,7 +318,7 @@ class _SubjectRow extends StatelessWidget {
           color: selected ? G.gold1 : G.cyan,
           title: title,
           tilt: false,
-          height: 42,
+          height: Plain.h(42),
           lead: icon == null ? null : Icon(icon, size: 18, color: C.hi),
           trailing: trailing == null ? null : Text(trailing!, style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 13, color: C.hi)),
           onTap: onTap,

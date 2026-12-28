@@ -151,10 +151,12 @@ void main() {
     test('intro 1 सेकंड ज़्यादा (3 s), हलचल 2 s · चेहरे का खाना 2:3 खड़ा', () {
       expect(introDuration, const Duration(seconds: 3));
       expect(introAnimDuration, const Duration(seconds: 2));
-      for (final large in [false, true]) {
-        final s = faceBoxSize(large);
-        expect(s.width / s.height, closeTo(2 / 3, .001));
-      }
+      const scr = Size(360, 640);
+      final tall = faceBoxSize(FaceShape.tall, 1, scr);
+      expect(tall.width / tall.height, closeTo(2 / 3, .001));
+      expect(faceBoxSize(FaceShape.circle, 1, scr).aspectRatio, 1);
+      final big = faceBoxSize(FaceShape.tall, 9, scr);
+      expect(big.width <= 180.01 && big.height <= 256.01, isTrue, reason: 'कितना भी बड़ा करें, विकल्प ढकने जितना नहीं');
       expect(recIdentity(realName: true, name: 'आरव कुमार', username: 'aarav'), 'आरव कुमार');
       expect(recIdentity(realName: true, name: ' ', username: 'aarav'), '@aarav');
       expect(recIdentity(realName: false, name: 'आरव', username: 'aarav'), '@aarav');
@@ -204,7 +206,7 @@ void main() {
       });
     }
 
-    testWidgets('सुझाव: popup नहीं — पन्ने के ऊपर एक तिरछी पट्टी (दौर 7, निदेशक)', (t) async {
+    testWidgets('सुझाव: popup नहीं — ग़लतियाँ मिशन में, यहाँ दोहराव नहीं', (t) async {
       phone(t);
       final st = await seeded(t);
       // ग़लती-डायरी में एक प्रश्न → "fix" सुझाव
@@ -215,13 +217,8 @@ void main() {
       await pumpTab(t, st, const ProgressTab());
       await t.pump(const Duration(seconds: 2));
       expect(find.byType(Dialog), findsNothing, reason: 'खुलते ही कोई popup नहीं');
-      final strip = find.byKey(const ValueKey('pg_tip'));
-      expect(strip, findsOneWidget);
-      // पट्टी सबसे ऊपर (हेडर के ठीक नीचे), ऊँचाई ≤ 2 पंक्तियाँ
-      final r = t.getRect(strip);
-      expect(r.top, lessThan(120));
-      expect(r.height, lessThanOrEqualTo(60));
-      await shot(t, 'hi_progress_tip');
+      // 27 दिसं 2026: ग़लतियाँ अब आज के मिशन में हैं, इसलिए यहाँ उनकी पट्टी दोबारा नहीं
+      expect(find.byKey(const ValueKey('pg_tip')), findsNothing);
       // दोबारा खोलो — फिर भी popup नहीं
       await t.pumpWidget(const SizedBox());
       await settle(t);

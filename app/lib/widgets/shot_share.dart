@@ -2,6 +2,7 @@
 // [ShotFrame] पन्ने को RepaintBoundary में लपेटता है; बटन छूने पर एक फ़्रेम के लिए "शूट-रूप": ऊपर पन्ने का नाम-पट्टी,
 // नीचे ALFA वॉटरमार्क "OPrep · ALFA Academy", पीछे गहरा भराव, और [ShotMask] चालू — हर [Sensitive] हिस्सा
 // (अपना असली नाम, @ID, ईमेल) धुंधला। फिर PNG → फ़ोन के अस्थायी folder → share sheet (share_plus)। ऐप कहीं upload नहीं करता।
+import 'package:oprep_style/plain.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -105,7 +106,7 @@ class ShotFrameState extends State<ShotFrame> {
       child: Stack(children: [
         if (shooting)
           const Positioned.fill(
-            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141A36, 0xFFF4EBD3), G.bg]))),
+            child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141A36, 0xFFF4EBD3, 0xFFF3F6FA), G.bg]))),
           ),
         Column(children: [
           Expanded(child: widget.child),
@@ -124,13 +125,13 @@ class _ShotHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         key: const ValueKey('shot_header'),
-        height: 46,
-        color: G.bg,
+        height: Plain.h(46),
+        color: G.page,
         padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
         child: Container(
           decoration: const ShapeDecoration(
-            shape: SlantBorder(slant: 12, side: BorderSide(color: G.goldLip, width: 1.2)),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+            shape: SlantBorder(slant: 12, side: BorderSide(color: G.headLip, width: 1.2)),
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad),
           ),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -150,11 +151,11 @@ class _WatermarkRow extends StatelessWidget {
         height: 30,
         width: double.infinity,
         decoration: const BoxDecoration(
-          gradient: LinearGradient(colors: [Color(0xFF1A1405), Color(0xFF3A2A00), Color(0xFF1A1405)]),
+          gradient: OpLinear(colors: [Duo(0xFF1A1405, 0xFF1A1405, 0xFFFFFFFF), Duo(0xFF3A2A00, 0xFF3A2A00, 0xFFFFFFFF), Duo(0xFF1A1405, 0xFF1A1405, 0xFFFFFFFF)]),
           border: Border(top: BorderSide(color: G.gold2, width: 1.2)),
         ),
         alignment: Alignment.center,
-        child: const Text(shotWatermark, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFFFFE27A), height: 1.1, letterSpacing: .6)),
+        child: const Text(shotWatermark, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Duo(0xFFFFE27A, 0xFFFFE27A, 0xFF1457B8), height: 1.1, letterSpacing: .6)),
       );
 }
 
@@ -172,26 +173,26 @@ class ShotShareButton extends StatelessWidget {
     final s = AppScope.of(context).s;
     final frame = ShotFrame.of(context);
     final iconOnly = this.iconOnly || shrinkNarrow && MediaQuery.sizeOf(context).width < 360;
-    const k = Duo(0xFF38BDF8, 0xFF05658F);
+    const k = Duo(0xFF38BDF8, 0xFF05658F, 0xFF1457B8);
     return Semantics(
       button: true,
       label: s.t('f2_shot_btn'),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         key: const ValueKey('shot_share'),
         behavior: HitTestBehavior.opaque,
         onTap: frame?.share,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: Plain.h(44)),
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: 34,
+              height: Plain.b(34),
               padding: const EdgeInsets.fromLTRB(10, 0, 12, 0),
               decoration: ShapeDecoration(
                 shape: SlantBorder(slant: 8, side: BorderSide(color: k.withValues(alpha: .9), width: 1.2)),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, .7), G.deep(k, .35)]),
-                shadows: [BoxShadow(color: G.deep(k, .2), offset: const Offset(0, 2))],
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.deep(k, .7), G.deep(k, .35)]),
+                shadows: [OpGlow(color: G.deep(k, .2), offset: const Offset(0, 2))],
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.screenshot_monitor_rounded, size: 17, color: C.hi),

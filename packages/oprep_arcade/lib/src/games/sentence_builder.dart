@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -209,7 +210,7 @@ class SbLearnPage extends StatelessWidget {
               children: [
                 Text(
                   en.t('sb.structure'),
-                  style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+                  style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800).pg,
                 ),
                 const SizedBox(height: 6),
                 Wrap(
@@ -218,13 +219,13 @@ class SbLearnPage extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     for (var i = 0; i < topic.parts.length; i++) ...[
-                      if (i > 0) Text('+', style: numStyle(18, color: AC.faint)),
+                      if (i > 0) Text('+', style: numStyle(18, color: AC.faint.pg)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: G.readable(Color(topic.parts[i].color)), width: 1.6)), color: G.readable(Color(topic.parts[i].color)).withValues(alpha: 0.16)),
+                        decoration: ShapeDecoration(shape: ChamferShape(cut: 6, side: BorderSide(color: Plain.tone(i, G.readable(Color(topic.parts[i].color))), width: 1.6)), color: G.soft(Plain.tone(i, G.readable(Color(topic.parts[i].color))), 0.16)),
                         child: Text(
                           topic.parts[i].en,
-                          style: small.copyWith(color: G.readable(Color(topic.parts[i].color)), fontWeight: FontWeight.w800),
+                          style: small.copyWith(color: Plain.tone(i, G.readable(Color(topic.parts[i].color))), fontWeight: FontWeight.w800),
                         ),
                       ),
                     ],
@@ -259,7 +260,7 @@ class SbLearnPage extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   en.t('sb.examples'),
-                  style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+                  style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800).pg,
                 ),
                 const SizedBox(height: 6),
                 for (final ex in topic.examples)
@@ -277,11 +278,11 @@ class SbLearnPage extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                                   decoration: BoxDecoration(
-                                    color: p < 0 ? AC.card2 : G.readable(Color(topic.parts[p].color)).withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(9),
-                                    border: Border(bottom: BorderSide(color: p < 0 ? AC.line : G.readable(Color(topic.parts[p].color)), width: 3)),
+                                    color: p < 0 ? AC.card2 : Plain.tone(p, G.readable(Color(topic.parts[p].color))).withValues(alpha: 0.2),
+                                    borderRadius: opRadius(9),
+                                    border: Border(bottom: BorderSide(color: p < 0 ? AC.line : Plain.tone(p, G.readable(Color(topic.parts[p].color))), width: 3)),
                                   ),
-                                  child: Text(w, style: h3.copyWith(color: p < 0 ? AC.text : G.readable(Color(topic.parts[p].color)))),
+                                  child: Text(w, style: h3.copyWith(color: p < 0 ? AC.text : Plain.tone(p, G.readable(Color(topic.parts[p].color))))),
                                 ),
                             ],
                           ),
@@ -302,6 +303,7 @@ class SbLearnPage extends StatelessWidget {
             child: PillButton(
               label: s.t('btn.done'),
               icon: Icons.check_rounded,
+              color: Plain.on ? Plain.green : AC.lime,
               onTap: () {
                 env.activities.add({'mode': 'learn', 'topic': topic.id});
                 Navigator.of(context).maybePop();
@@ -620,7 +622,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
       children: [
         Row(
           children: [
-            Text(s.f('sb.sentenceOf', {'a': _i + 1, 'b': _items.length}), style: small.copyWith(fontWeight: FontWeight.w700)),
+            Text(s.f('sb.sentenceOf', {'a': _i + 1, 'b': _items.length}), style: small.copyWith(fontWeight: FontWeight.w700).pg),
             const Spacer(),
             if (!_meaning && _fb == _Fb.none || _fb == _Fb.wrong)
               GestureDetector(
@@ -726,7 +728,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
         return Text(
           en.t('sb.wrong'),
           textAlign: TextAlign.center,
-          style: body.copyWith(color: AC.redText),
+          style: body.copyWith(color: AC.redText).pg,
         );
       case _Fb.reveal:
         return Column(
@@ -740,7 +742,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
           ],
         );
       case _Fb.none:
-        return Text(widget.timed ? en.t('sb.tapWords') : en.t('sb.dragHint'), textAlign: TextAlign.center, style: tiny);
+        return Text(widget.timed ? en.t('sb.tapWords') : en.t('sb.dragHint'), textAlign: TextAlign.center, style: tiny.pg);
     }
   }
 
@@ -749,7 +751,7 @@ class _SbPlayPageState extends State<SbPlayPage> with TickerProviderStateMixin {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
       color: bg,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: opRadius(12),
       border: Border(
         top: BorderSide(color: edge, width: 1.2),
         left: BorderSide(color: edge, width: 1.2),

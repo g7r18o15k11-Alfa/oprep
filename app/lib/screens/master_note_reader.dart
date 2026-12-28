@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +8,9 @@ import '../engine/study_pick.dart' show notesComplete, wordCount;
 import '../master/master_models.dart';
 import '../master/master_ui.dart' show MbLoading, MbOffline;
 import '../pdf/notes_pdf_repo.dart';
+import '../widgets/note_view.dart';
 import '../widgets/common.dart';
+import '../widgets/diary_edge.dart';
 import '../widgets/en_missing.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/markdown.dart';
@@ -29,7 +32,7 @@ class MasterBookReader extends StatefulWidget {
   State<MasterBookReader> createState() => MasterBookReaderState();
 }
 
-class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrome<MasterBookReader> {
+class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrome<MasterBookReader>, NoteViewMixin<MasterBookReader> {
   late NoteRef current = widget.ref;
 
   /// उसी उप-टॉपिक/टॉपिक के दूसरे नोट्स (kind → ref); null = पेड़ अभी खुल रहा है
@@ -118,6 +121,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
         siblings = map;
         path = p;
       });
+      unawaited(offerPdf());
     }
   }
 
@@ -129,6 +133,20 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
   /// जिन नोट्स की अंग्रेज़ी प्रति नहीं (EN बटन धुंधला)
   final Set<String> _noEn = {};
 
+  @override
+  String get noteSrc => current.kind == 'ncert' ? 'ncert' : 'alfa';
+  @override
+  List<String> get noteSources => [for (final k in const ['alfa', 'ncert']) if (siblings?.containsKey(k) ?? false) k];
+  @override
+  List<NotesPdfRef> get notePdfs => [
+        if (NotesPdfRepo.masterKey(current.kind, current.id) case final k?) (key: k, title: current.name(AppScope.read(context).lang)),
+      ];
+  @override
+  void onPdfRead() {
+    if (_done.add(current.id)) AppScope.read(context).guru.markNoteDone('master', current.id);
+  }
+
+  @override
   void pickSource(String kind) {
     final s = AppScope.read(context).s;
     final r = siblings?[kind];
@@ -173,7 +191,6 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
       context,
       SafeArea(
         top: full,
-        bottom: false,
         child: Column(children: [
           if (!full) ReaderTopBar(key: const ValueKey('notes_gold_bar'), amoled: st.readTheme == ReadTheme.amoled),
           // पढ़ाई का असली समय (ऊपर की घड़ी) — पढ़ाई टैब के नोट्स जैसा
@@ -192,14 +209,12 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
               onPick: pickSource,
               onFullscreen: () => setFullscreen(true),
               scrollToggle: ReaderScrollToggle(vertical: verticalScroll, onTap: toggleScroll),
-              pdf: NotesPdfButton(pdfs: [
-                if (NotesPdfRepo.masterKey(ref.kind, ref.id) case final k?) (key: k, title: ref.name(st.lang)),
-              ]),
+              pdf: NotesPdfButton(pdfs: notePdfs, onOpen: openNotePdf),
             ),
             ReaderProgressLine(value: scrolled),
           ],
           Expanded(
-            child: ReaderSurface(
+            child: pdfPending ? const Loading() : ReaderSurface(
               child: FutureBuilder<MasterNote>(
                 key: ValueKey('master_note_body_${ref.id}'),
                 future: _load(ref),
@@ -242,6 +257,7 @@ class MasterBookReaderState extends State<MasterBookReader> with BookReaderChrom
           ),
         ]),
       ),
+      diary: DiaryTarget('m:${ref.id}', {'kind': 'note', 'topicName': ref.name(st.lang), 'subjectName': ?path?.split(' › ').first, 'subject': ?path == null ? null : 'mb:${path!.split(' › ').first}'}),
       ),
     );
   }
@@ -256,19 +272,19 @@ class _PathBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
         child: Container(
           key: const ValueKey('topic_bar'),
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: BoxConstraints(minHeight: Plain.h(40)),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.fromLTRB(12, 4, 10, 4),
           decoration: const ShapeDecoration(
             shape: SlantBorder(slant: 10),
-            gradient: LinearGradient(colors: [Color(0xFF2C5BFF), G.cyan]),
-            shadows: [BoxShadow(color: Color(0x5522C1E8), blurRadius: 10)],
+            gradient: OpLinear(colors: [Duo(0xFF2C5BFF, 0xFF2C5BFF, 0xFF157A3C), Duo(0xFF22C1E8, 0xFF0A6F89, 0xFF157A3C)]),
+            shadows: [OpGlow(color: Duo(0x5522C1E8, 0x5522C1E8, 0x551457B8), blurRadius: 10)],
           ),
           child: Text(text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white, height: 1.15,
-                  shadows: [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
+                  shadows: [OpTextGlow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
         ),
       );
 }

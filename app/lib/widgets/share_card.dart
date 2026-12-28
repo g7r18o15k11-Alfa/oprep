@@ -3,6 +3,7 @@
 // निजता: सिर्फ़ सार्वजनिक जानकारी — username, अवतार, उपलब्धि। असली नाम, फ़ोन, मॉक/टेस्ट के अंक कभी नहीं।
 // कार्ड ऐप का अपना चित्र है (कोई दूसरे खेल का पात्र/कला नहीं); फ़ाइल सिर्फ़ फ़ोन के अस्थायी folder में बनती है,
 // ऐप उसे कहीं upload नहीं करता — छात्र ख़ुद जहाँ चाहे भेजे।
+import 'package:oprep_style/plain.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -71,7 +72,7 @@ class ShareCard extends StatelessWidget {
       height: sz.height,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141B2A, 0xFFFFFDF6), Duo(0xFF0B0E14, 0xFFFFFDF6), Duo(0xFF07090D, 0xFFF3ECDA)]),
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF141B2A, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF07090D, 0xFFF3ECDA, 0xFFF3F6FA)]),
         ),
         child: Stack(children: [
           // अर्थ-रंग की रोशनी
@@ -81,7 +82,7 @@ class ShareCard extends StatelessWidget {
             right: -60,
             child: Container(
               height: 300,
-              decoration: BoxDecoration(gradient: RadialGradient(colors: [c.withValues(alpha: .38), c.withValues(alpha: 0)])),
+              decoration: BoxDecoration(gradient: OpRadial(colors: [c.withValues(alpha: .38), c.withValues(alpha: 0)])),
             ),
           ),
           Positioned.fill(child: CustomPaint(painter: _GridPainter(c))),
@@ -89,7 +90,7 @@ class ShareCard extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(22, story ? 46 : 22, 22, story ? 40 : 18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Text('OPrep', style: ts(22, w: FontWeight.w800, c: C.gold)),
+                Text('OPrep', style: ts(22, w: FontWeight.w800, c: Plain.title(C.gold))),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -102,7 +103,7 @@ class ShareCard extends StatelessWidget {
                 child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
                   Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 3), boxShadow: [BoxShadow(color: c.withValues(alpha: .5), blurRadius: 28)]), // oval-ok: गोल अवतार (शेयर-चित्र)
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 3), boxShadow: [OpGlow(color: c.withValues(alpha: .5), blurRadius: 28)]), // oval-ok: गोल अवतार (शेयर-चित्र)
                     child: friendAvatar(level, equipped, story ? 120 : 100, mine: photo),
                   ),
                   Positioned(
@@ -110,7 +111,7 @@ class ShareCard extends StatelessWidget {
                     bottom: -6,
                     child: Container(
                       padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Duo(0xFF0B0E14, 0xFFFFFDF6), border: Border.all(color: c, width: 2)), // oval-ok: गोल अवतार (शेयर-चित्र)
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF), border: Border.all(color: c, width: 2)), // oval-ok: गोल अवतार (शेयर-चित्र)
                       child: Icon(ach.icon, color: c, size: 26),
                     ),
                   ),
@@ -120,8 +121,8 @@ class ShareCard extends StatelessWidget {
               Text(username.isEmpty ? 'OPrep' : '@$username', textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(19, w: FontWeight.w800)),
               SizedBox(height: story ? 26 : 14),
               ShaderMask(
-                shaderCallback: (r) => const LinearGradient(colors: [Color(0xFFFFE6A3), Color(0xFFF5C451), Color(0xFFD99A1E)]).createShader(r),
-                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: C.hi, h: 1.15)),
+                shaderCallback: (r) => const OpLinear(colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF157A3C), Duo(0xFFF5C451, 0xFFF5C451, 0xFF157A3C), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF157A3C)]).createShader(r),
+                child: Text(ach.big(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(story ? 32 : 28, w: FontWeight.w800, c: Plain.title(C.hi), h: 1.15)),
               ),
               const SizedBox(height: 8),
               Text(ach.line(s), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(15, c: C.text, h: 1.35)),
@@ -214,7 +215,7 @@ class ShareCardScreenState extends State<ShareCardScreen> {
     final s = st.s;
     final sz = logicalSize(size);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('sc_title'))),
+      appBar: AppBar(title: BarTitle(s.t('sc_title'))),
       body: SafeArea(
         child: Column(children: [
           Padding(

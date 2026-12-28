@@ -232,6 +232,24 @@ class FirebaseAuthPort implements AuthPort, AccountClock {
   }
 
   @override
+  Future<String?> idToken() async {
+    try {
+      return await _a.currentUser?.getIdToken();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<int?> loginAt() async {
+    try {
+      return (await _a.currentUser?.getIdTokenResult())?.authTime?.millisecondsSinceEpoch;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   Future<bool> reauthenticate() async {
     final c = await _credential();
     if (c == null || _a.currentUser == null) return false;

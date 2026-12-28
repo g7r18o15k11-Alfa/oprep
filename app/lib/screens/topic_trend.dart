@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -30,7 +31,7 @@ class TopicTrendScreen extends StatelessWidget {
           final d = t == null ? null : all!.topics[t.id];
           return ListView(key: const ValueKey('topic_trend'), padding: const EdgeInsets.fromLTRB(12, 6, 12, 28), children: [
             Text((t?.name(st.lang)) ?? pick.chapter?.name(st.lang) ?? pick.subject.name(st.lang),
-                textAlign: TextAlign.center, style: ts(19, w: FontWeight.w900, c: G.gold1, h: 1.2)),
+                textAlign: TextAlign.center, style: ts(19, w: FontWeight.w900, c: Plain.title(G.gold1), h: 1.2)),
             Text([st.examName(exam), pick.subject.name(st.lang)].join(' · '), textAlign: TextAlign.center, style: ts(12.5, c: G.muted, h: 1.35)),
             const SizedBox(height: 8),
             AnalysisPdfButtons(exam: exam, pick: pick),
@@ -52,13 +53,13 @@ class TopicTrendScreen extends StatelessWidget {
         const SizedBox(height: 6),
         Row(children: [
           _stat(s.t('tt_total'), d.total, s.f('tt_in', {'p': d.inPapers}), G.gold2),
-          const SizedBox(width: 6),
-          _stat(s.f('tt_old', {'y': d.before.years}), d.old, s.f('tt_of', {'p': d.before.papers}), G.muted),
+          if (d.before.papers > 0) const SizedBox(width: 6),
+          if (d.before.papers > 0) _stat(s.f('tt_old', {'y': d.before.years}), d.old, s.f('tt_of', {'p': d.before.papers}), G.muted),
           const SizedBox(width: 6),
           _stat(s.f('tt_now', {'y': d.recent.years}), d.now, s.f('tt_of', {'p': d.recent.papers}), _tone(d.trend)),
         ]),
         const SizedBox(height: 4),
-        KitNote(s.t(d.trend > 0 ? 'tt_up' : (d.trend < 0 ? 'tt_down' : 'tt_same')),
+        if (d.before.papers > 0) KitNote(s.t(d.trend > 0 ? 'tt_up' : (d.trend < 0 ? 'tt_down' : 'tt_same')),
             icon: d.trend > 0 ? Icons.trending_up_rounded : (d.trend < 0 ? Icons.trending_down_rounded : Icons.trending_flat_rounded), color: _tone(d.trend)),
         if (d.papers < 20) KitNote(s.t('tt_few'), icon: Icons.warning_amber_rounded, color: G.orange),
         if (d.years.length > 1) ...[KitHead(s.t('tt_years'), color: G.cyan), _Years(d.years)],
@@ -134,7 +135,7 @@ class TopicTrendScreen extends StatelessWidget {
       KitHead(s.t(none ? 'tt_part0' : 'tt_part')),
       KitNote(s.t(none ? 'tt_part0_s' : 'tt_part_s'), icon: Icons.touch_app_rounded, color: G.gold2),
       for (final (c, t, d) in topics)
-        GestureDetector(
+        OpGesture(
           key: ValueKey('tt_topic_${t.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.push(
@@ -176,7 +177,7 @@ class _Level extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 9, 16, 10),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 10, side: BorderSide(color: c, width: 1.6)),
-        gradient: LinearGradient(colors: [G.deep(c, .5), const Duo(0xFF121730, 0xFFFFFDF6)]),
+        gradient: OpLinear(colors: [G.deep(c, .5), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Row(children: [
         Icon(const [Icons.hourglass_empty_rounded, Icons.local_fire_department_rounded, Icons.low_priority_rounded, Icons.schedule_rounded][d.level], color: G.lift(c, .3), size: 28),

@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'core/pay_watch.dart';
 import 'core/theme_mode.dart';
-import 'core/payment.dart' show proExpText;
+import 'core/payment.dart' show ProSeat, proExpText;
 import 'core/premium.dart';
+import 'package:oprep_style/oprep_style.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +21,7 @@ import 'screens/login_gate.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
+import 'widgets/invite_snack.dart';
 import 'widgets/no_copy.dart';
 import 'widgets/common.dart';
 import 'widgets/coach_marks.dart';
@@ -30,9 +32,11 @@ import 'core/recorder.dart';
 import 'core/tts.dart' show Speaker, SpeechStopObserver;
 import 'core/listen_bridge.dart';
 import 'core/voice_guide.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeCalls;
+
 import 'core/feedback.dart' show PhoneSound;
 import 'screens/arcade.dart' show pauseGameMusic, pauseGameMusicIfPlaying, resumeAppMusic, resumeGameMusic;
-import 'screens/record_flow.dart' show RecordSession;
+import 'screens/record_flow.dart' show RecordSession, recoverLongRecording;
 import 'screens/challenges.dart' show handleLiveLaunch;
 import 'screens/inbox.dart' show openPushTarget;
 import 'screens/invite_popups.dart' show FriendInviteBridge;
@@ -90,6 +94,15 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    PhoneSound.watchCalls((on) {
+      ArcadeCalls.on.value = on;
+      if (on) {
+        pauseGameMusic();
+        if (!ListenBridge.active) unawaited(Speaker.instance.stop());
+      } else {
+        resumeAppMusic();
+      }
+    });
     _init();
   }
 
@@ -97,10 +110,14 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     final cloud = await startCloud();
     final results = await Future.wait([AppState.create(cloud: cloud), Future<void>.delayed(widget.minSplash)]);
     final st = results.first as AppState;
+    await st.diary.load();
     // सीधे APK का प्रीमियम (Play build में बंद)
     try {
       await Premium.instance.init(st.store.prefs);
     } catch (_) {}
+    // PRO खाते के साथ चलता है: login/logout पर उसी खाते की पर्ची
+    Premium.instance.idToken = cloud.auth?.idToken;
+    Premium.instance.setAccount(cloud.uid);
     // पहला महीना सब फ़्री (trial.dart; स्विच बंद = बेअसर)
     Trial.instance.init(st.store.prefs);
     void syncTrial() => unawaited(Trial.instance.sync(cloud.auth));
@@ -110,9 +127,26 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     _payWatch = PayWatch(st.store.prefs, onPaid: (r) {
       st.payChanged();
       final d = proExpText(Premium.instance.exp, st.lang);
-      _tell(r.added > 0 ? st.s.f('rzp_back_ai', {'n': r.added}) : st.s.f('rzp_back_ok', {'d': d}));
+      _tell(r.both && !r.packWait
+          ? st.s.f('rzp_back_both', {'d': d, 'n': r.added})
+          : !r.has(pack: false)
+              ? st.s.f('rzp_back_ai', {'n': r.added})
+              : st.s.f('rzp_back_ok', {'d': d}));
+    }, onSeat: (seat) {
+      if (seat == ProSeat.other) unawaited(cloud.moveAway());
+      if (seat == ProSeat.tooMany && !_toldMany) {
+        _toldMany = true;
+        _tell(st.s.t('mv_many'));
+      }
+      st.payChanged();
     });
     unawaited(_payWatch!.check());
+    // खाता बदला या इस फ़ोन ने अपनी जगह ली: PRO और ख़रीदे डाउट तुरंत यहाँ आएँ
+    cloud.onSeat = () => unawaited(_payWatch!.seat(now: true));
+    Premium.instance.refresh = () => _payWatch!.seat(now: true);
+    cloud.addListener(() {
+      if (Premium.instance.setAccount(cloud.uid)) st.payChanged();
+    });
     // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
     pageGuard = proPageGuard;
     // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
@@ -143,6 +177,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
       ..resumeMusic = resumeGameMusic
       ..bind(st);
     if (mounted) setState(() => _st = st);
+    unawaited(recoverLongRecording(st));
     // v0.3.6: सूचना से ऐप खुला ("स्वीकार करें" = सीधे मैच-रूम) — पहली बार यहाँ, बाद में MainActivity ख़ुद बताता है
     const device = MethodChannel('oprep/device');
     device.setMethodCallHandler((call) async {
@@ -157,10 +192,13 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     _nudgeTimer = Timer.periodic(const Duration(seconds: 15), (_) => _nudge(st));
     // alfaacademy.in feeds — पीछे से, 6 घंटे में एक बार; असफल हो तो कुछ नहीं बदलता
     unawaited(st.feeds.refresh());
+    st.news.appId = Premium.instance.appId;
+    unawaited(st.news.refresh());
   }
 
   Timer? _nudgeTimer;
   PayWatch? _payWatch;
+  bool _toldMany = false;
 
   /// ऊपर कोई पन्ना न खुला हो (ऐप अभी खुल रहा है) तो थोड़ा रुककर
   Future<void> _tell(String msg) async {
@@ -199,7 +237,10 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _st?.store.flush();
+    if (state != AppLifecycleState.resumed) {
+      _st?.store.flush();
+      unawaited(_st?.diary.flush());
+    }
     if (state == AppLifecycleState.paused) Trial.instance.touch();
     if (state == AppLifecycleState.resumed) unawaited(Trial.instance.sync(_st?.cloud.auth));
     if (state == AppLifecycleState.paused) {
@@ -214,6 +255,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.resumed) {
       unawaited(PhoneSound.refresh());
+      unawaited(_st?.news.refresh());
       unawaited(_payWatch?.check());
       resumeAppMusic();
     }
@@ -250,7 +292,7 @@ class OPrepApp extends StatelessWidget {
     return MaterialApp(
       title: Flavor.isConstable ? 'OPrep Constable' : 'OPrep',
       navigatorKey: navigatorKey,
-      navigatorObservers: [speechStopObserver, voiceStopObserver],
+      navigatorObservers: [speechStopObserver, voiceStopObserver, InviteSnack.observer],
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       themeAnimationDuration: Duration.zero, // थीम (डार्क/लाइट) तुरंत बदले
@@ -258,18 +300,20 @@ class OPrepApp extends StatelessWidget {
       // RecordLayer (v0.3.4): intro/outro, रिकॉर्डिंग-पट्टी/controller, चेहरे का गोला, नीचे की पट्टी, स्पर्श-घेरे — हर route के ऊपर
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: lookOverlay(),
-        child: !st.cloud.gateOpen
-          // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट (अपनी Overlay में, ताकि TextField चले)
+        // लाइट के पतले बटन छूने में 44 के (डार्क में कुछ नहीं)
+        child: TouchReach(child: !st.cloud.gateOpen || st.ageStop
+          // login अनिवार्य (निदेशक, 19 दिसं): खाता/login पूरा होने तक पूरे ऐप की जगह सिर्फ़ गेट; Play में 18 से कम पर भी (अपनी Overlay में, ताकि TextField चले)
           ? Overlay(initialEntries: [OverlayEntry(builder: (_) => const LoginGate())])
           : GfxScope(
         liteMode: st.liteEffects,
+        plain: Plain.on,
         // v0.3.6 ध्यान-popup (दोस्तों के न्योते आदि) — onboarding पूरा होने के बाद, हर पन्ने के ऊपर, एक समय पर एक
         child: AttentionHost(
           navigatorKey: navigatorKey,
           gate: () => st.onboarded,
           child: FriendInviteBridge(child: AppOverlay(child: RecordLayer(child: NoCopyHint(child: ScrollQuiet.listen(child ?? const SizedBox()))))),
         ),
-      )),
+      ))),
       home: st.onboarded ? const HomeShell() : const OnboardingFlow(),
     );
   }

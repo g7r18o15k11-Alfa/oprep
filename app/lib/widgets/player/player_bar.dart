@@ -1,5 +1,6 @@
 // हर मुख्य पन्ने के सबसे ऊपर की चौड़ी क्षैतिज प्लेयर-पट्टी (निदेशक, दूसरा फ़ीडबैक भाग 2): ☰ मेनू · षट्कोण-अवतार + "लेवल N" ·
 // नाम · ID · रैंक · सिक्के (चमकती पट्टी)। HomeShell इसे हर टैब के ऊपर अपने-आप लगाता है — पन्ने इसे अलग से न लगाएँ।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../screens/cloud_ui.dart' show googleLogin;
@@ -16,8 +17,8 @@ class PlayerBar extends StatelessWidget {
   /// खुले अंदर के पन्ने (कम्युनिटी आदि) false देते हैं।
   final bool coinTarget;
 
-  /// पट्टी की ऊँचाई (320×640 पर ऊपरी हिस्से का बजट: PlayerBar + PageTitle + PageToolsRow ≈ 148 dp)
-  static const double height = 56;
+  /// पट्टी की ऊँचाई (320×640 पर ऊपरी हिस्से का बजट: PlayerBar + PageTitle + PageToolsRow ≈ 138 dp)
+  static const double height = 50;
 
   /// ☰ — null = मेनू बटन नहीं (जैसे ऊपर कोई और route)
   final VoidCallback? onMenu;
@@ -45,16 +46,16 @@ class PlayerBar extends StatelessWidget {
     return Container(
       key: const ValueKey('home_header'),
       height: height,
-      margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      padding: const EdgeInsets.fromLTRB(4, 0, 8, 0),
-      decoration: ShapeDecoration(
+      margin: Plain.on ? EdgeInsets.zero : const EdgeInsets.fromLTRB(8, 3, 8, 0),
+      padding: Plain.on ? const EdgeInsets.fromLTRB(6, 0, 10, 0) : const EdgeInsets.fromLTRB(4, 0, 8, 0),
+      decoration: Plain.on ? const BoxDecoration(color: Plain.white) : ShapeDecoration(
         shape: const ChamferShape(cut: 12, side: BorderSide(color: G.gold2, width: 1.3)),
-        gradient: LinearGradient(
+        gradient: OpLinear(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [const Duo(0xFF1C2244, 0xFFF4EBD3), const Duo(0xFF0E1226, 0xFFFFFDF6), Color.lerp(const Duo(0xFF0E1226, 0xFFFFFDF6), tier.colorDark, Duo.light ? .16 : .55)!],
+          colors: [const Duo(0xFF1C2244, 0xFFF4EBD3, 0xFFF3F6FA), const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF), Color.lerp(const Duo(0xFF0E1226, 0xFFFFFDF6, 0xFFFFFFFF), tier.colorDark, Duo.light ? .16 : .55)!],
         ),
-        shadows: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
+        shadows: const [OpGlow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
       ),
       child: Row(children: [
         if (onMenu != null) ...[
@@ -116,7 +117,7 @@ class _MakeIdTag extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
-          decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Color(0xFF1D4ED8)),
+          decoration: const ShapeDecoration(shape: SlantBorder(slant: 5), color: Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.alternate_email_rounded, size: 13, color: Colors.white),
             const SizedBox(width: 3),

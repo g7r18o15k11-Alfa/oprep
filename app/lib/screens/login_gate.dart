@@ -1,5 +1,7 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/flavor.dart';
 import '../cloud/cloud_service.dart';
 import '../core/pro_access.dart';
 import '../core/trial.dart';
@@ -58,13 +60,46 @@ class LoginGateState extends State<LoginGate> {
     if (e != null && e != 'cl_cancelled') setState(() => err = e);
   }
 
+  /// इस फ़ोन में दूसरे खाते की पढ़ाई रखी है: उसी खाते से लॉगिन
+  Future<void> _sameAccount() async {
+    final c = AppScope.read(context).cloud;
+    await c.auth?.signOut();
+    if (mounted) await _login();
+  }
+
+  /// Play, खाते की जन्मतिथि 18 से कम: पढ़ाई खाते में सहेजकर बाहर, ताकि दूसरे खाते से login हो सके
+  Future<void> _otherAccount() async {
+    setState(() => err = null);
+    final st = AppScope.read(context);
+    final e = await st.cloud.signOut(wipe: true);
+    if (e == null) st.askAdultAgain(); // नया छात्र अपनी आयु ख़ुद बताए
+    if (mounted) setState(() => err = e);
+  }
+
+  Future<void> _dropHeld() async {
+    setState(() {
+      err = null;
+      _resolving = true;
+    });
+    final e = await AppScope.read(context).cloud.dropHeld();
+    if (mounted) {
+      setState(() {
+        err = e;
+        _resolving = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
     final c = st.cloud;
     final Widget body;
-    if (st.adult == null) {
+    if (!Flavor.isDirect && st.isMinor) {
+      // Play वाला रूप केवल 18+ (निदेशक, 28 दिसं 2026): यहीं रुकता है, login भी नहीं
+      body = _AgeStopView(byDob: st.profile.ageOn(st.now) != null, signedIn: c.uid != null, busy: c.busy, onAgain: st.askAdultAgain, err: err, onOther: _otherAccount);
+    } else if (st.adult == null) {
       // पहली स्क्रीन: "क्या आप 18+ हैं?" (स्व-घोषणा) — दोनों उत्तर आगे login पर जाते हैं; "नहीं" पर चैट/दोस्ती बंद (AppState.isMinor)
       body = _AgeView(onYes: () => st.answerAdult(true), onNo: () => st.answerAdult(false));
     } else if (!c.available) {
@@ -76,6 +111,10 @@ class LoginGateState extends State<LoginGate> {
         const SizedBox(height: 16),
         Text(s.t('lg_restoring'), textAlign: TextAlign.center, style: ts(16, w: FontWeight.w700, c: C.text, h: 1.4)),
       ]);
+    } else if (err == 'lg_held') {
+      body = _HeldView(safe: c.heldSafe, busy: c.busy, onSame: _sameAccount, onDrop: _dropHeld);
+    } else if (c.movedAway) {
+      body = _MovedView(err: err, busy: c.busy, onLogin: _login);
     } else if (c.status == CloudStatus.needsUsername && err == null) {
       body = const UsernameSheet(inline: true);
     } else {
@@ -83,7 +122,7 @@ class LoginGateState extends State<LoginGate> {
     }
     return Scaffold(
       key: const ValueKey('login_gate'),
-      backgroundColor: C.bg,
+      backgroundColor: C.page,
       body: SafeArea(
         child: Column(children: [
           Align(
@@ -94,7 +133,7 @@ class LoginGateState extends State<LoginGate> {
                 for (final l in const ['hi', 'en'])
                   Padding(
                     padding: const EdgeInsets.only(left: 6),
-                    child: GestureDetector(
+                    child: OpGesture(
                       onTap: () => st.setLang(l),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -102,7 +141,7 @@ class LoginGateState extends State<LoginGate> {
                           color: st.lang == l ? C.lime : Colors.transparent,
                           border: Border.all(color: st.lang == l ? C.lime : C.line),
                         ),
-                        child: Text(l == 'hi' ? 'हिं' : 'EN', style: ts(13.5, w: FontWeight.w800, c: st.lang == l ? C.onAccent : C.muted)),
+                        child: Text(l == 'hi' ? 'हिंदी' : 'English', style: ts(13.5, w: FontWeight.w800, c: st.lang == l ? C.onAccent : C.muted.pg)),
                       ),
                     ),
                   ),
@@ -134,13 +173,40 @@ class _AgeView extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 16),
-      Text(s.t('lg_age_q'), textAlign: TextAlign.center, style: h1),
+      Text(s.t('lg_age_q'), textAlign: TextAlign.center, style: h1.pg),
       const SizedBox(height: 8),
-      Text(s.t('lg_age_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45)),
+      Text(s.t(Flavor.isDirect ? 'lg_age_s' : 'lg_age_s_p'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
       const SizedBox(height: 18),
-      PrimaryButton(key: const ValueKey('lg_age_yes'), label: s.t('lg_age_yes'), icon: Icons.check_rounded, onPressed: onYes),
+      PrimaryBtn(s.t('lg_age_yes'), key: const ValueKey('lg_age_yes'), icon: Icons.check_rounded, color: Plain.on ? Plain.green : C.lime, onPressed: onYes),
       const SizedBox(height: 10),
       OpBtn(key: const ValueKey('lg_age_no'), label: s.t('lg_age_no'), kind: OpBtnKind.dark, height: 44, onTap: onNo),
+    ]);
+  }
+}
+
+/// 18 से कम (Play): ऐप यहीं रुकता है। उत्तर ग़लती से दबा हो तो सवाल फिर से; खाते की जन्मतिथि से रुका हो तो दूसरा खाता
+class _AgeStopView extends StatelessWidget {
+  const _AgeStopView({required this.byDob, required this.signedIn, required this.busy, required this.err, required this.onAgain, required this.onOther});
+  final bool byDob, signedIn, busy;
+  final String? err;
+  final VoidCallback onAgain, onOther;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Column(key: const ValueKey('lg_age_stop'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Icon(Icons.lock_clock_rounded, size: 52, color: C.muted.pg),
+      const SizedBox(height: 14),
+      Text(s.t('lg_stop_t'), textAlign: TextAlign.center, style: h1.pg),
+      const SizedBox(height: 8),
+      Text(s.t(byDob && signedIn ? 'lg_stop_dob' : 'lg_stop_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
+      const SizedBox(height: 18),
+      if (err != null)
+        Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(s.t(err!), textAlign: TextAlign.center, style: ts(14, w: FontWeight.w700, c: C.red.pg, h: 1.4))),
+      if (!byDob || !signedIn)
+        OpBtn(key: const ValueKey('lg_age_again'), label: s.t('lg_stop_again'), kind: OpBtnKind.dark, height: 44, onTap: onAgain)
+      else
+        OpBtn(key: const ValueKey('lg_age_other'), label: s.t('lg_stop_other'), kind: OpBtnKind.dark, height: 44, onTap: busy ? null : onOther),
     ]);
   }
 }
@@ -151,9 +217,9 @@ class _Msg extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 44, color: C.muted),
+        Icon(icon, size: 44, color: C.muted.pg),
         const SizedBox(height: 12),
-        Text(text, textAlign: TextAlign.center, style: ts(15.5, c: C.text, h: 1.45)),
+        Text(text, textAlign: TextAlign.center, style: ts(15.5, c: C.text, h: 1.45).pg),
       ]);
 }
 
@@ -166,6 +232,96 @@ String loginHintKey(String err) => switch (err) {
       'lg_err_account' => 'lg_err_account_h',
       _ => 'lg_fail_hint',
     };
+
+/// "यह फ़ोन → वह फ़ोन" का छोटा चित्र: पुराना धुँधला, चालू चमकता
+class _TwoPhones extends StatelessWidget {
+  const _TwoPhones();
+  // चालू फ़ोन: सफ़ेद थीम में हरा
+  static Color get _on => Plain.on ? Plain.green : C.lime.pg;
+  Widget _phone(bool on) => Container(
+        width: 50,
+        height: 82,
+        decoration: ShapeDecoration(
+          shape: ChamferShape(cut: 9, side: BorderSide(color: on ? _on : C.line, width: on ? 2 : 1.4)),
+          color: on ? _on.withValues(alpha: .14) : C.card,
+        ),
+        alignment: Alignment.center,
+        child: Icon(on ? Icons.check_circle_rounded : Icons.lock_outline_rounded, size: on ? 26 : 22, color: on ? _on : C.muted),
+      );
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          _phone(false),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.arrow_forward_rounded, size: 28, color: C.muted.pg)),
+          _phone(true),
+        ]),
+      );
+}
+
+Widget _tick(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.check_rounded, size: 17, color: C.notes.pg),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: ts(14, c: C.text, h: 1.35).pg)),
+      ]),
+    );
+
+/// निदेशक, 27 दिसं 2026: "एक फ़ोन में लॉगिन होते ही दूसरे से लॉगआउट"। क्यों बाहर हुए, कुछ नहीं मिटा, और यहाँ कैसे चलाएँ
+class _MovedView extends StatelessWidget {
+  const _MovedView({required this.err, required this.busy, required this.onLogin});
+  final String? err;
+  final bool busy;
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Column(key: const ValueKey('lg_moved'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const _TwoPhones(),
+      const SizedBox(height: 18),
+      Text(s.t('mv_t'), textAlign: TextAlign.center, style: h1.pg),
+      const SizedBox(height: 8),
+      Text(s.t('mv_s'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
+      const SizedBox(height: 16),
+      _tick(s.t('mv_p1')),
+      if (ProAccess.enforced) _tick(s.t('mv_p2')),
+      _tick(s.t('mv_p3')),
+      const SizedBox(height: 12),
+      PrimaryButton(key: const ValueKey('google_login'), label: s.t('mv_btn'), icon: Icons.login_rounded, onPressed: busy ? null : onLogin),
+      const SizedBox(height: 10),
+      if (err != null) ...[
+        Text(s.t(err == 'cl_offline' ? 'lg_err_offline' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4).pg),
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(loginHintKey(err!)), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny.pg)),
+      ] else
+        Text(s.t('mv_safe'), textAlign: TextAlign.center, style: tiny.pg),
+    ]);
+  }
+}
+
+/// इस फ़ोन में पिछले खाते की पढ़ाई रखी है और छात्र ने दूसरा Google खाता चुना: बिना पूछे न मिलाना, न मिटाना
+class _HeldView extends StatelessWidget {
+  const _HeldView({required this.safe, required this.busy, required this.onSame, required this.onDrop});
+  final bool safe, busy;
+  final VoidCallback onSame, onDrop;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Column(key: const ValueKey('lg_held'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Icon(Icons.manage_accounts_rounded, size: 52, color: Plain.on ? Plain.red : (Duo.golden ? C.gold.pg : C.lime)),
+      const SizedBox(height: 12),
+      Text(s.t('hd_t'), textAlign: TextAlign.center, style: h1.pg),
+      const SizedBox(height: 8),
+      Text(s.t(safe ? 'hd_s' : 'hd_s_bad'), textAlign: TextAlign.center, style: ts(14.5, c: safe ? C.muted : C.yellowText, h: 1.45).pg),
+      const SizedBox(height: 18),
+      PrimaryButton(key: const ValueKey('hd_same'), label: s.t('hd_same'), icon: Icons.login_rounded, onPressed: busy ? null : onSame),
+      const SizedBox(height: 10),
+      OpBtn(key: const ValueKey('hd_drop'), label: s.t('hd_drop'), kind: OpBtnKind.dark, height: 44, onTap: busy ? null : onDrop),
+    ]);
+  }
+}
 
 class _LoginView extends StatelessWidget {
   const _LoginView({required this.err, required this.busy, required this.onLogin});
@@ -188,17 +344,17 @@ class _LoginView extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 14),
-      Text(s.t('lg_title'), textAlign: TextAlign.center, style: h1),
+      Text(s.t('lg_title'), textAlign: TextAlign.center, style: h1.pg),
       const SizedBox(height: 8),
-      Text(s.t('lg_sub'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45)),
+      Text(s.t('lg_sub'), textAlign: TextAlign.center, style: ts(14.5, c: C.muted, h: 1.45).pg),
       const SizedBox(height: 14),
-      for (final k in ['lg_p1', 'lg_p2', 'lg_p3', if (ProAccess.enforced && Trial.instance.on) 'tri_lg'])
+      for (final k in ['lg_p1', if (Flavor.isDirect) 'lg_p2', 'lg_p4', 'lg_p3', if (ProAccess.enforced && Trial.instance.on) 'tri_lg'])
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.check_rounded, size: 17, color: C.notes),
+            Icon(Icons.check_rounded, size: 17, color: C.notes.pg),
             const SizedBox(width: 8),
-            Expanded(child: Text(s.f(k, {'n': kTrialDays}), style: ts(14, c: C.text, h: 1.35))),
+            Expanded(child: Text(s.f(k, {'n': kTrialDays}), style: ts(14, c: C.text, h: 1.35).pg)),
           ]),
         ),
       const SizedBox(height: 12),
@@ -210,8 +366,8 @@ class _LoginView extends StatelessWidget {
       ),
       if (err != null) ...[
         const SizedBox(height: 10),
-        Text(s.t(err == 'cl_offline' ? 'lg_err_offline' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4)),
-        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(loginHintKey(err!)), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny)),
+        Text(s.t(err == 'cl_offline' ? 'lg_err_offline' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4).pg),
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(loginHintKey(err!)), key: const ValueKey('lg_hint'), textAlign: TextAlign.center, style: tiny.pg)),
       ],
     ]);
   }

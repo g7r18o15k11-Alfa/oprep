@@ -107,6 +107,7 @@ Future<AppState> seeded(WidgetTester t, {String lang = 'hi', bool onboarded = tr
     // v0.3.6: नई-भर्ती popup और "बाकी सब मेनू में" की एक-बार वाली पंक्ति golden को न ढकें (v036_simplify_test में अलग से)
     final jobIds = [for (final j in st.feeds.jobs?.items ?? const []) j.id];
     st.store.write(JobAlerts.storeKey, {'new': jobIds, 'soon': jobIds});
+    st.store.write('oprep_note_view_v1', {'v': 'text', 'hands': 99}); // PDF/टेक्स्ट का पहला सवाल golden को न ढके (note_view_test में अलग)
     st.store.write(MovedHint.storeKey, {'n': MovedHint.maxShows, 'closed': true});
     if (!onboarded) return;
     final m = await st.repo.manifest('sipahi');

@@ -10,10 +10,17 @@ export 'src/format.dart' show fmtClock, fmtFinish, fmtFtIn, fmtFeet, fmtDistance
 export 'src/models.dart';
 export 'src/pet_engine.dart';
 export 'src/pet_rules.dart' show Band, EventRule, ExamPetRules, oneMileMeters, ftIn;
+export 'src/physical_log.dart';
+export 'src/practice_result.dart' show Celebration, celebrationsFor, practiceLine, looksWrong, petSanity;
+export 'src/report/report_data.dart' show ReportFormat, ReportInput;
+export 'src/report/report_pages.dart' show renderReportPages, reportPageWidth, reportPageHeight;
+export 'src/report/report_poster.dart' show renderReportPoster, reportPosterWidth, reportPosterHeight;
+export 'src/run_coach.dart' show coachNameOf;
 export 'src/run_tracker.dart';
 export 'src/screens/bmi_screen.dart' show BmiScreen, monthlyWeights;
 export 'src/screens/pet_entry_screen.dart' show PetEntryScreen;
 export 'src/screens/physical_home.dart' show PhysicalHome, petRecords;
+export 'src/screens/photo_strip.dart' show PhotoBuilder, photoEvents, showPhotoSourceSheet;
 export 'src/screens/rules_screen.dart' show PetRulesScreen;
 export 'src/screens/run_history_screen.dart' show RunHistoryScreen, RunDetailScreen;
 export 'src/screens/run_watch_screen.dart' show RunWatchScreen, RunWatchScreenState, bestExamTimeMs;

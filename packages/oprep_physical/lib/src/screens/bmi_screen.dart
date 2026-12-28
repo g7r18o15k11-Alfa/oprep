@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +56,8 @@ class _BmiScreenState extends State<BmiScreen> {
     return l.last.kg;
   }
 
+  /// मानक की संख्या दो दशमलव तक (162.56 को 162.6 न दिखाए)
+  static String _fmtStd(double? v) => v == null ? '' : v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
   static String _fmt(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1));
 
   @override
@@ -118,22 +121,30 @@ class _BmiScreenState extends State<BmiScreen> {
     pToast(context, s.t('weight_saved'));
   }
 
+  // the label sits above the box and shrinks to fit: a floating label was cut on a 320 dp phone with large text
   Widget _field(TextEditingController c, String label, {bool decimal = true, int maxLen = 5}) => Expanded(
-        child: TextField(
-          controller: c,
-          keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(decimal ? r'[0-9.,]' : r'[0-9]')),
-            LengthLimitingTextInputFormatter(maxLen),
-          ],
-          textAlign: TextAlign.center,
-          style: numStyle(18),
-          decoration: InputDecoration(labelText: label, isDense: true),
-          onEditingComplete: () {
-            FocusScope.of(context).unfocus();
-            _saveProfile();
-          },
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(label, maxLines: 1, style: pSmall.copyWith(color: PC.muted))),
+          const SizedBox(height: 4),
+          TextField(
+            controller: c,
+            keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(decimal ? r'[0-9.,]' : r'[0-9]')),
+              LengthLimitingTextInputFormatter(maxLen),
+            ],
+            textAlign: TextAlign.center,
+            style: numStyle(18),
+            decoration: const InputDecoration(isDense: true),
+            onEditingComplete: () {
+              FocusScope.of(context).unfocus();
+              _saveProfile();
+            },
+          ),
+        ]),
       );
 
   @override
@@ -170,7 +181,7 @@ class _BmiScreenState extends State<BmiScreen> {
     if (h == null || w == null) return PNote(s.t('enter_hw'));
     final r = Bmi.classify(weightKg: w, heightCm: h, gender: widget.gender, ageMonths: _ageMonths);
     final color = switch (r.category) {
-      BmiCategory.normal => PC.lime,
+      BmiCategory.normal => Plain.on ? Plain.greenInk : PC.lime,
       BmiCategory.overweight || BmiCategory.underweight || BmiCategory.thinness => PC.yellowText,
       BmiCategory.obesity => PC.redText,
     };
@@ -183,7 +194,7 @@ class _BmiScreenState extends State<BmiScreen> {
     } else {
       cuts = const [18.5, 25, 30];
     }
-    colors = const [PC.yellow, PC.lime, PC.orange, PC.red];
+    colors = Plain.on ? const [Color(0xFF7FA3DA), Plain.green, Plain.edge, Plain.red] : const [PC.yellow, PC.lime, PC.orange, PC.red]; // plain-ok: कम / सामान्य / ज़्यादा / मोटापा अलग दिखें
     final am = _ageMonths;
     final sex = s.t(widget.gender == PetGender.male ? 'boys' : 'girls');
     return PBox(
@@ -243,7 +254,7 @@ class _BmiScreenState extends State<BmiScreen> {
     }
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('army_chart'), style: pH2),
+        Text(s.t('army_chart'), style: pH2.copyWith(color: Plain.title(PC.text))),
         const SizedBox(height: 6),
         if (row == null)
           Text(s.t('army_out'), style: pSmall)
@@ -270,7 +281,7 @@ class _BmiScreenState extends State<BmiScreen> {
     final h = _height;
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.f('exam_standards', {'exam': examName(s, widget.exam)}), style: pH2),
+        Text(s.f('exam_standards', {'exam': examName(s, widget.exam)}), style: pH2.copyWith(color: Plain.title(PC.text))),
         if (std.secondary) Text('(${s.t('secondary_src')})', style: pSmall.copyWith(color: PC.yellowText)),
         const SizedBox(height: 8),
         for (final r in std.rows)
@@ -282,9 +293,9 @@ class _BmiScreenState extends State<BmiScreen> {
                   Text(s.t(r.groupKey), style: pBody.copyWith(fontSize: 15)),
                   Text(
                     [
-                      if (r.heightCm != null) '${s.t('std_height')} ${_fmt(r.heightCm)} ${s.t('u_cm')}',
-                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmt(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmt(r.chestExpandedCm)}' : ''} ${s.t('u_cm')}',
-                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmt(r.minWeightKg)} ${s.t('u_kg')}',
+                      if (r.heightCm != null) '${s.t('std_height')} ${_fmtStd(r.heightCm)} ${s.t('u_cm')}',
+                      if (r.chestCm != null) '${s.t('std_chest')} ${_fmtStd(r.chestCm)}${r.chestExpandedCm != null ? '/${_fmtStd(r.chestExpandedCm)}' : ''} ${s.t('u_cm')}',
+                      if (r.minWeightKg != null) '${s.t('std_min_weight')} ${_fmtStd(r.minWeightKg)} ${s.t('u_kg')}',
                     ].join(' · '),
                     style: pSmall,
                   ),
@@ -305,7 +316,7 @@ class _BmiScreenState extends State<BmiScreen> {
 
   Widget _meets(BodyStandardRow r, double? h, double? w) {
     final problems = <String>[
-      if (h != null && r.heightCm != null && h < r.heightCm!) s.f('short_by', {'d': _fmt(r.heightCm! - h)}),
+      if (h != null && r.heightCm != null && h < r.heightCm!) s.f('short_by', {'d': _fmtStd(r.heightCm! - h)}),
       if (w != null && r.minWeightKg != null && w < r.minWeightKg!) s.f('weight_short', {'d': fmtNum(r.minWeightKg! - w)}),
     ];
     final checked = (h != null && r.heightCm != null) || (w != null && r.minWeightKg != null);
@@ -320,7 +331,7 @@ class _BmiScreenState extends State<BmiScreen> {
     final months = monthlyWeights(_log, months: 12, now: widget.now ?? DateTime.now());
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('weight_log'), style: pH2),
+        Text(s.t('weight_log'), style: pH2.copyWith(color: Plain.title(PC.text))),
         Text(s.t('monthly_hint'), style: pSmall),
         const SizedBox(height: 10),
         if (months.length < 2)

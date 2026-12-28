@@ -1,19 +1,26 @@
-import 'package:oprep_style/oprep_style.dart' show DropArrow;
+import 'package:oprep_style/plain.dart';
+import 'package:oprep_arcade/oprep_arcade.dart' show MemoryRoughStore;
+import 'package:oprep_style/oprep_style.dart' show DropArrow, codeText, isReasoning;
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeStrings, McqResume, McqResumeEntry, showMcqResumeDialog;
 import '../content/label_en.dart';
+import '../widgets/diary_edge.dart';
+import '../widgets/q_tools.dart';
 import '../widgets/coach_marks.dart';
 
 import '../content/models.dart';
 import '../content/qlayout.dart' show CodeOption;
 import '../content/repo.dart';
+import '../core/exam_shelf.dart' show noFullPaperExams;
+import '../core/recorder.dart' show RecordingController;
 import '../core/app_state.dart';
 import '../core/coins.dart';
 import '../core/feedback.dart';
 import '../core/mcq_resume.dart';
+import '../engine/mission.dart' show weekPyqTarget, weekMockTarget;
 import '../core/storage.dart' show dayKey;
 import '../core/tts.dart' show Speaker;
 import '../engine/study_pick.dart';
@@ -286,13 +293,16 @@ void launchFailNote(BuildContext context, {required bool missing, VoidCallback? 
 bool missionQuizDone(TestSpec spec, int answered) => answered >= (spec.minCount ?? 0);
 
 void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> answers, ScoreResult res, TestRecord r, int comboBonus) {
+  // समाचार के प्रश्न रोज़ कितनी भी बार, सिक्के हर प्रश्न पर एक ही बार
+  final right = spec.kind == 'news_quiz' ? st.news.payOnce([for (final e in answers.entries) if (e.value == qs[e.key].answer) qs[e.key].id]) : res.correct;
+  if (spec.kind == 'news_quiz' && right == 0) comboBonus = 0;
   // combo के पड़ाव-बोनस (बोनस खाता — लेवल/रैंक में नहीं), सिर्फ़ अभ्यास + पैक के प्रश्न
   if (!spec.examMode && spec.track && comboBonus > 0) st.coins.earn(CoinLedger.bonusReason, comboBonus, ref: r.id, popup: false);
-  if (res.correct > 0) {
-    st.coins.earn('quiz', res.correct * CoinRules.quizCorrect, ref: r.id);
+  if (right > 0) {
+    st.coins.earn('quiz', right * CoinRules.quizCorrect, ref: r.id);
     // 2x पावर-अप: सिर्फ़ अभ्यास में (मॉक/PYQ/रोज़ का पेपर नहीं); बोनस अलग खाते में, रैंक में नहीं
     if (!spec.examMode && st.coins.boostActive(st.now)) {
-      st.coins.earn(CoinLedger.bonusReason, res.correct * CoinRules.quizCorrect, ref: r.id, popup: false);
+      st.coins.earn(CoinLedger.bonusReason, right * CoinRules.quizCorrect, ref: r.id, popup: false);
     }
   }
   final pct = res.max <= 0 ? 0 : (res.correct / qs.length * 100).round();
@@ -305,7 +315,25 @@ void _runRewards(AppState st, TestSpec spec, List<Question> qs, Map<int, int> an
     case 'daily_paper':
       if (st.progress.markTask('paper')) st.coins.earn('paper', CoinRules.dailyPaperDone, ref: r.id);
     case 'weekly_mock' || 'full_paper':
-      if (answers.length >= qs.length ~/ 2) st.coins.earn('mock', CoinRules.mockDone, ref: r.id);
+      if (answers.length >= qs.length ~/ 2) {
+        st.coins.earn('mock', CoinRules.mockDone, ref: r.id);
+        if (Launch.pyqRefs.contains('${spec.exam}|${spec.ref}')) {
+          st.progress.markWeek('pyq', r.id);
+        } else {
+          st.progress.markWeek('mock', r.id, target: weekMockTarget);
+        }
+      }
+    case 'pyq_practice':
+      // जिस परीक्षा का पूरा असली पेपर ऐप में नहीं, वहाँ हफ़्ते का यही काम PYQ अभ्यास से पूरा होता है
+      if (noFullPaperExams.contains(spec.exam) && answers.length >= weekPyqTarget) st.progress.markWeek('pyq', r.id);
+    case 'master_paper':
+      if (answers.length >= qs.length ~/ 2) st.progress.markWeek('pyq', r.id);
+    case 'mistakes':
+      if (answers.length >= math.min(5, qs.length)) st.progress.markTask('fix');
+    case 'week_fix':
+      if (missionQuizDone(spec, answers.length)) st.progress.markWeek('wfix', r.id);
+    case 'week_test':
+      if (answers.length >= qs.length ~/ 2) st.progress.markWeek('wtest', r.id);
     case 'topic':
       final t = st.repo.manifestIfLoaded(spec.exam)?.topicById[spec.ref];
       if (t != null) st.progress.recordTopicQuiz(spec.exam, t, pct);
@@ -332,6 +360,14 @@ class TestScreenState extends State<TestScreen> {
   Timer? _timer;
   int _left = 0;
   bool _submitted = false;
+
+  /// हर प्रश्न पर लगे सेकंड (सूचकांक से); अधूरा छोड़कर लौटने पर भी जुड़ते हैं
+  final Map<int, int> times = {};
+  Timer? _qTimer;
+
+  /// मॉक में केवल ख़ाली रफ़ पन्ना (हर प्रश्न का अलग); टेस्ट के साथ मिट जाता है
+  final MemoryRoughStore _scratch = MemoryRoughStore();
+  final _edge = GlobalKey<DiaryEdgeState>();
   late final Set<String> _wasMistake;
   final Map<int, Set<int>> _hidden = {}; // पावर-अप से हटाए विकल्प
 
@@ -372,6 +408,12 @@ class TestScreenState extends State<TestScreen> {
         if (i != null && i >= 0 && i < qs.length && o is num) answers[i] = o.toInt();
       }
     }
+    if (r.extra['sec'] case final Map m) {
+      for (final e in m.entries) {
+        final i = int.tryParse('${e.key}');
+        if (i != null && i >= 0 && i < qs.length && e.value is num) times[i] = (e.value as num).toInt();
+      }
+    }
     if (r.extra['rev'] case final List rev) {
       review.addAll([for (final x in rev) if (x is num && x >= 0 && x < qs.length) x.toInt()]);
     }
@@ -398,6 +440,7 @@ class TestScreenState extends State<TestScreen> {
         'idx': index,
         if (spec.examMode && spec.durationSec != null) 'left': _left,
         if (review.isNotEmpty) 'rev': review.toList(),
+        if (times.isNotEmpty) 'sec': {for (final e in times.entries) '${e.key}': e.value},
       },
     ));
   }
@@ -417,6 +460,11 @@ class TestScreenState extends State<TestScreen> {
         if (mounted) toast(context, spec.notice!);
       });
     }
+    RecordingController.instance.holdShare(); // टेस्ट के बीच शेयर-पन्ना ऊपर न खुले
+    _qTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      // अभ्यास में उत्तर के बाद व्याख्या पढ़ने का समय प्रश्न का नहीं
+      if (mounted && !_submitted && (spec.examMode || !answers.containsKey(index))) times[index] = (times[index] ?? 0) + 1;
+    });
     if (spec.examMode && spec.durationSec != null) {
       final left = widget.resume?.extra['left'];
       _left = left is num && left > 0 ? left.toInt() : spec.durationSec!;
@@ -431,7 +479,9 @@ class TestScreenState extends State<TestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _qTimer?.cancel();
     _saveResume();
+    RecordingController.instance.releaseShare();
     super.dispose();
   }
 
@@ -489,8 +539,12 @@ class TestScreenState extends State<TestScreen> {
     final st = AppScope.read(context);
     final run = recordRun(st, spec, qs, answers,
         durationSec: _spentSec, comboBonus: combo.bonus, attemptId: attemptId, answeredLive: !spec.examMode);
+    // समय ख़त्म होते वक़्त कोई खिड़की (जमा करें?, प्रश्न-सूची, रफ़) खुली हो तो पहले वह बंद; वरना नतीजा उसकी जगह
+    // लेता और पीछे जाने पर ख़त्म हो चुका टेस्ट फिर दिखता।
+    final own = ModalRoute.of(context);
+    if (own != null && own.isActive && !own.isCurrent) Navigator.popUntil(context, (r) => r == own);
     Navigator.pushReplacement(
-        context, page(ResultScreen(spec: spec.displayed(qs, attemptId), result: run.result, answers: Map.of(answers), record: run.record, auto: auto)));
+        context, page(ResultScreen(spec: spec.displayed(qs, attemptId), result: run.result, answers: Map.of(answers), record: run.record, auto: auto, times: Map.of(times))));
   }
 
   /// पावर-अप (सिर्फ़ अभ्यास में — package का नियम: मॉक/PYQ में नहीं): 50-50 दो ग़लत विकल्प हटाता है,
@@ -590,13 +644,21 @@ class TestScreenState extends State<TestScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        if (_edge.currentState?.open ?? false) return _edge.currentState!.setOpen(false);
         final ok = await confirm(context, s.t('leave_test_q'), s.t(answers.isEmpty ? 'leave_test_b0' : 'leave_test_b'), s.t('leave'));
         if (ok && context.mounted) {
           st.progress.commit();
           Navigator.pop(context);
         }
       },
-      child: Scaffold(
+      child: DiaryEdge(
+        key: _edge,
+        ownsBack: false,
+        scratch: spec.examMode ? _scratch : null,
+        calculator: !spec.examMode,
+        target: spec.examMode ? DiaryTarget('scratch:${q.id}', const {}) : _diaryOf(st, q),
+        child: Scaffold(
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: s.t('leave'), onPressed: () => Navigator.maybePop(context)),
           titleSpacing: 0,
@@ -605,7 +667,7 @@ class TestScreenState extends State<TestScreen> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(spec.examMode && spec.durationSec != null ? '${index + 1}/${qs.length}' : s.f('q_of', {'i': index + 1, 'n': qs.length}),
-                maxLines: 1, style: spec.examMode && spec.durationSec != null ? numStyle(17) : ts(18, w: FontWeight.w800)),
+                maxLines: 1, style: spec.examMode && spec.durationSec != null ? numStyle(17, color: Plain.on ? barInk : C.text) : ts(18, w: FontWeight.w800, c: Plain.on ? barInk : C.text)),
           ),
           actions: [
             if (streak >= 3) Padding(padding: const EdgeInsets.only(right: 4), child: ComboBadge(streak: streak)),
@@ -638,12 +700,12 @@ class TestScreenState extends State<TestScreen> {
                   button: true,
                   label: s.t('submit'),
                   excludeSemantics: true,
-                  child: GestureDetector(
+                  child: OpGesture(
                     key: const ValueKey('exam_submit'),
                     behavior: HitTestBehavior.opaque,
                     onTap: confirmSubmit,
                     child: SizedBox(
-                      height: 44,
+                      height: Plain.h(44),
                       child: Center(
                         child: Container(
                           height: 34,
@@ -651,10 +713,10 @@ class TestScreenState extends State<TestScreen> {
                           alignment: Alignment.center,
                           decoration: const ShapeDecoration(
                             shape: SlantBorder(slant: 7),
-                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7BE495), G.green]),
-                            shadows: [BoxShadow(color: Color(0xFF0E5A2C), offset: Offset(0, 2.5))],
+                            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF7BE495, 0xFF7BE495, 0xFF157A3C), G.green]),
+                            shadows: [OpGlow(color: Duo(0xFF0E5A2C, 0xFF0E5A2C, 0xFF0F7036), offset: Offset(0, 2.5))],
                           ),
-                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE0FBE9), height: 1.1)),
+                          child: Text(s.t('submit'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13.5, color: Duo(0xFF052611, 0xFFE0FBE9, 0xFFE6F4EB), height: 1.1)),
                         ),
                       ),
                     ),
@@ -679,7 +741,7 @@ class TestScreenState extends State<TestScreen> {
               ]),
             ),
             Expanded(
-              child: ListView(key: const ValueKey('q_scroll'), padding: const EdgeInsets.fromLTRB(16, 10, 16, 16), children: [
+              child: ListView(key: const ValueKey('q_scroll'), padding: const EdgeInsets.fromLTRB(16, 10, 24, 16), children: [
                 // v0.4 (निदेशक): नए बच्चे को साफ़ दिखे कि प्रश्न यहाँ है — बड़ी सुनहरी तिरछी पट्टी
                 Align(
                   alignment: Alignment.centerLeft,
@@ -702,7 +764,8 @@ class TestScreenState extends State<TestScreen> {
                   combo: reveal && (comboAt[index]?.$2 ?? 0) > 0 ? comboAt[index] : null,
                 ),
                 // फ़ोन-जाँच 3, खंड B: प्रश्न के नीचे की ख़ाली जगह में हिं|EN — प्रश्न+विकल्प तुरंत, उत्तर/प्रगति वही
-                Padding(
+                // (परीक्षा-मोड में यही बटन प्रश्न के ऊपर है, इसलिए वहाँ दोबारा नहीं)
+                if (!spec.examMode) Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Align(
                     alignment: Alignment.centerRight,
@@ -764,7 +827,18 @@ class TestScreenState extends State<TestScreen> {
           ),
         ),
       ),
+      ),
     );
+  }
+
+  /// अभ्यास: इस प्रश्न का डायरी-पन्ना ("मेरी डायरी" में विषय और टॉपिक के साथ)
+  DiaryTarget _diaryOf(AppState st, Question q) {
+    final m = st.repo.manifestIfLoaded(spec.exam), t = q.topic == null ? null : m?.topicById[q.topic];
+    final about = questionHead(q, st.lang);
+    return DiaryTarget(q.id, {
+      'kind': 'q', 'exam': spec.exam, 'subject': q.subject, 'qid': q.id, 'topic': ?q.topic, //
+      'subjectName': ?m?.subject(q.subject)?.name(st.lang), 'topicName': ?t?.name(st.lang), 'about': about.length > 160 ? about.substring(0, 160) : about,
+    });
   }
 }
 
@@ -783,15 +857,15 @@ class _PrevQBtn extends StatelessWidget {
       enabled: on,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
-          height: 46,
+        child: SizedBox(height: Plain.h(46), child: _mid(Container(
+          height: Plain.on ? Plain.btnWide : 46,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: ShapeDecoration(
-            color: on ? const Duo(0xFF16233A, 0xFFF4EBD3) : C.card,
-            shape: SlantBorder(slant: 10, side: BorderSide(color: on ? C.mcq.withValues(alpha: .8) : C.line, width: 1.4)),
+            color: on ? const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFFFFFFF) : C.card,
+            shape: SlantBorder(slant: 10, side: BorderSide(color: on ? (Plain.on ? Plain.edge : C.mcq.withValues(alpha: .8)) : C.line, width: Plain.on ? 1 : 1.4)),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -801,11 +875,14 @@ class _PrevQBtn extends StatelessWidget {
               Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontSize: 15.5, fontWeight: FontWeight.w800, color: fg, height: 1.1)),
             ]),
           ),
-        ),
+        ))),
       ),
     );
   }
 }
+
+/// लाइट की पतली पट्टी ऊँची जगह के बीच में; डार्क में डिब्बा पूरी जगह भरता है
+Widget _mid(Widget w) => Plain.on ? Center(child: w) : w;
 
 /// "🔥 5" — लगातार सही का बिल्ला (ऊपर-दाएँ); पड़ाव जितना बड़ा, चमक उतनी
 class ComboBadge extends StatelessWidget {
@@ -822,7 +899,7 @@ class ComboBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 7, corners: const [true, true, true, true], gradient: neonEdge(hot), width: 1.3),
-          gradient: LinearGradient(colors: [C.tint(hot, Duo.light ? .2 : .45), C.tint(hot, Duo.light ? .08 : .18)]),
+          gradient: OpLinear(colors: [C.tint(hot, Duo.light ? .2 : .45), C.tint(hot, Duo.light ? .08 : .18)]),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.local_fire_department_rounded, size: 18, color: G.readable(hot)),
@@ -851,7 +928,7 @@ class QTicks extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: opRadius(3),
                 color: switch (state[i]) { 1 => C.easy, 2 => C.hard, 3 => C.mcq, _ => i == index ? C.mcq.withValues(alpha: .55) : C.hi.withValues(alpha: .10) },
               ),
             ),
@@ -862,25 +939,24 @@ class QTicks extends StatelessWidget {
   }
 }
 
-/// "हिं | EN" — सिर्फ़ इस MCQ स्क्रीन के प्रश्न/विकल्प/व्याख्या की भाषा (ऐप की भाषा नहीं)
+/// "हिंदी | English" — सिर्फ़ इस MCQ स्क्रीन के प्रश्न/विकल्प/व्याख्या की भाषा (ऐप की भाषा नहीं)
 class McqLangToggle extends StatelessWidget {
   const McqLangToggle({super.key, required this.value, required this.onChanged});
   final String value;
   final ValueChanged<String> onChanged;
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context).s;
     Widget seg(String code, String label) {
       final sel = value == code;
       return Semantics(
         button: true,
         selected: sel,
-        label: s.t('mcq_lang_label'),
+        label: label,
         child: InkWell(
           customBorder: const SlantBorder(slant: 6),
           onTap: sel ? null : () => onChanged(code),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 36),
+            constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(36)),
             child: Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -897,7 +973,7 @@ class McqLangToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: const ShapeDecoration(color: C.card, shape: SlantBorder(slant: 8, side: BorderSide(color: C.line))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिं'), seg('en', 'EN')]),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('hi', 'हिंदी'), seg('en', 'English')]),
     );
   }
 }
@@ -946,7 +1022,7 @@ class QuestionView extends StatelessWidget {
         if (showTags) DiffDots(df: q.df),
       ]),
       if (wasMistake || q.origin == 'pyq' || fallback || showTags || q.timeSensitive) const SizedBox(height: 8),
-      QuestionBody(q: q, lang: show),
+      OnPaper(child: QuestionBody(q: q, lang: show)),
       const SizedBox(height: 12),
       for (var i = 0; i < opts.length; i++)
         if (!hidden.contains(i) || reveal) ...[
@@ -956,6 +1032,7 @@ class QuestionView extends StatelessWidget {
             text: opts[i],
             code: codes?[i],
             arrows: q.qt == 'sequence',
+            reasoning: isReasoning(q.subject),
             state: !reveal
                 ? (selected == i ? OptState.selected : OptState.idle)
                 : (i == q.answer ? OptState.correct : (selected == i ? OptState.wrong : OptState.idle)),
@@ -970,7 +1047,7 @@ class QuestionView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
             color: st0 ? C.card : (selected == q.answer ? C.tint(C.easy, .10) : C.tint(C.hard, .10)),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: opRadius(14),
             border: Border.all(color: st0 ? C.line : (selected == q.answer ? C.easy.withValues(alpha: .45) : C.hard.withValues(alpha: .45))),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -995,12 +1072,12 @@ class QuestionView extends StatelessWidget {
               const SizedBox(height: 8),
               Text(s.t('explanation'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.muted)),
               const SizedBox(height: 2),
-              Text(exp, style: const TextStyle(fontSize: 15, height: 1.5, color: C.text)),
+              codeText(exp, reasoning: isReasoning(q.subject), style: const TextStyle(fontSize: 15, height: 1.5, color: C.text)),
               if (expFallback) Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t('exp_hi_only'), style: tiny)),
             ],
             if (facts.isNotEmpty) ...[
               const SizedBox(height: 10),
-              FactsList(facts: facts),
+              FactsList(facts: facts, reasoning: isReasoning(q.subject)),
             ],
             if (!skipped && selected != q.answer && onSelect != null) ...[
               const SizedBox(height: 6),
@@ -1008,7 +1085,7 @@ class QuestionView extends StatelessWidget {
             ],
           ]),
         ),
-        if (diagram != null) ...[
+        if (diagram != null && !diagram.inQuestion) ...[
           const SizedBox(height: 12),
           DiagramCard(diagram: diagram, lang: show),
         ],
@@ -1032,7 +1109,7 @@ class ComboBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: ShapeDecoration(
           shape: ChamferBorder(cut: 14, gradient: neonEdge(hot), width: 1.5),
-          gradient: LinearGradient(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFF4EEE7)]),
+          gradient: OpLinear(colors: [C.tint(hot, .30), const Duo(0xFF1A140C, 0xFFF4EEE7, 0xFFFFFFFF)]),
         ),
         child: Row(children: [
           Breathe(child: Icon(Icons.local_fire_department_rounded, size: 30 + (streak >= 5 ? 6 : 0) + (streak >= 10 ? 6 : 0), color: hot)),
@@ -1084,7 +1161,8 @@ class DiffDots extends StatelessWidget {
 
 /// "जुड़े तथ्य" — नींबू-हरे बिंदु; 3 से ज़्यादा हों तो "और देखें"
 class FactsList extends StatefulWidget {
-  const FactsList({super.key, required this.facts});
+  const FactsList({super.key, required this.facts, this.reasoning = false});
+  final bool reasoning;
   final List<String> facts;
   @override
   State<FactsList> createState() => _FactsListState();
@@ -1097,7 +1175,7 @@ class _FactsListState extends State<FactsList> {
     final s = AppScope.of(context).s;
     final shown = _all ? widget.facts : widget.facts.take(3).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(s.t('related_facts'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.ol)),
+      Text(s.t('related_facts'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Plain.title(C.ol))),
       const SizedBox(height: 4),
       for (final f in shown)
         Padding(
@@ -1123,7 +1201,7 @@ class _FactsListState extends State<FactsList> {
   Widget _factText(String f) {
     final m = RegExp(r'\s[→—]\s').firstMatch(f);
     const base = TextStyle(fontSize: 14.5, height: 1.45, color: C.text);
-    if (m == null) return Text(f, style: base);
+    if (m == null) return codeText(f, reasoning: widget.reasoning, style: base);
     return Text.rich(TextSpan(style: base, children: [
       TextSpan(text: f.substring(0, m.end)),
       TextSpan(text: f.substring(m.end), style: const TextStyle(color: C.ol, fontWeight: FontWeight.w700)),
@@ -1142,10 +1220,10 @@ class DiagramCard extends StatelessWidget {
     final img = diagram.image;
     return Box(
       padding: const EdgeInsets.all(10),
-      onTap: () => Navigator.push(context, page(_DiagramZoom(diagram: diagram, lang: lang))),
+      onTap: () => Navigator.push(context, page(DiagramZoom(diagram: diagram, lang: lang))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: opRadius(10),
           child: Container(
             color: C.bg,
             constraints: const BoxConstraints(maxHeight: 240),
@@ -1164,26 +1242,6 @@ class DiagramCard extends StatelessWidget {
   }
 }
 
-class _DiagramZoom extends StatelessWidget {
-  const _DiagramZoom({required this.diagram, required this.lang});
-  final Diagram diagram;
-  final String lang;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(diagram.caption(lang), maxLines: 1, overflow: TextOverflow.ellipsis)),
-        body: Column(children: [
-          Expanded(
-            child: InteractiveViewer(
-              minScale: 1,
-              maxScale: 6,
-              child: Center(child: Container(color: C.bg, child: Image(image: diagram.image, fit: BoxFit.contain))),
-            ),
-          ),
-          if (diagram.credit != null) Padding(padding: const EdgeInsets.all(12), child: Text(diagram.credit!, style: tiny, textAlign: TextAlign.center)),
-        ]),
-      );
-}
-
 enum OptState { idle, selected, correct, wrong }
 
 /// MCQ विकल्प-पंक्ति (REPORT §12.2): 46 dp (लंबा हो तो लपेटकर), गोला 26, पूरी पंक्ति छूने योग्य।
@@ -1191,7 +1249,10 @@ enum OptState { idle, selected, correct, wrong }
 /// तो उत्तर दबाते ही (press-down) — तेज़ अहसास; स्क्रॉल हो सकता हो तो उँगली उठने पर (स्क्रॉल में ग़लती से उत्तर न लगे)।
 /// चुना = बैंगनी किनार + भरा गोला ✓ · सही = हरा भराव + ✓ · ग़लत = लाल भराव + ✕ (सिर्फ़ रंग नहीं)।
 class OptionRow extends StatefulWidget {
-  const OptionRow({super.key, required this.letter, required this.text, required this.state, this.onTap, this.code, this.arrows = false});
+  const OptionRow({super.key, required this.letter, required this.text, required this.state, this.onTap, this.code, this.arrows = false, this.reasoning = false});
+
+  /// तर्कशक्ति: "SOIL", "I", "0" जैसे कूट साफ़ फ़ॉन्ट में
+  final bool reasoning;
   final String letter, text;
   final OptState state;
   final VoidCallback? onTap;
@@ -1216,10 +1277,10 @@ class _OptionRowState extends State<OptionRow> {
   Widget build(BuildContext context) {
     final w = widget;
     final (bg, border, fg, edge) = switch (w.state) {
-      OptState.idle => (const Duo(0xE6151A23, 0xE6FFFDF6), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFDF6)),
-      OptState.selected => (C.tint(C.mcq, .18), C.mcq, C.text, Color.lerp(C.mcq, Colors.black, .55)!),
-      OptState.correct => (C.tint(C.easy, .20), C.easy, C.greenText, Color.lerp(C.easy, Colors.black, .6)!),
-      OptState.wrong => (C.tint(C.hard, .18), C.hard, C.redText, Color.lerp(C.hard, Colors.black, .6)!),
+      OptState.idle => (const Duo(0xE6151A23, 0xFFFFFDF6, 0xE6FFFFFF), C.line, C.text, const Duo(0xFF0A0D13, 0xFFFFFDF6, 0xFFFFFFFF)),
+      OptState.selected => (C.tint(C.mcq, .18), C.mcq, C.text, opShade(C.mcq, Colors.black, .55)),
+      OptState.correct => (C.tint(C.easy, .20), C.easy, C.greenText, opShade(C.easy, Colors.black, .6)),
+      OptState.wrong => (C.tint(C.hard, .18), C.hard, C.redText, opShade(C.hard, Colors.black, .6)),
     };
     final code = w.code;
     final pressed = _down && w.onTap != null;
@@ -1267,9 +1328,9 @@ class _OptionRowState extends State<OptionRow> {
           margin: EdgeInsets.only(top: pressed ? 3 : 0),
           padding: EdgeInsets.only(bottom: pressed ? 1 : 4),
           // समीक्षा 12 🟠8: विकल्प-डिब्बे भी कटे-कोने वाले (गोल कोने नहीं), बाक़ी गेम-रूप जैसे
-          decoration: ShapeDecoration(color: edge, shape: const ChamferShape(cut: 10)),
+          decoration: ShapeDecoration(color: Plain.on ? Colors.transparent : edge, shape: const ChamferShape(cut: 10)),
           child: Container(
-          constraints: const BoxConstraints(minHeight: 42),
+          constraints: BoxConstraints(minHeight: Plain.h(42)),
           padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
           decoration: ShapeDecoration(
             color: Color.alphaBlend(bg, C.bg),
@@ -1280,7 +1341,7 @@ class _OptionRowState extends State<OptionRow> {
             const SizedBox(width: 12),
             Expanded(
               child: code == null
-                  ? Text(w.text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg, height: 1.3))
+                  ? codeText(w.text, reasoning: w.reasoning, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg, height: 1.3))
                   : CodeOptionView(code: code, color: fg, arrows: w.arrows),
             ),
           ]),
@@ -1292,7 +1353,10 @@ class _OptionRowState extends State<OptionRow> {
 }
 
 class ResultScreen extends StatelessWidget {
-  const ResultScreen({super.key, required this.spec, required this.result, required this.answers, required this.record, this.auto = false});
+  const ResultScreen({super.key, required this.spec, required this.result, required this.answers, required this.record, this.auto = false, this.times = const {}});
+
+  /// हर प्रश्न पर लगे सेकंड
+  final Map<int, int> times;
   final TestSpec spec;
   final ScoreResult result;
   final Map<int, int> answers;
@@ -1315,7 +1379,7 @@ class ResultScreen extends StatelessWidget {
     final next = topic == null ? null : nextTopicInChapter(topic);
     final wrong = wrongQs;
     final ringColor = pct >= 80 ? C.easy : (pct >= 50 ? C.medium : C.mcq);
-    void review([McqFilter f = McqFilter.all]) => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers, filter: f)));
+    void review([McqFilter f = McqFilter.all]) => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers, times: times, filter: f)));
     // मुख्य काम पहले (सुनहरा), सब बटन एक पंक्ति में: ग़लतियाँ सुधारें · अगला टॉपिक/बॉस · बंद करें
     final buttons = <(Key, String, IconData, VoidCallback)>[
       if (wrong.isNotEmpty)
@@ -1332,11 +1396,13 @@ class ResultScreen extends StatelessWidget {
         (const ValueKey('res_boss'), s.t('pk_boss'), Icons.local_fire_department_rounded, () => startTest(context, () => Launch.boss(st, spec.exam, topic.chapter))),
       (const ValueKey('res_close'), s.t('close'), Icons.close_rounded, () => Navigator.pop(context)),
     ];
-    final subjects = record.bySubject.length < 2
+    final subjects = spec.kind == 'week_test'
+        ? WeekTopicsBox(spec: spec, answers: answers, record: record)
+        : record.bySubject.length < 2
         ? null
         : Glass(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('by_subject'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.gold)),
+              Text(s.t('by_subject'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Plain.title(C.gold))),
               for (final e in record.bySubject.entries)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
@@ -1350,7 +1416,7 @@ class ResultScreen extends StatelessWidget {
             ]),
           );
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('result'))),
+      appBar: AppBar(title: BarTitle(s.t('result'))),
       // निदेशक (27 दिसं): सार और पतले बटन ऊपर के आधे में, नीचे कम से कम आधे पन्ने में हर प्रश्न का नतीजा
       body: LayoutBuilder(
         builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1364,24 +1430,24 @@ class ResultScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Row(children: [
-                      const Icon(Icons.timer_off_rounded, size: 16, color: C.medium),
+                      Icon(Icons.timer_off_rounded, size: 16, color: C.medium.pg),
                       const SizedBox(width: 5),
-                      Expanded(child: Text(s.t('auto_submitted'), style: tiny.copyWith(color: C.text))),
+                      Expanded(child: Text(s.t('auto_submitted'), style: tiny.copyWith(color: C.text.pg))),
                     ]),
                   ),
                 Row(children: [
-                  Ring(value: pct / 100, size: 54, stroke: 6, color: ringColor, child: Text('${pct.round()}%', style: numStyle(14))),
+                  Ring(value: pct / 100, size: 54, stroke: 6, color: ringColor, child: Text('${pct.round()}%', style: numStyle(14).pg)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(spec.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(height: 1.25)),
+                      Text(spec.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: small.copyWith(height: 1.25).pg),
                       TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: result.score),
                         duration: GfxScope.still(context) ? Duration.zero : const Duration(milliseconds: 900),
                         curve: Curves.easeOutCubic,
                         builder: (context, v, _) => Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                          Text(fmtNum(v == result.score ? v : (v * 4).round() / 4), key: const ValueKey('res_score'), style: numStyle(25).copyWith(height: 1.2)),
-                          Text(' / ${fmtNum(result.max)}', style: numStyle(15, color: C.muted)),
+                          Text(fmtNum(v == result.score ? v : (v * 4).round() / 4), key: const ValueKey('res_score'), style: numStyle(25).copyWith(height: 1.2).pg),
+                          Text(' / ${fmtNum(result.max)}', style: numStyle(15, color: C.muted.pg)),
                         ]),
                       ),
                     ]),
@@ -1401,9 +1467,9 @@ class ResultScreen extends StatelessWidget {
                 if (spec.perWrong > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(s.f('neg_applied', {'n': fmtNum(result.negativeApplied), 'w': fmtNum(spec.perWrong)}), style: tiny.copyWith(color: C.text), textAlign: TextAlign.center),
+                    child: Text(s.f('neg_applied', {'n': fmtNum(result.negativeApplied), 'w': fmtNum(spec.perWrong)}), style: tiny.copyWith(color: C.text.pg), textAlign: TextAlign.center),
                   ),
-                if (spec.markingNote != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(spec.markingNote!, style: tiny, textAlign: TextAlign.center)),
+                if (spec.markingNote != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(spec.markingNote!, style: tiny.pg, textAlign: TextAlign.center)),
               ]),
             ),
           ),
@@ -1419,7 +1485,8 @@ class ResultScreen extends StatelessWidget {
               ],
             ]),
           ),
-          Expanded(child: McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam), onExpand: review, lead: subjects)),
+          Expanded(child: McqResultBox(questions: spec.questions, answers: answers, lang: st.mcqLangFor(spec.exam), onExpand: review, lead: subjects, leadFirst: spec.kind == 'week_test', times: times,
+              onOpen: (i) => Navigator.push(context, page(ReviewScreen(spec: spec, answers: answers, times: times, only: i))))),
         ]),
       ),
     );
@@ -1451,7 +1518,11 @@ class ResultScreen extends StatelessWidget {
 
 /// पूरे पन्ने में हर प्रश्न, सब विकल्पों और व्याख्या के साथ; ऊपर "सब / केवल ग़लत / छोड़े"। "पीछे" से नतीजे पर वापस।
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({super.key, required this.spec, required this.answers, this.filter = McqFilter.all});
+  const ReviewScreen({super.key, required this.spec, required this.answers, this.times = const {}, this.filter = McqFilter.all, this.only});
+
+  /// केवल यही प्रश्न (नतीजे की पंक्ति छूने पर)
+  final int? only;
+  final Map<int, int> times;
   final TestSpec spec;
   final Map<int, int> answers;
   final McqFilter filter;
@@ -1469,16 +1540,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final s = st.s;
     final spec = widget.spec;
     final answers = widget.answers;
-    final idx = mcqFilterIdx(spec.questions, answers, _f);
+    final idx = widget.only != null ? [widget.only!] : mcqFilterIdx(spec.questions, answers, _f);
+    final lang = st.mcqLangFor(spec.exam);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('review')), actions: [
+      appBar: AppBar(title: BarTitle(s.t('review')), actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Center(child: McqLangToggle(value: st.mcqLangFor(spec.exam), onChanged: (l) => st.setMcqLang(spec.exam, l))),
         ),
       ]),
       body: Column(children: [
-        Padding(
+        if (widget.only == null) Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: McqFilterBar(questions: spec.questions, answers: answers, value: _f, onChanged: (f) => setState(() => _f = f)),
         ),
@@ -1492,10 +1564,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (idx.isEmpty) return const McqNoWrong();
               final i = idx[k];
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15),
-                const SizedBox(height: 8),
+                Row(children: [
+                  Flexible(child: QuestionBand(s.f('q_band', {'i': i + 1, 'n': spec.questions.length}), live: false, size: 15)),
+                  if ((widget.times[i] ?? 0) > 0) ...[const SizedBox(width: 8), QTimeTag(widget.times[i]!, onPage: true)],
+                  const Spacer(),
+                  FavStar(favOfQuestion(spec.questions[i], exam: spec.exam, lang: st.lang, kind: spec.kind), onPage: true),
+                ]),
+                const SizedBox(height: 4),
                 if (answers[i] == null) ...[Tag(s.t('r_skipped')), const SizedBox(height: 8)],
-                QuestionView(q: spec.questions[i], lang: st.mcqLangFor(spec.exam), selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
+                QuestionView(q: spec.questions[i], lang: lang, selected: answers[i] ?? -1, reveal: true, showTags: !spec.examMode),
+                QExtras(
+                  q: spec.questions[i],
+                  exam: spec.exam,
+                  lang: lang,
+                  facts: false, // ऊपर व्याख्या के साथ
+                  chosen: switch (answers[i]) { final a? when a >= 0 => spec.questions[i].options(spec.questions[i].showLang(lang)).elementAtOrNull(a), _ => null },
+                ),
               ]);
             },
           ),
@@ -1551,7 +1635,7 @@ class ExamSectionBar extends StatelessWidget {
               key: const ValueKey('sec_sheet'),
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                Text(s.t('aaj_pick_section'), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: G.gold1, height: 1.2)),
+                Text(s.t('aaj_pick_section'), style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Plain.title(G.gold1), height: 1.2)),
                 const SizedBox(height: 8),
                 for (var i = 0; i < secs.length; i++)
                   Padding(
@@ -1602,21 +1686,21 @@ class ExamSectionBar extends StatelessWidget {
           button: true,
           label: s.t('palette'),
           excludeSemantics: true,
-          child: GestureDetector(
+          child: OpGesture(
             key: const ValueKey('palette_btn'),
             behavior: HitTestBehavior.opaque,
             onTap: state._palette,
             child: SizedBox(
-              height: 44,
+              height: Plain.h(44),
               child: Center(
                 child: Container(
                   height: 34,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x227C5803)),
+                  decoration: const ShapeDecoration(shape: SlantBorder(slant: 6, side: BorderSide(color: G.gold2, width: 1.2)), color: Duo(0x22FFB300, 0x227C5803, 0x221457B8)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.grid_view_rounded, size: 16, color: G.gold1),
+                    Icon(Icons.grid_view_rounded, size: 16, color: G.gold1.pg),
                     const SizedBox(width: 4),
-                    Text(s.t('palette'), maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1, height: 1.1)),
+                    Text(s.t('palette'), maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.gold1.pg, height: 1.1)),
                   ]),
                 ),
               ),
@@ -1639,18 +1723,18 @@ class SectionDropBtn extends StatelessWidget {
       button: true,
       label: '$name $count',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             child: Container(
-              height: 38,
+              height: Plain.h(38),
               padding: const EdgeInsets.fromLTRB(10, 0, 6, 0),
               decoration: ShapeDecoration(
                 shape: const SlantBorder(slant: 8, side: BorderSide(color: G.gold2, width: 1.3)),
-                gradient: LinearGradient(colors: [G.deep(G.gold2, .32), G.s1]),
+                gradient: OpLinear(colors: [G.deep(G.gold2, .32), G.s1]),
               ),
               child: Row(children: [
                 const Icon(Icons.menu_book_rounded, size: 17, color: G.gold1),
@@ -1691,15 +1775,15 @@ class SectionRow extends StatelessWidget {
       selected: selected,
       label: '$name $done/$total',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 44,
+          height: Plain.h(44),
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 8, side: BorderSide(color: selected ? G.gold2 : G.line, width: selected ? 1.6 : 1)),
-            gradient: LinearGradient(colors: [selected ? G.deep(G.gold2, .35) : G.s2, G.s1]),
+            gradient: OpLinear(colors: [selected ? G.deep(G.gold2, .35) : G.s2, G.s1]),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(children: [
@@ -1746,12 +1830,12 @@ class ExamQuestionTop extends StatelessWidget {
               selected: on,
               label: s.t(on ? 'mark_review_on' : 'mark_review'),
               excludeSemantics: true,
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('mark_review'),
                 behavior: HitTestBehavior.opaque,
                 onTap: state.toggleReview,
                 child: SizedBox(
-                  height: 44,
+                  height: Plain.h(44),
                   child: Center(
                     widthFactor: 1,
                     child: Container(
@@ -1890,7 +1974,7 @@ class _ExamBtnState extends State<_ExamBtn> {
     final on = w.onTap != null;
     // समीक्षा 12 🟠10: चालू "पिछला प्रश्न" फीका गहरा-नीला नहीं — पक्का भरा नीला + सफ़ेद अक्षर (केवल पहले प्रश्न पर बंद/धुँधला)
     final fg = w.filled ? G.onGold : (on ? Colors.white : G.faint);
-    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF4EBD3) : Colors.transparent);
+    final lip = w.filled ? G.goldLip : (on ? const Duo(0xFF14205C, 0xFFF4EBD3, 0xFFF3F6FA) : Colors.transparent);
     final shape = SlantBorder(slant: 9, side: w.filled || on ? BorderSide.none : const BorderSide(color: G.line, width: 1.3));
     final icon = Icon(w.icon, size: 19, color: fg);
     return Semantics(
@@ -1898,26 +1982,26 @@ class _ExamBtnState extends State<_ExamBtn> {
       enabled: on,
       label: w.label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTapDown: on ? (_) => _set(true) : null,
         onTapUp: on ? (_) => _set(false) : null,
         onTapCancel: () => _set(false),
         onTap: w.onTap,
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 90),
-              height: 44,
+              height: Plain.h(44),
               transform: Matrix4.translationValues(0, _down ? 2 : 0, 0),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: ShapeDecoration(
                 shape: shape,
                 gradient: w.filled
-                    ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
-                    : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Color(0xFF5B7CF0), Color(0xFF2F4BC4)] : const [G.s1, G.s1]),
-                shadows: [BoxShadow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
+                    ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)
+                    : OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Duo(0xFF5B7CF0, 0xFF5B7CF0, 0xFF1457B8), Duo(0xFF2F4BC4, 0xFF2F4BC4, 0xFF1457B8)] : const [G.s1, G.s1]),
+                shadows: [OpGlow(color: lip, offset: Offset(0, _down ? 1 : 3.5))],
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (!w.iconAfter) ...[icon, const SizedBox(width: 4)],
@@ -1944,7 +2028,7 @@ class PaletteDot extends StatelessWidget {
   final bool current;
   final double size;
   final VoidCallback? onTap;
-  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFCDBF95) };
+  static Color colorOf(int s) => switch (s) { 1 => C.easy, 2 || 3 => C.mcq, _ => const Duo(0xFF3A4253, 0xFFCDBF95, 0xFFD5DCE6) };
   @override
   Widget build(BuildContext context) {
     final c = colorOf(state);
@@ -1965,9 +2049,9 @@ class PaletteDot extends StatelessWidget {
             decoration: ShapeDecoration(
               shape: ChamferShape(cut: size * .22, side: BorderSide(color: current ? G.gold2 : c, width: current ? 2.4 : 1.3)),
               color: state == 0 ? G.s2 : C.tint(c, .85),
-              shadows: current ? [BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 8)] : null,
+              shadows: current ? [OpGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 8)] : null,
             ),
-            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : G.onFill(C.tint(c, .85), C.hi))),
+            child: Text('$n', style: numStyle(size < 40 ? 13 : 15, color: state == 0 ? C.text : Plain.on ? (state == 4 ? Plain.ink : Plain.white) : G.onFill(C.tint(c, .85), C.hi))),
           ),
           if (state == 3)
             Positioned(
@@ -2012,12 +2096,12 @@ class QuestionBand extends StatelessWidget {
   Widget build(BuildContext context) {
     const shape = SlantBorder(slant: 12, both: false);
     Widget band = Container(
-      constraints: const BoxConstraints(minHeight: 36),
+      constraints: BoxConstraints(minHeight: Plain.h(36)),
       padding: const EdgeInsets.fromLTRB(10, 4, 24, 4),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad, stops: [0, .6, 1]),
-        shadows: [BoxShadow(color: Color(0x55FFB300), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad, stops: [0, .6, 1]),
+        shadows: [OpGlow(color: Duo(0x55FFB300, 0x55FFB300, 0x551457B8), blurRadius: 10, spreadRadius: -4, offset: Offset(0, 2))],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.help_center_rounded, size: size + 1, color: G.onGold),
@@ -2050,6 +2134,66 @@ class QuestionBand extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// साप्ताहिक टेस्ट का नतीजा टॉपिक-वार: कौन-सा पक्का, कौन-सा दोबारा पढ़ना है (सीधे नोट का बटन), और पिछले हफ़्ते से तुलना।
+/// हर छात्र के प्रश्न अलग होते हैं, इसलिए यहाँ रैंक नहीं।
+class WeekTopicsBox extends StatelessWidget {
+  const WeekTopicsBox({super.key, required this.spec, required this.answers, required this.record});
+  final TestSpec spec;
+  final Map<int, int> answers;
+  final TestRecord record;
+
+  /// इतने % या ज़्यादा = पक्का
+  static const strong = .7;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final man = st.repo.manifestIfLoaded(spec.exam);
+    final by = <String, List<int>>{};
+    for (var i = 0; i < spec.questions.length; i++) {
+      final q = spec.questions[i];
+      final v = by.putIfAbsent(q.topic ?? '', () => [0, 0]);
+      v[0]++;
+      if (answers[i] == q.answer) v[1]++;
+    }
+    final rows = [for (final e in by.entries) if (man?.topicById[e.key] case final t?) (t, e.value[1], e.value[0])]..sort((a, b) => (a.$2 / a.$3).compareTo(b.$2 / b.$3));
+    int pct(TestRecord r) => r.n == 0 ? 0 : (r.correct * 100 / r.n).round();
+    final last = st.progress.tests.where((r) => r.kind == 'week_test' && r.exam == spec.exam && (r.weekKey ?? '').compareTo(spec.weekKey ?? '') < 0).firstOrNull;
+    final d = last == null ? 0 : pct(record) - pct(last);
+    return Glass(
+      key: const ValueKey('week_topics'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          last == null ? s.t('wk_first') : (d > 0 ? s.f('wk_up', {'n': d}) : (d < 0 ? s.f('wk_down', {'n': -d}) : s.t('wk_same'))),
+          key: const ValueKey('week_vs_last'),
+          style: ts(14, w: FontWeight.w800, c: last == null || d == 0 ? C.gold : (d > 0 ? C.greenText : C.red), h: 1.3),
+        ),
+        for (final (t, c, n) in rows)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              Icon(c / n >= strong ? Icons.check_circle_rounded : Icons.replay_circle_filled_rounded, size: 18, color: c / n >= strong ? C.easy : C.medium),
+              const SizedBox(width: 6),
+              Expanded(child: Text(t.name(st.lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(13.5, w: FontWeight.w600, h: 1.25))),
+              const SizedBox(width: 6),
+              Text('$c/$n', style: numStyle(13.5, color: C.muted)),
+              const SizedBox(width: 6),
+              if (c / n < strong && t.hasNotes)
+                SizedBox(
+                  width: 92,
+                  child: SlimBtn(s.t('wk_reread'), key: ValueKey('wk_note_${t.id}'), icon: Icons.menu_book_rounded, gold: true, tone: C.notes,
+                      onTap: () => Navigator.push(context, page(NotesScreen(exam: spec.exam, topic: t)))),
+                )
+              else
+                SizedBox(width: 92, child: Text(s.t(c / n >= strong ? 'wk_strong' : 'wk_weak'), textAlign: TextAlign.center, style: ts(12.5, w: FontWeight.w700, c: c / n >= strong ? C.greenText : C.muted))),
+            ]),
+          ),
+      ]),
     );
   }
 }

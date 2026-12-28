@@ -1,7 +1,9 @@
 // नतीजे की सूची: हर प्रश्न का प्रश्न · सही उत्तर · आपका उत्तर · सही/ग़लत/छोड़ा · व्याख्या (हो तो)। परीक्षा-runner (TestScreen) का ResultScreen।
 // निदेशक (27 दिसं): सूची को पन्ने का कम से कम आधा हिस्सा, फ़िल्टर "सब / केवल ग़लत / छोड़े", और पूरे पन्ने में खोलने का बटन।
 // (प्रश्न-बारिश वाले खेल की अपनी सूची oprep_arcade के drill_play.dart में — वही बातें, वही क्रम।)
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show codeSpans, isReasoning;
 
 import '../content/models.dart';
 import 'common.dart';
@@ -33,27 +35,27 @@ class SlimBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = gold ? const Color(0xFF1A1205) : C.text;
+    final fg = gold ? const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF) : C.text;
     return Semantics(
       button: true,
       selected: icon == null ? gold : null,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 44,
+          height: Plain.h(44),
           child: Center(
             widthFactor: small ? 1 : null,
             child: Container(
-              height: small ? 32 : 38,
+              height: Plain.b(small ? 32 : 38),
               padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: ShapeDecoration(
-                gradient: gold ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE08A), Color(0xFFFFB300)]) : null,
-                color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3),
+                gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFFFFE08A, 0xFFFFE08A, 0xFF1457B8), Duo(0xFFFFB300, 0xFFFFB300, 0xFF1457B8)]) : null,
+                color: gold ? null : const Duo(0xFF16233A, 0xFFF4EBD3, 0xFFF3F6FA),
                 shape: SlantBorder(slant: 7, side: gold ? BorderSide.none : BorderSide(color: tone.withValues(alpha: .75), width: 1.3)),
-                shadows: gold && !small ? const [BoxShadow(color: Color(0xFF6B4A0C), offset: Offset(0, 2.5))] : null,
+                shadows: gold && !small ? const [OpGlow(color: Duo(0xFF6B4A0C, 0xFF6B4A0C, 0xFF1457B8), offset: Offset(0, 2.5))] : null,
               ),
               child: Center(
                 widthFactor: small ? 1 : null,
@@ -108,7 +110,13 @@ class McqFilterBar extends StatelessWidget {
 
 /// बची हुई पूरी ऊँचाई घेरता है (ऊपर से बँधी ऊँचाई चाहिए)
 class McqResultBox extends StatefulWidget {
-  const McqResultBox({super.key, required this.questions, required this.answers, required this.lang, required this.onExpand, this.lead});
+  const McqResultBox({super.key, required this.questions, required this.answers, required this.lang, required this.onExpand, this.lead, this.leadFirst = false, this.times = const {}, this.onOpen});
+
+  /// हर प्रश्न पर लगे सेकंड (सूचकांक से); न पता हो तो नहीं दिखता
+  final Map<int, int> times;
+
+  /// पंक्ति छूने पर वही प्रश्न पूरे रूप में (सब विकल्प, व्याख्या, तथ्य, AI टीचर)
+  final ValueChanged<int>? onOpen;
 
   /// दिखने वाले क्रम के प्रश्न (विकल्प-क्रम बदला हुआ) — [answers] इन्हीं के सूचकांक पर
   final List<Question> questions;
@@ -122,6 +130,9 @@ class McqResultBox extends StatefulWidget {
 
   /// सूची के अंत में ("सब" पर), जैसे विषय-वार नतीजा
   final Widget? lead;
+
+  /// [lead] सूची के ऊपर (साप्ताहिक टेस्ट का टॉपिक-वार नतीजा); वरना आख़िर में
+  final bool leadFirst;
 
   @override
   State<McqResultBox> createState() => _McqResultBoxState();
@@ -144,7 +155,7 @@ class _McqResultBoxState extends State<McqResultBox> {
     final lead = _f == McqFilter.all ? widget.lead : null;
     return Container(
       key: const ValueKey('mcq_result_box'),
-      decoration: BoxDecoration(color: const Duo(0xFF0E131D, 0xFFFFFDF6), border: Border(top: BorderSide(color: C.gold.withValues(alpha: .5)))),
+      decoration: BoxDecoration(color: const Duo(0xFF0E131D, 0xFFFFFDF6, 0xFFFFFFFF), border: Border(top: BorderSide(color: C.gold.withValues(alpha: .5)))),
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -166,7 +177,11 @@ class _McqResultBoxState extends State<McqResultBox> {
               padding: EdgeInsets.fromLTRB(10, 0, 12, 12 + MediaQuery.paddingOf(context).bottom),
               itemCount: idx.isEmpty ? 1 : idx.length + (lead == null ? 0 : 1),
               separatorBuilder: (_, _) => const SizedBox(height: 7),
-              itemBuilder: (context, k) => idx.isEmpty ? const McqNoWrong() : (k < idx.length ? _row(context, idx[k]) : lead!),
+              itemBuilder: (context, k) => idx.isEmpty ? const McqNoWrong() : switch (lead != null && widget.leadFirst ? k - 1 : k) {
+                -1 => lead!,
+                final i when i < idx.length => _row(context, idx[i]),
+                _ => lead!,
+              },
             ),
           ),
         ),
@@ -184,20 +199,30 @@ class _McqResultBoxState extends State<McqResultBox> {
     final col = ok ? C.easy : (skipped ? C.muted : C.hard);
     String opt(int k) => '(${String.fromCharCode(65 + k)}) ${optionLine(q, show, k)}';
     final exp = q.explanation(show);
+    TextSpan code(String v, TextStyle st) {
+      final l = codeSpans(v, reasoning: isReasoning(q.subject));
+      return l == null ? TextSpan(text: v, style: st) : TextSpan(children: l, style: st);
+    }
+
     Widget kv(String k, String v, Color c) => Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Text.rich(TextSpan(children: [
             TextSpan(text: '$k: ', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: C.muted)),
-            TextSpan(text: v, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: c, height: 1.35)),
+            code(v, TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: c, height: 1.35)),
           ])),
         );
-    return Container(
+    final sec = widget.times[i];
+    return OpGesture(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onOpen == null ? null : () => widget.onOpen!(i),
+      child: Container(
       key: ValueKey('mcq_result_$i'),
       padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
       decoration: ShapeDecoration(color: C.tint(col, .07), shape: ChamferShape(cut: 7, side: BorderSide(color: col.withValues(alpha: .55)))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text(s.f('mrv_q', {'i': i + 1}), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: C.gold)),
+          Text(s.f('mrv_q', {'i': i + 1}), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: Plain.title(C.gold))),
+          if (sec != null && sec > 0) ...[const SizedBox(width: 10), QTimeTag(sec, key: ValueKey('mcq_sec_$i'))],
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -219,13 +244,29 @@ class _McqResultBoxState extends State<McqResultBox> {
             padding: const EdgeInsets.only(top: 4),
             child: Text.rich(TextSpan(children: [
               TextSpan(text: '${s.t('explanation')} ▸ ', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: C.easy)),
-              TextSpan(text: exp, style: const TextStyle(fontSize: 13.5, height: 1.45, color: C.text)),
+              code(exp, const TextStyle(fontSize: 13.5, height: 1.45, color: C.text)),
               if (show == 'en' && !q.hasExplanation('en')) TextSpan(text: '\n${s.t('exp_hi_only')}', style: tiny),
             ])),
           ),
       ]),
+      ),
     );
   }
+}
+
+/// "⏱ 42 से": इस प्रश्न पर लगा समय
+class QTimeTag extends StatelessWidget {
+  const QTimeTag(this.seconds, {super.key, this.onPage = false});
+  final int seconds;
+
+  /// सीधे पन्ने की पृष्ठभूमि पर (लाइट थीम में वह गहरी है)
+  final bool onPage;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.timer_outlined, size: 14, color: onPage ? C.muted.pg : C.muted),
+        const SizedBox(width: 3),
+        Text(seconds < 60 ? AppScope.of(context).s.f('mrv_sec', {'n': seconds}) : fmtClock(seconds), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: onPage ? C.muted.pg : C.muted)),
+      ]);
 }
 
 /// "केवल ग़लत" पर कोई प्रश्न न हो

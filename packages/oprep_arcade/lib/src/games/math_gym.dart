@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +19,7 @@ import '../ui/theme.dart';
 
 const _glyph = {'add': '+', 'sub': '−', 'mul': '×', 'div': '÷', 'frac': '½', 'dec': '0.5', 'pct': '%', 'sqcube': 'x²', 'mixed': '( )', 'tricks': '×11'};
 
-Color trackColor(GymTrack t) => G.readable(Color(t.color));
+Color trackColor(GymTrack t) => Plain.id(G.readable(Color(t.color)));
 
 /// गणित-शाला / Math Gym: all operations as a structured curriculum.
 class MathGymScreen extends StatelessWidget {
@@ -371,7 +372,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
-            child: PillButton(label: s.t('btn.done'), icon: Icons.check_rounded, onTap: _done),
+            child: PillButton(label: s.t('btn.done'), icon: Icons.check_rounded, color: Plain.on ? Plain.green : AC.lime, onTap: _done),
           ),
         ],
       ),
@@ -389,7 +390,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       _ => '${p + 1}',
     };
     return SizedBox(
-      height: 50,
+      height: Plain.h(50),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
@@ -404,7 +405,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
               customBorder: const ChamferShape(cut: 6),
               onTap: () => _setPage(p),
               child: Container(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(44)),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 child: Text(label(p), style: numStyle(15, color: on ? AC.bg : AC.text)),
@@ -426,7 +427,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
       children: [
-        Text(title, style: h2.copyWith(color: c)),
+        Text(title, style: h2.copyWith(color: (Duo.golden ? G.liftPg(c, .4) : c))),
         const SizedBox(height: 8),
         GridView.count(
           shrinkWrap: true,
@@ -475,7 +476,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
           Text('${_card + 1} / ${_facts.length}', style: small),
           const SizedBox(height: 8),
           Expanded(
-            child: GestureDetector(
+            child: OpGesture(
               onTap: () {
                 env.sfx(Sfx.tap);
                 setState(() => _flipped = !_flipped);
@@ -491,8 +492,8 @@ class _GymLearnPageState extends State<GymLearnPage> {
                   key: ValueKey('$_card$_flipped'),
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(26),
-                    gradient: LinearGradient(
+                    borderRadius: opRadius(26),
+                    gradient: OpLinear(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: _flipped ? [c, Color.lerp(c, AC.bg, 0.4)!] : [AC.card, AC.card2],
@@ -592,7 +593,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
       child: Column(
         children: [
-          Text(s.t('gym.sayThen'), style: small.copyWith(color: c)),
+          Text(s.t('gym.sayThen'), style: small.copyWith(color: (Duo.golden ? G.liftPg(c, .4) : c))),
           const SizedBox(height: 4),
           Meter(value: _say / _facts.length, color: c, height: 6, graded: true),
           const SizedBox(height: 10),
@@ -645,7 +646,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.7), width: 1.6)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card])),
+          decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.7), width: 1.6)), gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, AC.bg, 0.72)!, AC.card])),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -670,7 +671,7 @@ class _GymLearnPageState extends State<GymLearnPage> {
         ),
         if (lv.sheet == GymSheet.bodmas) ...[const SizedBox(height: 12), _bodmas(c)],
         const SizedBox(height: 14),
-        Text(s.t('gym.examples'), style: h3),
+        Text(s.t('gym.examples'), style: h3.pg),
         const SizedBox(height: 8),
         for (final f in ex)
           Padding(
@@ -744,7 +745,7 @@ class _Segmented extends StatelessWidget {
                 customBorder: const ChamferShape(cut: 6),
                 onTap: () => onTap(i),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: BoxConstraints(minHeight: Plain.h(44)),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
@@ -1030,7 +1031,7 @@ class GymProgressPage extends StatelessWidget {
               children: [
                 Container(
                   width: 44,
-                  height: 44,
+                  height: Plain.h(44),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: c, shape: BoxShape.circle), // oval-ok: क्रमांक-गोला
                   child: FittedBox(

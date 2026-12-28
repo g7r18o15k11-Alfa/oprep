@@ -7,6 +7,7 @@
 // सबसे ज़रूरी बटन); बाकी प्रभाव घटना पर। lite/कम-एनिमेशन में सब स्थिर (GfxScope.still)।
 //
 // हर स्क्रीन यही टुकड़े इस्तेमाल करे — अपना अलग रूप न बनाए।
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import 'package:oprep_style/oprep_style.dart';
 
 export 'package:oprep_style/oprep_style.dart';
 
+import '../../core/flavor.dart';
 import 'fx.dart';
 
 // रंग G, SlantBorder, ChamferShape अब साझा package oprep_style में (packages भी वही इस्तेमाल करते हैं)।
@@ -31,9 +33,10 @@ class GameCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: ShapeDecoration(
-        shape: ChamferShape(cut: cut, side: BorderSide(color: border, width: 1.5)),
-        gradient: fill ?? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF151A33, 0xFFF4EBD3), Duo(0xFF0D1122, 0xFFFFFDF6)]),
-        shadows: [BoxShadow(color: border.withValues(alpha: .18), blurRadius: 12)],
+        shape: ChamferShape(cut: cut, side: Plain.on ? const BorderSide(color: Plain.line) : BorderSide(color: border, width: 1.5)),
+        color: Plain.on ? Plain.white : null,
+        gradient: Plain.on ? null : fill ?? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF0D1122, 0xFFFFFDF6, 0xFFFFFFFF)]),
+        shadows: [OpGlow(color: border.withValues(alpha: .18), blurRadius: 12)],
       ),
       child: Padding(padding: pad, child: child),
     );
@@ -56,10 +59,15 @@ class GameBtn extends StatefulWidget {
     this.height = 42,
     this.loop = false,
     this.pulse = false,
-    this.fontSize = 14.5,
+    this.fontSize = 14,
     this.trailing,
     this.expand = true,
+    this.vivid = false,
+    this.fixed = false,
   });
+
+  /// भुगतान का पन्ना: दोनों थीम में वही पास हुआ सुनहरा रूप
+  final bool fixed;
 
   /// 25 दिसं (निदेशक: बटनों की ऊँचाई और बीच की दूरी कम): दिखने में ज़्यादा से ज़्यादा 38 + 3 का होंठ, छूने की जगह 44।
   /// इसलिए लगातार बटनों के बीच अलग से 0–4 dp ही काफ़ी है।
@@ -69,6 +77,9 @@ class GameBtn extends StatefulWidget {
   final VoidCallback? onTap;
   final IconData? icon;
   final GameBtnKind kind;
+
+  /// बंद हो तब भी पूरा रंग (छूने पर कुछ नहीं होता)
+  final bool vivid;
 
   /// kind = accent का रंग (या dark की किनार)
   final Color? color;
@@ -100,46 +111,85 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  /// सादा रूप: भरा नीला/लाल/हरा, या सफ़ेद + किनारी; ढाल, 3D, चमक नहीं
+  Widget _plain(BuildContext context) {
+    final w = widget;
+    final enabled = w.onTap != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: w.label,
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: enabled || w.vivid ? 1 : .45,
+        child: PlainTap(
+          onTap: enabled
+              ? () {
+                  HapticFeedback.selectionClick();
+                  w.onTap!();
+                }
+              : null,
+          child: PlainBtnFace(
+            label: w.label.replaceAll('▶', '').trim(),
+            icon: w.icon,
+            trailing: w.trailing,
+            expand: w.expand,
+            fontSize: w.fontSize,
+            tone: switch (w.kind) {
+              GameBtnKind.gold => PlainTone.blue,
+              GameBtnKind.danger => PlainTone.red,
+              GameBtnKind.accent => plainTone(w.color ?? G.blue),
+              GameBtnKind.dark || GameBtnKind.light => PlainTone.line,
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final w = widget;
+    if (Plain.on && !w.fixed) return _plain(context);
     final enabled = w.onTap != null;
     late final List<Color> grad;
     late final Color fg, lip;
     Color? edge;
     switch (w.kind) {
       case GameBtnKind.gold:
-        grad = G.goldGrad;
-        fg = G.onGold;
-        lip = G.goldLip;
+        grad = G.fixGrad;
+        fg = G.fixInk;
+        lip = G.fixLip;
       case GameBtnKind.danger:
         grad = const [G.danger1, G.danger2];
         fg = Colors.white;
         lip = G.dangerLip;
       case GameBtnKind.accent:
         final c = w.color ?? G.blue;
-        grad = [Color.lerp(c, Colors.white, .12)!, c, Color.lerp(c, Colors.black, .25)!];
+        grad = [opShade(c, Colors.white, .12), c, opShade(c, Colors.black, .25)];
         fg = Colors.white;
-        lip = Color.lerp(c, Colors.black, .55)!;
+        lip = opShade(c, Colors.black, .55);
       case GameBtnKind.dark:
-        grad = const [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2];
-        fg = const Duo(0xFFDFE5FF, 0xFF3A425E);
-        lip = const Duo(0xFF0B0F22, 0xFFCDBF95);
-        edge = w.color ?? const Duo(0xFF3A4677, 0xFFCDBF95);
-      case GameBtnKind.light:
-        grad = const [Colors.white, Color(0xFFF4EBD3)];
-        fg = const Color(0xFF14192E);
-        lip = const Color(0xFFBFAF80);
-        edge = w.color ?? const Color(0xFFCDBF95);
+        // लाइट: अपने रंग की हल्की ढाल और काले अक्षर (प्रगति पन्ने की पट्टियों जैसी)
+        final tint = Duo.golden && w.color != null;
+        grad = tint ? [G.deep(w.color!, .34), G.deep(w.color!, .60)] : const [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2];
+        fg = tint ? G.hi : const Duo(0xFFDFE5FF, 0xFF3A425E, 0xFF56657A);
+        lip = const Duo(0xFF0B0F22, 0xFFCDBF95, 0xFFD5DCE6);
+        edge = w.color ?? const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6);
+      case GameBtnKind.light: // केवल भुगतान का पन्ना
+        grad = const [Colors.white, Color(0xFFF4EBD3)]; // plain-ok
+        fg = const Color(0xFF14192E); // plain-ok
+        lip = const Color(0xFFBFAF80); // plain-ok
+        edge = w.color ?? const Color(0xFFCDBF95); // plain-ok
     }
-    final shape = SlantBorder(slant: 9, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
+    final shape = SlantBorder(slant: 9, fixed: w.fixed, side: edge == null ? BorderSide.none : BorderSide(color: edge, width: 1.2));
     final lipH = _down ? 1.0 : 3.0;
     Widget body = Container(
       height: math.min(w.height, GameBtn.maxHeight),
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad),
-        shadows: [BoxShadow(color: lip, offset: Offset(0, lipH), blurRadius: 0)],
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: grad), // plain-ok
+        shadows: [BoxShadow(color: lip, offset: Offset(0, lipH), blurRadius: 0)], // plain-ok
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
@@ -150,7 +200,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
           Flexible(
             child: GoLabel(w.label,
                 style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: w.fontSize, color: fg, height: 1.1,
-                    shadows: w.kind == GameBtnKind.gold || w.kind == GameBtnKind.light ? null : const [Shadow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
+                    shadows: w.kind == GameBtnKind.gold || w.kind == GameBtnKind.light ? null : const [OpTextGlow(color: Duo(0x66000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
           ),
           if (w.trailing != null) ...[const SizedBox(width: 6), w.trailing!],
         ],
@@ -161,7 +211,7 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
       body = RepaintBoundary(child: AnimatedBuilder(
         animation: _p!,
         builder: (_, c) => DecoratedBox(
-          decoration: ShapeDecoration(shape: shape, shadows: [BoxShadow(color: grad[1].withValues(alpha: .25 + .45 * _p!.value), blurRadius: 6 + 12 * _p!.value)]),
+          decoration: ShapeDecoration(shape: shape, shadows: [OpGlow(color: grad[1].withValues(alpha: .25 + .45 * _p!.value), blurRadius: 6 + 12 * _p!.value)]),
           child: c,
         ),
         child: RepaintBoundary(child: body),
@@ -173,8 +223,8 @@ class _GameBtnState extends State<GameBtn> with SingleTickerProviderStateMixin {
       label: w.label,
       excludeSemantics: true,
       child: Opacity(
-        opacity: enabled ? 1 : .45,
-        child: GestureDetector(
+        opacity: enabled || w.vivid ? 1 : .45,
+        child: OpGesture(
           behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (_) => setState(() => _down = true) : null,
           onTapCancel: () => setState(() => _down = false),
@@ -210,7 +260,7 @@ class GameStrip extends StatelessWidget {
     this.progress,
     this.done = false,
     this.onTap,
-    this.height = 46,
+    this.height = 42,
     // 25 दिसं: झुकाव से दायाँ किनारा डिब्बों की सीध से अंदर रह जाता था — अब डिफ़ॉल्ट सीधा
     this.tilt = false,
     this.titleLines = 1,
@@ -235,14 +285,18 @@ class GameStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final k = color;
+    final k = Plain.on ? Plain.snap(color) : color;
+    final scale = MediaQuery.textScalerOf(context).scale;
+    // दो पंक्तियाँ बड़े अक्षर में भी पट्टी के भीतर रहें
+    final need = sub == null || titleLines > 1 ? 0.0 : scale(14) * 1.1 + scale(11.5) * 1.15 + (Plain.on && progress == null ? 2 : 6);
+    final height = math.max(need, Plain.on ? math.min(this.height, sub == null ? 34.0 : (scale(10) > 11 ? 48.0 : 40.0)) : this.height);
     final content = Row(children: [
       if (lead != null) ...[lead!, const SizedBox(width: 8)],
       Expanded(
         child: Column(mainAxisSize: titleLines > 1 ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 14, color: G.hi, height: 1.1)),
           if (sub != null)
-            Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: G.lift(k, .25), height: 1.15)),
+            Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 11.5, color: Plain.on ? Plain.muted : G.lift(k, .25), height: 1.15)),
         ]),
       ),
       if (trailing != null) ...[const SizedBox(width: 6), trailing!],
@@ -252,18 +306,19 @@ class GameStrip extends StatelessWidget {
       height: multi ? null : height,
       constraints: multi ? BoxConstraints(minHeight: height) : null,
       decoration: ShapeDecoration(
-        shape: const SlantBorder(slant: 10, both: false),
-        gradient: LinearGradient(colors: [G.deep(k, .55), const Duo(0xFF121730, 0xFFFFFDF6)], stops: const [0, .55]),
+        shape: Plain.on ? const SlantBorder(side: BorderSide(color: Plain.line)) : const SlantBorder(slant: 10, both: false),
+        color: Plain.on ? Plain.white : null,
+        gradient: Plain.on ? null : OpLinear(colors: [G.deep(k, .55), const Duo(0xFF121730, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .55]),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
-        Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: k)),
+        Positioned(left: 0, top: 0, bottom: 0, child: Plain.on ? Container(width: 3, decoration: BoxDecoration(color: done ? Plain.green : k, borderRadius: const BorderRadius.horizontal(left: Radius.circular(Plain.corner)))) : Container(width: 5, color: k)),
         if (multi)
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
             child: Center(heightFactor: 1, child: Padding(padding: const EdgeInsets.fromLTRB(13, 4, 14, 7), child: content)),
           )
         else
-          Padding(padding: const EdgeInsets.fromLTRB(13, 0, 14, 4), child: content),
+          Padding(padding: EdgeInsets.fromLTRB(13, 0, 14, Plain.on && progress == null ? 0 : 4), child: content),
         if (progress != null)
           Positioned(
             left: 5,
@@ -278,8 +333,8 @@ class GameStrip extends StatelessWidget {
                   widthFactor: progress!.clamp(0, 1).toDouble(),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: ProgressHue.gradient(progress!)),
-                      boxShadow: [BoxShadow(color: ProgressHue.at(progress!), blurRadius: 5)],
+                      gradient: OpLinear(colors: ProgressHue.gradient(progress!)),
+                      boxShadow: [OpGlow(color: ProgressHue.at(progress!), blurRadius: 5)],
                     ),
                   ),
                 ),
@@ -289,7 +344,7 @@ class GameStrip extends StatelessWidget {
       ]),
     );
     if (done) strip = Opacity(opacity: .6, child: strip);
-    if (tilt) {
+    if (tilt && !Plain.on) {
       // हल्का 3D झुकाव: दायाँ हिस्सा थोड़ा पीछे
       strip = Transform(alignment: Alignment.centerLeft, transform: Matrix4.identity()..setEntry(3, 2, .0012)..rotateY(-.10), child: strip);
     }
@@ -297,7 +352,7 @@ class GameStrip extends StatelessWidget {
     return Semantics(
       button: true,
       label: sub == null ? title : '$title, $sub',
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: strip),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: strip),
     );
   }
 }
@@ -311,7 +366,7 @@ class StripGo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: color),
+        decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), color: Plain.on ? (done ? Plain.green : Plain.snap(color)) : color),
         child: done
             ? const Icon(Icons.check_rounded, size: 15, color: Duo(0xFF06101F, 0xFFFFFFFF))
             : GoLabel(label ?? '', style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 11.5, color: Duo(0xFF06101F, 0xFFFFFFFF), height: 1.2)),
@@ -383,20 +438,29 @@ class FitTwoLines extends StatelessWidget {
 
 /// गोल सुनहरा सिक्का (चमकदार)
 class GoldCoin extends StatelessWidget {
-  const GoldCoin({super.key, this.size = 20});
+  const GoldCoin({super.key, this.size = 20, this.onFill});
   final double size;
+
+  /// सफ़ेद थीम में भरी पट्टी (इसी रंग) पर रखा सिक्का: सफ़ेद गोला, पट्टी के रंग का निशान
+  final Color? onFill;
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle, // oval-ok: सिक्का
-          gradient: const RadialGradient(center: Alignment(-.3, -.4), colors: [Color(0xFFFFF6C2), G.goldB, Color(0xFFA35A00)], stops: [0, .45, 1]),
-          boxShadow: [BoxShadow(color: G.gold2.withValues(alpha: .8), blurRadius: size * .4)],
+          color: Plain.on ? (onFill == null ? Plain.blue : Plain.white) : null,
+          gradient: Plain.on ? null : const OpRadial(center: Alignment(-.3, -.4), colors: [Duo(0xFFFFF6C2, 0xFFFFF6C2, 0xFFFFFFFF), G.goldB, Duo(0xFFA35A00, 0xFFA35A00, 0xFF1457B8)], stops: [0, .45, 1]),
+          boxShadow: [OpGlow(color: G.gold2.withValues(alpha: .8), blurRadius: size * .4)],
         ),
         alignment: Alignment.center,
-        child: Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: const Color(0xFF6B3A00), height: 1)),
+        // Play में तारा: जाँचने वाला खेल के सिक्के को असली रुपया न समझे (सिक्का केवल पढ़ाई से मिलता है, बिकता नहीं)
+        child: Flavor.isDirect
+            ? Text('₹', style: TextStyle(fontSize: size * .52, fontWeight: FontWeight.w900, color: _ink, height: 1))
+            : Icon(Icons.star_rounded, size: size * .66, color: _ink),
       );
+
+  Color? get _ink => Plain.on && onFill != null ? onFill : const Duo(0xFF6B3A00, 0xFF6B3A00, 0xFFFFFFFF);
 }
 
 /// सिक्कों की सुनहरी पट्टी — हमेशा लगातार चमक-लूप (गति-बजट की पहली चीज़)।
@@ -413,7 +477,7 @@ class CoinShine extends StatelessWidget {
     Widget chip = Container(
       height: h,
       padding: const EdgeInsets.fromLTRB(5, 0, 11, 0),
-      decoration: ShapeDecoration(shape: shape, gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFDF6), Duo(0xFF1D1500, 0xFFFBF0D2)])),
+      decoration: ShapeDecoration(shape: shape, gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF3A2A00, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF1D1500, 0xFFFBF0D2, 0xFFF3F6FA)])),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         GoldCoin(size: h - 9),
         const SizedBox(width: 5),
@@ -424,10 +488,10 @@ class CoinShine extends StatelessWidget {
     if (onTap == null) return chip;
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: chip)),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: Plain.h(44)), child: Center(widthFactor: 1, child: chip)),
       ),
     );
   }
@@ -440,9 +504,11 @@ class GoldTag extends StatelessWidget {
   final double size;
   final List<Color> colors;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Plain.on
+      ? Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontWeight: FontWeight.w600, fontSize: size + .5, color: Plain.muted, height: 1.25))
+      : Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
-        decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), gradient: LinearGradient(colors: colors)),
+        decoration: ShapeDecoration(shape: const SlantBorder(slant: 5), gradient: OpLinear(colors: colors)),
         child: Text(text, maxLines: 1, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta', 'OPrepSymbols'], fontWeight: FontWeight.w700, fontSize: size, color: colors.first.computeLuminance() + colors.last.computeLuminance() > .5 ? G.onGold : Colors.white, height: 1.25)),
       );
 }
@@ -452,13 +518,15 @@ class GoldDivider extends StatelessWidget {
   const GoldDivider({super.key, this.margin = const EdgeInsets.symmetric(vertical: 8, horizontal: 4)});
   final EdgeInsets margin;
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => Plain.on
+      ? Padding(padding: margin, child: const SizedBox(height: 1, child: ColoredBox(color: Plain.line)))
+      : Padding(
         padding: margin,
         child: Container(
           height: 2,
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [G.gold2.withValues(alpha: 0), G.goldB, G.goldA, G.goldB, G.gold2.withValues(alpha: 0)]),
-            boxShadow: [BoxShadow(color: G.gold2.withValues(alpha: .6), blurRadius: 6)],
+            gradient: OpLinear(colors: [G.gold2.withValues(alpha: 0), G.goldB, G.goldA, G.goldB, G.gold2.withValues(alpha: 0)]),
+            boxShadow: [OpGlow(color: G.gold2.withValues(alpha: .6), blurRadius: 6)],
           ),
         ),
       );
@@ -478,9 +546,9 @@ class MenuGlowButton extends StatelessWidget {
     Widget b = Container(
       height: 32,
       padding: EdgeInsets.symmetric(horizontal: label == null ? 8 : 9),
-      decoration: ShapeDecoration(shape: shape, gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad), shadows: [
-        BoxShadow(color: G.gold2.withValues(alpha: .55), blurRadius: 10),
-        const BoxShadow(color: G.goldLip, offset: Offset(0, 2.5)),
+      decoration: ShapeDecoration(shape: shape, gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad), shadows: [
+        OpGlow(color: G.gold2.withValues(alpha: .55), blurRadius: 10),
+        const OpGlow(color: G.goldLip, offset: Offset(0, 2.5)),
       ]),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.menu_rounded, size: 19, color: G.onGold),
@@ -490,18 +558,19 @@ class MenuGlowButton extends StatelessWidget {
         ],
       ]),
     );
+    if (Plain.on) b = const SizedBox(width: 34, height: 32, child: Icon(Icons.menu_rounded, size: 24, color: Plain.ink));
     b = ShimmerSweep(period: const Duration(milliseconds: 5000), strength: .5, shape: shape, child: b);
     return Semantics(
       button: true,
       label: label ?? 'menu',
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
         },
         child: SizedBox(
-          height: 48,
+          height: Plain.h(48),
           child: Center(
             widthFactor: 1,
             child: Stack(clipBehavior: Clip.none, children: [
@@ -524,9 +593,9 @@ class GameTitle extends StatelessWidget {
   final String? icon;
   @override
   Widget build(BuildContext context) => ShaderMask(
-        shaderCallback: (r) => const LinearGradient(colors: [G.hi, G.gold1]).createShader(r),
+        shaderCallback: (r) => OpLinear(colors: [Plain.title(G.hi.pg), Plain.title(G.gold1.pg)]).createShader(r),
         child: Text(icon == null ? text : '$icon $text',
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: G.hi, height: 1.15, letterSpacing: .3)),
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: size, color: G.hi.pg, height: 1.15, letterSpacing: .3)),
       );
 }
 
@@ -537,11 +606,11 @@ class StepHead extends StatelessWidget {
   final String? hint;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 5),
+        padding: Plain.on ? const EdgeInsets.only(top: 5, bottom: 2) : const EdgeInsets.only(top: 8, bottom: 5),
         child: Row(children: [
           GoldTag(step, size: 10.5),
           const SizedBox(width: 7),
-          Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.hi, height: 1.1)))),
+          Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Plain.title(G.hi), height: 1.1)))),
           if (hint != null && MediaQuery.sizeOf(context).width >= 350) ...[
             const SizedBox(width: 6),
             Flexible(child: Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontSize: 11.5, color: G.muted, height: 1.1))),

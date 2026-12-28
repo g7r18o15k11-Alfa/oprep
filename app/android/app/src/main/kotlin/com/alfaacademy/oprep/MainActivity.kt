@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.MediaMetadataRetriever
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
@@ -32,6 +33,7 @@ class MainActivity : FlutterActivity() {
     private var pendingGame = false
     private var pendingPromo = false
     private var pendingMax = 180
+    private var pendingLong = false
     private var music: MusicTrack? = null
     private var musicCh: MethodChannel? = null
     private var notesPdf: NotesPdf? = null
@@ -173,10 +175,27 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         foreground = true
+        callWatch.removeCallbacks(callTick)
+        callTick.run()
+    }
+
+    // फ़ोन की घंटी ऊपर की पट्टी में आए तो Android ऐप को "पीछे" नहीं भेजता; आवाज़ की हालत से पहचान, बिना किसी अनुमति के।
+    // केवल ऐप सामने हो तब, हर सेकंड एक हल्की पूछ
+    private val callWatch = android.os.Handler(android.os.Looper.getMainLooper())
+    private var inCall = false
+    private val callTick = object : Runnable {
+        override fun run() {
+            val mode = (getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.mode ?: AudioManager.MODE_NORMAL
+            val now = mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION
+            if (now != inCall) musicCh?.invokeMethod("call", now)
+            inCall = now
+            callWatch.postDelayed(this, 1000)
+        }
     }
 
     override fun onPause() {
         foreground = false
+        callWatch.removeCallbacks(callTick)
         super.onPause()
     }
 
@@ -199,6 +218,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "deviceId" -> result.success(
                         android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID))
+                    "phoneMark" -> PhoneMark.read(result)
                     "lowRam" -> {
                         // "हल्के इफ़ेक्ट" अपने-आप: low-RAM फ़ोन या 3 GB से कम RAM (कोई permission नहीं चाहिए)
                         val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
@@ -259,6 +279,15 @@ class MainActivity : FlutterActivity() {
                 "off" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(true) }
                 // वन-लाइनर ऑडियो सुनते समय स्क्रीन जागी रहे
                 "awake_on" -> { window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); result.success(true) }
+                // किनारे का रफ़-हैंडल: उस छोटी पट्टी पर Android का "पीछे" इशारा नहीं (null = हटाएँ)
+                "gesture_exclude" -> {
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        val l = call.argument<List<Int>>("r")
+                        window.decorView.systemGestureExclusionRects =
+                            if (l == null || l.size < 4) emptyList() else listOf(android.graphics.Rect(l[0], l[1], l[2], l[3]))
+                    }
+                    result.success(true)
+                }
                 "awake_off" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); result.success(true) }
                 else -> result.notImplemented()
             }
@@ -296,11 +325,16 @@ class MainActivity : FlutterActivity() {
                             pendingGame = call.argument<Boolean>("game") ?: false
                             pendingPromo = call.argument<Boolean>("promo") ?: false
                             pendingMax = call.argument<Int>("maxSec") ?: 180
+                            pendingLong = call.argument<Boolean>("long") ?: false
                             pendingStart = result
                             try {
                                 val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                                 @Suppress("DEPRECATION")
-                                startActivityForResult(mpm.createScreenCaptureIntent(), REQ_PROJECTION)
+                                // Android 14+ पहले "एक ऐप / पूरी स्क्रीन" पूछता है; "एक ऐप" पर सूची खुलती और छात्र अटकता
+                                startActivityForResult(
+                                    if (Build.VERSION.SDK_INT >= 34) mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) else mpm.createScreenCaptureIntent(),
+                                    REQ_PROJECTION
+                                )
                             } catch (e: Exception) {
                                 pendingStart = null
                                 result.success(mapOf("ok" to false, "error" to "intent"))
@@ -318,11 +352,21 @@ class MainActivity : FlutterActivity() {
                     "view" -> result.success(viewVideo(call.argument<String>("uri")))
                     "thumb" -> result.success(thumb(call.argument<String>("path")))
                     "running" -> result.success(RecordService.running)
+                    // लंबे वीडियो के लिए फ़ोन की जगह (मिनट) और पिछली बार बची रिकॉर्डिंग
+                    "longMinutes" -> result.success(longMinutes(filesDir.usableSpace))
+                    "recover" -> {
+                        val app = applicationContext
+                        Thread({
+                            val m = try { RecordService.recoverLong(app) } catch (_: Exception) { null }
+                            runOnUiThread { result.success(m) }
+                        }, "oprep-rec-recover").start()
+                    }
                     else -> result.notImplemented()
                 }
             }
         }
         RecordService.onStopped = { m -> runOnUiThread { rec?.invokeMethod("stopped", m) } }
+        RecordService.onProgress = { p -> runOnUiThread { rec?.invokeMethod("saving", p) } }
         // v0.3.4 खेल-संगीत (MusicTrack) — फ़ोन silent हो तो Dart की आवाज़ें भी चुप
         musicCh = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oprep/music").also { ch ->
             ch.setMethodCallHandler { call, result ->
@@ -358,6 +402,7 @@ class MainActivity : FlutterActivity() {
         try { music?.stop() } catch (_: Exception) {}
         notesPdf?.dispose()
         ListenService.detach(this)
+        if (isFinishing && RecordService.running) RecordService.instance?.finish("destroy") // बैक से ऐप बंद: रिकॉर्डिंग पीछे चलती न रहे, सहेजी जाए
         super.onDestroy()
     }
 
@@ -400,7 +445,7 @@ class MainActivity : FlutterActivity() {
         if (path == null) return null
         val r = MediaMetadataRetriever()
         return try {
-            r.setDataSource(path)
+            if (path.startsWith("content://")) r.setDataSource(this, Uri.parse(path)) else r.setDataSource(path)
             val b = r.getFrameAtTime(600_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return null
             val w = 360
             val h = (b.height.toLong() * w / b.width.coerceAtLeast(1)).toInt().coerceAtLeast(1)
@@ -440,6 +485,7 @@ class MainActivity : FlutterActivity() {
             .putExtra(RecordService.EXTRA_GAME, pendingGame)
             .putExtra(RecordService.EXTRA_PROMO, pendingPromo)
             .putExtra(RecordService.EXTRA_MAX, pendingMax)
+            .putExtra(RecordService.EXTRA_LONG, pendingLong)
         try {
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
         } catch (e: Exception) {

@@ -10,7 +10,10 @@ import 'gfx/game.dart';
 
 /// PDF के पन्ने: आड़ा खिसकाना, ज़ूम, दो बार छूना, पीछे/आगे — मॉक और स्टडी नोट्स दोनों की PDF यही खोलती है।
 class PdfPager extends StatefulWidget {
-  const PdfPager({super.key, required this.source, this.hint, this.spot});
+  const PdfPager({super.key, required this.source, this.hint, this.spot, this.onPage});
+
+  /// अभी का पन्ना (0 से) और कुल: खुलते ही एक बार, फिर हर बदलाव पर
+  final void Function(int page, int count)? onPage;
 
   /// जहाँ छोड़ा था वहीं से: इस PDF की पहचान ([ReadSpots]); null = हमेशा पहले पन्ने से
   final String? spot;
@@ -32,6 +35,12 @@ class _PdfPagerState extends State<PdfPager> {
   bool zoomed = false;
 
   @override
+  void initState() {
+    super.initState();
+    widget.onPage?.call(page, widget.source.count);
+  }
+
+  @override
   void dispose() {
     _pc.dispose();
     super.dispose();
@@ -47,7 +56,7 @@ class _PdfPagerState extends State<PdfPager> {
     final s = AppScope.of(context).s;
     final p = widget.source;
     return Column(children: [
-      if (widget.hint != null) Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 4), child: Text(widget.hint!, textAlign: TextAlign.center, style: small)),
+      if (widget.hint != null) Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 4), child: Text(widget.hint!, textAlign: TextAlign.center, style: small.pg)),
       Expanded(
         child: PageView.builder(
           controller: _pc,
@@ -59,6 +68,7 @@ class _PdfPagerState extends State<PdfPager> {
               page = i;
               zoomed = false;
             });
+            widget.onPage?.call(i, p.count);
           },
           itemBuilder: (_, i) => _PageView(key: ValueKey('mpdf_page_$i'), source: p, index: i, onZoom: (z) {
             if (z != zoomed) setState(() => zoomed = z);
@@ -69,8 +79,8 @@ class _PdfPagerState extends State<PdfPager> {
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
         child: Row(children: [
           Expanded(child: GameBtn(key: const ValueKey('mpdf_prev'), label: s.t('mpdf_prev'), icon: Icons.chevron_left_rounded, kind: GameBtnKind.dark, onTap: page == 0 ? null : () => go(page - 1))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('${page + 1} / ${p.count}', style: numStyle(15, color: C.gold))),
-          Expanded(child: GameBtn(key: const ValueKey('mpdf_next'), label: s.t('mpdf_next'), trailing: const Icon(Icons.chevron_right_rounded, size: 20), onTap: page == p.count - 1 ? null : () => go(page + 1))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('${page + 1} / ${p.count}', style: numStyle(15, color: C.gold).pg)),
+          Expanded(child: GameBtn(key: const ValueKey('mpdf_next'), label: s.t('mpdf_next'), trailing: Icon(Icons.chevron_right_rounded, size: 20), onTap: page == p.count - 1 ? null : () => go(page + 1))),
         ]),
       ),
     ]);

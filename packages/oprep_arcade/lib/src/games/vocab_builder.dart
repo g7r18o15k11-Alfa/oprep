@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -151,7 +152,7 @@ class _TrackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(track.progressId) ?? TrackProgress();
-    final c = G.readable(Color(track.color));
+    final c = Plain.id(G.readable(Color(track.color)));
     final weak = env.progress.weak('voc:${track.id}_').length;
     final mission = env.missionTask?.trackId == track.id;
     // v0.5.1: कम ऊँचा (≈64dp) — छोटा कटे-कोने वाला चिह्न, एक पंक्ति नाम, एक पंक्ति गिनती + पतली पट्टी
@@ -165,12 +166,12 @@ class _TrackCard extends StatelessWidget {
         children: [
           Container(
             width: 40,
-            height: 40,
+            height: Plain.h(40),
             alignment: Alignment.center,
             decoration: ShapeDecoration(
               shape: const ChamferShape(cut: 9),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, Duo.light ? 0.08 : 0.25)!, c]),
-              shadows: [BoxShadow(color: Color.lerp(c, AC.bg, 0.6)!, offset: const Offset(0, 3))],
+              gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [opShade(c, Colors.white, Duo.light ? 0.08 : 0.25), c]),
+              shadows: [OpGlow(color: Color.lerp(c, AC.bg, 0.6)!, offset: const Offset(0, 3))],
             ),
             child: FittedBox(
               child: Padding(
@@ -269,7 +270,7 @@ class _VbTrackPageState extends State<VbTrackPage> {
       context,
       env: env,
       title: env.s.f('vb.set', {'n': i + 1}),
-      color: G.readable(Color(t.color)),
+      color: Plain.id(G.readable(Color(t.color))),
       stars: tp.starsAt(i),
       labels: vbModeLabels(env.s, t),
       icons: vbModeIcons(t),
@@ -295,7 +296,7 @@ class _VbTrackPageState extends State<VbTrackPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final tp = env.progress.peek(t.progressId) ?? TrackProgress();
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     final weak = env.progress.weak('voc:${t.id}_');
     final locked = _sel > tp.unlocked;
     return ArcadeScaffold(
@@ -312,9 +313,9 @@ class _VbTrackPageState extends State<VbTrackPage> {
                 child: weak.isEmpty
                     ? Row(
                         children: [
-                          Icon(Icons.touch_app_rounded, size: 16, color: c),
+                          Icon(Icons.touch_app_rounded, size: 16, color: (Duo.golden ? G.liftPg(c, .4) : c)),
                           const SizedBox(width: 6),
-                          Expanded(child: Text(s.t('lad.tapStage'), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700))),
+                          Expanded(child: Text(s.t('lad.tapStage'), style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w700).pg)),
                         ],
                       )
                     : GhostButton(label: '${s.t('vb.review')} · ${weak.length}', icon: Icons.replay_rounded, color: AC.orange, onTap: _review),
@@ -441,7 +442,7 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     final it = _items[_i];
     final spelling = t.style == VocabStyle.spelling;
     final front = spelling ? it.answer : it.prompt;
@@ -476,7 +477,7 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
             Meter(value: (_i + (_flipped ? 1 : 0.5)) / _items.length, height: 7, graded: true),
             const SizedBox(height: 10),
             Expanded(
-              child: GestureDetector(
+              child: OpGesture(
                 key: const ValueKey('vb_flashcard'),
                 behavior: HitTestBehavior.opaque,
                 onTap: _toggleFlip,
@@ -525,14 +526,14 @@ class _VbLearnPageState extends State<VbLearnPage> with TickerProviderStateMixin
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       decoration: ShapeDecoration(
         shape: ChamferShape(cut: 18, side: BorderSide(color: edge, width: 2 + glow * 2)),
-        gradient: LinearGradient(
+        gradient: OpLinear(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: back ? [Color.lerp(AC.card, c, 0.32)!, Color.lerp(AC.card2, c, 0.12)!] : const [Duo(0xFF1B2246, 0xFFF4EBD3), AC.card2],
+          colors: back ? [Color.lerp(AC.card, c, 0.32)!, Color.lerp(AC.card2, c, 0.12)!] : const [Duo(0xFF1B2246, 0xFFF4EBD3, 0xFFF3F6FA), AC.card2],
         ),
         shadows: [
-          BoxShadow(color: Color.lerp(c, AC.bg, 0.72)!, offset: const Offset(0, 7)),
-          if (glow > 0) BoxShadow(color: _glowColor.withValues(alpha: 0.55 * glow), blurRadius: 26, spreadRadius: 3),
+          OpGlow(color: Color.lerp(c, AC.bg, 0.72)!, offset: const Offset(0, 7)),
+          if (glow > 0) OpGlow(color: _glowColor.withValues(alpha: 0.55 * glow), blurRadius: 26, spreadRadius: 3),
         ],
       ),
       child: Stack(
@@ -706,7 +707,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     if (t.style != VocabStyle.pairs) {
       // blank / spelling categories practise as untimed MCQs with the explanation
       return VbTestPage(env: env, track: t, level: widget.level, practice: true);
@@ -740,7 +741,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(s.t('vb.matchHint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny.copyWith(color: AC.muted)),
+                            child: Text(s.t('vb.matchHint'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tiny.copyWith(color: AC.muted).pg),
                           ),
                         ],
                       ),
@@ -774,7 +775,7 @@ class _VbPracticePageState extends State<VbPracticePage> {
                           edge: c.withValues(alpha: 0.45),
                           cut: 14,
                           pad: const EdgeInsets.fromLTRB(10, 10, 10, 2),
-                          fill: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF151A33, 0xFFF4EBD3), c, 0.08)!, const Duo(0xFF0B0E1C, 0xFFFFFDF6)]),
+                          fill: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(const Duo(0xFF151A33, 0xFFF4EBD3, 0xFFF3F6FA), c, 0.08)!, const Duo(0xFF0B0E1C, 0xFFFFFDF6, 0xFFFFFFFF)]),
                           child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -860,13 +861,13 @@ class _VbPracticePageState extends State<VbPracticePage> {
         customBorder: const ChamferShape(cut: 9),
         onTap: matched ? null : onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: BoxConstraints(minHeight: Plain.h(48)),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           alignment: Alignment.center,
           decoration: ShapeDecoration(
             shape: ChamferShape(cut: 9, side: BorderSide(color: edge, width: selected || bad || matched ? 2 : 1.3)),
             color: bg,
-            shadows: [BoxShadow(color: Color.lerp(edge, Colors.black, 0.55)!, offset: const Offset(0, 3))],
+            shadows: [OpGlow(color: opShade(edge, Colors.black, 0.55), offset: const Offset(0, 3))],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -977,7 +978,7 @@ class _VbTestPageState extends State<VbTestPage> {
   Widget build(BuildContext context) {
     final s = env.s;
     final t = widget.track;
-    final c = G.readable(Color(t.color));
+    final c = Plain.id(G.readable(Color(t.color)));
     return ArcadeScaffold(
       title: '${s.t(widget.practice ? 'vbx.practiceMcq' : 'vbx.mcq')}${widget.level >= 0 ? ' · ${s.f('vb.set', {'n': widget.level + 1})}' : ''}',
       subtitle: t.name,

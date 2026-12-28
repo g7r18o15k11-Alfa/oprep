@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/guru_record.dart';
@@ -150,7 +151,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
   }
 }
 
-String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC', 'ssc_chsl': 'CHSL', 'ssc_cgl': 'CGL', 'capf': 'CAPF', 'rpf': 'RPF', 'alp': 'ALP', 'rrb_groupd': 'Group-D', 'ntpc_cbt2': 'NTPC CBT-2', 'ssc_mts': 'MTS', 'ssc_cpo': 'CPO', 'bpsc': 'BPSC', 'bpsc_ldc': 'BPSC LDC'}[e] ?? e;
+String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC', 'ssc_chsl': 'CHSL', 'ssc_cgl': 'CGL', 'capf': 'CAPF', 'rpf': 'RPF', 'alp': 'ALP', 'rrb_groupd': 'Group-D', 'ntpc_cbt2': 'NTPC CBT-2', 'ssc_mts': 'MTS', 'ssc_cpo': 'CPO', 'bpsc': 'BPSC', 'bpsc_ldc': 'BPSC LDC', 'bpsc_aedo': 'BPSC AEDO', 'bihar_civil_court': 'सिविल कोर्ट'}[e] ?? e;
 
 /// ताज़ा बनाम पहले: 1 से ज़्यादा का अंतर हो तभी तीर (छोटे अंतर पर शोर नहीं)
 String _arrow(num now, num before) => before <= 0 ? '' : (now - before >= 1 ? ' ▲' : (before - now >= 1 ? ' ▼' : ''));
@@ -188,7 +189,7 @@ class _Grid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
       final w = (c.maxWidth - 6) / 2;
-      return Wrap(spacing: 6, runSpacing: 6, children: [for (final t in tiles) SizedBox(width: w, height: 44, child: _Tile(t))]);
+      return Wrap(spacing: 6, runSpacing: 6, children: [for (final t in tiles) SizedBox(width: w, height: Plain.h(44), child: _Tile(t))]);
     });
   }
 }
@@ -200,7 +201,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9),
         decoration: ShapeDecoration(
-          color: Color.alphaBlend(t.color.withValues(alpha: .10), const Duo(0xFF14102A, 0xFFFFFDF6)),
+          color: Color.alphaBlend(t.color.withValues(alpha: .10), const Duo(0xFF14102A, 0xFFFFFDF6, 0xFFFFFFFF)),
           shape: ChamferBorder(cut: 7, side: BorderSide(color: t.color.withValues(alpha: .55), width: 1)),
         ),
         child: Row(children: [
@@ -217,7 +218,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: ShapeDecoration(color: const Duo(0xFF1C1736, 0xFFF4EBD3), shape: ChamferBorder(cut: 5, side: BorderSide(color: G.gold2.withValues(alpha: .6)))),
+        decoration: ShapeDecoration(color: const Duo(0xFF1C1736, 0xFFF4EBD3, 0xFFF3F6FA), shape: ChamferBorder(cut: 5, side: BorderSide(color: G.gold2.withValues(alpha: .6)))),
         child: Text(text, style: ts(12.5, w: FontWeight.w700, c: G.gold1, h: 1.1)),
       );
 }

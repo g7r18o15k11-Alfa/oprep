@@ -3,11 +3,11 @@
 //
 // एक ही AnimationController (3 सेकंड) से: साँस लेती बाहरी चमक · तिरछी रोशनी की लकीर · आइकन का हल्का पॉप · दो टिमटिमाते तारे।
 // हर फ़्रेम केवल repaint/transform (RepaintBoundary में); छिपे टैब में TickerMode से रुका; "एनिमेशन बंद"/lite में स्थिर।
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/study_bot.dart' show StudyBotScreen;
 import 'common.dart';
 import 'gfx/game.dart';
 
@@ -48,7 +48,7 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (GfxScope.still(context)) {
+    if (GfxScope.still(context) || Plain.on) {
       _c
         ..stop()
         ..value = 0;
@@ -69,6 +69,17 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final w = widget;
+    if (Plain.on) {
+      return Semantics(
+        button: true,
+        label: w.semantic ?? w.label,
+        excludeSemantics: true,
+        child: PlainTap(
+          onTap: w.onTap,
+          child: PlainBtnFace(label: w.label, icon: w.icon, expand: w.expand, fontSize: w.fontSize, tone: plainTone(w.colors[w.colors.length ~/ 2]), trailing: w.arrow ? const Icon(Icons.chevron_right_rounded, size: 18, color: Plain.white) : null),
+        ),
+      );
+    }
     const shape = SlantBorder(slant: 9);
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -101,8 +112,8 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
       height: w.height,
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: w.colors),
-        shadows: [BoxShadow(color: w.lip, offset: Offset(0, _down ? 1 : 3))],
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: w.colors),
+        shadows: [OpGlow(color: w.lip, offset: Offset(0, _down ? 1 : 3))],
       ),
       child: Stack(fit: StackFit.passthrough, children: [
         row,
@@ -113,7 +124,7 @@ class _LoopBtnState extends State<LoopBtn> with SingleTickerProviderStateMixin {
       button: true,
       label: w.semantic ?? w.label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => setState(() => _down = true),
         onTapCancel: () => setState(() => _down = false),
@@ -176,7 +187,7 @@ class _LoopSheen extends CustomPainter {
       canvas.translate(r.center.dx, 0);
       canvas.skew(-.45, 0);
       canvas.translate(-r.center.dx, 0);
-      canvas.drawRect(r, Paint()..shader = LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .46), Colors.white.withValues(alpha: 0)]).createShader(r));
+      canvas.drawRect(r, Paint()..shader = OpLinear(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .46), Colors.white.withValues(alpha: 0)]).createShader(r));
       canvas.restore();
     }
     void star(double fx, double fy, double at, double size) {
@@ -199,14 +210,4 @@ class _LoopSheen extends CustomPainter {
 
   @override
   bool shouldRepaint(_LoopSheen o) => false;
-}
-
-/// पढ़ाई टैब में सबसे ऊपर, परीक्षा-चुनाव की ही पंक्ति में: सुनहरा "ALFA Study Bot 🤖"
-class StudyBotGoldBtn extends StatelessWidget {
-  const StudyBotGoldBtn({super.key});
-  @override
-  Widget build(BuildContext context) => LoopBtn(
-        label: AppScope.of(context).s.t('sb_title'),
-        onTap: () => Navigator.of(context).push(page(const StudyBotScreen())),
-      );
 }

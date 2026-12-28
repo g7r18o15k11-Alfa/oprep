@@ -14,11 +14,11 @@ Future<void> loadEmojiFonts([String dir = 'test/fonts']) async {
       .load();
 }
 
-/// AI टीचर बोर्ड की लिखावट (ये ऐप assets हैं — Kalam + Patrick Hand), ताकि goldens में असली हस्तलिपि दिखे।
+/// AI टीचर बोर्ड की लिखावट (ये ऐप assets हैं — Kalam + Caveat के अंक), ताकि goldens में असली हस्तलिपि दिखे।
 Future<void> loadHandFonts([String dir = 'assets/fonts']) async {
   Future<ByteData> f(String n) async => ByteData.sublistView(await File('$dir/$n').readAsBytes());
   await (FontLoader('Kalam')..addFont(f('Kalam-Regular.ttf'))).load();
-  await (FontLoader('PatrickHand')..addFont(f('PatrickHand-Regular.ttf'))).load();
+  await (FontLoader('CaveatDigits')..addFont(f('Caveat-Digits.ttf'))).load();
 }
 
 /// समीक्षा 13 🔴2: ऐप के **सारे** फ़ॉन्ट (pubspec के परिवार) + MaterialIcons + इमोजी — एक जगह से।
@@ -34,7 +34,7 @@ Future<void> loadAppFonts({String assets = 'assets/fonts'}) async {
     'Martel': ['Martel-Regular.ttf', 'Martel-Bold.ttf'],
     'TiroDevanagariHindi': ['TiroDevanagariHindi-Regular.ttf'],
     'Kalam': ['Kalam-Regular.ttf'],
-    'PatrickHand': ['PatrickHand-Regular.ttf'],
+    'CaveatDigits': ['Caveat-Digits.ttf'],
     'OPrepSymbols': ['OPrepSymbols.ttf'],
   };
   for (final e in families.entries) {

@@ -5,6 +5,7 @@ import '../audio/game_music.dart';
 import '../drill/drill.dart';
 import '../drill/engine.dart';
 import '../drill/pace.dart';
+import '../ui/rough_panel.dart' show RoughStore;
 
 /// Builds the app's own question body (e.g. its `QuestionBody` with the two-column match
 /// layout) for the static arena. [item.body] carries what the app put in `PracticeQuestion.body`.
@@ -43,7 +44,31 @@ class ArcadeStudyHooks {
     this.record = const ArcadeRecordHooks(),
     this.music,
     this.guideButton,
+    this.favorites,
+    this.rough,
+    this.roughMeta,
+    this.reviewMore,
+    this.onMusicOn,
+    this.gestureExclude,
   });
+
+  /// 27 दिसं: ⭐ पसंदीदा प्रश्न (null = इस host/खेल में नहीं)
+  final FavoriteHook? favorites;
+
+  /// रफ़ काम के पन्ने, प्रश्न-id से (null = हत्था नहीं)
+  final RoughStore? rough;
+
+  /// पन्ने की पहचान (विषय, टॉपिक, प्रश्न-id)
+  final Map<String, String> Function(DrillItem item)? roughMeta;
+
+  /// नतीजे की सूची में खुले प्रश्न के नीचे host का अपना हिस्सा (जुड़े तथ्य, "AI टीचर से समझें")
+  final Widget? Function(BuildContext context, DrillItem item, {String? chosen, required String lang})? reviewMore;
+
+  /// छात्र ने खेल में ♪ से संगीत चालू किया: host अपनी रुकावट (सेटिंग / रिकॉर्डिंग की पसंद) हटाए
+  final VoidCallback? onMusicOn;
+
+  /// Android का "किनारे से वापस" इशारा इस जगह पर न चले (रफ़ का हत्था/पैनल); null = सामान्य। माप logical px में।
+  final void Function(Rect? r)? gestureExclude;
 
   /// The host's voice-guide button for a screen header (🔊 replay; the host also plays the screen's intro the
   /// first time). Screen ids: 'mcq' = the MCQ test start page. null = no button.
@@ -162,9 +187,30 @@ class ArcadePlaySummary {
   bool get big => newBest || bestStreak >= 10 || levelUp;
 }
 
+/// ⭐ पसंदीदा प्रश्न: host के भंडार से
+class FavoriteHook {
+  const FavoriteHook({required this.isFav, required this.toggle});
+  final bool Function(DrillItem item) isFav;
+
+  /// नई हालत लौटाता है
+  final bool Function(DrillItem item) toggle;
+}
+
+/// फ़ोन की घंटी या कॉल चल रही है (host बताता है): खेल उसी क्षण रुके। ऐप सामने ही रहे (घंटी ऊपर की पट्टी में) तब lifecycle नहीं बदलता।
+class ArcadeCalls {
+  ArcadeCalls._();
+  static final ValueNotifier<bool> on = ValueNotifier(false);
+}
+
 /// v0.3.4 recording hooks. All optional; without them games run exactly as before.
 class ArcadeRecordHooks {
-  const ArcadeRecordHooks({this.button, this.beforePlay, this.onPlayEnd, this.onPlayLeave, this.pauseRequests, this.onGamePause, this.questionCount, this.prepare});
+  const ArcadeRecordHooks({this.button, this.beforePlay, this.onPlayEnd, this.onPlayLeave, this.pauseRequests, this.onGamePause, this.questionCount, this.prepare, this.freeze, this.tutor});
+
+  /// "लंबा वीडियो" रिकॉर्डिंग चल रही है: अगला प्रश्न केवल छूने पर; मान = घड़ी चालू या बंद। null = सामान्य
+  final ValueListenable<bool?>? tutor;
+
+  /// 27 दिसं (निदेशक): रिकॉर्डिंग बंद हुई (बटन से या अपने-आप) → हर बढ़त पर खेल उसी क्षण रुके और छात्र के "आगे खेलें" तक रुका रहे
+  final ValueListenable<int>? freeze;
 
   /// v0.3.8: "रिकॉर्ड करके खेलें" on the MCQ start window — the host shows its recording settings; true = confirmed
   /// (recording armed), and the page starts the game at once (no further window).

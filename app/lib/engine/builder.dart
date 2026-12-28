@@ -189,6 +189,68 @@ class StudyBuilder {
     return out;
   }
 
+  /// साप्ताहिक टेस्ट (निदेशक, 27 दिसं): केवल इसी हफ़्ते पढ़े टॉपिकों से, और केवल नए (न देखे) प्रश्न; इस हफ़्ते के ग़लत हुए
+  /// अधिकतम 2। टॉपिकों में बँटवारा परीक्षा-विश्लेषण के वज़न [weight] से (जहाँ से ज़्यादा पूछा जाता है, वहाँ से ज़्यादा),
+  /// हर टॉपिक से कम से कम 1। नए प्रश्न कम हों तो टेस्ट छोटा, देखे हुए से नहीं भरता।
+  static const weekTestSize = 25, weekWrongMax = 2, weekSmallTopics = 3, weekPerTopicSmall = 6;
+
+  Future<List<Question>> weekTest(String exam, List<String> topics, List<Mistake> wrong, int Function(Topic t) weight, {Random? rnd}) async {
+    final r = rnd ?? Random();
+    final man = await repo.manifest(exam);
+    final list = [for (final id in topics) ?man.topicById[id]]..sort((a, b) => weight(b).compareTo(weight(a)));
+    if (list.isEmpty) return const [];
+    final total = list.length < weekSmallTopics ? list.length * weekPerTopicSmall : weekTestSize;
+    final ids = {for (final t in list) t.id};
+    final own = wrong.where((m) => ids.contains(m.topic)).toList()..shuffle(r);
+    final out = await resolveMistakes(own.take(weekWrongMax).toList());
+    final fresh = <List<Question>>[];
+    final ws = <int>[];
+    for (final t in list.take(total - out.length)) {
+      final qs = (await repo.topicQuestions(exam, t)).where((q) => !progress.qa.containsKey(q.id)).toList()..shuffle(r);
+      if (qs.isEmpty) continue;
+      // असली पुराने प्रश्न पहले
+      fresh.add([...qs.where((q) => q.origin == 'pyq'), ...qs.where((q) => q.origin != 'pyq')]);
+      ws.add(max(1, weight(t)));
+    }
+    final n = shareByWeight(ws, [for (final f in fresh) f.length], total - out.length);
+    for (var i = 0; i < fresh.length; i++) {
+      out.addAll(fresh[i].take(n[i]));
+    }
+    return out..shuffle(r);
+  }
+
+  /// [total] को वज़न के अनुपात में बाँटें: हर एक को कम से कम 1 (जगह हो तो), किसी को [cap] से ज़्यादा नहीं
+  static List<int> shareByWeight(List<int> w, List<int> cap, int total) {
+    final n = [for (var i = 0; i < w.length; i++) i < total && cap[i] > 0 ? 1 : 0];
+    var left = total - n.fold(0, (a, b) => a + b);
+    while (left > 0) {
+      // जिसका हिस्सा वज़न के हिसाब से सबसे पीछे है, उसे एक और (D'Hondt)
+      var best = -1;
+      for (var i = 0; i < w.length; i++) {
+        if (n[i] >= cap[i]) continue;
+        if (best < 0 || w[i] * (n[best] + 1) > w[best] * (n[i] + 1)) best = i;
+      }
+      if (best < 0) break;
+      n[best]++;
+      left--;
+    }
+    return n;
+  }
+
+  /// सहेजे साप्ताहिक टेस्ट के वही प्रश्न ('qid|topic' सूची), उसी क्रम में
+  Future<List<Question>> weekTestSaved(String exam, List<String> saved) async {
+    final man = await repo.manifest(exam);
+    final got = <String, Question>{};
+    for (final id in {for (final x in saved) x.substring(x.indexOf('|') + 1)}) {
+      final t = man.topicById[id];
+      if (t == null) continue;
+      for (final q in await repo.topicQuestions(exam, t)) {
+        got[q.id] = q;
+      }
+    }
+    return [for (final x in saved) ?got[x.substring(0, x.indexOf('|'))]];
+  }
+
   Future<List<Question>> mistakesReview(String exam, {int n = 30}) async =>
       resolveMistakes(progress.dueMistakes(exam).take(n).toList());
 

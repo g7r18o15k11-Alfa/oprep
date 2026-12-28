@@ -1,5 +1,6 @@
 // मास्टर बैंक के गेम-रूप टुकड़े (19 दिसं 2026, निदेशक-फ़ीडबैक घ): कटे कोने, पतली पट्टियाँ, तिरछे बटन, रंग = अर्थ।
 // हर गहराई (होम › विषय › अध्याय › टॉपिक › उप-टॉपिक) यही इस्तेमाल करे।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/common.dart' show AppScope;
@@ -21,7 +22,7 @@ class MbSecHead extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 3, 16, 3),
               decoration: const ShapeDecoration(
                 shape: SlantBorder(slant: 8, both: false),
-                gradient: LinearGradient(colors: [G.goldB, G.goldA]),
+                gradient: OpLinear(colors: [G.headB, G.headA]),
               ),
               child: Text(text,
                   maxLines: 2,
@@ -42,13 +43,13 @@ class MbIndex extends StatelessWidget {
   final IconData? icon;
   @override
   Widget build(BuildContext context) => Container(
-        width: 31,
-        height: 28,
+        width: Plain.on ? 26 : 31,
+        height: Plain.on ? 24 : 28,
         alignment: Alignment.center,
         decoration: ShapeDecoration(
           shape: const SlantBorder(slant: 6),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, .15)!, color]),
-          shadows: [BoxShadow(color: Color.lerp(color, Colors.black, .55)!, offset: const Offset(0, 2))],
+          gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [opShade(color, Colors.white, .15), color]),
+          shadows: [OpGlow(color: opShade(color, Colors.black, .55), offset: const Offset(0, 2))],
         ),
         child: icon != null
             ? Icon(icon, size: 17, color: G.onFill(color, Colors.white))
@@ -76,15 +77,15 @@ class MbStrip extends StatelessWidget {
     final k = color;
     const shape = ChamferShape(cut: 9);
     final body = Container(
-      constraints: const BoxConstraints(minHeight: 50),
+      constraints: BoxConstraints(minHeight: Plain.h(50)),
       decoration: ShapeDecoration(
-        shape: ChamferShape(cut: 9, side: BorderSide(color: k.withValues(alpha: .55), width: 1.1)),
-        gradient: LinearGradient(colors: [G.deep(k, .42), const Duo(0xFF111630, 0xFFFFFDF6)], stops: const [0, .6]),
+        shape: ChamferShape(cut: 9, side: BorderSide(color: Plain.on ? Plain.line : k.withValues(alpha: .55), width: 1.1)),
+        gradient: OpLinear(colors: [G.deep(k, .42), const Duo(0xFF111630, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .6]),
       ),
       child: Stack(fit: StackFit.passthrough, children: [
-        Positioned(left: 0, top: 9, bottom: 0, child: Container(width: 4, color: k)),
+        Positioned(left: 0, top: Plain.on ? 0 : 9, bottom: 0, child: Container(width: Plain.on ? 3 : 4, color: k)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(11, 6, 8, 6),
+          padding: Plain.on ? const EdgeInsets.fromLTRB(10, 3, 8, 4) : const EdgeInsets.fromLTRB(11, 6, 8, 6),
           child: Row(children: [
             if (lead != null) ...[lead!, const SizedBox(width: 8)],
             Expanded(
@@ -120,7 +121,7 @@ class MbStrip extends StatelessWidget {
 Widget mbStat(String text, {Color fg = G.muted, IconData? icon}) => OpTag(text, fg: fg, icon: icon, size: 11);
 
 /// 🔥 PYQ-आवृत्ति टैग (आग = नारंगी)
-Widget mbFire(String text) => OpTag(text, fg: const Duo(0xFFFFB36B, 0xFF954B04), bg: const Duo(0x33FF7A1A, 0x339A4304), icon: Icons.local_fire_department_rounded, size: 11);
+Widget mbFire(String text) => OpTag(text, fg: const Duo(0xFFFFB36B, 0xFF954B04, 0xFF1457B8), bg: const Duo(0x33FF7A1A, 0x339A4304, 0x331457B8), icon: Icons.local_fire_department_rounded, size: 11);
 
 /// "पिछले वर्षों के पूरे पेपर हर पाली में" — लाल चमकती पट्टी (निदेशक: बहुत ज़रूरी)। स्क्रीन का एक ही लूप
 /// (ShimmerSweep; GfxScope.still में स्थिर)।
@@ -130,24 +131,47 @@ class MbPapersBand extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
+    if (Plain.on) {
+      return Semantics(
+        button: true,
+        label: '$title, $count',
+        excludeSemantics: true,
+        child: PlainTap(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
+            decoration: BoxDecoration(color: Plain.blue, borderRadius: opRadius(Plain.corner)),
+            child: Row(children: [
+              const Icon(Icons.description_rounded, color: Plain.white, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14, color: Plain.white, height: 1.15))),
+              const SizedBox(width: 6),
+              Text(count, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Plain.white, height: 1.2)),
+              const Icon(Icons.chevron_right_rounded, size: 18, color: Plain.white),
+            ]),
+          ),
+        ),
+      );
+    }
     const shape = SlantBorder(slant: 12);
     Widget band = Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.fromLTRB(16, 6, 14, 6),
       decoration: const ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(colors: [Color(0xFFB0101E), G.danger2, Color(0xFFFF4D3D)], stops: [0, .55, 1]),
-        shadows: [BoxShadow(color: Color(0x88FF2A2A), blurRadius: 14), BoxShadow(color: G.dangerLip, offset: Offset(0, 3.5))],
+        gradient: OpLinear(colors: [Duo(0xFFB0101E, 0xFFB0101E, 0xFFC02020), G.danger2, Duo(0xFFFF4D3D, 0xFFFF4D3D, 0xFFC62828)], stops: [0, .55, 1]),
+        shadows: [OpGlow(color: Duo(0x88FF2A2A, 0x88FF2A2A, 0x88C62828), blurRadius: 14), OpGlow(color: G.dangerLip, offset: Offset(0, 3.5))],
       ),
       child: Row(children: [
-        const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFFE27A), size: 24),
+        const Icon(Icons.local_fire_department_rounded, color: Duo(0xFFFFE27A, 0xFFFFE27A, 0xFF1457B8), size: 24),
         const SizedBox(width: 8),
         Expanded(
           child: Text(title,
               maxLines: 3, // 320 / English में नाम पूरा दिखे
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: MediaQuery.sizeOf(context).width < 350 ? 13 : 15, color: Colors.white, height: 1.15,
-                  shadows: const [Shadow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
+                  shadows: const [OpTextGlow(color: Duo(0x88000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)])),
         ),
         const SizedBox(width: 6),
         Container(
@@ -166,7 +190,7 @@ class MbPapersBand extends StatelessWidget {
       button: true,
       label: '$title, $count',
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: band),
+      child: OpGesture(behavior: HitTestBehavior.opaque, onTap: onTap, child: band),
     );
   }
 }
@@ -189,8 +213,8 @@ class MbOffline extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
               width: 52,
-              height: 46,
-              decoration: ShapeDecoration(shape: const SlantBorder(slant: 9), gradient: const LinearGradient(colors: [G.danger1, G.danger2])),
+              height: Plain.h(46),
+              decoration: ShapeDecoration(shape: const SlantBorder(slant: 9), gradient: const OpLinear(colors: [G.danger1, G.danger2])),
               child: const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 26),
             ),
             const SizedBox(height: 10),

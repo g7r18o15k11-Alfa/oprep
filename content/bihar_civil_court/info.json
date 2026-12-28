@@ -1,0 +1,81 @@
+{
+ "exam": "bihar_civil_court",
+ "name_hi": "बिहार सिविल कोर्ट (लिपिक, परिचारी)",
+ "name_en": "Bihar Civil Court (Clerk, Peon)",
+ "checked": "2026-12-27",
+ "basis": "लिपिक के 2016 और 2024 के छपे पर्चों के निर्देश-पन्ने। असली पेपर: 2016 से 2026 तक के 7।",
+ "source": "https://districts.ecourts.gov.in/patna",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "लिपिक: स्नातक और कंप्यूटर का ज्ञान। परिचारी: 10वीं पास। (2022 की भर्ती)",
+    "source_url": "https://www.thequint.com/jobs/bihar-civil-court-recruitment-2022-vacancy-details-application-fee-selection-process",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "लिपिक: 21 से 37 वर्ष। परिचारी: 18 से 37 वर्ष। महिला 40 वर्ष तक; आरक्षित वर्ग को छूट। (2022 की भर्ती)",
+    "source_url": "https://www.thequint.com/jobs/bihar-civil-court-recruitment-2022-vacancy-details-application-fee-selection-process",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "लिपिक",
+      "stage": "प्रारंभिक (2024)",
+      "questions": 90,
+      "marks": 90,
+      "duration_min": 120,
+      "negative": "ग़लत उत्तर पर कोई कटौती नहीं",
+      "source_url": "https://districts.ecourts.gov.in/patna"
+     },
+     {
+      "post": "लिपिक",
+      "stage": "2016 का पैटर्न",
+      "questions": 100,
+      "marks": 100,
+      "duration_min": 120,
+      "negative": "ग़लत उत्तर पर कोई कटौती नहीं",
+      "source_url": "https://districts.ecourts.gov.in/patna"
+     }
+    ],
+    "source_url": "https://districts.ecourts.gov.in/patna"
+   },
+   "mains": {
+    "value": "लिपिक की मुख्य परीक्षा में कुछ प्रश्न ही विकल्प वाले होते हैं; बाकी छोटे उत्तर और अंग्रेज़ी-हिंदी में लिखने वाले। यहाँ उसका मॉक नहीं है।",
+    "source_url": "https://districts.ecourts.gov.in/patna"
+   },
+   "peon": {
+    "value": "परिचारी 2026 के दोनों पर्चों में 85-85 प्रश्न मिले: गणित 35, हिंदी 35, अंग्रेज़ी 15। हमारी प्रति में निर्देश-पन्ना नहीं, इसलिए समय और अंक लिपिक वाले पर्चे के नियम से हैं।",
+    "source_url": "https://districts.ecourts.gov.in/patna"
+   }
+  },
+  "official_website": {
+   "value": "https://districts.ecourts.gov.in/patna",
+   "source_url": "https://districts.ecourts.gov.in/patna"
+  }
+ },
+ "conflicts": [
+  "कटौती: कुछ वेबसाइट 0.25 बताती हैं, पर 2016 और 2024 के लिपिक पर्चों पर साफ़ छपा है कि ग़लत उत्तर पर कोई कटौती नहीं।",
+  "आधिकारिक उत्तर-कुंजी केवल 2024 प्रारंभिक की है; बाकी पर्चों के उत्तर ALFA ने हल किए।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 90,
+   "marks_per_q": 1,
+   "duration_min": 120,
+   "negative": 0,
+   "stage_hi": "लिपिक प्रारंभिक",
+   "stage_en": "Clerk Prelims",
+   "negative_note_hi": "ग़लत उत्तर पर कोई कटौती नहीं",
+   "negative_note_en": "No marks are cut for a wrong answer",
+   "source_url": "https://districts.ecourts.gov.in/patna",
+   "negative_source_url": "https://districts.ecourts.gov.in/patna",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

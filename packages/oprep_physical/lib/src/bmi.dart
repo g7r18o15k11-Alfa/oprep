@@ -105,7 +105,7 @@ class ArmyWeightStandard {
   }
 }
 
-/// Height / chest / weight standards as given in `content/<exam>/info.json` (physical_standards).
+/// Height / chest / weight standards as given in `content/<exam>/info.json` (physical_standards); Home Guard: the advert.
 class BodyStandardRow {
   const BodyStandardRow({required this.groupKey, this.heightCm, this.chestCm, this.chestExpandedCm, this.minWeightKg});
   final String groupKey;
@@ -188,6 +188,19 @@ class BodyStandards {
         );
       case PetExam.ntpc:
         return null;
+      case PetExam.homeguard:
+        // Advert 01/2025 p. 4 para 04-V: men 5'4" (162.56 cm) / 31" (79 cm); Purnia & Kosi divisions 5'2" (157.5 cm) /
+        // 30" (76 cm); women 153 cm, no chest. The cm values are the ones printed there. No weight, no expansion stated.
+        return BodyStandards(
+          source: 'https://onlinebhg.bihar.gov.in',
+          noteKeys: m ? const ['std_hg_note'] : const ['std_female_note'],
+          rows: m
+              ? const [
+                  BodyStandardRow(groupKey: 'grp_hg_m', heightCm: 162.56, chestCm: 79),
+                  BodyStandardRow(groupKey: 'grp_hg_pk_m', heightCm: 157.5, chestCm: 76),
+                ]
+              : const [BodyStandardRow(groupKey: 'grp_all_f', heightCm: 153)],
+        );
     }
   }
 }

@@ -6,23 +6,31 @@
 // - आवाज़: फ़ोन TTS (सर = पुरुष hi-IN, मैम = महिला hi-IN); pitch/गति से छेड़छाड़ नहीं। तय वाक्य बोले नहीं जाते (वे AI Awaaz के होंगे)।
 //   उस लिंग की आवाज़ फ़ोन में न हो तो डिफ़ॉल्ट आवाज़ नहीं — टीचर की आवाज़ बंद और एक पंक्ति (दौर 9, समीक्षा 11)।
 // - v1.2 (L_ai_gate, नमूना v4_app.js): कदमों पर कलम के निशान (steps[].marks → PenLine), पूरा हल लिखने के बाद गेट
-//   "समझ आया" / "फिर से समझाओ"; "फिर से" = follow {again, depth 1..3, prev} → नया पन्ना, और सरल कदम (मुफ़्त)।
+//   "समझ आया" / "फिर से समझाओ"; "फिर से" = follow {again, depth 1..3, prev} → नया पन्ना, और सरल कदम।
 //   depth 3 के बाद "फिर से" नहीं — सीधे "और पूछें" वाली पंक्ति। पुराना रिले (v1.1) marks/again नहीं जानता: निशान नहीं,
 //   "फिर से" पर साफ़ पंक्ति (और उसका छोटा follow-जवाब बोर्ड पर)।
 // - 25 दिसं (निदेशक, v0.5.7 फ़ोन-जाँच): डाउट के जवाब में भी पाठ v2.5 वाले चार नियंत्रण (बोलने की गति − / +, "धीरे पढ़ाएँ" / "तेज़ पढ़ाएँ");
 //   "अगला" → "अगला स्टेप", एक बार में एक ही कदम; कलम हर फ़ोन पर चलती है (lite/बैटरी-सेवर में भी, लिखावट सजावट नहीं, पढ़ाई है);
-//   अभ्यास पर "स्किप करें" / "आप समझाइए"। ये सब follow/again से, इसलिए छात्र का डाउट नहीं कटता और रिले बदलना नहीं पड़ता।
+//   अभ्यास पर "स्किप करें" / "आप समझाइए"। ये सब follow/again से।
+// - 27 दिसं (निदेशक): AI से नया जवाब मँगाने वाला हर टैप = 1 डाउट (रिले v1.4, quota.per_tap)। ऐसे हर बटन पर ⚡ और ऊपर एक पंक्ति
+//   "⚡ = 1 डाउट · N बचे"; 0 बचे हों तो बटन रिचार्ज पर ले जाए, चल रहा हल वहीं रहे। अगला स्टेप, गति, सहेजा हल: कुछ नहीं कटता।
+// - 27 दिसं (निदेशक): लिखने का खाना हर हालत में दिखता है; हल के बीच लिखा सवाल इसी डाउट पर जाता है और हल वहीं से आगे चलता है।
+//   कदम पूरा होते ही "अगला स्टेप" चमकता है (LoopBtn), लिखते/बोलते समय शांत। शुरू का पन्ना: किसी भी विषय का डाउट।
 // - गिनती केवल रिले पर (रोज़ 5 मुफ़्त); HUD "5 में से N बचे" /quota और हर उत्तर के quota से।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../content/models.dart' show Question;
 import '../core/ai_teacher_api.dart';
 import '../core/flavor.dart';
 import '../core/l10n.dart';
 import '../core/premium.dart';
 import '../core/tts.dart';
+import '../widgets/ai_report.dart';
+import '../widgets/attract.dart' show LoopBtn;
 import '../widgets/common.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/topic_picker.dart' show openStudyKind;
@@ -38,18 +46,18 @@ const aiTeacherFace = 'assets/ai_teacher/avatar_128.png';
 bool kAitGateEnabled = true;
 
 class AitColors {
-  static const slate = Duo(0xFF0E1116, 0xFFFFFDF6);
-  static const slateEdge = Duo(0xFF2A3350, 0xFFCDBF95);
-  static const hint = Duo(0xFFFFE27A, 0xFF725A03);
-  static const step = Duo(0xFF9CD3FF, 0xFF3A425E);
-  static const answer = Duo(0xFF4ADE80, 0xFF146C34);
-  static const wrong = Duo(0xFFFF8A8A, 0xFFBD0505);
-  static const follow = Duo(0xFFD9B8FF, 0xFF6B06E0);
-  static const hud1 = Duo(0xFF161C38, 0xFFF4EBD3);
-  static const hud2 = Duo(0xFF0C1022, 0xFFFFFDF6);
+  static const slate = Duo(0xFF0E1116, 0xFFFFFDF6, 0xFFFFFFFF);
+  static const slateEdge = Duo(0xFF2A3350, 0xFFCDBF95, 0xFFD5DCE6);
+  static const hint = Duo(0xFFFFE27A, 0xFF725A03, 0xFF1457B8);
+  static const step = Duo(0xFF9CD3FF, 0xFF3A425E, 0xFF56657A);
+  static const answer = Duo(0xFF4ADE80, 0xFF146C34, 0xFF0F7036);
+  static const wrong = Duo(0xFFFF8A8A, 0xFFBD0505, 0xFFC02020);
+  static const follow = Duo(0xFFD9B8FF, 0xFF6B06E0, 0xFF1457B8);
+  static const hud1 = Duo(0xFF161C38, 0xFFF4EBD3, 0xFFF3F6FA);
+  static const hud2 = Duo(0xFF0C1022, 0xFFFFFDF6, 0xFFFFFFFF);
 
   /// कलम के निशान (घेरा/रेखा/तीर/★) — नमूने जैसी लाल स्याही; डिब्बा/✓ = [answer] हरा
-  static const pen = Duo(0xFFFF6B6B, 0xFFBD0505);
+  static const pen = Duo(0xFFFF6B6B, 0xFFBD0505, 0xFFC02020);
 }
 
 /// अवतार की अवस्था → कौन-सी फ़ाइल (मैम की 'सुनते हुए' क्लिप अभी नहीं — तब स्थिर चेहरा)
@@ -104,8 +112,63 @@ class _Play {
   final String say;
 }
 
+/// "AI टीचर से समझें" (निदेशक, 27 दिसं): प्रश्न, विकल्प, सही उत्तर, छात्र का उत्तर और हमारी व्याख्या पहले से भरी।
+/// रिले `q` के पहले 600 अक्षर ही लेता है, इसलिए सबसे ज़रूरी बातें आगे; व्याख्या बची जगह में। कुंजी हमेशा हमारी।
+class AitQuestion {
+  const AitQuestion({required this.key, required this.ask, required this.right, required this.options, required this.answer});
+
+  /// पहला उत्तर इसी पर सहेजा: प्रश्न + चुना विकल्प + भाषा
+  final String key;
+  final String ask;
+
+  /// "C) 1857"
+  final String right;
+  final List<String> options;
+  final int answer;
+
+  static const maxAsk = 590;
+  static AitQuestion of(Question q, {required String lang, required List<String> options, required int answer, String? chosen}) {
+    String one(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+    String opt(int i) => '${String.fromCharCode(65 + i)}) ${one(options[i])}';
+    final right = answer < options.length ? opt(answer) : '';
+    final c = chosen == null ? -1 : options.indexOf(chosen);
+    final en = lang == 'en';
+    final head = en
+        ? 'MCQ. Correct answer: $right.${c >= 0 && c != answer ? ' I chose ${opt(c)}; first tell me why it is wrong.' : ''} Explain why the right one is right, step by step, and end with one line to remember. '
+        : 'MCQ। सही उत्तर: $right।${c >= 0 && c != answer ? ' मैंने ${opt(c)} चुना; पहले बताइए वह ग़लत क्यों है।' : ''} फिर सही उत्तर क्यों सही है, कदम-कदम समझाइए, और अंत में याद रखने की एक पंक्ति। ';
+    var body = '${en ? 'Question' : 'प्रश्न'}: ${one(q.text(lang))} ${[for (var i = 0; i < options.length; i++) opt(i)].join(' ')}';
+    final x = one(q.explanation(lang) ?? '');
+    if (x.isNotEmpty) body += ' ${en ? 'Our explanation' : 'हमारी व्याख्या'}: $x';
+    body += ' ';
+    final tag = '[${q.id}]';
+    final room = maxAsk - head.length - tag.length;
+    return AitQuestion(
+      key: '${q.id}|${c < 0 ? '-' : c}|$lang',
+      ask: '$head${body.length > room ? body.substring(0, room) : body}$tag',
+      right: right,
+      options: options,
+      answer: answer,
+    );
+  }
+
+  /// AI का अंतिम उत्तर साफ़-साफ़ किसी दूसरे विकल्प का है? (पक्का न हो तो false; शक पर छात्र को नहीं उलझाते)
+  bool differs(String ans) {
+    String n(String s) => s.toLowerCase().replaceAll(RegExp(r'[\s.,;:।()\[\]]+'), ' ').trim();
+    final a = n(ans);
+    if (a.isEmpty || answer >= options.length) return false;
+    final m = RegExp(r'^(?:option |विकल्प )?([a-e])(?: |$)').firstMatch(a);
+    if (m != null) return m[1]!.codeUnitAt(0) - 97 != answer && m[1]!.codeUnitAt(0) - 97 < options.length;
+    final r = n(options[answer]);
+    if (r.isEmpty || a.contains(r) || r.contains(a)) return false;
+    return [for (var i = 0; i < options.length; i++) if (i != answer) n(options[i])].any((o) => o == a);
+  }
+}
+
 class AiTeacherScreen extends StatefulWidget {
-  const AiTeacherScreen({super.key, this.http, this.appId});
+  const AiTeacherScreen({super.key, this.http, this.appId, this.question});
+
+  /// भरा हुआ प्रश्न: पन्ना खुलते ही पूछा जाता है (पहला उत्तर फ़ोन में सहेजा हो तो वही, गिनती नहीं कटती)
+  final AitQuestion? question;
 
   /// टेस्ट: नक़ली HTTP परत
   final AitHttp? http;
@@ -189,9 +252,23 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   int _extras = 0;
   static const maxExtras = 8;
 
+  bool get _perTap => _quota?.perTap ?? false;
+
+  /// "फिर से" / "तेज़" / "आप समझाइए" से पहले: डाउट बचा है? 0 हो तो (ताज़ा गिनती देखकर) रिचार्ज; जुड़ गए तो वही काम आगे।
+  /// चल रहा हल छेड़ा नहीं जाता।
+  Future<bool> _afford() async {
+    if (!_perTap || _quota!.left > 0) return true;
+    final r = await _api.quota();
+    if (!mounted) return false;
+    if (r.ok) setState(() => _quota = AitQuota.from(r.json) ?? _quota);
+    if (_quota!.left > 0) return true;
+    await _handleError(AitResult(402, {'quota': r.json}));
+    return mounted && _quota!.left > 0;
+  }
+
   /// सीमा पूरी हो तो साफ़ वाक्य, और अनुरोध नहीं
   bool _overLimit() {
-    if (_extras < maxExtras) return false;
+    if (_extras < maxExtras || _perTap) return false;
     setState(() => _line = _s.t('aitx_max'));
     return true;
   }
@@ -231,6 +308,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   bool _typingNow = false;
+  double _inset = 0;
   void _onType() {
     final t = _focus.hasFocus && _input.text.isNotEmpty;
     if (t != _typingNow && mounted) setState(() => _typingNow = t);
@@ -253,11 +331,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     final sp = prefs.getDouble(AitKeys.speed) ?? 1;
     speed = speeds.contains(sp) ? sp : 1;
     _line = st.s.t('ait_hello');
-    if (!GfxScope.still(context)) {
+    if (!GfxScope.calm(context)) {
       _waveTimer = Timer.periodic(const Duration(seconds: 14), (_) => _wave());
       Timer(const Duration(milliseconds: 600), _wave);
     }
-    unawaited(_connect());
+    unawaited(_start());
     unawaited(_checkVoice());
   }
 
@@ -308,6 +386,47 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   // ------------------------------------------------------------------ जुड़ना
+
+  /// सहेजे पहले उत्तर: {कुंजी: रिले का JSON}, आख़िरी 60
+  static const cacheKey = 'oprep_ait_answers_v1';
+
+  Future<void> _start() async {
+    final q = widget.question;
+    if (q == null) return _connect();
+    final st = AppScope.read(context);
+    final hit = st.store.read(cacheKey)?[q.key];
+    if (hit is Map) {
+      mode ??= 'slow';
+      setState(() {
+        _phase = _Phase.ready;
+        _q = q.ask;
+      });
+      _newRun();
+      _startAnswer(AitReply(hit), _run);
+      await _api.resolveBase();
+      final r = await _api.quota();
+      if (mounted && r.ok) setState(() => _quota = AitQuota.from(r.json) ?? _quota);
+      return;
+    }
+    await _connect();
+    if (mounted && _phase == _Phase.ready) {
+      _ctx.clear();
+      _clarifies = 0;
+      await _ask(q.ask);
+    }
+  }
+
+  void _keep(Map j) {
+    final q = widget.question;
+    if (q == null || _q != q.ask) return;
+    final store = AppScope.read(context).store;
+    final m = Map<String, dynamic>.of(store.read(cacheKey) ?? const {})..remove(q.key);
+    while (m.length >= 60) {
+      m.remove(m.keys.first);
+    }
+    m[q.key] = {for (final e in j.entries) if (e.key != 'quota') '${e.key}': e.value};
+    store.write(cacheKey, m);
+  }
 
   Future<void> _connect() async {
     setState(() {
@@ -380,7 +499,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
       final p = _scroll.position;
-      if (GfxScope.still(context)) {
+      if (GfxScope.calm(context)) {
         p.jumpTo(p.maxScrollExtent);
       } else {
         unawaited(_scroll.animateTo(p.maxScrollExtent, duration: const Duration(milliseconds: 350), curve: Curves.easeOut));
@@ -433,7 +552,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   /// संकेत पर "ख़ुद सोचिए", कदम पर "समझ आ जाए तो अगला स्टेप"
-  String get _nextLine => _items.isNotEmpty && _items.last.kind == _K.step ? 'ait_next_step_line' : 'ait_next_line';
+  String get _nextLine => _items.isNotEmpty && const {_K.step, _K.follow}.contains(_items.last.kind) ? 'ait_next_step_line' : 'ait_next_line';
 
   /// बीच में रोको: आवाज़ चुप, और जो अभी नहीं लिखा वह "अगला स्टेप" के लिए बचा रहे
   void _hold() {
@@ -471,6 +590,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _talking = false;
   }
 
+  /// केवल आवाज़ रोको; चल रहा हल या आने वाला जवाब नहीं (टीचर बदला, आवाज़ बंद की)
+  void _hush() {
+    unawaited(Speaker.instance.stop());
+    _talking = false;
+  }
+
   void _clearDoubt() {
     _items.clear();
     _groups.clear();
@@ -498,11 +623,15 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _extras = 0;
   }
 
+  /// नीचे का खाना अभी चल रहे डाउट पर पूछता है? हल या "समझ आया?" के बीच और अभ्यास पर हमेशा; हल पूरा होने पर "और पूछें" दबाने से
+  /// (वरना नया सवाल)। चल रहा हल नहीं मिटता, जवाब के बाद "अगला स्टेप" वहीं से (निदेशक, 27 दिसं)।
+  bool get _asksHere => _doubtId != null && (_follow || _practicing || _gate || !_doubtDone);
+
   Future<void> send([String? text]) async {
     final q = (text ?? _input.text).trim();
     if (q.length < 2 || _busy || _phase != _Phase.ready) return;
     _input.clear();
-    if (_follow && _doubtId != null) {
+    if (_asksHere) {
       await _sendFollow(q);
       return;
     }
@@ -554,6 +683,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         _add(_Item(_K.msg, text: say));
         unawaited(_say(say, run));
       default:
+        if (rep.kind == 'answer') _keep(r.json);
         _startAnswer(rep, run);
     }
   }
@@ -572,6 +702,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _lastBoard = [for (final st in steps) ...st.board];
     _solving = stepPlays.isNotEmpty || ans.isNotEmpty;
     _ans = rep.answer.trim();
+    // प्रश्न से आए हों: हमारी कुंजी हमेशा बोर्ड पर; AI का उत्तर अलग निकले तो साफ़ बात
+    if (widget.question case final wq? when _q == wq.ask) {
+      ans.add(_Play(_Item(_K.msg, text: _s.f('ax_key', {'a': wq.right})), ''));
+      if (wq.differs(rep.answer)) ans.add(_Play(_Item(_K.msg, text: _s.t('ax_diff')), ''));
+    }
     _full = [...stepPlays, ...ans];
     _groups.clear();
     if (mode == 'slow') {
@@ -638,11 +773,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _toEnd(); // लिखने का खाना लौटने से बोर्ड छोटा हुआ: उत्तर छिपे नहीं
   }
 
-  /// गेट: "फिर से समझाओ" (relay v1.2: follow {again, depth, prev}) — मुफ़्त, गिनती नहीं कटती।
+  /// गेट: "फिर से समझाओ" (relay v1.2: follow {again, depth, prev}; v1.4 से 1 डाउट)।
   /// सफल → बोर्ड साफ़, "फिर से, आसान तरीके से" + नए कदम (कलम-निशान सहित) + उत्तर, फिर गेट (depth 3 के बाद नहीं)।
   Future<void> again() async {
     final id = _doubtId;
     if (id == null || _busy || _practicing || _depth >= 3 || _againOff || _overLimit()) return;
+    if (!await _afford()) return;
+    if (_busy || _doubtId != id) return;
     final s = _s;
     final depth = _depth + 1;
     final wasGate = _gate;
@@ -674,11 +811,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _line = line;
     });
     if (!r.ok) {
-      if (r.off || const {0, 429, 503}.contains(r.status)) {
+      if (r.off || const {0, 402, 429, 503}.contains(r.status)) {
         await _handleError(r);
         if (mounted && _phase == _Phase.ready) setState(() => _gate = wasGate);
       } else {
-        // 402/404/500…: "फिर से" मुफ़्त है — रिचार्ज पन्ना नहीं, साफ़ पंक्ति
+        // 404/500…: साफ़ पंक्ति
         back(s.t('aitg_fail'));
       }
       return;
@@ -756,7 +893,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     }
   }
 
-  /// "तेज़ पढ़ाएँ": इसी सवाल का सबसे छोटा तरीका (follow, मुफ़्त); एक डाउट-हल पर एक ही अनुरोध
+  /// "तेज़ पढ़ाएँ": इसी सवाल का सबसे छोटा तरीका (follow, 1 डाउट); एक डाउट-हल पर एक ही अनुरोध
   Future<void> teachFaster() async {
     final id = _doubtId;
     if (id == null || _busy) return;
@@ -774,7 +911,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _showPlays(had);
       return;
     }
-    if (_overLimit()) return;
+    if (_overLimit() || !await _afford()) return;
+    if (_busy || _doubtId != id) return;
     final wasGate = _gate;
     _hold();
     final run = _run;
@@ -786,17 +924,17 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _line = s.t('aitf_think');
     });
     _extras++;
-    final r = await _api.follow(doubtId: id, step: _stepShown, q: _shortAsk(), mode: 'fast', teacher: teacher, lang: _lang);
+    final r = await _api.follow(doubtId: id, step: _stepShown, q: _shortAsk(), mode: 'fast', teacher: teacher, lang: _lang, expect: _ans);
     if (!mounted || run != _run) return;
     setState(() => _busy = false);
     final rep = AitReply(r.json);
     final ok = r.ok && (rep.say.trim().isNotEmpty || rep.board.isNotEmpty) && _agrees(rep.board);
     if (!ok) {
-      if (r.off || const {0, 429, 503}.contains(r.status)) await _handleError(r);
+      if (r.off || const {0, 402, 429, 503}.contains(r.status)) await _handleError(r);
       if (!mounted || _phase != _Phase.ready) return;
       setState(() {
         _gate = wasGate;
-        if (r.ok || !const {0, 429, 503}.contains(r.status)) {
+        if (r.ok || !const {0, 402, 429, 503}.contains(r.status)) {
           _st = _St.you;
           _line = s.t('aitf_fail');
         }
@@ -827,7 +965,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   }
 
   Future<void> _sendFollow(String q) async {
+    if (!await _afford() || _doubtId == null) {
+      if (mounted) _input.text = q; // लिखा सवाल न खोए
+      return;
+    }
     final wasGate = _gate;
+    // अभ्यास पर (या उसके हल पर) पूछा: रिले मूल डाउट ही जानता है, इसलिए वह सवाल साथ जाता है
+    final about = _practicing ? _practice?.q : _solveQ;
     _hold();
     final run = _run;
     setState(() {
@@ -836,10 +980,16 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _st = _St.think;
       _line = '${_s.t('ait_st_think_$teacher')}…';
     });
-    final r = await _api.follow(doubtId: _doubtId!, step: _stepShown, q: q, mode: mode ?? 'slow', teacher: teacher, lang: _lang);
+    final r = await _api.follow(doubtId: _doubtId!, step: _stepShown, q: about == null ? q : '$q (इस सवाल पर: $about)', mode: mode ?? 'slow', teacher: teacher, lang: _lang);
     if (!mounted || run != _run) return;
     setState(() => _busy = false);
-    if (!await _handleError(r)) return;
+    if (!await _handleError(r)) {
+      if (mounted && _phase == _Phase.ready) {
+        setState(() => _gate = wasGate);
+        if (_input.text.isEmpty) _input.text = q; // लिखा सवाल न खोए
+      }
+      return;
+    }
     final rep = AitReply(r.json);
     _relayHindi = aitHasDevanagari(r.json);
     setState(() {
@@ -889,7 +1039,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     final key = switch (r.status) {
       // रिले की छात्र-वार सीमा (relay_limits): 1 मिनट रुकने से नहीं खुलती, इसलिए अलग वाक्य
       429 => r.json['error'] == 'extra_limit' ? 'aitx_max' : 'ait_e429',
-      503 => 'ait_e503',
+      // मुफ़्त हिस्सा पूरा (सबका मिलाकर), ख़रीदे डाउट तब भी चलते हैं; Play वाले build में ख़रीद की बात नहीं
+      503 => r.json['error'] == 'busy' && _perTap && Flavor.isDirect && (AitQuota.from(r.json['quota'])?.paidLeft ?? 1) == 0 ? 'ait_free_busy' : 'ait_e503',
       0 => 'ait_enet',
       _ => 'ait_eother',
     };
@@ -952,11 +1103,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       'यह समझाइश समझ में आ गई थी; छात्र उसी तरह के इस अभ्यास सवाल पर अटका है: "$q"। नमूना उदाहरण नहीं, ठीक यही सवाल इन्हीं संख्याओं से '
       'शुरू से उत्तर तक हल करके समझाना है; "answer" में इसी सवाल का उत्तर।';
 
-  /// "आप समझाइए": टीचर यही अभ्यास-सवाल कदम-दर-कदम हल करें (again, मुफ़्त)। जवाब न मिले तो संकेत और उत्तर तो फ़ोन में ही हैं —
+  /// "आप समझाइए": टीचर यही अभ्यास-सवाल कदम-दर-कदम हल करें (again, 1 डाउट)। जवाब न मिले तो संकेत और उत्तर तो फ़ोन में ही हैं —
   /// छात्र कभी ख़ाली हाथ नहीं लौटता।
   Future<void> explainPractice() async {
     final p = _practice, id = _doubtId;
     if (p == null || id == null || !_practicing || _busy) return;
+    if (!await _afford()) return;
+    if (_busy || !_practicing || _doubtId != id) return;
     final s = _s;
     _newRun();
     final run = _run;
@@ -968,7 +1121,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _line = s.t('aitp_think_$teacher');
     });
     // सीमा पूरी हो तो अनुरोध नहीं: नीचे फ़ोन में रखा संकेत और उत्तर दिखता है
-    final r = _extras >= maxExtras ? const AitResult(429) : await _api.again(doubtId: id, depth: 1, prev: _solveAsk(p.q), q: '${s.t('aitp_req')}: ${p.q}', mode: mode ?? 'slow', teacher: teacher, lang: _lang);
+    final r = _extras >= maxExtras && !_perTap ? const AitResult(429) : await _api.again(doubtId: id, depth: 1, prev: _solveAsk(p.q), q: '${s.t('aitp_req')}: ${p.q}', mode: mode ?? 'slow', teacher: teacher, lang: _lang, expect: p.ans);
     if (!mounted || run != _run) return;
     _extras++;
     final rep = AitReply(r.json);
@@ -1045,7 +1198,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
 
   Future<void> setTeacher(String t) async {
     if (t != 'r' && t != 'rf') return;
-    _newRun();
+    _hush();
     setState(() {
       teacher = t;
       _waving = false;
@@ -1074,7 +1227,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                   Expanded(
                     child: Text(
                       s.t('ait_pick_t'),
-                      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: G.gold1),
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: Plain.title(G.gold1)),
                     ),
                   ),
                   SizedBox(
@@ -1083,7 +1236,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                       key: const ValueKey('ait_pick_close'),
                       label: s.t('ait_close'),
                       kind: GameBtnKind.dark,
-                      height: 40,
+                      height: Plain.h(40),
                       onTap: () => Navigator.pop(c),
                     ),
                   ),
@@ -1095,7 +1248,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                   for (final id in const ['r', 'rf']) ...[
                     if (id == 'rf') const SizedBox(width: 10),
                     Expanded(
-                      child: GestureDetector(
+                      child: OpGesture(
                         key: ValueKey('ait_pick_$id'),
                         behavior: HitTestBehavior.opaque,
                         onTap: () => Navigator.pop(c, id),
@@ -1119,7 +1272,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                                 child: id == teacher
                                     ? Text(
                                         s.t('ait_chosen'),
-                                        style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.gold2),
+                                        style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: Plain.on ? Plain.green : G.gold2),
                                       )
                                     : null,
                               ),
@@ -1153,9 +1306,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       return;
     }
     final v = !sound;
-    if (!v) {
-      _newRun();
-    }
+    if (!v) _hush();
     setState(() {
       sound = v;
       _talking = false;
@@ -1168,10 +1319,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    final still = GfxScope.still(context);
+    final still = GfxScope.calm(context);
+    final inset = MediaQuery.viewInsetsOf(context).bottom, kb = inset > 0;
+    // कीबोर्ड ने बोर्ड छोटा किया: आख़िरी लिखी पंक्ति सामने रहे
+    if (inset > _inset) _toEnd();
+    _inset = inset;
     return Scaffold(
       key: const ValueKey('ai_teacher_screen'),
-      backgroundColor: G.bg,
+      backgroundColor: G.page,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: LayoutBuilder(
@@ -1192,7 +1347,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                     name: s.t('ait_name_$teacher'),
                     status: _statusText(s),
                     statusColor: _statusColor(),
-                    line: _line,
+                    // कीबोर्ड खुलने पर एक ही पंक्ति की जगह: पूरा वाक्य कटने की जगह छोटी बात
+                    line: compact && kb && _st == _St.you && _asksHere ? s.t('aitn_kb') : _line,
                     switchLabel: s.t('ait_switch'),
                     onSwitch: _pickTeacher,
                   ),
@@ -1204,7 +1360,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 Expanded(
                   child: Padding(padding: const EdgeInsets.fromLTRB(8, 6, 8, 0), child: _board(s, compact)),
                 ),
-                _dock(s, compact),
+                _dock(s, compact, kb),
               ],
             );
           },
@@ -1225,8 +1381,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     _St.ready => G.green,
     _St.think => G.cyan,
     _St.talk => G.gold2,
-    _St.you => G.gold1,
-    _St.off => G.muted,
+    _St.you => Plain.on ? Plain.green : G.gold1,
+    _St.off => Plain.on ? Plain.red : G.muted, // सफ़ेद में लाल = बंद
   };
 
   Widget _hud(S s) {
@@ -1237,7 +1393,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       key: const ValueKey('ait_hud'),
       height: 52,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud1, AitColors.hud2]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud1, AitColors.hud2]),
         border: Border(bottom: BorderSide(color: G.gold2, width: 2)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1279,14 +1435,17 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.bolt_rounded, size: 15, color: free <= 1 && q != null ? G.red : G.gold2),
+                      Icon(Icons.bolt_rounded, size: 15, color: q != null && q.left <= 1 ? G.red : G.gold2),
                       Flexible(
-                        child: Text(
-                          q == null || !on ? '—' : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
-                          key: const ValueKey('ait_left'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1.1),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            q == null || !on ? '—' : free == 0 && q.paidLeft > 0 ? s.f('ait_left_paid', {'n': q.paidLeft}) : s.f('ait_left', {'t': AitQuota.freePerDay, 'n': free}),
+                            key: const ValueKey('ait_left'),
+                            maxLines: 1,
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.text, height: 1.1),
+                          ),
                         ),
                       ),
                     ],
@@ -1301,12 +1460,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                             height: 6,
                             decoration: ShapeDecoration(
                               shape: const SlantBorder(slant: 2),
-                              color: q != null && on && i < free ? (free <= 1 ? G.red : G.gold2) : const Duo(0xFF2A3150, 0xFFCDBF95),
+                              color: q != null && on && i < free ? (free <= 1 ? G.red : const Duo(0xFFFFB300, 0xFFFFB300, 0xFF157A3C)) : const Duo(0xFF2A3150, 0xFFCDBF95, 0xFFD5DCE6),
                             ),
                           ),
                         ),
                       ],
-                      if (q != null && q.paidLeft > 0 && on) ...[
+                      if (q != null && q.paidLeft > 0 && free > 0 && on) ...[
                         const SizedBox(width: 4),
                         Text(
                           s.f('ait_paid', {'n': q.paidLeft}),
@@ -1354,15 +1513,15 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             customBorder: shape,
             onTap: openLesson,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: BoxConstraints(minHeight: Plain.h(48)),
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
               decoration: const ShapeDecoration(
                 shape: shape,
-                gradient: LinearGradient(colors: [Duo(0xFF1E2A12, 0xFFEDF4E6), Duo(0xFF141B0C, 0xFFEEF4E6), AitColors.hud2], stops: [0, .55, 1]),
+                gradient: OpLinear(colors: [Duo(0xFF1E2A12, 0xFFEDF4E6, 0xFFE6EEFA), Duo(0xFF141B0C, 0xFFEEF4E6, 0xFFE6EEFA), AitColors.hud2], stops: [0, .55, 1]),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.play_lesson_rounded, size: 26, color: Duo(0xFFC9F24D, 0xFF4D6407)),
+                  const Icon(Icons.play_lesson_rounded, size: 26, color: Duo(0xFFC9F24D, 0xFF4D6407, 0xFF1457B8)),
                   const SizedBox(width: 9),
                   Expanded(
                     child: Column(
@@ -1375,17 +1534,20 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: G.text, height: 1.15),
                         ),
-                        Text(
-                          s.t('ail_strip_s'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: G.gold1, height: 1.2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            s.t('ail_strip_s'),
+                            maxLines: 1,
+                            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11.5, color: G.gold1, height: 1.2),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 6),
-                  StripGo(color: const Duo(0xFFC9F24D, 0xFF4D6407), label: s.t('ail_go')),
+                  StripGo(color: const Duo(0xFFC9F24D, 0xFF4D6407, 0xFF1457B8), label: s.t('ail_go')),
                 ],
               ),
             ),
@@ -1411,14 +1573,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     child: Row(
       key: const ValueKey('ait_novoice'),
       children: [
-        const Icon(Icons.volume_off_rounded, size: 15, color: G.muted),
+        Icon(Icons.volume_off_rounded, size: 15, color: G.muted.pg),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             s.t('ait_novoice_$_gender'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.25),
+            style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12.5, color: G.muted, height: 1.25).pg,
           ),
         ),
       ],
@@ -1432,14 +1594,14 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       constraints: const BoxConstraints(minHeight: 34),
       padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
       decoration: const ShapeDecoration(
-        shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95))),
-        gradient: LinearGradient(colors: [Duo(0xFF18203F, 0xFFF4EBD3), Duo(0xFF10152B, 0xFFFFFDF6)]),
+        shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6))),
+        gradient: OpLinear(colors: [Duo(0xFF18203F, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF10152B, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Row(
         children: [
           Container(width: 3, height: 24, color: G.cyan),
           const SizedBox(width: 6),
-          GoldTag(s.t('ait_mission'), size: 12, colors: const [G.cyan, Color(0xFF1593B5)]),
+          GoldTag(s.t('ait_mission'), size: 12, colors: const [G.cyan, Duo(0xFF1593B5, 0xFF1593B5, 0xFF1457B8)]),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -1454,7 +1616,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             Container(
               key: const ValueKey('aitg_tag'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF1C2A44, 0xFFF4EBD3)),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF1C2A44, 0xFFF4EBD3, 0xFFF3F6FA)),
               child: Text(
                 s.f('aitg_tag', {'n': _depth}),
                 style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: G.cyan, height: 1.2),
@@ -1465,7 +1627,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             Container(
               key: const ValueKey('ait_checked'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF0F2A1A, 0xFFE5F6EC)),
+              decoration: const ShapeDecoration(shape: SlantBorder(slant: 4), color: Duo(0xFF0F2A1A, 0xFFE5F6EC, 0xFFE6F4EB)),
               child: Text(
                 s.t('ait_checked'),
                 style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: AitColors.answer, height: 1.2),
@@ -1495,8 +1657,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         key: const ValueKey('ait_board_list'),
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-        itemCount: _items.length + (_busy ? 1 : 0),
-        itemBuilder: (c, i) => i >= _items.length ? _thinking() : _itemView(s, _items[i]),
+        itemCount: _items.length + 1,
+        itemBuilder: (c, i) => i < _items.length ? _itemView(s, _items[i]) : (_busy ? _thinking() : (_doubtId == null ? const SizedBox.shrink() : aiReportLink(c, _reportAnswer))),
       );
     }
     // English UI: रिले का आख़िरी जवाब अब भी देवनागरी में हो (रिले अभी `lang` नहीं समझता) तभी बोर्ड के सिर पर "Hindi only"
@@ -1526,6 +1688,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     );
   }
 
+  void _reportAnswer() => reportAiAnswer(
+        context,
+        ask: _q,
+        answer: [for (final i in _items) ...[i.text, ...i.lines]].where((x) => x.trim().isNotEmpty).join(' · '),
+        id: _doubtId,
+      );
+
   Widget _thinking() => const Padding(
     padding: EdgeInsets.symmetric(vertical: 10),
     child: Text(
@@ -1553,7 +1722,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ai_soon_mcq'),
             label: s.t('ai_soon_btn'),
             kind: GameBtnKind.gold,
-            height: 44,
+            height: Plain.h(44),
             onTap: () {
               Navigator.pop(context);
               openStudyKind(context, 2);
@@ -1573,10 +1742,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _anySubject(s),
+          const SizedBox(height: 14),
           Text(
             s.t('ait_speed_q'),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: G.gold1),
+            style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 16, color: Plain.title(G.gold1)),
           ),
           const SizedBox(height: 10),
           GameBtn(
@@ -1584,7 +1755,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('ait_speed_fast'),
             icon: Icons.bolt_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             onTap: () => setMode('fast'),
           ),
           const SizedBox(height: 6),
@@ -1594,35 +1765,65 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     ),
   );
 
+  /// शुरू में ही साफ़: यह केवल गणित के लिए नहीं (निदेशक, 27 दिसं)
+  Widget _anySubject(S s) {
+    const ink = [G.cyan, G.gold1, G.green, G.violet];
+    final names = s.t('aitn_subjects').split('|');
+    return Semantics(
+      label: '${s.t('aitn_any')}: ${names.join(', ')}',
+      excludeSemantics: true,
+      child: Column(
+        key: const ValueKey('ait_any'),
+        children: [
+          Text(
+            s.t('aitn_any'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: aitHandFont, fontSize: 21, color: G.text, height: 1.3),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            children: [
+              for (final (i, n) in names.indexed)
+                Text(n, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 14, color: ink[i % ink.length], height: 1.35)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _emptyBoard(S s, bool compact) {
     final last = AppScope.read(context).store.prefs.getString(AitKeys.lastQ);
     final cards = <(String, String, String)>[
       if (last != null && last.trim().isNotEmpty) ('ait_card_last', s.t('ait_last'), last),
-      ('ait_card_1', s.t('ait_common'), s.t('ait_ex1')),
-      ('ait_card_2', s.t('ait_common'), s.t('ait_ex2')),
+      for (var i = 1; i <= 4; i++) ('ait_card_$i', s.t('aitn_ex${i}_t'), s.t('aitn_ex$i')),
     ];
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+    final google = Text(
+      s.t('ait_google'),
+      key: const ValueKey('ait_google'),
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 12.5, color: G.muted, height: 1.35),
+    );
+    final list = ListView(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       children: [
-        Text(
-          s.t('ait_board_empty'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: Duo(0xFF8A93B5, 0xFF5E6784), fontWeight: FontWeight.w600),
-        ),
-        SizedBox(height: compact ? 8 : 14),
+        _anySubject(s),
+        SizedBox(height: compact ? 6 : 12),
         for (final (k, tag, q) in cards)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: GestureDetector(
+            child: OpGesture(
               key: ValueKey(k),
               behavior: HitTestBehavior.opaque,
               onTap: () => send(q),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
+                constraints: BoxConstraints(minHeight: Plain.h(48)),
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
                 decoration: const ShapeDecoration(
-                  shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95))),
-                  gradient: LinearGradient(colors: [Duo(0xFF161D3A, 0xFFF4EBD3), Duo(0xFF10152B, 0xFFFFFDF6)]),
+                  shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6))),
+                  gradient: OpLinear(colors: [Duo(0xFF161D3A, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF10152B, 0xFFFFFDF6, 0xFFFFFFFF)]),
                 ),
                 child: Row(
                   children: [
@@ -1638,7 +1839,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                           ),
                           Text(
                             q,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 14.5, color: G.text, height: 1.25),
                           ),
@@ -1650,8 +1851,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
               ),
             ),
           ),
+        if (compact) google,
       ],
     );
+    // पूछने से पहले दिखे: बड़ी स्क्रीन पर हमेशा नीचे टिकी; कीबोर्ड खुला हो तो सूची के अंत में
+    return compact ? list : Column(children: [Expanded(child: list), Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 8), child: google)]);
   }
 
   /// एक कलम, एक समय में एक पंक्ति: (कब शुरू, कितनी देर) — समय अक्षरों के अनुपात में बँटता है
@@ -1754,8 +1958,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         key: const ValueKey('ait_follow_card'),
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
         decoration: const ShapeDecoration(
-          shape: ChamferShape(cut: 8, side: BorderSide(color: Color(0xFF7B4DD6))),
-          color: Duo(0xFF1C1433, 0xFFF4EBD3),
+          shape: ChamferShape(cut: 8, side: BorderSide(color: Duo(0xFF7B4DD6, 0xFF7B4DD6, 0xFF1457B8))),
+          color: Duo(0xFF1C1433, 0xFFF4EBD3, 0xFFF3F6FA),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1777,7 +1981,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
         decoration: const ShapeDecoration(
           shape: ChamferShape(cut: 8, side: BorderSide(color: G.gold2)),
-          color: Duo(0xFF221A08, 0xFFF8F1E2),
+          color: Duo(0xFF221A08, 0xFFF8F1E2, 0xFFF3F6FA),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1814,11 +2018,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       ),
       _K.msg => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Text(
-          it.text,
-          key: const ValueKey('ait_msg'),
-          style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 16.5, color: G.gold1, height: 1.35),
-        ),
+        child: PenLine(it.text, key: const ValueKey('ait_msg'), color: G.gold1, size: 18, animate: fresh),
       ),
       _K.rest => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1827,7 +2027,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_rest_mcq'),
             label: s.t('ai_soon_btn'),
             kind: GameBtnKind.gold,
-            height: 44,
+            height: Plain.h(44),
             onTap: () {
               Navigator.pop(context);
               openStudyKind(context, 2);
@@ -1838,11 +2038,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       _K.clarify => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            it.text,
-            key: const ValueKey('ait_clarify'),
-            style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 17, color: G.gold1, height: 1.35),
-          ),
+          PenLine(it.text, key: const ValueKey('ait_clarify'), color: G.gold1, size: 18.5, animate: fresh),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -1855,7 +2051,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                     label: it.options[i],
                     kind: GameBtnKind.dark,
                     color: G.cyan,
-                    height: 40,
+                    height: Plain.h(40),
                     expand: false,
                     onTap: _busy || it != _items.last ? null : () => _pickOption(it.options[i]),
                   ),
@@ -1868,7 +2064,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     return Padding(padding: const EdgeInsets.only(bottom: 8), child: body);
   }
 
-  Widget _dock(S s, bool compact) {
+  Widget _dock(S s, bool compact, bool kb) {
     final ready = _phase == _Phase.ready;
     final acts = <(Widget, int)>[];
     // तीन बटन हों तो तंग: अभ्यास/नया सवाल बिना चिह्न, "और पूछें" (अकेली चमक) को थोड़ी ज़्यादा जगह
@@ -1877,21 +2073,26 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       // नमूने का dGate: पूरा हल लिखने के बाद केवल दो बटन
       acts.add((GameBtn(key: const ValueKey('aitg_ok'), label: s.t('aitg_ok'), icon: Icons.check_rounded, height: 44, onTap: _gateOk), 1));
       acts.add((
-        GameBtn(
-          key: const ValueKey('aitg_again'),
-          label: s.t('aitg_again'),
-          icon: Icons.lightbulb_outline_rounded,
-          kind: GameBtnKind.dark,
-          height: 44,
-          fontSize: 13.5,
-          onTap: _depth >= 3 || _againOff ? null : again,
+        _cost(
+          GameBtn(
+            key: const ValueKey('aitg_again'),
+            label: s.t('aitg_again'),
+            icon: Icons.lightbulb_outline_rounded,
+            kind: GameBtnKind.dark,
+            height: Plain.h(44),
+            fontSize: 13.5,
+            onTap: _depth >= 3 || _againOff ? null : again,
+          ),
         ),
         1,
       ));
     } else if (ready && !_practicing && _items.isNotEmpty && !_busy) {
       if (_groups.isNotEmpty) {
         acts.add((
-          GameBtn(key: const ValueKey('ait_next'), label: s.t('ait_next'), icon: Icons.arrow_forward_rounded, height: 44, onTap: _nextStep),
+          // टीचर लिख/बोल चुके और छात्र नहीं लिख रहा: अब इसी को दबाना है, इसलिए लगातार चमक और उछाल
+          _playing || _talking || _typingNow
+              ? GameBtn(key: const ValueKey('ait_next'), label: s.t('ait_next'), icon: Icons.touch_app_rounded, height: 44, fontSize: 17, onTap: _nextStep)
+              : LoopBtn(key: const ValueKey('ait_next'), label: s.t('ait_next'), icon: Icons.touch_app_rounded, height: 44, fontSize: 17, onTap: _nextStep),
           4,
         ));
       }
@@ -1901,29 +2102,30 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             key: const ValueKey('ait_practice'),
             label: s.t('ait_practice_btn'),
             icon: three ? null : Icons.edit_rounded,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: _startPractice,
           ),
           4,
         ));
       }
-      if (_doubtId != null) {
+      // हल के बीच यह बटन नहीं: नीचे का खाना ख़ुद इसी डाउट पर पूछता है
+      if (_doubtId != null && _doubtDone) {
         acts.add((
-          GameBtn(
+          _cost(GameBtn(
             key: const ValueKey('ait_more'),
             label: s.t('ait_more'),
             icon: Icons.back_hand_rounded,
             kind: GameBtnKind.dark,
             color: _follow ? G.gold2 : G.violet,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             loop: !_follow,
             onTap: () {
               setState(() => _follow = !_follow);
               if (_follow) _focus.requestFocus();
             },
-          ),
+          )),
           5,
         ));
       }
@@ -1934,7 +2136,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             label: s.t('ait_new'),
             icon: three ? null : Icons.add_rounded,
             kind: GameBtnKind.dark,
-            height: 44,
+            height: Plain.h(44),
             fontSize: 13.5,
             onTap: () {
               _newRun();
@@ -1954,12 +2156,13 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     return Container(
       padding: EdgeInsets.fromLTRB(8, 6, 8, compact ? 4 : 8),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud2, Duo(0xFF080B18, 0xFFFFFDF6)]),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AitColors.hud2, Duo(0xFF080B18, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (ready && _perTap && !_busy && _doubtId != null && _items.isNotEmpty && !_typingNow) _costLine(s),
           if (acts.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -1969,16 +2172,55 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 ],
               ),
             ),
-          if (_levels(ready)) _controls(s),
-          // हल चल रहा हो तो लिखने का खाना नहीं (बोर्ड बड़ा रहे) — "और पूछें" दबाते ही आ जाता है
-          if (_practicing) _numPad(s) else if (!_levels(ready) || _doubtDone && !_gate) _inputRow(s, ready),
+          if (_levels(ready) && !kb) _controls(s),
+          if (_practicing && !_busy && !kb) _numPad(s),
+          // लिखने का खाना हमेशा, हर हालत में (निदेशक, 27 दिसं: "वो छुप जाता है तो समझ में नहीं आता कहाँ टाइप करूँ")
+          _inputRow(s, ready),
         ],
       ),
     );
   }
 
+  /// इस बटन से नया जवाब आएगा (1 डाउट): कोने में ⚡; अर्थ ऊपर की पंक्ति ([_costLine]) में
+  Widget _cost(Widget child, {bool on = true, Color color = G.gold2}) => !_perTap || !on
+      ? child
+      : Stack(
+          children: [
+            child,
+            Positioned(top: 5, right: 7, child: ExcludeSemantics(child: Icon(Icons.bolt_rounded, key: const ValueKey('ait_bolt'), size: 13, color: color))),
+          ],
+        );
+
+  Widget _costLine(S s) {
+    final n = _quota!.left;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.bolt_rounded, size: 15, color: n == 0 ? G.red : G.gold2),
+          const SizedBox(width: 2),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                s.f(n > 0 ? 'ait_tap_cost' : (Flavor.isDirect ? 'ait_tap_zero' : 'ait_tap_zero_p'), {'n': n}),
+                key: const ValueKey('ait_cost_line'),
+                maxLines: 1,
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: n == 0 ? G.red : G.text, height: 1.2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// "धीरे" से नया जवाब बनेगा? (सहेजा पूरा हल लौटना या चलते हल को कदमों में करना मुफ़्त है)
+  bool get _slowerCosts => !(_shortOn && _full.isNotEmpty) && _depth < 3 && !_againOff && !(mode != 'slow' && _full.length > 2 && (_playing || _groups.isNotEmpty));
+
   /// चार नियंत्रण कब: कोई डाउट बोर्ड पर हो, और छात्र न लिख रहा हो, न अभ्यास कर रहा हो
-  bool _levels(bool ready) => ready && !_practicing && !_follow && _doubtId != null && _items.isNotEmpty && !_typingNow;
+  bool _levels(bool ready) => ready && !_practicing && _doubtId != null && _items.isNotEmpty && !_typingNow;
 
   /// बोलने की गति (− 1.0× +) और समझाने का स्तर (धीरे / तेज़) — पाठ v2.5 की पट्टी जैसा, हल के दौरान हर समय
   Widget _controls(S s) => Padding(
@@ -1988,7 +2230,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       children: [
         SizedBox(
           width: 38,
-          child: _PadKey(key: const ValueKey('ait_spd_dn'), label: '−', say: s.t('aitc_spd_dn'), height: 38, onTap: speed <= speeds.first ? null : () => bumpSpeed(-1)),
+          child: _PadKey(key: const ValueKey('ait_spd_dn'), label: '−', say: s.t('aitc_spd_dn'), height: Plain.h(38), onTap: speed <= speeds.first ? null : () => bumpSpeed(-1)),
         ),
         SizedBox(
           width: 50,
@@ -2011,66 +2253,67 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         ),
         SizedBox(
           width: 38,
-          child: _PadKey(key: const ValueKey('ait_spd_up'), label: '+', say: s.t('aitc_spd_up'), height: 38, onTap: speed >= speeds.last ? null : () => bumpSpeed(1)),
+          child: _PadKey(key: const ValueKey('ait_spd_up'), label: '+', say: s.t('aitc_spd_up'), height: Plain.h(38), onTap: speed >= speeds.last ? null : () => bumpSpeed(1)),
         ),
         const SizedBox(width: 6),
         Expanded(
-          child: _PadKey(
+          child: _cost(on: _slowerCosts, _PadKey(
             key: const ValueKey('ait_slower'),
             label: '▼ ${s.t('aitc_slow')}',
             say: s.t('aitc_slow_say'),
-            height: 38,
+            height: Plain.h(38),
             size: 14,
             on: mode == 'slow',
             onTap: _busy ? null : teachSlower,
-          ),
+          )),
         ),
         const SizedBox(width: 2),
         Expanded(
-          child: _PadKey(
+          child: _cost(on: !_shortOn && _short == null, _PadKey(
             key: const ValueKey('ait_faster'),
             label: '▲ ${s.t('aitc_fast')}',
             say: s.t('aitc_fast_say'),
-            height: 38,
+            height: Plain.h(38),
             size: 14,
             on: mode == 'fast',
             onTap: _busy ? null : teachFaster,
-          ),
+          )),
         ),
       ],
     ),
   );
 
   Widget _inputRow(S s, bool ready) {
+    final here = _asksHere;
     final hint = switch (_phase) {
       _Phase.soon => s.t('ait_soon'),
       _Phase.loading => s.t('ait_connecting'),
-      _Phase.ready => _follow ? s.t('ait_input_follow') : (_items.isEmpty ? s.t('ait_input') : s.t('ait_input_new')),
+      _Phase.ready => here ? s.t('aitn_here') : (_items.isEmpty ? s.t('ait_input') : s.t('ait_input_new')),
     };
     final can = ready && !_busy;
     return Row(
       children: [
         Expanded(
           child: Container(
-            height: 46,
+            height: Plain.h(46),
             padding: const EdgeInsets.only(left: 10, right: 4),
             decoration: ShapeDecoration(
               shape: ChamferShape(
                 cut: 8,
-                side: BorderSide(color: _follow ? G.gold2 : const Duo(0xFF2F3A66, 0xFFCDBF95), width: _follow ? 1.6 : 1.2),
+                side: BorderSide(color: here ? G.gold2 : const Duo(0xFF2F3A66, 0xFFCDBF95, 0xFFD5DCE6), width: here ? 1.6 : 1.2),
               ),
-              color: const Duo(0xFF0B0F20, 0xFFFFFDF6),
+              color: const Duo(0xFF0B0F20, 0xFFFFFDF6, 0xFFFFFFFF),
             ),
             child: Row(
               children: [
-                Container(width: 3, height: 26, color: _follow ? G.gold2 : G.cyan),
+                Container(width: 3, height: 26, color: here ? G.gold2 : G.cyan),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     key: const ValueKey('ait_input'),
                     controller: _input,
                     focusNode: _focus,
-                    enabled: can,
+                    enabled: ready, // टीचर सोच रहे हों तब भी लिखा जा सकता है; भेजना जवाब आने पर
                     minLines: 1,
                     maxLines: 1,
                     maxLength: 400,
@@ -2088,7 +2331,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
                       hintText: hint,
                       hintMaxLines: 1,
-                      hintStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: Color(0xFF7A84A8), overflow: TextOverflow.ellipsis),
+                      hintStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A), overflow: TextOverflow.ellipsis),
                     ),
                   ),
                 ),
@@ -2099,7 +2342,11 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
         const SizedBox(width: 6),
         SizedBox(
           width: 56,
-          child: _PadKey(key: const ValueKey('ait_send'), label: '', icon: Icons.send_rounded, gold: true, height: 44, onTap: can ? () => send() : null),
+          child: _cost(
+            on: _doubtId != null,
+            color: G.onGold,
+            _PadKey(key: const ValueKey('ait_send'), label: '', icon: Icons.send_rounded, gold: true, height: Plain.h(44), onTap: can ? () => send() : null),
+          ),
         ),
       ],
     );
@@ -2129,15 +2376,15 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
           children: [
             Expanded(
               flex: 5,
-              child: GameBtn(
+              child: _cost(GameBtn(
                 key: const ValueKey('ait_explain'),
                 label: s.t('aitp_explain'),
                 icon: Icons.co_present_rounded,
                 kind: GameBtnKind.dark,
                 color: G.gold2,
-                height: 42,
+                height: Plain.h(42),
                 onTap: explainPractice,
-              ),
+              )),
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -2151,12 +2398,12 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             Expanded(
               child: Container(
                 key: const ValueKey('ait_pad_value'),
-                height: 42,
+                height: Plain.h(42),
                 alignment: Alignment.centerLeft,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: const ShapeDecoration(
                   shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2)),
-                  color: Duo(0xFF0B0F20, 0xFFFFFDF6),
+                  color: Duo(0xFF0B0F20, 0xFFFFFDF6, 0xFFFFFFFF),
                 ),
                 child: Text(
                   _pad.isEmpty ? s.t('ait_your_ans') : _pad,
@@ -2177,7 +2424,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
                 key: const ValueKey('ait_pad_check'),
                 label: s.t('ait_check'),
                 icon: Icons.check_rounded,
-                height: 42,
+                height: Plain.h(42),
                 onTap: _pad.isEmpty ? null : _checkPractice,
               ),
             ),
@@ -2217,14 +2464,14 @@ class _PadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final live = onTap != null;
-    final fg = gold ? G.onGold : const Duo(0xFFDFE5FF, 0xFF3A425E);
+    final fg = gold ? G.onGold : const Duo(0xFFDFE5FF, 0xFF3A425E, 0xFF56657A);
     return Semantics(
       button: true,
       enabled: live,
       selected: on,
       label: say ?? (label.isEmpty ? 'send' : label),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Opacity(
@@ -2235,18 +2482,24 @@ class _PadKey extends StatelessWidget {
               height: height,
               alignment: Alignment.center,
               decoration: ShapeDecoration(
-                shape: SlantBorder(slant: 6, side: gold ? BorderSide.none : BorderSide(color: on ? G.gold2 : const Duo(0xFF3A4677, 0xFFCDBF95), width: on ? 1.6 : 1.2)),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: gold ? G.goldGrad : const [Duo(0xFF222A4D, 0xFFF4EBD3), G.s2]),
-                shadows: [BoxShadow(color: gold ? G.goldLip : const Duo(0xFF0B0F22, 0xFFFFFDF6), offset: const Offset(0, 3))],
+                shape: SlantBorder(slant: 6, side: gold ? BorderSide.none : BorderSide(color: on ? G.gold2 : const Duo(0xFF3A4677, 0xFFCDBF95, 0xFFD5DCE6), width: on ? 1.6 : 1.2)),
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: gold ? G.goldGrad : const [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), G.s2]),
+                shadows: [OpGlow(color: gold ? G.goldLip : const Duo(0xFF0B0F22, 0xFFFFFDF6, 0xFFFFFFFF), offset: const Offset(0, 3))],
               ),
               child: icon != null
                   ? Icon(icon, size: 20, color: fg)
-                  : Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      softWrap: false,
-                      style: TextStyle(fontFamily: size < 19 ? 'Mukta' : 'SpaceGrotesk', fontWeight: size < 19 ? FontWeight.w800 : FontWeight.w700, fontSize: size, color: on ? G.gold1 : fg, height: 1),
+                  // बड़े अक्षर: छोटा हो, कटे नहीं
+                  : Padding(
+                      padding: EdgeInsets.symmetric(horizontal: size < 19 ? 9 : 0),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(fontFamily: size < 19 ? 'Mukta' : 'SpaceGrotesk', fontWeight: size < 19 ? FontWeight.w800 : FontWeight.w700, fontSize: size, color: on ? G.gold1 : fg, height: 1),
+                        ),
+                      ),
                     ),
             ),
           ),
@@ -2266,38 +2519,44 @@ class _HudBox extends StatelessWidget {
 
   /// केवल चिह्न (वापस का तीर) — नाम सिर्फ़ TalkBack के लिए
   final bool iconOnly;
+  /// लाइट की पतली पट्टी में बड़े अक्षर (1.3) पर भी चिह्न + नाम पूरा समाए
+  static Widget _fit(Widget w) => Plain.on ? FittedBox(fit: BoxFit.scaleDown, child: w) : w;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: label,
     excludeSemantics: true,
-    child: GestureDetector(
+    child: OpGesture(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
         width: 46,
-        height: 48,
+        height: Plain.h(48),
         child: Center(
           child: Container(
             width: 44,
-            height: 42,
+            height: Plain.h(42),
             decoration: const ShapeDecoration(
-              shape: SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95))),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3), Duo(0xFF151B36, 0xFFF4EBD3)]),
+              shape: SlantBorder(slant: 6, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95, 0xFFD5DCE6))),
+              gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF222A4D, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF151B36, 0xFFF4EBD3, 0xFFF3F6FA)]),
             ),
-            child: Column(
+            child: _fit(Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: Plain.on ? MainAxisSize.min : MainAxisSize.max,
               children: [
                 Icon(icon, size: iconOnly ? 24 : 18, color: dim ? G.faint : G.cyan),
                 if (!iconOnly)
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: dim ? G.faint : G.text, height: 1.05),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: dim ? G.faint : G.text, height: 1.05),
+                    ),
                   ),
               ],
-            ),
+            )),
           ),
         ),
       ),
@@ -2327,7 +2586,7 @@ class _TeacherRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = compact ? 46.0 : 74.0;
-    final face = GestureDetector(
+    final face = OpGesture(
       key: const ValueKey('ait_switch'),
       behavior: HitTestBehavior.opaque,
       onTap: onSwitch,
@@ -2336,7 +2595,8 @@ class _TeacherRow extends StatelessWidget {
         label: switchLabel,
         child: SizedBox(
           width: size + 4,
-          height: compact ? 48 : size + 14,
+          // सफ़ेद में नाम फ़ोटो के नीचे (ऊपर नहीं): बड़े अक्षर में भी पूरा दिखे
+          height: compact ? 48 : size + (Plain.on ? 6 + MediaQuery.textScalerOf(context).scale(12.5) * 1.25 : 14),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -2347,7 +2607,7 @@ class _TeacherRow extends StatelessWidget {
                 padding: const EdgeInsets.all(2),
                 decoration: const ShapeDecoration(
                   shape: ChamferShape(cut: 10),
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.goldA, G.goldB, G.goldC]),
+                  gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [G.goldA, G.goldB, G.goldC]),
                 ),
                 child: ClipPath(
                   clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 9)),
@@ -2373,8 +2633,8 @@ class _TeacherRow extends StatelessWidget {
       constraints: BoxConstraints(minHeight: compact ? 46 : 78),
       padding: EdgeInsets.fromLTRB(0, 0, 8, compact ? 4 : 6),
       decoration: const ShapeDecoration(
-        shape: ChamferShape(cut: 10, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95), width: 1.2)),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF1A2146, 0xFFF4EBD3), Duo(0xFF111631, 0xFFFFFDF6)]),
+        shape: ChamferShape(cut: 10, side: BorderSide(color: Duo(0xFF34406E, 0xFFCDBF95, 0xFFD5DCE6), width: 1.2)),
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF1A2146, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF111631, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -2392,7 +2652,7 @@ class _TeacherRow extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(8, 2, 14, 2),
                         decoration: const ShapeDecoration(
                           shape: SlantBorder(slant: 8),
-                          gradient: LinearGradient(colors: G.goldGrad),
+                          gradient: OpLinear(colors: G.goldGrad),
                         ),
                         child: Text(
                           name,
@@ -2400,16 +2660,25 @@ class _TeacherRow extends StatelessWidget {
                           style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: G.onGold, height: 1.2),
                         ),
                       ),
-                      const Spacer(),
-                      Icon(Icons.circle, size: 7, color: statusColor),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          status,
-                          key: const ValueKey('ait_status'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: statusColor, height: 1.2),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              children: [
+                                Icon(Icons.circle, size: 7, color: statusColor),
+                                const SizedBox(width: 4),
+                                Text(
+                                  status,
+                                  key: const ValueKey('ait_status'),
+                                  maxLines: 1,
+                                  style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: statusColor, height: 1.2),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -2419,7 +2688,7 @@ class _TeacherRow extends StatelessWidget {
                     child: Text(
                       line,
                       key: const ValueKey('ait_line'),
-                      maxLines: compact ? 1 : 3,
+                      maxLines: compact ? 1 : 4,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 14.5, color: G.text, height: 1.3),
                     ),
@@ -2442,11 +2711,15 @@ class _TeacherRow extends StatelessWidget {
   }
 }
 
-/// बोर्ड की लिखावट (प्रोटोटाइप v3 जैसी): हिंदी/अक्षर Kalam, अंक/चिह्न Patrick Hand (Kalam में "15%" → "IS%" पढ़ा जाता था)
-const aitHandFont = 'Kalam', aitDigitFont = 'PatrickHand';
-const _aitDigitChars = '0123456789%×÷+−=-/.<>';
+/// बोर्ड की लिखावट: हिंदी/अक्षर Kalam, अंक/चिह्न Caveat (निदेशक, 27 दिसं: "लगे कि हाँ ये लिखा हुआ है" — पहले वाले Patrick Hand के
+/// सीधे अंक छपे जैसे दिखते थे; Kalam के अपने अंक नहीं, उनमें "15%" → "IS%" पढ़ा जाता था)
+const aitHandFont = 'Kalam', aitDigitFont = 'CaveatDigits';
+const _aitDigitChars = '0123456789%×÷+−=-/.<>()±²³½¼¾';
 
-/// पंक्ति को टुकड़ों में बाँटे: अंक/चिह्न → Patrick Hand, बाकी (देवनागरी, अक्षर, १२३) → Kalam। बीच की ख़ाली जगह
+/// Caveat के अंक छोटे बने हैं: Kalam के बराबर दिखें
+const _aitDigitScale = 1.2;
+
+/// पंक्ति को टुकड़ों में बाँटे: अंक/चिह्न → Caveat, बाकी (देवनागरी, अक्षर, १२३) → Kalam। बीच की ख़ाली जगह
 /// पिछले टुकड़े में ही रहती है ताकि "36 + 18" एक ही लिखावट में रहे।
 List<TextSpan> aitPenSpans(String text, TextStyle base) {
   final out = <TextSpan>[];
@@ -2454,7 +2727,9 @@ List<TextSpan> aitPenSpans(String text, TextStyle base) {
   bool? digit;
   void flush() {
     if (buf.isEmpty) return;
-    out.add(TextSpan(text: buf.toString(), style: base.copyWith(fontFamily: digit == true ? aitDigitFont : aitHandFont)));
+    out.add(TextSpan(text: buf.toString(), style: digit == true
+        ? base.copyWith(fontFamily: aitDigitFont, fontSize: (base.fontSize ?? 20) * _aitDigitScale, height: (base.height ?? 1.3) / _aitDigitScale)
+        : base.copyWith(fontFamily: aitHandFont)));
     buf.clear();
   }
 
@@ -2484,18 +2759,18 @@ void aitDrawPen(Canvas canvas, Offset tip, double size, Color ink) {
   RRect bar(double top, double h, [double r = 2]) => RRect.fromLTRBR(-5, top, 5, top + h, Radius.circular(r));
   // हल्की छाया, ताकि कलम बोर्ड से ऊपर उठी लगे
   canvas.drawRRect(bar(-60, 48).shift(const Offset(3, 3)), Paint()..color = const Color(0x66000000));
-  canvas.drawPath(Path()..addPolygon(const [Offset.zero, Offset(-5, -13), Offset(5, -13)], true), Paint()..color = const Duo(0xFFE8ECF8, 0xFF3A425E));
+  canvas.drawPath(Path()..addPolygon(const [Offset.zero, Offset(-5, -13), Offset(5, -13)], true), Paint()..color = const Duo(0xFFE8ECF8, 0xFF3A425E, 0xFF56657A));
   canvas.drawPath(Path()..addPolygon(const [Offset.zero, Offset(-1.7, -4.5), Offset(1.7, -4.5)], true), Paint()..color = ink);
   canvas.drawRRect(
     bar(-60, 48),
-    Paint()..shader = const LinearGradient(colors: [Color(0xFFFFE48A), Color(0xFFFFB800), Color(0xFFB87700)]).createShader(const Rect.fromLTRB(-5, -60, 5, -12)),
+    Paint()..shader = const OpLinear(colors: [Duo(0xFFFFE48A, 0xFFFFE48A, 0xFF1457B8), Duo(0xFFFFB800, 0xFFFFB800, 0xFF1457B8), Duo(0xFFB87700, 0xFFB87700, 0xFF1457B8)]).createShader(const Rect.fromLTRB(-5, -60, 5, -12)),
   );
-  canvas.drawRRect(bar(-22, 4, 0), Paint()..color = const Duo(0xFF2B2F45, 0xFFF4EBD3));
-  canvas.drawRRect(bar(-60, 11), Paint()..color = const Duo(0xFFC9F24D, 0xFF4D6407));
+  canvas.drawRRect(bar(-22, 4, 0), Paint()..color = const Duo(0xFF2B2F45, 0xFFF4EBD3, 0xFFF3F6FA));
+  canvas.drawRRect(bar(-60, 11), Paint()..color = const Duo(0xFFC9F24D, 0xFF4D6407, 0xFF1457B8));
   canvas.restore();
 }
 
-/// स्लेट पर कलम से लिखी पंक्ति — हस्तलिपि (Kalam + Patrick Hand); आगे-आगे असली कलम चलती है, हर दिखती पंक्ति बाएँ से दाएँ,
+/// स्लेट पर कलम से लिखी पंक्ति — हस्तलिपि (Kalam + Caveat), हर पंक्ति हाथ जैसी हल्की टेढ़ी; आगे-आगे असली कलम चलती है, हर दिखती पंक्ति बाएँ से दाएँ,
 /// फिर कलम उठकर अगली पंक्ति पर। [delayMs] = एक ही कदम की पिछली पंक्तियाँ लिखी जाने तक रुके।
 /// lite मोड और फ़ोन की "कम एनिमेशन"/बैटरी-सेवर में भी चलती है: यह सजावट नहीं, पढ़ाने का तरीका है (निदेशक, 25 दिसं) —
 /// इन्हीं दो हालात में पहले सादा लिखा हुआ पाठ एक साथ आ जाता था।
@@ -2563,14 +2838,20 @@ class _PenLineState extends State<PenLine> with SingleTickerProviderStateMixin {
     );
     final marks = widget.marks;
     final side = marks.any((m) => m.type == 'tick' || m.type == 'star');
+    // हाथ से लिखी पंक्ति बिल्कुल सीधी नहीं होती: हर पंक्ति का अपना हल्का झुकाव (−0.8° से +0.3°), वही पाठ = वही झुकाव
+    final tilt = (widget.text.codeUnits.fold<int>(7, (a, c) => (a * 31 + c) & 0xffff) % 12 - 8.5) * .1 * math.pi / 180;
     // जगह शुरू से ही निशानों वाली, ताकि लिखते समय पंक्तियाँ खिसकें नहीं
-    Widget framed(Widget w) => marks.isEmpty
-        ? w
-        : Padding(
-            // ✓/★ पंक्ति के दाएँ बनते हैं — उनकी जगह
-            padding: EdgeInsets.only(right: side ? widget.size * 1.3 : 0, bottom: marks.any((m) => m.type == 'arrow') ? widget.size * .5 : 0),
-            child: w,
-          );
+    Widget framed(Widget w) => Transform.rotate(
+      angle: tilt,
+      alignment: Alignment.centerLeft,
+      child: marks.isEmpty
+          ? w
+          : Padding(
+              // ✓/★ पंक्ति के दाएँ बनते हैं — उनकी जगह
+              padding: EdgeInsets.only(right: side ? widget.size * 1.3 : 0, bottom: marks.any((m) => m.type == 'arrow') ? widget.size * .5 : 0),
+              child: w,
+            ),
+    );
     Widget marked(double p) => marks.isEmpty
         ? txt
         : CustomPaint(
@@ -2732,6 +3013,23 @@ class AitMarkPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
       final path = _path(m.type, r, tp);
+      if (m.type == 'underline') {
+        // अंश दो पंक्तियों में टूटा हो: हर पंक्ति के अपने अक्षरों के नीचे रेखा, ख़ाली जगह के नीचे नहीं
+        final rows = <Rect>[];
+        for (final b in boxes.map((x) => x.toRect())) {
+          if (rows.isNotEmpty && (rows.last.center.dy - b.center.dy).abs() < b.height / 2) {
+            rows.last = rows.last.expandToInclude(b);
+          } else {
+            rows.add(b);
+          }
+        }
+        if (rows.length > 1) {
+          path.reset();
+          for (final q in rows) {
+            path.addPath(_path(m.type, Rect.fromLTRB(q.left, q.top, q.right, q.bottom - q.height * .08), tp), Offset.zero);
+          }
+        }
+      }
       if (p >= 1) {
         canvas.drawPath(path, paint);
       } else {

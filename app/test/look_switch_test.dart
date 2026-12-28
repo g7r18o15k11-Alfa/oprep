@@ -38,18 +38,20 @@ import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/subject.dart';
 import 'package:oprep/screens/syllabus.dart';
 import 'package:oprep/screens/topic.dart';
+import 'package:oprep/core/plain_web.dart';
 import 'package:oprep/screens/ai_lesson_light.dart';
 import 'package:oprep/screens/mind_map.dart' show mindMapShimJs;
 import 'package:oprep/widgets/rewards.dart';
-import 'package:oprep_style/oprep_style.dart' show Duo;
+import 'package:oprep_style/oprep_style.dart' show Duo, TouchReach;
 
 import 'aaj_feedback_test.dart' show fonts;
 import 'flutter_test_config.dart' show lowContrast;
+import 'plain_check.dart';
 import 'screens_test.dart' as x;
 import 'screens_test.dart' show seeded;
 
 const _shot = ValueKey('look_shot');
-Widget app(AppState st, Widget home) => LookScope(st: st, child: RepaintBoundary(key: _shot, child: x.app(st, home)));
+Widget app(AppState st, Widget home) => LookScope(st: st, child: RepaintBoundary(key: _shot, child: TouchReach(child: x.app(st, home))));
 
 /// स्क्रीन के सारे पाठ (अंक और समय हटाकर)
 List<String> _texts() {
@@ -115,26 +117,33 @@ void main() {
   Future<List<String>> check(WidgetTester t, String name, Future<void> Function() open) async {
     final bad = <String>[];
     final fresh = <String, ByteData>{};
-    for (final (look, lang) in [('light', 'en'), ('light', 'hi'), ('dark', 'hi')]) {
+    for (final (look, lang) in [('white', 'en'), ('white', 'hi'), ('light', 'hi'), ('dark', 'hi')]) {
       st
         ..setLang(lang)
         ..setLook(look);
       await t.pumpWidget(const SizedBox());
       await open();
       await go(t);
-      expect(Duo.light, look == 'light');
+      expect((Duo.light, Duo.simple), (look != 'dark', look == 'white'));
       final (px, w, h) = await shot(t);
       if (lang == 'hi') fresh[look] = px;
-      if (look == 'light') {
+      if (look == 'white') {
         for (final r in lowContrast(px, w, h, min: 2.6, inkRule: false)) {
           // "₹" सिक्के की नक्काशी है, पढ़ने का पाठ नहीं; दोनों थीम में एक जैसी
           if (r.startsWith('BAD') && !r.contains('\t₹\t')) bad.add('$name [$lang] धुंधला: ${r.replaceAll('\t', ' ')}');
         }
+        // लाइट का सादा रूप (निदेशक, 27 दिसं): केवल सफ़ेद, नीला, लाल, हरा, काला; कटे कोने, चमक, ढाल नहीं
+        final off = offPalette(px, w, h);
+        // इस शीट के नमूने छात्र के चुनने वाले पढ़ने के रंग (सेपिया, रात…) हैं, ऐप का रंग नहीं
+        if (off != null && name != 'पढ़ने का रूप') bad.add('$name [$lang] मंज़ूर रंगों से बाहर: #${off.$3} ${off.$1} पिक्सेल, ${off.$2}');
+        bad.addAll(plainShapeFaults(WidgetsBinding.instance.rootElement!).map((x) => '$name [$lang] $x'));
+        if (lang == 'hi') bad.addAll(thinTouchFaults(t).map((x) => '$name $x'));
       }
     }
-    if (diff(fresh['light']!, fresh['dark']!) < 250) bad.add('$name: लाइट और डार्क लगभग एक जैसे');
+    if (diff(fresh['white']!, fresh['dark']!) < 250) bad.add('$name: सफ़ेद और डार्क लगभग एक जैसे');
+    if (diff(fresh['white']!, fresh['light']!) < 100) bad.add('$name: सफ़ेद और लाइट लगभग एक जैसे');
     // पन्ना डार्क में खुला है
-    for (final look in ['light', 'dark']) {
+    for (final look in ['light', 'white', 'dark', 'white', 'light', 'dark']) {
       st.setLook(look);
       await go(t);
       final d = diff((await shot(t)).$1, fresh[look]!);
@@ -147,22 +156,36 @@ void main() {
     return bad;
   }
 
-  tearDown(() => Duo.light = false);
+  tearDown(() => Duo.light = Duo.simple = false);
 
   test('चुनाव सहेजा जाता है; माइंड मैप और AI पाठ का रूप', () {
-    expect(kLooks, ['dark', 'light', 'system']);
+    expect(kLooks, ['dark', 'light', 'white', 'system']);
     expect(mindMapShimJs(pro: true, light: true), contains("var want = 'light'"));
     expect(mindMapShimJs(pro: true), contains("var want = 'dark'"));
     final on = aiLessonLookJs(true);
     expect(on, contains('oprepLight'));
     expect(on.contains('\n'), isFalse, reason: 'CSS एक पंक्ति के JS-पाठ में');
-    expect("'".allMatches(kAiLessonLightCss), isEmpty, reason: 'CSS में \' हो तो JS टूटेगा');
+    for (final css in [kPlainWebLesson, kPlainWebBot, kPlainWebMap]) {
+      expect("'".allMatches(css), isEmpty, reason: 'CSS में \' हो तो JS टूटेगा');
+    }
+    Duo.light = true;
+    expect(mindMapShimJs(pro: true, light: true), isNot(contains('oprepLight')), reason: 'पुराना लाइट: पैकेज का अपना दिन-रूप');
+    expect(aiLessonLookJs(true), contains('#F3ECDA'), reason: 'पुराना लाइट');
+    Duo.simple = true;
+    expect(aiLessonLookJs(true), isNot(contains('#F3ECDA')));
+    expect(mindMapShimJs(pro: true, light: true), contains('oprepLight'));
+    expect(mindMapShimJs(pro: true), isNot(contains('oprepLight')), reason: 'डार्क जैसा था वैसा');
     expect(aiLessonLookJs(false), contains('remove'));
   });
 
   testWidgets('चुनी थीम ऐप दोबारा खुलने पर रहती है; पहले से डार्क', (t) async {
     await start(t);
     expect(st.look, 'dark');
+    expect(st.lightLook, 'light');
+    st.setLook('white');
+    await t.pump(const Duration(seconds: 2));
+    final w = (await t.runAsync(() => AppState.create(repo: ContentRepo(const AssetContentSource(), decoder: syncDecoder), clock: Clock(DateTime(2026, 12, 25)))))!;
+    expect((w.look, w.lightLook), ('white', 'white'));
     st.setLook('light');
     await t.pump(const Duration(seconds: 2));
     final again = (await t.runAsync(() => AppState.create(repo: ContentRepo(const AssetContentSource(), decoder: syncDecoder), clock: Clock(DateTime(2026, 12, 25)))))!;

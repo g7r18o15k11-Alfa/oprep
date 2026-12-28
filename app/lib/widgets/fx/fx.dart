@@ -5,6 +5,7 @@
 //  • reduced-motion (फ़ोन की सेटिंग) = कोई हलचल नहीं, सब अंतिम रूप में।
 //  • "हल्के इफ़ेक्ट" (lite) = कोई blur नहीं, कम कण, 30 fps से कम, aurora स्थिर।
 //  • हलचल धीमी और छोटी: 200–900 ms, कोई चमक-झपक (flashing) नहीं।
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -21,7 +22,7 @@ export '../gfx/fx.dart' show Aurora, AuroraPainter, ChamferBorder, Glass, HudBra
 /// रंग — एक ही palette: theme.dart की C (v0.3.1 design system); यहाँ सिर्फ़ नाम
 class PX {
   static const violet = C.mcq;
-  static const violetDeep = Color(0xFF6D4AE0);
+  static const violetDeep = Duo(0xFF6D4AE0, 0xFF6D4AE0, 0xFF1457B8);
   static const pink = C.games;
   static const blue = C.notes;
   static const teal = C.ol;
@@ -33,8 +34,8 @@ class PX {
   static const gold = C.gold;
   static const goldLight = C.goldLight;
   static const goldDeep = C.goldDeep;
-  static const glass1 = Duo(0xFF1A2130, 0xFFF4EBD3);
-  static const glass2 = Duo(0xFF111620, 0xFFFFFDF6);
+  static const glass1 = Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA);
+  static const glass2 = Duo(0xFF111620, 0xFFFFFDF6, 0xFFFFFFFF);
 
   /// इस टैब की aurora (बैंगनी, गुलाबी, नीला)
   static const progressHues = [violet, pink, blue];
@@ -58,7 +59,7 @@ class FxScope extends InheritedWidget {
 
   static FxScope? maybeOf(BuildContext c) => c.dependOnInheritedWidgetOfExactType<FxScope>();
   /// एक ही स्रोत: FxScope (मेरी प्रगति टैब, GfxScope से भरा) न हो तो ऐप-भर का GfxScope (सेटिंग / low-RAM)
-  static bool lite(BuildContext c) => maybeOf(c)?.liteMode ?? GfxScope.lite(c);
+  static bool lite(BuildContext c) => Plain.on || (maybeOf(c)?.liteMode ?? GfxScope.lite(c));
   static bool reduce(BuildContext c) => maybeOf(c)?.reduceMotion ?? (MediaQuery.maybeDisableAnimationsOf(c) ?? false);
 
   /// सस्ता फ़ोन? (≤720 px चौड़ी स्क्रीन और ≤2x घनत्व — अक्सर कम RAM वाले फ़ोन)
@@ -307,7 +308,7 @@ class SparkPainter extends CustomPainter {
       final d = (.30 + rnd.nextDouble() * .70) * s.width / 2 * e;
       final p = o + Offset(math.cos(a) * d, math.sin(a) * d + 10 * t * t);
       final r = 1.2 + rnd.nextDouble() * 2.4;
-      final col = i % 3 == 0 ? Colors.white : Color.lerp(c, Colors.white, rnd.nextDouble() * .5)!;
+      final col = i % 3 == 0 ? Colors.white : opShade(c, Colors.white, rnd.nextDouble() * .5);
       if (!lite) {
         canvas.drawCircle(p, r * 2.4, Paint()..color = c.withValues(alpha: .22 * fade)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
       }
@@ -349,6 +350,12 @@ class HudBarPainter extends CustomPainter {
   final double edgeGlow;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) {
+      final r = Radius.circular(s.height / 2);
+      canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & s, r), Paint()..color = Plain.line);
+      if (v > 0) canvas.drawRRect(RRect.fromLTRBR(0, 0, math.max(s.width * v, s.height), s.height, r), Paint()..color = c2);
+      return;
+    }
     const gap = 2.5;
     final w = (s.width - gap * (n - 1)) / n;
     final filled = v * n;
@@ -367,11 +374,11 @@ class HudBarPainter extends CustomPainter {
         canvas.save();
         canvas.clipRect(Rect.fromLTWH(x - 1, -2, w * f + 1, s.height + 4));
         if (!lite) canvas.drawPath(path, Paint()..color = col.withValues(alpha: .55)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-        canvas.drawPath(path, Paint()..shader = ui.Gradient.linear(Offset(x, 0), Offset(x, s.height), [Color.lerp(col, Colors.white, .38)!, col]));
+        canvas.drawPath(path, Paint()..shader = ui.Gradient.linear(Offset(x, 0), Offset(x, s.height), [opShade(col, Colors.white, .38), col]));
         canvas.restore();
       }
     }
-    if (edgeGlow > 0 && v > 0) {
+    if (edgeGlow > 0 && v > 0 && !Plain.on) {
       final ex = v * s.width;
       final c = Offset(ex, s.height / 2);
       canvas.drawCircle(

@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -61,7 +62,7 @@ class CommunityTab extends StatelessWidget {
     // 25 दिसं (निदेशक): एक पट्टी पर दो बटन → छहों एक स्क्रीन में; पूरा ठोस रंग (पारदर्शी नहीं), हर काम का अपना रंग,
     // किनारे ऊपर के डिब्बों की सीध में (झुकाव नहीं)
     Widget pair(Widget a, Widget b) => Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: EdgeInsets.zero, // बटन के ऊपर-नीचे की अदृश्य छूने की जगह ही दूरी है
           child: Row(children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)]),
         );
 
@@ -70,8 +71,8 @@ class CommunityTab extends StatelessWidget {
       const Align(alignment: Alignment.centerLeft, child: StudyingNowChip()),
       if (!signed) const AccountCard() else CommSquad(initial: squad),
       const SizedBox(height: 8),
-      const LeaderboardCard(compact: true),
-      const SizedBox(height: 2),
+      // ऑनलाइन सुविधा न हो तो यही बात ऊपर का कार्ड कह चुका है; दोबारा नहीं।
+      if (st.cloud.available) ...const [LeaderboardCard(compact: true), SizedBox(height: 2)],
       pair(
         tile('cm_friends', Icons.people_alt_rounded, CommTone.friends, 'cx_friends', () => Navigator.push(context, page(const FriendsScreen())), minorOk: true),
         ListenableBuilder(
@@ -95,19 +96,19 @@ class CommunityTab extends StatelessWidget {
 
 /// कम्युनिटी के छह बटनों के रंग (ऊपर → नीचे, ठोस) — रंग = काम; लाल नहीं (लाल = ग़लती)
 enum CommTone {
-  friends([Duo(0xFF3E9BFF, 0xFF055BB8), Color(0xFF1561D6)], Duo(0xFF0B3478, 0xFFCDBF95)),
-  play([Duo(0xFFFF5FA8, 0xFFB80557), Color(0xFFCB1F72)], Duo(0xFF6D0D3B, 0xFFF6C1DA)),
-  groups([Duo(0xFF22B573, 0xFF146B44), Color(0xFF0B7A49)], Duo(0xFF05432A, 0xFFE0FBF0)),
-  loot([Color(0xFFFFD95A), Color(0xFFF2A100)], Color(0xFF8F5600), ink: Color(0xFF2A1700)),
-  qa([Color(0xFF9B6BFF), Color(0xFF6532DB)], Duo(0xFF351578, 0xFFD2C2F4)),
-  invite([Duo(0xFF12B5C9, 0xFF0A6570), Color(0xFF087789)], Duo(0xFF05424D, 0xFFE0F6FB));
+  friends([Duo(0xFF3E9BFF, 0xFF055BB8, 0xFF1457B8), Duo(0xFF1561D6, 0xFF1561D6, 0xFF1457B8)], Duo(0xFF0B3478, 0xFFCDBF95, 0xFFD5DCE6)),
+  play([Duo(0xFFFF5FA8, 0xFFB80557, 0xFF157A3C), Duo(0xFFCB1F72, 0xFFCB1F72, 0xFF157A3C)], Duo(0xFF6D0D3B, 0xFFF6C1DA, 0xFFE6EEFA)),
+  groups([Duo(0xFF22B573, 0xFF146B44, 0xFF157A3C), Duo(0xFF0B7A49, 0xFF0B7A49, 0xFF157A3C)], Duo(0xFF05432A, 0xFFE0FBF0, 0xFFFFFFFF)),
+  loot([Duo(0xFFFFD95A, 0xFFFFD95A, 0xFF1457B8), Duo(0xFFF2A100, 0xFFF2A100, 0xFF1457B8)], Duo(0xFF8F5600, 0xFF8F5600, 0xFF1457B8), ink: Duo(0xFF2A1700, 0xFF2A1700, 0xFFFFFFFF)),
+  qa([Duo(0xFF9B6BFF, 0xFF9B6BFF, 0xFF1457B8), Duo(0xFF6532DB, 0xFF6532DB, 0xFF1457B8)], Duo(0xFF351578, 0xFFD2C2F4, 0xFFE6EEFA)),
+  invite([Duo(0xFF12B5C9, 0xFF0A6570, 0xFF157A3C), Duo(0xFF087789, 0xFF087789, 0xFF157A3C)], Duo(0xFF05424D, 0xFFE0F6FB, 0xFFE6EEFA));
 
   const CommTone(this.fill, this.lip, {this.ink = Colors.white});
   final List<Color> fill;
   final Color lip, ink;
 }
 
-/// आधी चौड़ाई का ठोस तिरछा बटन (46 + 3 का होंठ): आइकन + नाम (दो पंक्ति तक, कटे नहीं)। लॉग-इन बाक़ी = वही रंग + छोटा ताला।
+/// आधी चौड़ाई का पतला ठोस तिरछा बटन (34 + 2 का होंठ; छूने की जगह 44): आइकन + नाम (दो पंक्ति तक, कटे नहीं)। लॉग-इन बाक़ी = वही रंग + छोटा ताला।
 class CommTile extends StatelessWidget {
   const CommTile({super.key, required this.icon, required this.tone, required this.title, required this.onTap, this.badge = 0, this.locked = false});
   final IconData icon;
@@ -116,7 +117,8 @@ class CommTile extends StatelessWidget {
   final VoidCallback onTap;
   final int badge;
   final bool locked;
-  static const double height = 46;
+  /// दिखने वाली ऊँचाई (निदेशक, 27 दिसं 2026: "स्ट्रिप की हाइट ज़्यादा है")
+  static const double height = 34;
 
   @override
   Widget build(BuildContext context) {
@@ -126,30 +128,30 @@ class CommTile extends StatelessWidget {
       button: true,
       label: badge > 0 ? '$title, $badge' : title,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: OpGesture(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
           height: height,
-          margin: const EdgeInsets.only(bottom: 3),
+          margin: const EdgeInsets.fromLTRB(0, 4, 0, 6),
           padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 9, side: BorderSide(color: G.lift(tone.fill.first, .45), width: 1.2)),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: tone.fill),
-            shadows: [BoxShadow(color: tone.lip, offset: const Offset(0, 3))],
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: tone.fill),
+            shadows: [OpGlow(color: tone.lip, offset: const Offset(0, 2))],
           ),
           child: Row(children: [
-            Icon(icon, size: 22, color: ink),
+            Icon(icon, size: 19, color: ink),
             const SizedBox(width: 7),
             Expanded(
               child: FitTwoLines(title,
                   style: TextStyle(
                       fontFamily: 'Mukta',
                       fontWeight: FontWeight.w800,
-                      fontSize: 14,
+                      fontSize: 13.5,
                       color: ink,
-                      height: 1.12,
-                      shadows: light ? const [Shadow(color: Duo(0x73000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)] : null)),
+                      height: 1.08,
+                      shadows: light ? const [OpTextGlow(color: Duo(0x73000000, 0x00000000), offset: Offset(0, 1), blurRadius: 2)] : null)),
             ),
             if (badge > 0)
               Container(
@@ -200,7 +202,7 @@ class _CommSquadState extends State<CommSquad> {
         l.sort((a, b) => (b.$2?.liveAt(now) ?? false ? 1 : 0).compareTo(a.$2?.liveAt(now) ?? false ? 1 : 0));
         final live = l.where((e) => e.$2?.liveAt(now) ?? false).length;
         void add() => Navigator.push(context, page(const FriendsScreen(openAdd: true))).then((_) => setState(() => _f = _load()));
-        final addHex = GestureDetector(
+        final addHex = OpGesture(
           key: const ValueKey('cx_squad_add'),
           behavior: HitTestBehavior.opaque,
           onTap: add,
@@ -222,7 +224,7 @@ class _CommSquadState extends State<CommSquad> {
                 child: Text(s.f('cx_hello', {'n': firstName(st.profile.name)}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Duo.light ? G.readable(pal.accent) : Color.lerp(pal.accent, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [Shadow(color: pal.accent.withValues(alpha: .5), blurRadius: 8)])),
+                    style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15, color: Plain.on ? Plain.green : Duo.light ? G.readable(pal.accent) : Color.lerp(pal.accent, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: pal.accent.withValues(alpha: .5), blurRadius: 8)])),
               ),
               // 25 दिसं (निदेशक): लंबा वाक्य नहीं — दोस्त न हों तो नमस्ते की ही पंक्ति में छोटा, लूप में पॉप होता बटन
               if (l.isEmpty && snap.hasData)
@@ -239,7 +241,7 @@ class _CommSquadState extends State<CommSquad> {
               if (live > 0) ...[
                 const PulseDot(color: G.green, size: 8),
                 const SizedBox(width: 5),
-                Text(s.f('cx_squad_live', {'n': live}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFF7CF5B0, 0xFF086D34))),
+                Text(s.f('cx_squad_live', {'n': live}), style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 12, color: Duo(0xFF7CF5B0, 0xFF086D34, 0xFF0F7036))),
               ],
             ]),
             if (!(l.isEmpty && snap.hasData)) const SizedBox(height: 6),
@@ -250,7 +252,7 @@ class _CommSquadState extends State<CommSquad> {
                   if (commLook == CommLook.tara) Positioned.fill(child: CustomPaint(painter: _LinkPainter(n: l.length + 1, color: pal.accent))),
                   ListView(scrollDirection: Axis.horizontal, children: [
                   for (final (f, p) in l)
-                    GestureDetector(
+                    OpGesture(
                       key: ValueKey('cx_squad_${f.uid}'),
                       behavior: HitTestBehavior.opaque,
                       onTap: () => showFriendSheet(context, f, status: p),
@@ -264,7 +266,7 @@ class _CommSquadState extends State<CommSquad> {
                             child: FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: commColorFor(f.username))),
                           ),
                           const SizedBox(height: 3),
-                          Text(f.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Duo(0xFFDCE2FF, 0xFF3A425E), height: 1.1)),
+                          Text(f.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Duo(0xFFDCE2FF, 0xFF3A425E, 0xFF56657A), height: 1.1)),
                         ]),
                       ),
                     ),
@@ -272,7 +274,7 @@ class _CommSquadState extends State<CommSquad> {
                   // नियॉन: स्क्वॉड के ख़ाली खाने (5 तक) — "और साथी जोड़ें" का न्योता
                   if (commLook == CommLook.neon)
                     for (var i = l.length + 1; i < 5; i++)
-                      SizedBox(width: 52, child: Column(children: [HexAvatar(size: 40, ring: pal.accent.withValues(alpha: .35), glow: false, child: Container(width: 60, height: 60, color: const Duo(0xFF0B1030, 0xFFFFFDF6))), const SizedBox(height: 3), const Text('—', style: TextStyle(color: Color(0x667A84A8), fontSize: 11, height: 1.1))])),
+                      SizedBox(width: 52, child: Column(children: [HexAvatar(size: 40, ring: pal.accent.withValues(alpha: .35), glow: false, child: Container(width: 60, height: 60, color: const Duo(0xFF0B1030, 0xFFFFFDF6, 0xFFFFFFFF))), const SizedBox(height: 3), const Text('—', style: TextStyle(color: Duo(0x667A84A8, 0x667A84A8, 0x66B9C4D3), fontSize: 11, height: 1.1))])),
                 ]),
                 ]),
               ),

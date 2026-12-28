@@ -4,6 +4,7 @@
 // पट्टी साझा PlayerBadge(small) से (षट्कोण-अवतार, "LV N", रैंक-नाम) + दाएँ उस बोर्ड के सिक्के · टॉप 3: 3D झुकाव,
 // सोना/चाँदी/काँसा किनार + चमक-लकीर (एक ही लूप-controller) · पुराने 2D बिल्ले नहीं · पन्ना खुलते ही एक बार
 // उपलब्धि की धुन (Sfx.fanfare, कोड से बनी; आवाज़ बंद/फ़ोन silent पर चुप)। सब हलचल GfxScope.still में रुकी।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -25,9 +26,9 @@ import 'person_sheet.dart' show openBoardPerson;
 
 /// पट्टी के रंग: #1 सोना, #2 चाँदी, #3 काँसा — [हल्का, मुख्य, गहरा]
 const _podium = [
-  [Color(0xFFFFE27A), Color(0xFFF5B700), Color(0xFFB7791F)],
-  [Color(0xFFF4F7FB), Color(0xFFB8C2D0), Color(0xFF6E7A8C)],
-  [Color(0xFFF3B27A), Color(0xFFCD7F32), Color(0xFF7A4318)],
+  [Duo(0xFFFFE27A, 0xFFFFE27A, 0xFF157A3C), Duo(0xFFF5B700, 0xFFF5B700, 0xFF157A3C), Duo(0xFFB7791F, 0xFFB7791F, 0xFF157A3C)],
+  [Duo(0xFFF4F7FB, 0xFFF4F7FB, 0xFFFFFFFF), Duo(0xFFB8C2D0, 0xFFB8C2D0, 0xFFD5DCE6), Duo(0xFF6E7A8C, 0xFF6E7A8C, 0xFFB9C4D3)],
+  [Duo(0xFFF3B27A, 0xFFF3B27A, 0xFF1457B8), Duo(0xFFCD7F32, 0xFFCD7F32, 0xFF1457B8), Duo(0xFF7A4318, 0xFF7A4318, 0xFF1457B8)],
 ];
 
 /// रैंक का धातु-रंग (#1–#3), बाक़ी null — प्रोफ़ाइल पन्ना भी यही इस्तेमाल करता है
@@ -179,7 +180,7 @@ class LeaderboardTabState extends State<LeaderboardTab> with SingleTickerProvide
                 if (top.length >= 10) _ZoneLine(text: s.t('s7_lb_zone')),
                 if (rows.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(s.t('lb_fair'), key: const ValueKey('lb_fair'), style: tiny, textAlign: TextAlign.center),
+                  Text(s.t('lb_fair'), key: const ValueKey('lb_fair'), style: tiny.pg, textAlign: TextAlign.center),
                 ],
               ]),
             ),
@@ -208,7 +209,7 @@ class WeekCountdown extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 0, 16, 0),
       decoration: ShapeDecoration(
         shape: SlantBorder(slant: 8, side: BorderSide(color: G.cyan.withValues(alpha: .65), width: 1.2)),
-        gradient: const LinearGradient(colors: [Duo(0xFF0E2A33, 0xFFE3F2F7), Duo(0xFF101626, 0xFFFFFDF6)]),
+        gradient: const OpLinear(colors: [Duo(0xFF0E2A33, 0xFFE3F2F7, 0xFFE6EEFA), Duo(0xFF101626, 0xFFFFFDF6, 0xFFFFFFFF)]),
       ),
       child: Row(children: [
         const Icon(Icons.timer_rounded, size: 16, color: G.cyan),
@@ -234,7 +235,7 @@ class WeekCountdown extends StatelessWidget {
             child: FractionallySizedBox(
               widthFactor: frac,
               heightFactor: 1,
-              child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(frac)))),
+              child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(colors: ProgressHue.gradient(frac)))),
             ),
           ),
         ),
@@ -255,7 +256,7 @@ class SegmentBar extends StatelessWidget {
   final List<IconData> icons;
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 40,
+        height: Plain.h(40),
         child: Row(children: [
           for (var i = 0; i < labels.length; i++) ...[
             if (i > 0) const SizedBox(width: 5),
@@ -265,7 +266,7 @@ class SegmentBar extends StatelessWidget {
                 button: true,
                 label: labels[i],
                 excludeSemantics: true,
-                child: GestureDetector(
+                child: OpGesture(
                   key: ValueKey('seg_$i'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onTap(i),
@@ -288,21 +289,21 @@ class _SegStrip extends StatelessWidget {
     final ink = on ? G.onGold : G.muted.withValues(alpha: .9);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      height: 36,
+      height: Plain.h(36),
       decoration: ShapeDecoration(
-        shape: SlantBorder(slant: 8, side: BorderSide(color: on ? G.gold1 : const Duo(0xFF3A4366, 0xFFCDBF95), width: on ? 1.3 : 1)),
-        gradient: LinearGradient(
+        shape: SlantBorder(slant: 8, side: BorderSide(color: on ? G.gold1 : const Duo(0xFF3A4366, 0xFFCDBF95, 0xFFD5DCE6), width: on ? 1.3 : 1)),
+        gradient: OpLinear(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: on ? G.goldGrad : const [Duo(0xFF232A48, 0xFFF4EBD3), Duo(0xFF121628, 0xFFFFFDF6)],
+          colors: on ? G.goldGrad : const [Duo(0xFF232A48, 0xFFF4EBD3, 0xFFF3F6FA), Duo(0xFF121628, 0xFFFFFDF6, 0xFFFFFFFF)],
         ),
         shadows: on
-            ? [const BoxShadow(color: G.goldLip, offset: Offset(0, 2.5)), BoxShadow(color: G.gold2.withValues(alpha: .45), blurRadius: 9)]
-            : const [BoxShadow(color: Duo(0xFF0A0D1A, 0xFFFFFDF6), offset: Offset(0, 2))],
+            ? [const OpGlow(color: G.goldLip, offset: Offset(0, 2.5)), OpGlow(color: G.gold2.withValues(alpha: .45), blurRadius: 9)]
+            : const [OpGlow(color: Duo(0xFF0A0D1A, 0xFFFFFDF6, 0xFFFFFFFF), offset: Offset(0, 2))],
       ),
       child: Stack(children: [
         // GameStrip जैसी बाईं मोटी किनार (चुनी पर गहरा सुनहरा, बाक़ी पर धुँधला नीला)
-        Positioned(left: 6, top: 0, bottom: 0, child: Container(width: 4, color: on ? G.goldLip : const Duo(0xFF3C4A7A, 0xFFCDBF95))),
+        Positioned(left: 6, top: 0, bottom: 0, child: Container(width: 4, color: on ? G.goldLip : const Duo(0xFF3C4A7A, 0xFFCDBF95, 0xFFD5DCE6))),
         // ऊपर की चमक-धार (3D)
         Positioned(left: 10, right: 10, top: 2, child: Container(height: 1.2, color: C.hi.withValues(alpha: on ? .55 : .10))),
         Padding(
@@ -339,10 +340,10 @@ class RankStrip extends StatelessWidget {
     final pal = podiumColors(r.rank);
     final top3 = pal != null;
     final still = GfxScope.still(context);
-    final h = top3 && !dense ? 48.0 : 44.0;
+    final h = top3 && !dense && !Plain.on ? 48.0 : 44.0;
     final change = prev == null ? 0 : prev! - r.rank;
     final name = me ? s.f('lb_you_name', {'u': '@${r.username}'}) : r.username;
-    final accent = pal?[1] ?? (me ? G.gold2 : const Color(0xFF4D5B8F));
+    final accent = pal?[1] ?? (me ? G.gold2 : const Duo(0xFF4D5B8F, 0xFF4D5B8F, 0xFF1457B8));
     final badge = PlayerBadge(
       data: PlayerBadgeData(name: name, username: r.username, uid: r.uid, level: r.level, equipped: r.equipped.toSet(), isMe: me),
       size: PlayerBadgeSize.small,
@@ -364,7 +365,7 @@ class RankStrip extends StatelessWidget {
       Container(
         padding: const EdgeInsets.fromLTRB(7, 2, 10, 2),
         decoration: ShapeDecoration(
-          color: const Duo(0xFF2A2210, 0xFFF5F0E5),
+          color: const Duo(0xFF2A2210, 0xFFF5F0E5, 0xFFF3F6FA),
           shape: SlantBorder(slant: 6, both: false, side: BorderSide(color: pal?[1] ?? C.goldDeep)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -374,16 +375,17 @@ class RankStrip extends StatelessWidget {
         ]),
       ),
     ]);
-    final shape = SlantBorder(slant: 12, both: false, side: BorderSide(color: top3 ? pal[1] : (me ? G.gold2 : const Duo(0xFF283152, 0xFFCDBF95)), width: top3 ? 1.6 : 1.1));
+    final shape = SlantBorder(slant: 12, both: false, side: BorderSide(color: top3 ? pal[1] : (me ? G.gold2 : const Duo(0xFF283152, 0xFFCDBF95, 0xFFD5DCE6)), width: top3 ? 1.6 : 1.1));
     Widget card = Container(
       key: ValueKey('rank_${r.rank}'),
       height: h,
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(colors: [G.deep(accent, top3 ? .42 : .30), const Duo(0xFF111628, 0xFFFFFDF6)], stops: const [0, .7]),
+        gradient: Plain.on ? null : OpLinear(colors: [G.deep(accent, top3 ? .42 : .30), const Duo(0xFF111628, 0xFFFFFDF6, 0xFFFFFFFF)], stops: const [0, .7]),
+        color: Plain.on ? (me ? Plain.tint : Plain.white) : null,
         shadows: [
-          const BoxShadow(color: Duo(0xFF05070E, 0xFFF3ECDA), offset: Offset(0, 2.5)),
-          if (top3 && !GfxScope.lite(context)) BoxShadow(color: pal[1].withValues(alpha: .40), blurRadius: 14, spreadRadius: -3),
+          const OpGlow(color: Duo(0xFF05070E, 0xFFF3ECDA, 0xFFF3F6FA), offset: Offset(0, 2.5)),
+          if (top3 && !GfxScope.lite(context)) OpGlow(color: pal[1].withValues(alpha: .40), blurRadius: 14, spreadRadius: -3),
         ],
       ),
       child: ClipPath(
@@ -394,7 +396,7 @@ class RankStrip extends StatelessWidget {
             onTap: onTap,
             customBorder: shape,
             child: Stack(fit: StackFit.passthrough, children: [
-              Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: accent)),
+              if (!Plain.on) Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 4, color: accent)),
               if ((top3 || me) && !still)
                 Positioned.fill(
                   child: IgnorePointer(
@@ -406,7 +408,7 @@ class RankStrip extends StatelessWidget {
                           angle: .35,
                           child: Container(
                             width: 48,
-                            decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: top3 ? .22 : .10), Colors.white.withValues(alpha: 0)])),
+                            decoration: BoxDecoration(gradient: OpLinear(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: top3 ? .22 : .10), Colors.white.withValues(alpha: 0)])),
                           ),
                         ),
                       ),
@@ -420,7 +422,7 @@ class RankStrip extends StatelessWidget {
       ),
     );
     // हल्का 3D झुकाव: दायाँ हिस्सा थोड़ा पीछे (शीर्ष 3 थोड़ा ज़्यादा)
-    if (!dense) {
+    if (!dense && !Plain.on) {
       card = Transform(alignment: Alignment.centerLeft, transform: Matrix4.identity()..setEntry(3, 2, .0012)..rotateY(top3 ? -.11 : -.07), child: card);
     }
     return Semantics(label: '#${r.rank} $name ${r.coins}', button: onTap != null, excludeSemantics: true, child: Padding(padding: EdgeInsets.only(bottom: dense ? 0 : 5), child: card));
@@ -442,7 +444,7 @@ class _RankBadge extends StatelessWidget {
         width: 30,
         height: 30,
         alignment: Alignment.center,
-        decoration: ShapeDecoration(color: const Duo(0xFF0B0F1E, 0xFFFFFDF6), shape: ChamferShape(cut: 8, side: BorderSide(color: G.gold2.withValues(alpha: me ? 1 : .55), width: 1.2))),
+        decoration: ShapeDecoration(color: const Duo(0xFF0B0F1E, 0xFFFFFDF6, 0xFFFFFFFF), shape: ChamferShape(cut: 8, side: BorderSide(color: G.gold2.withValues(alpha: me ? 1 : .55), width: 1.2))),
         child: Text('$rank', style: numStyle(rank > 99 ? 11.5 : 14, color: G.gold1)),
       );
     }
@@ -453,13 +455,13 @@ class _RankBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: ShapeDecoration(
         shape: const ChamferShape(cut: 8, side: BorderSide(color: C.hi, width: 1.6)),
-        gradient: RadialGradient(colors: [Colors.white, p[1], p[2]], stops: const [0, .55, 1]),
+        gradient: OpRadial(colors: [Colors.white, p[1], p[2]], stops: const [0, .55, 1]),
       ),
-      child: Text('$rank', style: numStyle(16, color: const Color(0xFF1A1205))),
+      child: Text('$rank', style: numStyle(16, color: Plain.on ? G.onFill(p[1]) : const Duo(0xFF1A1205, 0xFF1A1205, 0xFF17212F))),
     );
     return SizedBox(
       width: 32,
-      height: 40,
+      height: Plain.h(40),
       child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
         medal,
         if (rank == 1)
@@ -468,7 +470,7 @@ class _RankBadge extends StatelessWidget {
             child: AnimatedBuilder(
               animation: fx,
               builder: (c, child) => Transform.scale(scale: still ? 1 : 1 + .08 * math.sin(fx.value * 2 * math.pi), child: child),
-              child: const Icon(Icons.workspace_premium_rounded, key: ValueKey('lb_crown'), color: Duo(0xFFFFE27A, 0xFFB26A00), size: 16, shadows: [Shadow(color: Color(0xFFFFC400), blurRadius: 8)]),
+              child: Icon(Icons.workspace_premium_rounded, key: ValueKey('lb_crown'), color: Duo(0xFFFFE27A, 0xFFE08A00, 0xFF157A3C), size: 16, shadows: [OpTextGlow(color: Duo(0xFFFFC400, 0xFFFFC400, 0xFF1457B8), blurRadius: 8)]),
             ),
           ),
       ]),
@@ -515,7 +517,7 @@ class _MyBar extends StatelessWidget {
     final frac = above == null || above.coins <= 0 ? 1.0 : (me.coins / above.coins).clamp(0.0, 1.0);
     return Container(
       key: const ValueKey('lb_me'),
-      decoration: BoxDecoration(color: const Duo(0xF50C1018, 0xF5FFFDF6), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .6)))),
+      decoration: BoxDecoration(color: const Duo(0xF50C1018, 0xF5FFFDF6, 0xF5FFFFFF), border: Border(top: BorderSide(color: C.ol.withValues(alpha: .6)))),
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         RankStrip(r: me, me: true, fx: fx, dense: true),
@@ -532,7 +534,7 @@ class _MyBar extends StatelessWidget {
             height: 6,
             color: C.hi.withValues(alpha: .10),
             alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(widthFactor: frac, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: ProgressHue.gradient(frac))))),
+            child: FractionallySizedBox(widthFactor: frac, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(gradient: OpLinear(colors: ProgressHue.gradient(frac))))),
           ),
         ],
       ]),

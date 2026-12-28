@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import '../core/flavor.dart';
+
 /// Firebase से जुड़े शुद्ध नियम (टेस्ट योग्य): IST सप्ताह, सिक्कों का धक्का (नियम-सीमाओं के भीतर),
 /// backup का विलय, chunk, संदेश-फ़िल्टर, मुफ़्त-सीमा (Spark) की दरें।
 
@@ -41,7 +43,13 @@ class CloudBudget {
 
 /// 13 वर्ष से कम आयु का खाता नहीं बनता (निजता नीति)। 13–17: अभिभावक-सहमति (onboarding) और 18 से कम पर समुदाय की बातचीत/दोस्ती बंद
 /// (AppState.isMinor) — निदेशक, 20 दिसं: 18+ न होने पर रोकना नहीं, सिर्फ़ सामाजिक सुविधाएँ बंद।
-const minAppAge = 13;
+///
+/// ★ Play वाला रूप केवल 18+ (निदेशक, 28 दिसं 2026): 18 से कम वाला न login कर सकता है, न ऐप खोल सकता है
+/// ([AppState.ageStop])। सीधे APK में पहले जैसा 13+।
+int get minAppAge => Flavor.isDirect ? 13 : 18;
+
+/// कम आयु पर login न होने का कारण (l10n key)
+String get underAgeKey => Flavor.isDirect ? 'cl_under13' : 'cl_under18';
 
 // ------------------------------------------------------------ IST सप्ताह
 const istOffset = Duration(hours: 5, minutes: 30);

@@ -176,6 +176,7 @@ void main() {
   testWidgets('कलम के निशान: सही पंक्ति पर, अंश पर घेरा (पूरी पंक्ति नहीं); न मिले तो पूरी पंक्ति; सीमा से बाहर की पंक्ति पास वाली पर', (t) async {
     final r = FakeRelay()..asks.add((200, answerV12()));
     await _open(t, r);
+    t.view.physicalSize = Size(t.view.physicalSize.width, t.view.physicalSize.height * 1.3); // सारी पंक्तियाँ एक साथ बनी रहें (नीचे शिकायत की पंक्ति भी है)
     AitMarkPainter.lastRects.clear();
     await _ask(t, '360 का 15% कैसे?');
     expect(_marksOf(t, '360 का 10% = 36').single.type, 'circle');
@@ -287,7 +288,7 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('"फिर से" मुफ़्त: 0 बचे हों तब भी चलता है, रिचार्ज पन्ना नहीं; रिले 402 दे तो भी रिचार्ज नहीं, साफ़ पंक्ति', (t) async {
+  testWidgets('पुराना रिले (बिना per_tap): "फिर से" 0 बचे पर भी चलता है; रिले 402 दे तो हल वहीं, "कल फिर" की पंक्ति, दोबारा दबा सकते हैं', (t) async {
     final r = FakeRelay()
       ..asks.add((200, answerV12(free: 0)))
       ..asks.add((402, {'need': 'refill', 'quota': q(0)}))
@@ -295,15 +296,16 @@ void main() {
     final st = await _open(t, r);
     await _ask(t, '360 का 15% कैसे?');
     await _tap(t, 'aitg_again');
-    expect(find.byType(AitRechargeScreen), findsNothing);
-    expect(find.text(st.s.t('aitg_fail')), findsOneWidget);
+    expect(find.byType(AitRechargeScreen), findsNothing, reason: 'यह Play वाला build है');
+    expect(find.text(st.s.t('ait_free_done')), findsWidgets);
     expect(_state(t).againDepth, 0);
     expect(_k('aitg_again'), findsOneWidget, reason: 'दोबारा दबा सकते हैं');
+    await t.drag(_k('ait_board_list'), const Offset(0, 900));
+    await _pump(t);
+    expect(find.text('360 का 10% = 36'), findsOneWidget, reason: 'चल रहा हल वहीं रहता है');
     await _tap(t, 'aitg_again');
-    expect(find.byType(AitRechargeScreen), findsNothing);
     expect(find.text('100 का 15% = 15'), findsOneWidget);
     expect((r.askBodies[2]['follow'] as Map)['depth'], 1, reason: 'विफल पर depth नहीं बढ़ी');
-    expect(find.text(st.s.f('ait_left', {'t': 5, 'n': 0})), findsOneWidget);
     await teardown(t);
   });
 

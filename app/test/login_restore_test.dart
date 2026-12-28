@@ -10,6 +10,7 @@ import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/cloud/sync_logic.dart';
 import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/flavor.dart';
 import 'package:oprep/core/profile.dart';
 import 'package:oprep/core/storage.dart';
 import 'package:oprep/screens/login_gate.dart';
@@ -20,6 +21,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(const MethodChannel('oprep/device'), (call) async => call.method == 'simCountry' ? 'in' : true);
+
+  // यहाँ की आयु-जाँच सीधे APK वाली (13+) है; Play का 18+ play_words_test में
+  setUp(() => Flavor.debugOverride = Flavor.direct);
+  tearDown(() => Flavor.debugOverride = null);
 
   group('प्रगति का वज़न और विलय-नियम (शुद्ध)', () {
     test('वज़न: सिक्के = कमाए (ख़र्च से नहीं घटता); पढ़ाई = कुल सेकंड; बाकी = गिनती', () {
@@ -276,7 +281,7 @@ void main() {
         child: MaterialApp(theme: buildTheme(), home: const LoginGate()),
       ));
       await tester.pump();
-      // पहली स्क्रीन: "क्या आप 18+ हैं?" — दोनों उत्तर आगे login पर ले जाते हैं (कोई रोक नहीं)
+      // पहली स्क्रीन: "क्या आप 18+ हैं?" — सीधे APK में दोनों उत्तर आगे login पर ले जाते हैं
       expect(find.byKey(const ValueKey('lg_age_yes')), findsOneWidget);
       expect(find.byKey(const ValueKey('google_login')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('lg_age_no')));

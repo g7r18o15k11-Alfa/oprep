@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/favorites.dart' show Favorites;
+import '../core/flavor.dart';
 import '../core/read_spots.dart';
 import '../core/storage.dart';
 import 'coinloot_service.dart';
@@ -98,6 +100,125 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   /// ऐप का मुख्य हिस्सा खुल सकता है? (login अनिवार्य हो तो: login + username + प्रगति-बहाली पूरी)
   bool get gateOpen => !requireLogin || (status == CloudStatus.signedIn && !restoring);
 
+  // ------------------------------------------------------------ एक खाता, एक फ़ोन
+  // निदेशक, 27 दिसं 2026: "एक फ़ोन में लॉगिन होते ही दूसरे से लॉगआउट"। users/{uid}/private/session में लिखा रहता है कि खाता किस
+  // फ़ोन पर चालू है: {phone, at}। जिस फ़ोन पर Google login सबसे नया (सर्वर का समय), वही चालू। पुराना फ़ोन यह देखते ही बची प्रगति ऊपर
+  // भेजता है और बाहर निकलता है; उसकी फ़ाइलें वहीं रहती हैं, इसलिए कुछ नहीं मिटता।
+
+  /// खाता दूसरे फ़ोन पर खुला, इसलिए इस फ़ोन से बाहर (गेट यही संदेश दिखाता है)
+  bool get movedAway => status == CloudStatus.signedOut && _held.isNotEmpty;
+
+  /// इस फ़ोन में किसकी पढ़ाई रखी है (uid; '' = किसी की नहीं)
+  String get _held => '${_local['held'] ?? ''}';
+
+  /// उसकी आख़िरी पढ़ाई खाते में पहुँच चुकी थी? (नहीं तो हटाने से पहले साफ़ चेतावनी)
+  bool get heldSafe => _local['heldOk'] == true;
+
+  /// चालू फ़ोन बदलने की ख़बर main.dart को: PRO की पर्ची और डाउट यहाँ आएँ
+  void Function()? onSeat;
+
+  static const phoneKey = 'oprep_phone_v1';
+  StreamSubscription<Map<String, dynamic>?>? _seatSub;
+  String? _seatUid;
+  int? _seatAt, _bye;
+  bool _leaving = false, _seating = false;
+
+  /// इस इंस्टॉल का यादृच्छिक नाम (फ़ोन की कोई असली पहचान नहीं); "सारा डेटा मिटाएँ" से नहीं बदलता
+  String get _phone {
+    final p = st.store.prefs, old = p.getString(phoneKey) ?? '';
+    if (old.isNotEmpty) return old;
+    final g = Random.secure(), n = [for (var i = 0; i < 16; i++) g.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+    p.setString(phoneKey, n);
+    return n;
+  }
+
+  /// यह फ़ोन अपनी जगह ले और नज़र रखे। login के बाद, ऐप खुलने पर, और नेट न मिला हो तो हर 30 सेकंड में फिर।
+  Future<void> takeSeat() async {
+    final id = uid;
+    if (!requireLogin || !signedIn || id == null || _seating || _leaving || _seatUid == id) return;
+    _seating = true;
+    try {
+      final at = await auth!.loginAt();
+      if (at == null || !signedIn || uid != id) return;
+      await _dropSeat();
+      _seatUid = id;
+      _seatAt = at;
+      _seatSub = store!.watchDoc(_p('users', id, 'private', _seatDoc)).listen(_onSession, onError: (_) => _dropSeat());
+      onSeat?.call();
+    } finally {
+      _seating = false;
+    }
+  }
+
+  Future<void> _dropSeat() async {
+    final s = _seatSub;
+    _seatSub = null;
+    _seatUid = null;
+    _bye = null;
+    await s?.cancel();
+  }
+
+  void _onSession(Map<String, dynamic>? d) {
+    if (_leaving || _seatUid == null || _seatUid != uid) return;
+    final mine = _phone, at = _seatAt!;
+    final phone = '${d?['phone'] ?? ''}', other = (d?['at'] as num?)?.toInt() ?? 0;
+    if (phone == mine && other == at) {
+      // पुराने फ़ोन ने जाते-जाते बची प्रगति ऊपर रखी: वह भी यहाँ उतरे
+      final bye = (d?['bye'] as num?)?.toInt();
+      if (bye != null && bye != _bye) {
+        _bye = bye;
+        unawaited(firstMerge().then((r) => r == null || _seatUid == null ? null : _writeSeat()));
+      }
+      return;
+    }
+    if (phone.isNotEmpty && phone != mine && (other > at || other == at && phone.compareTo(mine) > 0)) {
+      unawaited(moveAway());
+      return;
+    }
+    unawaited(_writeSeat());
+  }
+
+  /// OPrep Constable अलग ऐप है: एक ही फ़ोन पर दोनों हों तो एक-दूसरे को बाहर न करें
+  static String get _seatDoc => Flavor.isConstable ? 'session_c' : 'session';
+
+  Future<void> _writeSeat() async {
+    try {
+      await store!.commit([WriteOp.set(_p('users', _seatUid!, 'private', _seatDoc), {'phone': _phone, 'at': _seatAt})]);
+    } catch (e) {
+      logCloudError('cloud.session', e);
+    }
+  }
+
+  /// खाता दूसरे फ़ोन पर खुल गया: बची प्रगति ऊपर, फिर बाहर। [resetAll] नहीं: सब कुछ इसी फ़ोन में भी रहता है।
+  Future<void> moveAway() async {
+    final id = uid;
+    if (!signedIn || id == null || _leaving) return;
+    _leaving = true;
+    try {
+      st.store.flush();
+      await st.diary.flush();
+      var ok = false;
+      try {
+        final sent = await backupNow().timeout(const Duration(seconds: 12));
+        if (sent == null) {
+          ok = true;
+          await store!.commit([WriteOp.update(_p('users', id, 'private', _seatDoc), {'bye': DateTime.now().millisecondsSinceEpoch})]).timeout(const Duration(seconds: 5));
+        }
+      } catch (_) {/* नेट टूटा: प्रगति इस फ़ोन में रखी है, यहाँ दोबारा login पर मिल जाएगी */}
+      _saveLocal({..._local, 'held': id, 'heldOk': ok});
+      await signOut();
+    } finally {
+      _leaving = false;
+      notifyListeners();
+    }
+  }
+
+  /// इस फ़ोन में दूसरे खाते की पढ़ाई रखी थी और छात्र ने उसे हटाकर अपना खाता खोलना चुना (गेट पूछ चुका है)
+  Future<String?> dropHeld() async {
+    await st.resetAll();
+    return uid == null ? null : resolveAccount();
+  }
+
   /// null = Firebase नहीं (टेस्ट/शुरू न हो सका) — सब ऑफ़लाइन
   final DocStore? store;
   final AuthPort? auth;
@@ -154,12 +275,14 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       }
     });
     _tick = Timer.periodic(const Duration(seconds: 30), (_) => tick());
+    unawaited(takeSeat());
   }
 
   @override
   void dispose() {
     _tick?.cancel();
     _authSub?.cancel();
+    _seatSub?.cancel();
     super.dispose();
   }
 
@@ -192,7 +315,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   Future<String?> signIn() async {
     if (!available) return 'cl_unavailable';
     final age = st.profile.ageOn(_now);
-    if (age != null && age < minAppAge) return 'cl_under13';
+    if (age != null && age < minAppAge) return underAgeKey;
     if (age != null && age < 18 && !st.profile.guardianConsent) return 'cl_need_consent';
     busy = true;
     notifyListeners();
@@ -216,6 +339,11 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   /// Google पहचान मिल गई ([id] = Firebase uid): खाता (users/{uid}) है तो उसकी सारी प्रगति और जानकारी फ़ोन पर बहाल,
   /// नहीं तो needsUsername। null = ठीक; वरना l10n key (नेटवर्क की विफलता पर 'cl_offline' — तब कुछ नहीं बदलता)
   Future<String?> _afterAuth(String id) async {
+    // इस फ़ोन में किसी और खाते की पढ़ाई रखी है: वह इस खाते में न मिले, और बिना पूछे मिटे भी नहीं
+    if (_held.isNotEmpty && _held != id) {
+      status = CloudStatus.signedOut;
+      return 'lg_held';
+    }
     restoring = true;
     notifyListeners();
     final me = await store!.get(_p('users', id)).timeout(restoreTimeout);
@@ -223,6 +351,8 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       status = CloudStatus.needsUsername;
       return null;
     }
+    final dob = await _accountDob(id);
+    if (st.profile.dob == null) st.profile.dob = dob;
     _me = me;
     username = me['username'] as String?;
     _saveLocal({..._local, 'username': username});
@@ -238,7 +368,22 @@ class CloudService extends ChangeNotifier with SafeNotifier {
         return lastError == 'cl_offline' || lastError == null ? 'cl_offline' : 'cl_failed';
       }
     }
+    if (dob != null && st.profile.dob == null) {
+      st.profile.dob = dob;
+      st.save();
+    }
+    if (_held.isNotEmpty) _saveLocal(_local..remove('held')..remove('heldOk'));
+    unawaited(takeSeat());
     return null;
+  }
+
+  /// Play (18+): खाते में लिखी जन्मतिथि, ताकि फ़ोन से जन्मतिथि हटाकर ("फिर से चुनें") 18 से कम वाला उसी खाते से अंदर न आए और
+  /// खाते की जन्मतिथि ख़ाली से न दबे। न पढ़ी जा सके (नेट टूटा) तो login पूरा नहीं होता: गलत खुलने से दोबारा दबाना अच्छा।
+  Future<String?> _accountDob(String id) async {
+    if (Flavor.isDirect || !requireLogin) return null;
+    final p = await store!.get(_p('users', id, 'private', 'profile')).timeout(restoreTimeout);
+    final d = p?['dob'];
+    return d is String && d.isNotEmpty ? d : null;
   }
 
   /// ऐप पहले से Google में login है (पिछली बार से) पर इस फ़ोन में खाते की जानकारी नहीं (डेटा मिटा/नया इंस्टॉल):
@@ -283,10 +428,12 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       final e = await backupNow();
       if (e != null) return e == 'cl_offline' ? 'cl_signout_offline' : e;
     }
+    await _dropSeat();
     // v0.3.3: इस फ़ोन का सूचना-token पहले हटे (logout के बाद अनुमति नहीं रहती)
-    await PushService.instance.signOut();
+    await PushService.instance.signOut().timeout(const Duration(seconds: 6), onTimeout: () {});
     await _safe(() => auth!.signOut());
     status = CloudStatus.signedOut;
+    _diarySeen = false;
     username = null;
     _me = null;
     _boards.clear();
@@ -387,6 +534,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       _saveLocal({..._local, 'username': u});
       status = CloudStatus.signedIn;
       await firstMerge();
+      unawaited(takeSeat());
       return null;
     } on CloudError catch (e) {
       username = null;
@@ -443,7 +591,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   /// खाते की प्रगति में से जो बदलने लायक है वह चुपचाप बदल देना हो तो true (पिछले backup के बाद कुछ बदला?)
   bool get backupDirty {
     final done = (_local['backupMt'] as num?)?.toInt();
-    if (done == null) return true;
+    if (done == null || diaryDirty) return true;
     return _latestMtime() > done;
   }
 
@@ -493,8 +641,56 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       _saveLocal({..._local, 'backupAt': _now.millisecondsSinceEpoch, 'backupMt': _latestMtime()});
       return true;
     });
+    final diaryOk = res != true || await syncDiary();
     notifyListeners();
-    return res == true ? null : (lastError ?? 'cl_offline');
+    return res == true && diaryOk ? null : (lastError ?? 'cl_offline');
+  }
+
+  /// डायरी में खाते के बाद कुछ बदला?
+  bool get diaryDirty => st.diary.loaded && st.diary.revision != ((_local['dyAt'] as num?)?.toInt() ?? 0);
+
+  /// इस बार ऐप खुलने के बाद खाते की डायरी एक बार देख ली?
+  bool _diarySeen = false;
+
+  /// "मेरी डायरी" ↔ खाता: users/{uid}/progress/dymeta + dy0…  पहले खाते का रूप मिलता है, फिर (कुछ बचा हो तो) ऊपर जाता है।
+  /// कुछ न बदला हो तो एक भी read/write नहीं।
+  Future<bool> syncDiary() async {
+    final d = st.diary;
+    if (!signedIn || !d.loaded || (_diarySeen && !diaryDirty)) return true;
+    final ok = await _safe(() async {
+      final meta = await store!.get(_p('users', uid!, 'progress', 'dymeta'));
+      final n = (meta?['n'] as num?)?.toInt() ?? 0;
+      final mark = (meta?['m'] as num?)?.toInt() ?? 0;
+      var up = n == 0 ? d.revision != 0 : diaryDirty;
+      // ऐप खुलने के बाद पहली बार ऊपर भेजने से पहले खाते का रूप हमेशा मिलता है, निशान वही हो तब भी: फ़ोन की डायरी-फ़ाइल टूटी या
+      // खोई हो तो ख़ाली डायरी खाते की अच्छी प्रति को कभी न दबाए
+      if (n > 0 && (mark != ((_local['dyMark'] as num?)?.toInt() ?? 0) || (up && !_diarySeen))) {
+        final buf = StringBuffer();
+        for (var i = 0; i < n; i++) {
+          final c = (await store!.get(_p('users', uid!, 'progress', 'dy$i')))?['d'];
+          // टुकड़ा न मिला (पढ़ते-पढ़ते दूसरे फ़ोन ने बदल दिया): इस बार कुछ ऊपर नहीं, अगली बार फिर
+          if (c is! String) throw const CloudError('unavailable', null, 'diary');
+          buf.write(c);
+        }
+        if (((await store!.get(_p('users', uid!, 'progress', 'dymeta')))?['m'] as num?)?.toInt() != meta?['m']) throw const CloudError('unavailable', null, 'diary');
+        up = d.merge(buf.toString());
+      }
+      var m = mark;
+      final rev = d.revision;
+      if (up) {
+        final parts = chunkText(d.pack());
+        m = max(_now.millisecondsSinceEpoch, mark + 1);
+        await store!.commit([
+          for (var i = 0; i < parts.length; i++) WriteOp.set(_p('users', uid!, 'progress', 'dy$i'), {'i': i, 'd': parts[i]}),
+          for (var i = parts.length; i < n; i++) WriteOp.delete(_p('users', uid!, 'progress', 'dy$i')),
+          WriteOp.set(_p('users', uid!, 'progress', 'dymeta'), {'n': parts.length, 'v': 1, 'm': m, 'savedAt': const ServerTime()}),
+        ]);
+      }
+      _saveLocal({..._local, 'dyAt': rev, 'dyMark': m});
+      _diarySeen = true;
+      return true;
+    });
+    return ok == true;
   }
 
   /// [merge] = जो खाते में ज़्यादा आगे/नई हो वही उतरे; वरना सब खाते से
@@ -523,11 +719,11 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       for (final k in Store.backupKeys) {
         final rv = remote[k] as Map?;
         // पढ़ने की जगहें: पूरी फ़ाइल में से एक नहीं चुनते, दोनों मिलती हैं (दो फ़ोन, या login से पहले पढ़ा हुआ)
-        if (merge && Store.placeKeys.contains(k) && rv != null && rv['v'] is String) {
+        if (merge && (k == Store.favKey || Store.placeKeys.contains(k)) && rv != null && rv['v'] is String) {
           final mine = st.store.raw(k);
           final rt = (rv['t'] as num?)?.toInt() ?? 0, lt = mt[k] ?? 0;
           if (mine != null && mine != rv['v']) {
-            final both = ReadSpots.union(k, mine, rv['v'] as String, newerLocal: lt >= rt);
+            final both = k == Store.favKey ? Favorites.union(mine, rv['v'] as String) : ReadSpots.union(k, mine, rv['v'] as String, newerLocal: lt >= rt);
             if (both != mine) {
               await st.store.putRaw(k, both, max(lt, rt));
               down++;
@@ -675,6 +871,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   /// हर 30 सेकंड: पढ़ाई-स्क्रीन खुली हो तो presence; सिक्के बदले हों तो (10 मिनट में) sync
   Future<void> tick() async {
     if (!signedIn) return;
+    unawaited(takeSeat());
     if (st.tracker.counting) {
       if (_lastPresenceWrite == null || _now.difference(_lastPresenceWrite!) >= CloudBudget.presenceEvery) {
         _lastPresenceWrite = _now;
@@ -1062,6 +1259,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
     notifyListeners();
     try {
       final me = uid!;
+      await _dropSeat();
       await _loadMeta();
       // 1) ग्रुप: अपने संदेश गुमनाम, फिर छोड़ें
       final mine = await store!.query(Q('groups', where: [Where('members', 'array-contains', me)], limit: 50));
@@ -1107,6 +1305,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
         WriteOp.delete(_p('users', me, 'private', 'profile')),
         WriteOp.delete(_p('users', me, 'private', 'meta')),
         WriteOp.delete(_p('users', me, 'private', 'push')),
+        for (final x in const ['session', 'session_c']) WriteOp.delete(_p('users', me, 'private', x)),
         WriteOp.delete(_p('users', me)),
         if (pub?['username'] != null) WriteOp.delete(_p('usernames', '${pub!['username']}')),
       ]);
