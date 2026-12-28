@@ -21,7 +21,12 @@ jobs:
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           printf '%s' "$GSJ" | tr -d ' \r\n' | base64 -d > android/app/google-services.json
-          for p in in.oprep.app in.alfaacademy.oprep.direct in.oprep.constable; do python3 ../tools/ci/gsj_add_flavor.py android/app/google-services.json "$p"; done
+          python3 ../tools/ci/gsj_add_flavor.py android/app/google-services.json in.alfaacademy.oprep.direct
+          python3 - <<'P'
+          import json, copy
+          f='android/app/google-services.json'; d=json.load(open(f)); c=copy.deepcopy(d['client'][0])
+          c['client_info']['android_client_info']['package_name']='in.oprep.constable'; d['client'].append(c); json.dump(d,open(f,'w'))
+          P
       - name: play bundle
         working-directory: app
         run: |
