@@ -15,9 +15,11 @@ import 'tutor/class_room.dart';
 const _host = String.fromEnvironment('CLASS_HOST', defaultValue: '10.0.2.2');
 const _topic = 'bihar_gk-1-1';
 
+/// मैं शिक्षक हूँ या छात्र: adb reverse से हर emulator का 127.0.0.1:7071 अपने अलग port पर जाता है,
+/// ताकि Android activity दोबारा बनाए तब भी वही भूमिका मिले
 Future<Map<String, dynamic>> _who() async {
   final c = HttpClient();
-  final r = await (await c.getUrl(Uri.parse('http://$_host:7071/who'))).close();
+  final r = await (await c.getUrl(Uri.parse('http://127.0.0.1:7071/who'))).close();
   return jsonDecode(await utf8.decodeStream(r)) as Map<String, dynamic>;
 }
 

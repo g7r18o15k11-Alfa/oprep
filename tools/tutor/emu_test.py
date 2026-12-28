@@ -5,13 +5,14 @@ import class_server as cs
 OUT, APK, IP = sys.argv[1:4]
 PKG = 'in.alfaacademy.oprep.direct'
 DEV = {'T': 'emulator-5554', 'S': 'emulator-5556'}
-state, events, turn = {}, [], ['T']
+WHO = {7071: 'T', 7072: 'S'}  # किस port पर कौन पूछ रहा है (adb reverse)
+state, events = {}, []
 res = []
 
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        u = turn[0]
+        u = WHO[self.server.server_port]
         print('WHO', u, flush=True)
         self.reply({'uid': u, 'name': 'राजेश सर' if u == 'T' else 'अनिता'})
 
@@ -67,7 +68,6 @@ def tap(w, key):
 
 
 def start(w):
-    turn[0] = w
     state.pop(w, None)
     adb(w, 'shell', 'am', 'force-stop', PKG)
     r = adb(w, 'shell', 'am', 'start', '-W', '-n', PKG + '/com.alfaacademy.oprep.MainActivity', '--ez', 'enable-impeller', 'false')
@@ -102,7 +102,8 @@ def speaker(on):
 
 
 def main():
-    threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', 7071), H).serve_forever, daemon=True).start()
+    for p in WHO:
+        threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', p), H).serve_forever, daemon=True).start()
     cs.WS = f'ws://{IP}:7880'
     cs.OPEN = True
     cs.BOOK.add_class('demo', 'T')
@@ -113,6 +114,9 @@ def main():
     for w in DEV:
         r = adb(w, 'install', '-r', '-g', APK)
         adb(w, 'logcat', '-G', '8M')
+        rv = adb(w, 'reverse', 'tcp:7071', 'tcp:' + str(next(p for p, u in WHO.items() if u == w)))
+        if rv.returncode:
+            raise RuntimeError(f'adb reverse {w}: {rv.stderr}')
         # emulator के अपने System UI/Play services अटकें तो उनका डिब्बा बटन ढक देता है और दबाव खो जाता है।
         # हमारा ऐप अटके तो वह नीचे log से पकड़ा जाता है।
         adb(w, 'shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
