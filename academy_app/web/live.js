@@ -28,6 +28,8 @@ function take(tab, rows, reset) {
 const B = ALFABook({ sheetId: CFG.sheetId, http: Y.http, load: N.get, save: N.put, day: today, on: take, have: t => RW[t] || [] });
 for (const t in B.st.out) if (B.st.out[t].length) take(t, B.st.out[t].map(r => r.map(String)), false);      // पिछली बार बीच में बंद हुआ हो
 
+/** इस मद का नया समय: जो पिछला मान इस फ़ोन ने देख लिया है, उसके बाद का। फ़ोन की घड़ी दूसरे फ़ोन से पीछे हो तब भी यहाँ किया बदलाव दबता नहीं */
+const atD = k => { const n = nowT(), o = DOC[k] && DOC[k].st.split('|')[0]; return o && o >= n ? new Date(Date.parse(o) + 1000 + 198e5).toISOString().slice(0, 19) + '+05:30' : n; };
 const docV = (k, d) => DOC[k] ? DOC[k].v : d;
 /** छात्र का अपना डेटा (key); जुड़े हुए पुराने key का भी */
 function sDoc(kind, key) { if (DOC[kind + '|' + key]) return DOC[kind + '|' + key].v; for (const a in DOC) if (a.startsWith('alias|') && K(a.slice(6)) === key && DOC[kind + '|' + a.slice(6)]) return DOC[kind + '|' + a.slice(6)].v; }
@@ -105,7 +107,7 @@ const clean = O => { for (const [t, r] of O) if (t === 'ऐप_डेटा') r[
 const numS = k => { const s = by(k); return s ? s.mobile || '' : ''; };
 /** पर्दे पर जो बदला, उसकी पंक्तियाँ। लौटाता है: कितनी बनीं */
 function commit() {
-  if (!SN || !Y.st.email) return 0; const O = [], doc = (kind, key, v) => O.push(['ऐप_डेटा', [uid('d:'), nowT(), APP, kind, key, J(v)]]), log = (id, at, ty, key, num, name, txt, amt, nt, fix) => O.push(['रोजनामचा', [id, at, APP, ty, key, num, name, txt, amt, '', nt, fix || '']]);
+  if (!SN || !Y.st.email) return 0; const O = [], doc = (kind, key, v) => O.push(['ऐप_डेटा', [uid('d:'), atD(kind + '|' + key), APP, kind, key, J(v)]]), log = (id, at, ty, key, num, name, txt, amt, nt, fix) => O.push(['रोजनामचा', [id, at, APP, ty, key, num, name, txt, amt, '', nt, fix || '']]);
   for (const p of D.pays) { const o = SN.pay.get(p.id); if (o === undefined) { O.push(['फ़ीस', [p.id, p.no, isoT(p.date, p.time), p.key, p.amt, p.disc || 0, p.why || '', p.mode, p.utr || '', APP, '']]); if (p.rc) doc('rc', p.id, p.rc); log(p.id, isoT(p.date, p.time), 'फ़ीस जमा', p.key, numS(p.key), nm(p.key), p.no, p.amt, p.mode); } if (p.void && !o) { const id = uid('void:'); O.push(['फ़ीस', [id, p.no, nowT(), p.key, 0, 0, p.void, '', '', APP, p.id]]); log(id, nowT(), 'रसीद रद्द', p.key, numS(p.key), nm(p.key), p.no, 0, p.void, p.id); } }
   for (const e of D.cash) { const o = SN.cash.get(e.id); if (o === J(e)) continue; const id = o ? uid('c') : e.id, fix = o ? e.id : e.fix || ''; O.push(['कैश', [id, e.date, e.time, e.dir === 'in' ? 'आया' : 'गया', e.amt, e.acc === 'cash' ? 'नकद' : 'बैंक', e.head, e.to || '', e.note || '', e.utr || '', e.rec || '', o ? 'हाथ+रसीद' : e.src === 'rec' ? 'रसीद' : 'हाथ', fix, e.staff || '', e.kind || '', e.month || '', nowT()]]);
     if (!o) log('cash:' + id, isoT(e.date, e.time), e.dir === 'in' ? 'आमदनी' : e.staff ? 'सैलरी' : 'ख़र्च', '', '', e.to || '', e.head, e.amt, e.note || '', fix && 'cash:' + fix); else S.stack.forEach(q => { if (q.k === e.id) q.k = id; }); }
