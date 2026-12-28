@@ -255,7 +255,7 @@ class QaService extends ChangeNotifier with SafeNotifier {
       ]);
     } on CloudError catch (e) {
       _user = null; // सर्वर का रूप अलग — अगली बार ताज़ा पढ़ें
-      return (_err(e), 0);
+      return (e.code == 'permission-denied' ? (await cloud.banKey() ?? _err(e)) : _err(e), 0);
     }
     _afterWrite(u);
     _cache.clear();
@@ -307,7 +307,7 @@ class QaService extends ChangeNotifier with SafeNotifier {
       ]);
     } on CloudError catch (e) {
       _user = null;
-      return (e.code == 'permission-denied' ? 'qa_answer_denied' : _err(e), 0);
+      return (e.code == 'permission-denied' ? (await cloud.banKey() ?? 'qa_answer_denied') : _err(e), 0);
     }
     _afterWrite(u);
     // सत्यापित होने पर सिक्के — बाद में जाँचेंगे

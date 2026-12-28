@@ -65,8 +65,11 @@ class GroupInfo {
 }
 
 class ChatMsg {
-  const ChatMsg({required this.id, required this.uid, required this.name, required this.text, this.at});
+  const ChatMsg({required this.id, required this.uid, required this.name, required this.text, this.at, this.q});
   final String id, uid, name, text;
+
+  /// "ग्रुप में पूछो" से आया MCQ (प्रश्न और विकल्प, उत्तर नहीं)
+  final String? q;
   final DateTime? at;
   bool get deletedUser => uid == 'deleted';
 }
@@ -1032,7 +1035,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       return true;
     });
     if (ok == true) await loadGroups();
-    return ok == true ? (gid, null) : (null, lastError ?? 'cl_offline');
+    return ok == true ? (gid, null) : (null, lastError == 'cl_denied' ? (await banKey() ?? lastError) : lastError ?? 'cl_offline');
   }
 
   Future<void> _ensureMember(String gid) async {
@@ -1064,7 +1067,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       await loadGroups();
       return null;
     }
-    return ok ?? (lastError == 'cl_denied' ? 'gr_full' : lastError);
+    return ok ?? (lastError == 'cl_denied' ? (await banKey() ?? 'gr_full') : lastError);
   }
 
   /// मेज़बान: username से जोड़ें। केवल दोस्त को सीधे जोड़ा जा सकता है (किसी को बिना उसकी हाँ के ग्रुप में न डालें);
@@ -1232,7 +1235,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
   // ------------------------------------------------------------ चैट (साधारण ग्रुप और शिक्षक का ग्रुप, दोनों इसी से)
 
   static ChatMsg _msg(Doc d) =>
-      ChatMsg(id: d.id, uid: '${d.data['uid']}', name: '${d.data['name'] ?? ''}', text: '${d.data['text'] ?? ''}', at: d.data['at'] as DateTime?);
+      ChatMsg(id: d.id, uid: '${d.data['uid']}', name: '${d.data['name'] ?? ''}', text: '${d.data['text'] ?? ''}', at: d.data['at'] as DateTime?, q: d.data['q'] as String?);
 
   /// चैट-स्क्रीन खुली रहने तक (listener): सबसे नए [CloudBudget.chatPage] संदेश, नया पहले
   Stream<List<ChatMsg>> roomMessages(ChatRoom r) {
@@ -1260,13 +1263,24 @@ class CloudService extends ChangeNotifier with SafeNotifier {
 
   int secondsToNextMessage() => secondsUntilNextMessage(_lastMessageAt, _now);
 
+  /// सर्वर ने मना किया: क्या इस खाते पर संचालक की रोक है? (तब "फिर कोशिश करें" कहना ग़लत होगा) null = रोक नहीं
+  Future<String?> banKey() async {
+    final denied = lastError;
+    final u = (await _safe(() => store!.get('bans/$uid')))?['until'];
+    lastError = denied;
+    return u is DateTime && u.isAfter(_now) ? 'md_you' : null;
+  }
+
   Future<void>? _sendQueue;
 
   Future<String?> send(GroupInfo g, String raw) => sendTo(ChatRoom.group(g), raw);
 
   /// null = भेजा; वरना l10n key। v0.3.8: कोई इंतज़ार-सीमा नहीं — बहुत जल्दी भेजे संदेश कतार में (1 s की छिपी दूरी, नियम)।
-  Future<String?> sendTo(ChatRoom g, String raw) async {
+  /// [q] = साथ जाने वाला MCQ
+  Future<String?> sendTo(ChatRoom g, String raw, {String? q}) async {
     if (isMinor) return 'cl_minor';
+    // लंबी संख्या या लिंक वाला प्रश्न: अंक छिपाने से प्रश्न ग़लत हो जाएगा, इसलिए भेजते ही नहीं
+    if (q != null && (q.length > 1200 || maskMessage(q).phone)) return 'ag_no';
     final m = maskMessage(raw);
     if (m.text.isEmpty) return 'ch_empty';
     if (m.text.length > 300) return 'ch_long';
@@ -1286,7 +1300,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
             g.isGroup
                 ? WriteOp.update(_p('groups', g.id, 'members', uid!), {'lastMessageAt': const ServerTime()})
                 : WriteOp.set('${g.path}/clock/$uid', {'lastMessageAt': const ServerTime()}),
-            WriteOp.set('${g.path}/messages/${store!.newId()}', {'uid': uid, 'name': g.myName ?? username ?? '', 'text': m.text, 'at': const ServerTime()}),
+            WriteOp.set('${g.path}/messages/${store!.newId()}', {'uid': uid, 'name': g.myName ?? username ?? '', 'text': m.text, 'at': const ServerTime(), 'q': ?q}),
           ]);
           _lastMessageAt = _now;
           return true;
@@ -1300,7 +1314,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
         r = await once();
       }
       if (r == true) return null;
-      return lastError == 'cl_denied' ? 's8_ch_retry' : lastError;
+      return lastError == 'cl_denied' ? (await banKey() ?? 's8_ch_retry') : lastError;
     } finally {
       done.complete();
     }

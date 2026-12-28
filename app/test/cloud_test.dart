@@ -320,9 +320,9 @@ void main() {
         db.docs['groups/${g.id}/messages/m$i'] = {'uid': 'u_bob', 'name': 'bob_99', 'text': '$i', 'at': clock.now().subtract(Duration(minutes: 100 - i))};
       }
       final l = await st.cloud.roomMessages(room).first;
-      expect((l.length, l.first.text), (30, '39'));
+      expect((l.length, l.first.text), (CloudBudget.chatPage, '39'));
       final old = (await st.cloud.olderMessages(room, l.last.at!))!;
-      expect((old.length, old.first.text), (10, '9'));
+      expect((old.length, old.first.text), (20, '19'));
       expect(await st.cloud.deleteMessage(room, 'm39'), isNull);
       expect(db.docs['groups/${g.id}/messages/m39'], isNull);
     });

@@ -12,12 +12,14 @@ import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 
 import '../core/app_state.dart';
+import '../core/l10n.dart' show S;
 import 'cloud_service.dart';
 import 'coinloot_service.dart';
 import 'doc_store.dart';
 import 'inbox_service.dart';
 import 'live_logic.dart';
 import 'live_service.dart';
+import 'mod_service.dart';
 import 'qa_service.dart';
 import 'ticker_service.dart';
 import 'together_service.dart';
@@ -178,6 +180,7 @@ class NotifyService {
       await event('together', tag, t, b);
     };
     void onErr(Object e) => logCloudError('notify.listen', e);
+    _watchReports(db, onErr);
     // v0.3.6 लाइव चैलेंज: आए न्योते → ऊपर का पत्ता (ऐप खुला) या "स्वीकार करें" वाली सूचना (ऐप पीछे)
     _subs.add(db.watch(Q('duel', where: [Where('b', '==', me)], limit: 20)).listen((ds) {
       live.applyIncoming(ds);
@@ -274,6 +277,21 @@ class NotifyService {
       _groupsBaseline = true;
       cloud.applyGroups(ds);
       _watchGroupMessages(db, me, {for (final d in ds) d.id: '${d.data['name'] ?? ''}'});
+    }, onError: onErr));
+  }
+
+  /// केवल संचालक के फ़ोन पर: नई रिपोर्ट → घंटी, ऊपर का पत्ता, और ऐप पीछे हो तो फ़ोन की सूचना
+  void _watchReports(DocStore db, void Function(Object) onErr) {
+    if (!ModService.allowed(cloud)) return;
+    unawaited(ModService(cloud).registerForPush());
+    _subs.add(db.watch(const Q('reports', orderBy: 'at', desc: true, limit: 10)).listen((ds) {
+      final open = [for (final d in ds) ModReport.from(d)].where((r) => r.done == null && r.at != null && _now.difference(r.at!) < recent).toList();
+      for (final r in open) {
+        final title = st.s.t('md_new'), body = modWhy(st.s, r), tag = 'rp:${r.id}';
+        final added = inbox.add(InboxItem(id: tag, kind: InboxKind.report, title: title, body: body, atMs: r.at!.millisecondsSinceEpoch, go: const {'open': 'mod'}),
+            banner: foreground() && r == open.first);
+        if (added && !foreground()) unawaited(event('group', tag, title, body, at: r.at, go: const {'open': 'mod'}));
+      }
     }, onError: onErr));
   }
 
@@ -455,4 +473,12 @@ class NotifyService {
 /// push_service.dart यहाँ जुड़ता है (cyclic import से बचने के लिए)
 class PushServiceHook {
   static Future<void> Function(List<String> off)? onPrefs;
+}
+
+/// रिपोर्ट का कारण, छात्र के चुने शब्दों में
+String modWhy(S s, ModReport r) {
+  final k = switch (r.kind) { 'message' || 'friend' => 'rb_why_', 'qa_q' || 'qa_a' => 'qa_why_', _ => '' };
+  final w = r.why ?? RegExp(r'^\[(\w+)\]').firstMatch(r.text)?.group(1);
+  if (k.isNotEmpty && w != null && s.has('$k$w')) return s.t('$k$w');
+  return s.t('md_k_${r.kind}');
 }
