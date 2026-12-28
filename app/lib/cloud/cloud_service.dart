@@ -19,6 +19,7 @@ import 'photo_service.dart';
 import 'push_service.dart';
 import 'qa_service.dart';
 import 'sync_logic.dart';
+import '../tutor/tutor_service.dart';
 import 'ticker_service.dart';
 import 'together_service.dart';
 import '../widgets/progress/achievements.dart' show evaluateBadges, AchInput;
@@ -1273,6 +1274,8 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       for (final d in mine) {
         await _leave(GroupInfo.from(d.id, d.data));
       }
+      // 1b) शिक्षक के ग्रुप: मेरे बनाए और जिनमें मैं छात्र हूँ (सुविधा बंद हो तो कुछ नहीं लिखा, इसलिए कुछ नहीं पढ़ना)
+      if (tutorOn) await TutorService.deleteMine(store!, me);
       // 2) मित्र-कड़ियाँ (दोनों तरफ़)
       final fr = await store!.query(Q(_p('friends', me, 'list'), limit: 200));
       if (fr.isNotEmpty) {

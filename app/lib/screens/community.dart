@@ -16,6 +16,7 @@ import 'challenges.dart';
 import 'cloud_ui.dart';
 import 'coinloot.dart';
 import 'friends.dart';
+import '../tutor/tutor_home.dart' show TutorDoor;
 import 'qa.dart';
 
 /// कम्युनिटी (निदेशक, 20 दिसं: "आते ही ख़ुशी आए"): [PlayerBar] → बड़ा "कम्युनिटी" → 🔊🔔भाषा (बाएँ "अभी N पढ़ रहे") →
@@ -89,6 +90,7 @@ class CommunityTab extends StatelessWidget {
         // दोस्त को ALFA में बुलाओ (निदेशक-हाँ, 20 दिसं) — फ़ोन की share sheet पर बुलावा + अपना ID; बिना लॉग-इन भी
         tile('cm_invite', Icons.share_rounded, CommTone.invite, 'lay_invite', () => inviteToAlfa(context), guestOk: true),
       ),
+      const TutorDoor(),
     ]);
     return backdrop ? CommBackdrop(phase: phase, child: list) : list;
   }

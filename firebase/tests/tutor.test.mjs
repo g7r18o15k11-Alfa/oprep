@@ -21,7 +21,7 @@ const mkBatch = async (u = T, bid = B, code = 'ABC123', tname = 'राजेश
   const f = db(u), w = writeBatch(f);
   if (!(await getDoc(doc(f, 'tutorSeats', u))).exists()) w.set(doc(f, 'tutorSeats', u), { n: 0, ever: [], last: [] });
   w.set(doc(f, 'batches', bid), { owner: u, tname, name: 'शाम का बैच', exam: 'sipahi', code, open: true, ban: [], createdAt: serverTimestamp() });
-  w.set(doc(f, 'batchCodes', code), { bid, name: 'शाम का बैच', tname, exam: 'sipahi' });
+  w.set(doc(f, 'batchCodes', code), { bid, owner: u, name: 'शाम का बैच', tname, exam: 'sipahi' });
   return w.commit();
 };
 const join = (u, { bid = B, code = 'ABC123', owner = T, ok = true, count = true } = {}) => {
@@ -44,6 +44,7 @@ beforeEach(async () => {
   await seed(async (f) => {
     for (const u of [T, T2, 's1', 's2', 's3', 's4']) await setDoc(doc(f, 'users', u), { username: u, minor: false });
     for (const u of [T, T2]) await setDoc(doc(f, 'tutors', u), { cap: 3, kids: 3, until: Timestamp.fromMillis(Date.now() + 3 * day) });
+    for (const u of ['s1', 's2', 's3', 's4', 'kid', 'nodob', T2]) await setDoc(doc(f, 'proUsers', u), { until: soon() });
     await setDoc(doc(f, 'users', 'kid'), { username: 'kid', minor: true });
     await setDoc(doc(f, 'users', 'nodob'), { username: 'nodob' });
   });
@@ -158,4 +159,42 @@ test('दरवाज़ा बंद करने पर लिंक बेक
   await assertSucceeds(join('s1'));
   await assertFails(updateDoc(doc(db('s1'), 'batches', B), { open: false }));
   await assertFails(mkBatch(T2, 'z', 'QQQ111', 'ALFA Academy Sir'));
+});
+
+test('न्योते में मालिक का नाम झूठा नहीं; चैट का विकल्प केवल शिक्षक बदले', async () => {
+  await mkBatch();
+  await assertFails(setDoc(doc(db(T2), 'batchCodes', 'AAA111'), { bid: B, owner: T2, name: 'शाम का बैच', tname: 'राजेश सर', exam: 'sipahi' }));
+  await join('s1');
+  await assertSucceeds(updateDoc(doc(db(T), 'batches', B), { say: 'owner' }));
+  await assertFails(updateDoc(doc(db(T), 'batches', B), { say: 'x' }));
+  await assertFails(updateDoc(doc(db('s1'), 'batches', B), { say: 'all' }));
+});
+
+test('शिक्षक का खाता मिटाना: पैक ख़त्म हो तब भी सदस्य, काम, न्योता और ग्रुप मिटें, पर नतीजे पढ़े न जा सकें', async () => {
+  await mkBatch(); await join('s1'); await task(); await result('s1');
+  await plan(T, { until: past() });
+  await assertFails(getDocs(collection(db(T), 'batches', B, 'members')));
+  await assertFails(deleteDoc(doc(db(T), 'batches', B)));
+  await assertSucceeds(out(T, 's1'));
+  await assertSucceeds(deleteDoc(doc(db(T), 'batches', B, 'tasks', 't1')));
+  await assertFails(deleteDoc(doc(db(T2), 'batchCodes', 'ABC123')));
+  await assertSucceeds(deleteDoc(doc(db(T), 'batchCodes', 'ABC123')));
+  await assertFails(deleteDoc(doc(db(T2), 'batches', B)));
+  await assertSucceeds(deleteDoc(doc(db(T), 'batches', B)));
+});
+
+test('ट्यूशन में जुड़ने को PRO ज़रूरी: न हो या ख़त्म हो तो मना; फ़ोन ख़ुद नहीं लिख सकता', async () => {
+  await mkBatch();
+  await seed((f) => deleteDoc(doc(f, 'proUsers', 's1')));
+  await seed((f) => setDoc(doc(f, 'proUsers', 's2'), { until: past() }));
+  await assertFails(join('s1'));
+  await assertFails(join('s2'));
+  await assertFails(setDoc(doc(db('s1'), 'proUsers', 's1'), { until: soon() }));
+  await assertFails(updateDoc(doc(db('s2'), 'proUsers', 's2'), { until: soon() }));
+  await assertFails(getDoc(doc(db('s1'), 'proUsers', 's2')));
+  await assertSucceeds(join('s3'));
+  // PRO बीच में ख़त्म: पहले से किया काम और उसका नतीजा जमा हो सकता है, नया जुड़ना नहीं
+  await task();
+  await seed((f) => setDoc(doc(f, 'proUsers', 's3'), { until: past() }));
+  await assertSucceeds(result('s3'));
 });

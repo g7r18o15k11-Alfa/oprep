@@ -859,8 +859,9 @@ service cloud.firestore {
     // हमेशा मुफ़्त कुछ नहीं: 3 दिन की परख भी सर्वर ही लिखता है (फ़ोन और खाता, दोनों पहली बार दिखें तभी)।
     // tutors/{uid}            {cap, kids, until, stop}   सिर्फ़ सर्वर/Console लिखता है, फ़ोन कभी नहीं
     //                         cap = एक साथ सीटें, kids = 30 दिन में कुल कितने अलग बच्चे
+    // proUsers/{uid}          {until}   छात्र का PRO (या पहला मुफ़्त महीना) कब तक; सिर्फ़ भुगतान-सर्वर/Console लिखता है
     // tutorSeats/{uid}        {n, ever, last}      n = अभी भरी सीटें; ever = जो अलग-अलग बच्चे जुड़ चुके (छोड़ने पर भी रहते हैं; 30 दिन पर केवल सर्वर ख़ाली करे)
-    // batchCodes/{code}       {bid, name, tname, exam}   न्योता (सिर्फ़ get, सूची नहीं)
+    // batchCodes/{code}       {bid, owner, name, tname, exam}   न्योता (सिर्फ़ get, सूची नहीं)
     // batches/{bid}           {owner, tname, name, exam, code, open, ban, createdAt}
     //   /tasks/{tid}          {kind, title, exam, ref, n, due, at}
     //   /members/{uid}        {name, ok, code, at, r: {tid: {s, n, sec, w, at}}, last}
@@ -878,6 +879,16 @@ service cloud.firestore {
     // पक्का 18+: यहाँ फ़ील्ड न हो तो भी मना (minorOf पुराने खातों को वयस्क मानता है)
     function adultFor(u) {
       return get(/databases/$(database)/documents/users/$(u)).data.get('minor', true) == false;
+    }
+
+    // ट्यूशन में जुड़ने के लिए PRO ज़रूरी (निदेशक, 28 दिसं 2026)
+    function proActive(u) {
+      return exists(/databases/$(database)/documents/proUsers/$(u)) && get(/databases/$(database)/documents/proUsers/$(u)).data.until > request.time;
+    }
+
+    match /proUsers/{uid} {
+      allow get: if isUser(uid);
+      allow list, write: if false;
     }
 
     match /tutors/{uid} {
@@ -904,7 +915,8 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list, update: if false;
       allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
-        && data().keys().hasOnly(['bid', 'name', 'tname', 'exam']) && data().keys().hasAll(['bid', 'name', 'tname', 'exam'])
+        && data().keys().hasOnly(['bid', 'owner', 'name', 'tname', 'exam']) && data().keys().hasAll(['bid', 'owner', 'name', 'tname', 'exam'])
+        && data().owner == request.auth.uid
         && getAfter(/databases/$(database)/documents/batches/$(data().bid)).data.owner == request.auth.uid
         && getAfter(/databases/$(database)/documents/batches/$(data().bid)).data.code == code
         && data().name == getAfter(/databases/$(database)/documents/batches/$(data().bid)).data.name
@@ -930,8 +942,10 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/tutorSeats/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/batchCodes/$(data().code)).data.bid == bid;
       // open=false: लिंक किसी ग़लत ग्रुप में फैल जाए तो शिक्षक दरवाज़ा बंद कर दे; ban: हटाया बच्चा उसी कोड से दोबारा न आए
-      allow update: if owns() && onlyChanged(['ban', 'open']) && data().open is bool && data().ban is list && data().ban.size() <= 100;
-      allow delete: if false; // बंद करना सर्वर से (सदस्यों के नतीजे साथ मिटें)
+      // say: 'all' = ग्रुप की चैट में सब लिखें, 'owner' = केवल शिक्षक
+      allow update: if owns() && onlyChanged(['ban', 'open', 'say']) && data().open is bool && data().get('say', 'all') in ['all', 'owner'] && data().ban is list && data().ban.size() <= 100;
+      // खाता मिटाने पर शिक्षक का ऐप पहले सदस्य, काम और न्योता मिटाता है, फिर ग्रुप
+      allow delete: if owns() && !existsAfter(/databases/$(database)/documents/batchCodes/$(old().code));
 
       match /tasks/{tid} {
         allow read: if isOwner() || inBatch();
@@ -957,11 +971,11 @@ service cloud.firestore {
         }
         // बच्चे को अपना नतीजा हमेशा; शिक्षक को रिपोर्ट केवल चालू पैक में (नतीजे मिटते नहीं, रिचार्ज पर फिर दिखते हैं)
         allow read: if isUser(uid) || (isOwner() && tutorActive(request.auth.uid));
-        // जुड़ना: बच्चे की अपनी "हाँ" (ok), सही कोड, पक्का 18+, सीट ख़ाली
+        // जुड़ना: बच्चे की अपनी "हाँ" (ok), सही कोड, पक्का 18+, PRO, सीट ख़ाली
         allow create: if isUser(uid) && !isOwner()
           && data().keys().hasOnly(['name', 'ok', 'code', 'at', 'r']) && nonEmptyStr(data().name, 40)
           && data().ok == true && data().code == batch().code && data().at == request.time && data().r == {}
-          && batch().open == true && !(uid in batch().ban) && adultFor(uid) && tutorActive(batch().owner)
+          && batch().open == true && !(uid in batch().ban) && adultFor(uid) && proActive(uid) && tutorActive(batch().owner)
           && seatsAfter().n == seats().n + 1 && seatsAfter().last == [bid, uid] && seatFree(batch().owner, seatsAfter());
         // नतीजा: एक काम का एक ही बार, पुराना कभी नहीं बदलता
         allow update: if isUser(uid) && onlyChanged(['r', 'last']) && data().last is string
