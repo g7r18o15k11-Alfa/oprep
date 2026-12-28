@@ -70,7 +70,9 @@ class LoginGateState extends State<LoginGate> {
   /// Play, खाते की जन्मतिथि 18 से कम: पढ़ाई खाते में सहेजकर बाहर, ताकि दूसरे खाते से login हो सके
   Future<void> _otherAccount() async {
     setState(() => err = null);
-    final e = await AppScope.read(context).cloud.signOut(wipe: true);
+    final st = AppScope.read(context);
+    final e = await st.cloud.signOut(wipe: true);
+    if (e == null) st.askAdultAgain(); // नया छात्र अपनी आयु ख़ुद बताए
     if (mounted) setState(() => err = e);
   }
 

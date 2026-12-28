@@ -123,8 +123,8 @@ void main() {
     await t.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('शर्तें बदलने की सूचना: 26 दिसं से पहले के खाते को एक ही बार, नए को नहीं; दोनों link', (t) async {
-    for (final (made, due) in [(DateTime.utc(2026, 12, 20), true), (DateTime.utc(2026, 12, 26, 6), false), (null, false)]) {
+  testWidgets('शर्तें बदलने की सूचना: 28 दिसं से पहले के खाते को एक ही बार, नए को नहीं; दोनों link', (t) async {
+    for (final (made, due) in [(DateTime.utc(2026, 12, 20), true), (DateTime.utc(2026, 12, 27, 6), true), (DateTime.utc(2026, 12, 28, 6), false), (null, false)]) {
       final st = await seeded(t, cloud: (c) => CloudService(store: MemoryDocStore(now: c.now), auth: _Auth(made)));
       expect(legalNoticeDue(st), due, reason: '$made');
     }

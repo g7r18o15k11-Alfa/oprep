@@ -203,6 +203,44 @@ void main() {
     await teardown(t);
   });
 
+  testWidgets('Play: फ़ोन की जन्मतिथि हटाकर 18 से कम वाला उसी खाते से अंदर नहीं आता; खाते की जन्मतिथि बची रहती है', (t) async {
+    final db = MemoryDocStore();
+    final st = await seeded(t, cloud: (c) => CloudService(store: db, auth: MemoryAuth(nextUid: 'u_aarav'), requireLogin: true));
+    await t.runAsync(() async {
+      // पहले से बना खाता (सीधे APK के दिनों का), जन्मतिथि 16 वर्ष की
+      st.adult = true;
+      st.profile.dob = null;
+      expect(await st.cloud.signIn(), isNull);
+      expect(await st.cloud.createAccount('aarav_kne'), isNull);
+      final kid = '${st.now.year - 16}-01-01';
+      st.profile.dob = kid;
+      await st.cloud.pushProfile();
+      await st.cloud.signOut();
+      expect(st.ageStop, isTrue);
+      st.askAdultAgain();
+      st.answerAdult(true);
+      expect(st.ageStop, isFalse, reason: 'login से पहले पता नहीं');
+      db.failCode = 'unavailable';
+      db.failPaths.add('users/u_aarav/private/profile');
+      expect(await st.cloud.signIn(), 'cl_offline');
+      expect(st.cloud.gateOpen, isFalse);
+      db.failCode = null;
+      expect(await st.cloud.signIn(), isNull);
+      expect(st.profile.dob, kid);
+      expect(st.ageStop, isTrue);
+      await st.cloud.pushProfile();
+      expect(db.docs['users/u_aarav/private/profile']!['dob'], kid);
+      // दूसरे खाते से login का रास्ता खुला रहे
+      expect(await st.cloud.signOut(wipe: true), isNull);
+      expect(st.profile.dob, isNull);
+      st.askAdultAgain();
+      expect(st.ageStop, isTrue, reason: 'नए छात्र जैसा: पहले आयु पूछो');
+      st.answerAdult(true);
+      expect(st.ageStop, isFalse);
+    });
+    await teardown(t);
+  });
+
   testWidgets('Direct: "नहीं" पर login खुला रहता है (पहले जैसा)', (t) async {
     Flavor.debugOverride = Flavor.direct;
     final st = await _signedOut(t, 'hi');

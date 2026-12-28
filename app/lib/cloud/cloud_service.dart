@@ -351,6 +351,8 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       status = CloudStatus.needsUsername;
       return null;
     }
+    final dob = await _accountDob(id);
+    if (st.profile.dob == null) st.profile.dob = dob;
     _me = me;
     username = me['username'] as String?;
     _saveLocal({..._local, 'username': username});
@@ -366,9 +368,22 @@ class CloudService extends ChangeNotifier with SafeNotifier {
         return lastError == 'cl_offline' || lastError == null ? 'cl_offline' : 'cl_failed';
       }
     }
+    if (dob != null && st.profile.dob == null) {
+      st.profile.dob = dob;
+      st.save();
+    }
     if (_held.isNotEmpty) _saveLocal(_local..remove('held')..remove('heldOk'));
     unawaited(takeSeat());
     return null;
+  }
+
+  /// Play (18+): खाते में लिखी जन्मतिथि, ताकि फ़ोन से जन्मतिथि हटाकर ("फिर से चुनें") 18 से कम वाला उसी खाते से अंदर न आए और
+  /// खाते की जन्मतिथि ख़ाली से न दबे। न पढ़ी जा सके (नेट टूटा) तो login पूरा नहीं होता: गलत खुलने से दोबारा दबाना अच्छा।
+  Future<String?> _accountDob(String id) async {
+    if (Flavor.isDirect || !requireLogin) return null;
+    final p = await store!.get(_p('users', id, 'private', 'profile')).timeout(restoreTimeout);
+    final d = p?['dob'];
+    return d is String && d.isNotEmpty ? d : null;
   }
 
   /// ऐप पहले से Google में login है (पिछली बार से) पर इस फ़ोन में खाते की जानकारी नहीं (डेटा मिटा/नया इंस्टॉल):
