@@ -13,6 +13,7 @@ import '../core/read_spots.dart';
 import '../core/storage.dart';
 import 'coinloot_service.dart';
 import 'doc_store.dart';
+import 'find_service.dart';
 import 'live_service.dart';
 import 'notify_service.dart';
 import 'photo_service.dart';
@@ -502,6 +503,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
     _saveLocal({..._local, 'username': u});
     notifyListeners();
     unawaited(syncNow(force: true));
+    unawaited(FindService.of(this).refreshQuiet());
     return null;
   }
 
@@ -558,6 +560,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       ]);
       _me = null;
     });
+    await FindService.of(this).refreshQuiet();
     // onboarding के तुरंत बाद पहला backup (उससे पहले ख़ाली फ़ोन ऊपर कुछ नहीं रखता)
     if (backupDirty) await backupNow();
   }
@@ -1341,9 +1344,12 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       final other = '${m['uid']}';
       final op = await store!.get(_p('users', other));
       if ((op?['minor'] == true) != isMinor) return 'cl_age_group';
+      final (quota, full) = await FindService.of(this).quota(other);
+      if (full) return 'ff_limit';
       await store!.commit([
         WriteOp.set(_p('friends', uid!, 'list', other), {'status': 'out', 'username': u, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
         WriteOp.set(_p('friends', other, 'list', uid!), {'status': 'in', 'username': username, 'at': const ServerTime(), if (withChallenge) 'ch': true}),
+        ?quota,
       ]);
       return 'ok';
     });
@@ -1422,6 +1428,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
         ..._metaBoards,
         for (final e in st.profile.exams) ...[boardOverall(e), boardWeekly(e, week), boardWeekly(e, previousWeekKey(week))],
       };
+      final inSearch = await FindService.of(this).purgeOps(me);
       await store!.commit([
         for (final b in boards) WriteOp.delete(_p('boards', b, 'entries', me)),
         WriteOp.delete(_p('presence', me)),
@@ -1432,6 +1439,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
         WriteOp.delete(_p('users', me, 'private', 'push')),
         for (final x in const ['session', 'session_c']) WriteOp.delete(_p('users', me, 'private', x)),
         WriteOp.delete(_p('users', me)),
+        ...inSearch,
         if (pub?['username'] != null) WriteOp.delete(_p('usernames', '${pub!['username']}')),
       ]);
       // 4) Google/Firebase खाता (हाल का login चाहिए हो तो दोबारा)

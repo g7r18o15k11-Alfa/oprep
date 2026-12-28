@@ -29,6 +29,8 @@ class PrivacyScreen extends StatelessWidget {
     (Icons.block_rounded, G.green),
     (Icons.menu_book_rounded, G.amber),
     (Icons.directions_run_rounded, G.orange),
+    (Icons.person_search_rounded, G.green),
+    (Icons.forum_rounded, G.blue),
     (Icons.sports_kabaddi_rounded, G.violet),
     (Icons.notifications_rounded, G.blue),
     (Icons.mic_rounded, G.orange),

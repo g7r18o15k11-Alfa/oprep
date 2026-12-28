@@ -231,7 +231,7 @@ class _CommSquadState extends State<CommSquad> {
         final now = st.now;
         l.sort((a, b) => (b.$2?.liveAt(now) ?? false ? 1 : 0).compareTo(a.$2?.liveAt(now) ?? false ? 1 : 0));
         final live = l.where((e) => e.$2?.liveAt(now) ?? false).length;
-        void add() => Navigator.push(context, page(const FriendsScreen(openAdd: true))).then((_) => setState(() => _f = _load()));
+        void add() => Navigator.push(context, page(const FriendsScreen(openAdd: true))).then((_) => setState(() { _f = _load(); }));
         final addHex = OpGesture(
           key: const ValueKey('cx_squad_add'),
           behavior: HitTestBehavior.opaque,

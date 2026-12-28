@@ -141,7 +141,7 @@ class PersonSheetState extends State<PersonSheet> {
   bool showVs = false;
   Future<PersonData> _load() =>
       widget.data != null ? Future.value(widget.data!) : loadPerson(AppScope.read(context), uid: widget.uid, username: widget.username, row: widget.row, board: widget.board, friend: widget.friend);
-  void _reload() => setState(() => _f = _load());
+  void _reload() => setState(() { _f = _load(); });
 
   @override
   Widget build(BuildContext context) {
