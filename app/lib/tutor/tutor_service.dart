@@ -5,7 +5,7 @@ import 'dart:math';
 
 import '../cloud/cloud_service.dart';
 import '../cloud/doc_store.dart';
-import '../cloud/sync_logic.dart' show makeGroupCode;
+import '../cloud/sync_logic.dart' show makeGroupCode, maskMessage;
 import '../content/models.dart';
 import '../core/premium.dart' show proAccount;
 import '../core/app_state.dart';
@@ -203,6 +203,7 @@ class TutorService extends ChangeNotifier with SafeNotifier {
   Future<String?> create(String name, String tname, String exam) async {
     final n = name.trim(), t = tname.trim();
     if (n.isEmpty || n.length > 40 || t.isEmpty || t.length > 40) return 'e_name';
+    if (maskMessage(n).phone || maskMessage(t).phone) return 'e_contact';
     if (RegExp('alfa|oprep|अल्फ़ा|अल्फा').hasMatch(t.toLowerCase())) return 'e_brand';
     if (!canTeach) return 'e_plan';
     final bid = _db!.newId(), code = makeGroupCode(Random.secure());
@@ -300,6 +301,7 @@ class TutorService extends ChangeNotifier with SafeNotifier {
   Future<String?> join(Batch b, String name) async {
     final n = name.trim();
     if (n.isEmpty || n.length > 40) return 'e_name';
+    if (maskMessage(n).phone) return 'e_contact';
     if (cloud.isMinor) return 'e_minor';
     if (b.owner == _me) return 'e_own';
     if (joined.any((x) => x.id == b.id)) return 'e_already';

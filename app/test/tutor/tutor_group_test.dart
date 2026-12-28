@@ -273,6 +273,15 @@ void main() {
     await t.tap(find.byKey(const ValueKey('comm_input_ok')));
     await io(t);
     expect(commDb.docs['batches/b1/members/u_me'], isNull, reason: 'हाँ से पहले नहीं जुड़ता');
+    final sv = TutorService.of(st.cloud), b1 = Batch(id: 'b1', owner: 'teach', tname: 'x', name: 'x', exam: 'sipahi', code: 'K7Q2ZP');
+    for (final bad in ['सर 9876543210', '९८७६५ ४३२१०', '9876 543 210', 'wa.me/x']) {
+      expect(await sv.join(b1, bad), 'e_contact', reason: bad);
+      expect(await sv.create(bad, 'राजेश सर', 'sipahi'), 'e_contact', reason: bad);
+      expect(await sv.create('शाम का बैच', bad, 'sipahi'), 'e_contact', reason: bad);
+    }
+    for (final ok in ['शाम का बैच', 'SSC GD 2025-26', 'Batch A (6:30 - 7:30)', 'BPSC 71वीं 2026', 'अमित कु. सिंह']) {
+      expect(await sv.create(ok, ok, 'sipahi'), 'e_plan', reason: ok);
+    }
     await snap(t, '12_join_consent');
     await t.ensureVisible(find.byKey(const ValueKey('tu_yes')));
     await t.tap(find.byKey(const ValueKey('tu_yes')));

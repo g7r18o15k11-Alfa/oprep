@@ -128,6 +128,7 @@ class TutorText {
     'e_offline': ('इंटरनेट नहीं चल रहा। थोड़ी देर में दोबारा कोशिश कीजिए।', 'No internet. Please try again shortly.'),
     'e_denied': ('सर्वर ने अनुमति नहीं दी।', 'The server did not allow this.'),
     'e_name': ('नाम लिखिए (40 अक्षर तक)।', 'Enter a name (up to 40 letters).'),
+    'e_contact': ('नाम में मोबाइल नंबर या लिंक न लिखें।', 'Do not write a mobile number or link in the name.'),
     'e_brand': ('अपने नाम में ALFA या OPrep न लिखें।', 'Do not use ALFA or OPrep in your name.'),
     'e_plan': ('पढ़ाने का समय पूरा हो चुका है या शुरू नहीं हुआ।', 'Your teaching period is over or not started.'),
     'e_code': ('यह कोड नहीं मिला। शिक्षक से दोबारा पूछिए।', 'This code was not found. Check with your teacher.'),

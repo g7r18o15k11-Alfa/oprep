@@ -213,3 +213,33 @@ test('जिस पर रोक लगी है वह न ग्रुप ब
   await assertFails(join('s1'));
   await assertSucceeds(join('s2'));
 });
+
+test('शिक्षक, ग्रुप और छात्र के नाम में मोबाइल नंबर या लिंक नहीं; आम नाम चलें', async () => {
+  const named = (bid, code, name, tname) => {
+    const f = db(T), w = writeBatch(f);
+    w.set(doc(f, 'tutorSeats', mark(T)), { own: T, n: 0, ever: [], last: [] });
+    w.set(doc(f, 'batches', bid), { owner: T, tname, name, exam: 'sipahi', code, open: true, ban: [], createdAt: serverTimestamp() });
+    w.set(doc(f, 'batchCodes', code), { bid, owner: T, name, tname, exam: 'sipahi' });
+    return w.commit();
+  };
+  const enter = (u, name) => {
+    const f = db(u), w = writeBatch(f);
+    w.set(doc(f, 'batches', B, 'members', u), { name, ok: true, code: 'ABC123', at: serverTimestamp(), r: {} });
+    w.update(doc(f, 'tutorSeats', mark(T)), { n: increment(1), ever: arrayUnion(u), last: [B, u] });
+    return w.commit();
+  };
+  for (const bad of ['सर 9876543210', '98765 43210', '+919876543210', 'सर ९८७६५४३२१०', 'wa.me/x', 'https://x.in']) {
+    await assertFails(named('n1', 'NNN111', bad, 'राजेश सर'));
+    await assertFails(named('n1', 'NNN111', 'शाम का बैच', bad));
+  }
+  const good = ['शाम का बैच', 'SSC GD 2025-26', 'सिपाही बैच 2', '10वीं के बाद 2026', 'Batch A (6:30 - 7:30)', 'BPSC 71वीं 2026', 'गणित १०० दिन', "O'Brien Kumar", 'अमित कु. सिंह'];
+  let i = 0;
+  for (const g of good) {
+    await seed((f) => deleteDoc(doc(f, 'tutorSeats', mark(T))));
+    await assertSucceeds(named(`g${i}`, `GGG11${i++}`, g, g));
+  }
+  await seed((f) => deleteDoc(doc(f, 'tutorSeats', mark(T))));
+  await mkBatch();
+  await assertFails(enter('s1', 'रवि 9876543210'));
+  await assertSucceeds(enter('s1', 'रवि कुमार 2'));
+});

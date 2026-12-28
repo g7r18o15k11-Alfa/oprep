@@ -1064,7 +1064,7 @@ service cloud.firestore {
       allow list: if owns();
       allow create: if signedIn() && !banned(request.auth.uid) && data().owner == request.auth.uid
         && data().keys().hasOnly(['owner', 'tname', 'name', 'exam', 'code', 'open', 'ban', 'createdAt'])
-        && nonEmptyStr(data().tname, 40) && !data().tname.lower().matches('.*(alfa|oprep|अल्फ़ा|अल्फा).*') && nonEmptyStr(data().name, 40) && nonEmptyStr(data().exam, 16)
+        && nonEmptyStr(data().tname, 40) && noContact(data().tname) && noContact(data().name) && !data().tname.lower().matches('.*(alfa|oprep|अल्फ़ा|अल्फा).*') && nonEmptyStr(data().name, 40) && nonEmptyStr(data().exam, 16)
         && data().code.matches('^[A-Z0-9]{6}$') && data().ban == [] && data().open == true && data().createdAt == request.time
         && adultFor(request.auth.uid) && tutorActive(request.auth.uid)
         && existsAfter(/databases/$(database)/documents/tutorSeats/$(acctMark(request.auth.uid)))
@@ -1129,7 +1129,7 @@ service cloud.firestore {
         allow read: if isUser(uid) || (isOwner() && tutorActive(request.auth.uid));
         // जुड़ना: बच्चे की अपनी "हाँ" (ok), सही कोड, पक्का 18+, PRO, सीट ख़ाली
         allow create: if isUser(uid) && !isOwner() && !banned(uid)
-          && data().keys().hasOnly(['name', 'ok', 'code', 'at', 'r']) && nonEmptyStr(data().name, 40)
+          && data().keys().hasOnly(['name', 'ok', 'code', 'at', 'r']) && nonEmptyStr(data().name, 40) && noContact(data().name)
           && data().ok == true && data().code == batch().code && data().at == request.time && data().r == {}
           && batch().open == true && !(uid in batch().ban) && adultFor(uid) && proActive(uid) && tutorActive(batch().owner)
           && seatsAfter().n == seats().n + 1 && seatsAfter().last == [bid, uid] && seatFree(batch().owner, seatsAfter());
