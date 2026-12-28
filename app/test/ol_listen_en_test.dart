@@ -93,29 +93,31 @@ void main() {
 
   OneLinerPagerState pager(WidgetTester t) => t.state<OneLinerPagerState>(find.byType(OneLinerPager));
 
-  testWidgets('एक बटन, हर पंक्ति पर नहीं; पूरा टॉपिक क्रम से, पन्ना ख़ुद पलटे, अंत में रुके', (t) async {
+  testWidgets('एक बटन, हर पंक्ति पर नहीं; पूरा टॉपिक क्रम से, सूची ख़ुद खिसके, अंत में रुके', (t) async {
     await open(t, [for (var i = 1; i <= 12; i++) _o(i)]);
     expect(find.byKey(const ValueKey('ol_listen')), findsOneWidget);
-    expect(find.text('ऑडियो सुनिए'), findsOneWidget);
+    expect(find.text('सुनिए'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('ol_listen')));
     await tick(t);
     expect(awake.where((c) => c.startsWith('awake')), ['awake_on']);
     for (var i = 1; i <= 12; i++) {
       expect(sp.said.length, i);
       expect(sp.said.last, ('प्रश्न $i क्या है? → उत्तर $i ★ 2021', 'hi'));
-      expect(pager(t).pageIndex, i <= 10 ? 0 : 1);
-      expect(find.text('रोकें · $i/12'), findsOneWidget);
+      expect(find.text('$i / कुल 12'), findsOneWidget);
+      expect(find.text('रोकें'), findsOneWidget);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(ValueKey('ol_${i - 1}')).hitTestable(), findsOneWidget, reason: 'बोली जा रही पंक्ति दिखे');
       if (i == 1) await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/ol_listen/playing_360.png'));
       sp.finish();
       await tick(t);
     }
     expect(pager(t).listening, isFalse);
     expect(awake.last, 'awake_off');
-    expect(find.text('ऑडियो सुनिए'), findsOneWidget);
+    expect(find.text('सुनिए'), findsOneWidget);
     await teardown(t);
   });
 
-  testWidgets('रोकें → उसी पंक्ति से आगे; अगला पन्ना दबाने पर वहाँ से; स्क्रीन बंद/ऐप पीछे हो तो भी चलता रहे, पन्ना बंद हो तो चुप', (t) async {
+  testWidgets('रोकें → उसी पंक्ति से आगे; नंबर पर जाने पर वहाँ से; स्क्रीन बंद/ऐप पीछे हो तो भी चलता रहे, पन्ना बंद हो तो चुप', (t) async {
     await open(t, [for (var i = 1; i <= 25; i++) _o(i)]);
     final b = find.byKey(const ValueKey('ol_listen'));
     await t.tap(b);
@@ -126,11 +128,11 @@ void main() {
     await tick(t);
     expect(pager(t).listening, isFalse);
     expect(sp.said.length, 2, reason: 'रोकने के बाद अगली पंक्ति न बोले');
-    expect(find.text('आगे सुनिए · 2/25'), findsOneWidget);
+    expect(find.text('2 / कुल 25'), findsOneWidget);
     await t.tap(b);
     await tick(t);
     expect(sp.said.last.$1, startsWith('प्रश्न 2 '));
-    await t.tap(find.byKey(const ValueKey('ol_next')));
+    pager(t).goToLine(10);
     await tick(t);
     expect(sp.said.last.$1, startsWith('प्रश्न 11 '));
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -267,24 +269,24 @@ void main() {
   });
 
   for (final (w, lang) in [(320.0, 'hi'), (360.0, 'hi'), (360.0, 'en')]) {
-    testWidgets('पूरी स्क्रीन $w $lang: पिछले/अगले नीचे, ऑडियो ऊपर, बटन और फ़ोन का बैक दोनों से बाहर', (t) async {
+    testWidgets('पूरी स्क्रीन $w $lang: नीचे केवल सूची, ऑडियो ऊपर, बटन और फ़ोन का बैक दोनों से बाहर', (t) async {
       await open(t, [for (var i = 1; i <= 25; i++) _o(i, en: true)], lang: lang, w: w);
       Finder k(String x) => find.byKey(ValueKey(x));
-      double listH() => t.getSize(find.byType(ListView)).height;
+      double listH() => t.getSize(find.byType(CustomScrollView)).height;
       final before = listH();
       await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/ol_listen/normal_${lang}_${w.toInt()}.png'));
       await t.tap(k('ol_full'));
       await tick(t);
       expect(find.byType(AppBar), findsNothing);
-      for (final b in ['ol_full_exit', 'ol_listen', 'ol_prev', 'ol_next', 'ol_lang']) {
+      for (final b in ['ol_full_exit', 'ol_listen', 'ol_lang']) {
         expect(k(b).hitTestable(), findsOneWidget, reason: b);
       }
-      expect(listH(), greaterThan(before + 60));
+      expect(listH(), greaterThan(before + 20));
       // ignore: avoid_print
       print('सूची की ऊँचाई $lang $w: $before → ${listH()}');
-      await t.tap(k('ol_next'));
+      pager(t).goToLine(12);
       await tick(t);
-      expect(pager(t).pageIndex, 1);
+      expect(pager(t).currentLine, 12);
       expect(pager(t).fullscreen, isTrue);
       await t.pump(const Duration(seconds: 3));
       await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('goldens/ol_listen/full_${lang}_${w.toInt()}.png'));
@@ -297,7 +299,7 @@ void main() {
       await t.tap(k('ol_full_exit'));
       await tick(t);
       expect(pager(t).fullscreen, isFalse);
-      expect(pager(t).pageIndex, 1);
+      expect(pager(t).currentLine, 12);
       expect(t.takeException(), isNull);
       await teardown(t);
     });

@@ -500,5 +500,11 @@ class TogetherService extends ChangeNotifier with SafeNotifier {
     notifyListeners();
   }
 
+  /// रोक हटाना: उसके संदेश फिर दिखें (दोस्ती अपने-आप वापस नहीं आती)
+  void unblock(String uid) {
+    _save({..._local, 'bl': blocked.where((x) => x != uid).toList()});
+    notifyListeners();
+  }
+
   static String _cut(String s, int n) => s.length > n ? s.substring(0, n) : s;
 }

@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/core/app_state.dart';
-import 'package:oprep/screens/arcade.dart' show appGameMusic, musicPortOverride, resetGameMusic, pauseGameMusic, resumeAppMusic, pauseGameMusicIfPlaying, resumeGameMusic;
+import 'package:oprep/screens/arcade.dart' show appGameMusic, musicPortOverride, resetGameMusic, pauseGameMusic, resumeAppMusic, holdMusic, releaseMusic;
 import 'package:oprep/screens/notes.dart';
 import 'package:oprep/screens/oneliners.dart';
 import 'package:oprep/screens/room.dart';
@@ -26,7 +26,7 @@ import 'package:oprep/widgets/gfx/game.dart' show CoinShine;
 import 'package:oprep/widgets/paged_reader.dart';
 import 'package:oprep/widgets/player/player.dart';
 import 'package:oprep/widgets/today/today_tasks.dart';
-import 'package:oprep_arcade/oprep_arcade.dart' show MusicPort, MusicStyle;
+import 'package:oprep_arcade/oprep_arcade.dart' show MusicPort, MusicState, MusicStyle;
 
 import 'screens_test.dart' show seeded, app, settle, teardown, loadImages;
 import 'support/test_fonts.dart';
@@ -90,7 +90,7 @@ class _Native implements MusicPort {
   @override
   Future<void> load(String id, List<Uint8List> layers) async {}
   @override
-  Future<String> play(String id, List<double> gains, double volume) async {
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false}) async {
     playing = true;
     paused = false;
     return 'ok';
@@ -142,9 +142,11 @@ void main() {
       m.resume(owner: game);
       await Future<void>.delayed(Duration.zero);
       expect(port.audible, isTrue);
-      expect(pauseGameMusicIfPlaying(), isTrue); // मार्गदर्शन-क्लिप
+      holdMusic('voice'); // मार्गदर्शन-क्लिप
+      await Future<void>.delayed(Duration.zero);
+      expect(port.audible, isFalse);
       pauseGameMusic();
-      resumeGameMusic(); // क्लिप ख़त्म, पर ऐप अभी पीछे
+      releaseMusic('voice'); // क्लिप ख़त्म, पर ऐप अभी पीछे
       await Future<void>.delayed(Duration.zero);
       expect(port.audible, isFalse);
       resumeAppMusic();
@@ -153,6 +155,32 @@ void main() {
       m.stop(owner: game);
       await Future<void>.delayed(Duration.zero);
       expect(port.playing, isFalse);
+    });
+  });
+
+  testWidgets('MCQ संगीत (28 दिसं): कुछ न बज रहा हो तब आई मार्गदर्शन-क्लिप / AI टीचर / माइक के बाद भी संगीत बजे और बटन सच बोले', (t) async {
+    final st = await seeded(t);
+    await t.runAsync(() async {
+      final port = _Native();
+      musicPortOverride = port;
+      resetGameMusic();
+      addTearDown(() {
+        musicPortOverride = null;
+        resetGameMusic();
+      });
+      final m = appGameMusic(st);
+      final game = Object();
+      for (final by in ['voice', 'lesson', 'mic']) {
+        holdMusic(by); // उस समय कोई संगीत नहीं; पहले यह रोक ऐप बंद होने तक रह जाती थी
+        releaseMusic(by);
+        await m.start(MusicStyle.race, owner: game);
+        await Future<void>.delayed(Duration.zero);
+        expect(port.audible, isTrue, reason: by);
+        expect(m.state.value, MusicState.on, reason: by);
+        m.stop(owner: game);
+        await Future<void>.delayed(Duration.zero);
+        expect(m.state.value, MusicState.off);
+      }
     });
   });
 

@@ -367,14 +367,41 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
   }
 
   bool get _musicWant => env.soundOn && McqPrefs.musicOn(env.progress, cfg.quiet);
-  bool get _musicShown => _musicWant && (env.hooks.music?.enabled() ?? false);
 
-  void _syncMusic() {
+  /// बटन "चालू" तभी जब संगीत सच में बज रहा हो (या अभी शुरू हो रहा हो / खेल रुका हो)
+  bool get _musicShown {
+    final m = env.hooks.music;
+    return m != null && _musicWant && m.enabled() && identical(m.owner, this) && (m.state.value == MusicState.on || m.state.value == MusicState.starting);
+  }
+
+  /// चाहा पर नहीं बजा: क्यों, एक बार साफ़ बताएँ
+  MusicState _musicSaid = MusicState.off;
+  void _onMusic() {
+    if (!mounted) return;
+    final v = env.hooks.music!.state.value;
+    if (_musicWant && v != _musicSaid) {
+      final k = switch (v) { MusicState.silent => 'mcqo.music_silent', MusicState.busy => 'mcqo.music_busy', MusicState.failed => 'mcqo.music_failed', _ => null };
+      if (k != null) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(env.s.t(k)), duration: const Duration(seconds: 3)));
+      }
+    }
+    _musicSaid = v;
+    // stop() किसी पन्ने के हटते समय भी आता है
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+
+  void _syncMusic({bool force = false}) {
     final m = env.hooks.music;
     if (m == null) return;
     if (_musicWant && _beforePlayDone && _phase != _Phase.over) {
       if (m.playing && identical(m.owner, this)) return;
-      unawaited(m.start(_style, owner: this).then((_) {
+      unawaited(m.start(_style, owner: this, force: force).then((_) {
         if (mounted && _paused) m.pause(owner: this);
       }));
     } else {
@@ -388,7 +415,8 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     McqPrefs.setMusic(env.progress, cfg.quiet, on);
     env.commit();
     if (on) env.hooks.onMusicOn?.call();
-    setState(_syncMusic);
+    _musicSaid = MusicState.off;
+    setState(() => _syncMusic(force: on));
   }
 
   /// स्पीकर बंद = सब चुप: आवाज़ें, बोलता प्रश्न और संगीत
@@ -553,6 +581,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       _setupDebug(d);
       return;
     }
+    env.hooks.music?.state.addListener(_onMusic);
     if (!env.reduceMotion) _idle.repeat();
     if (!env.reduceMotion && !env.hooks.liteEffects) _bg.repeat();
     env.hooks.record.pauseRequests?.addListener(_hostPause);
@@ -681,6 +710,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     env.hooks.gestureExclude?.call(null);
     _qScroll.dispose();
     // F1: केवल अपना संगीत (देर से आया dispose नए खेल का संगीत न काटे); start चल रहा हो तब भी native तक जाता है
+    env.hooks.music?.state.removeListener(_onMusic);
     env.hooks.music?.stop(owner: this);
     unawaited(env.hush());
     if (widget.debug == null) env.hooks.record.onPlayLeave?.call();
@@ -1503,19 +1533,27 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     );
   }
 
+  static const _hudIcon = Size(36, 36);
+
   Widget _hud() {
     final s = env.s;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
+      padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
       child: Row(
         children: [
-          RoundIcon(icon: Icons.close_rounded, label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
+          RoundIcon(icon: Icons.close_rounded, label: s.t(cfg.mcqTools ? 'mrb.leaveYes' : 'btn.exit'), bg: Colors.transparent, size: _hudIcon, onTap: () => Navigator.of(context).maybePop()),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_redeeming ? s.t('ff.redeemTitle') : cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3.pg),
-                if (cfg.subtitle != null && !_redeeming)
+                if (cfg.mcqTools)
+                  // लंबा टॉपिक-नाम दो पंक्ति में (पट्टी की ऊँचाई वही)
+                  MediaQuery.withNoTextScaling(
+                    child: Text(_redeeming ? s.t('ff.redeemTitle') : cfg.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: h3.copyWith(fontSize: 14, height: 1.15).pg),
+                  )
+                else
+                  Text(_redeeming ? s.t('ff.redeemTitle') : cfg.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: h3.pg),
+                if (cfg.subtitle != null && !_redeeming && !cfg.mcqTools)
                   Text(
                     cfg.subtitle!,
                     maxLines: 1,
@@ -1547,8 +1585,11 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
           ),
           if (_speedChip) ...[const SizedBox(width: 4), _speedPill()],
           if (_it?.alt != null && !_navShown) ...[const SizedBox(width: 4), _langPill()],
-          SoundButton(on: env.soundOn, onToggle: _toggleSound, labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
-          RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: Colors.transparent, onTap: _pause),
+          // MCQ: ⭐ और संगीत भी इसी एक पंक्ति में (निदेशक, 28 दिसं: ऊपर कम ऊँचा, सटा हुआ)
+          if (cfg.mcqTools && env.hooks.favorites != null && _it != null) _favBtn(_it!),
+          SoundButton(on: env.soundOn, onToggle: _toggleSound, labelOn: s.t('sound.on'), labelOff: s.t('sound.off'), size: _hudIcon),
+          if (cfg.mcqTools && env.hooks.music != null) _musicBtn(),
+          RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: Colors.transparent, size: _hudIcon, onTap: _pause),
         ],
       ),
     );
@@ -1624,7 +1665,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final s = env.s;
     final pu = cfg.powerUps && !_redeeming ? env.hooks.powerUps.entries.where((e) => e.value > 0).toList() : const <MapEntry<PowerUp, int>>[];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+      padding: EdgeInsets.fromLTRB(12, 1, 12, cfg.mcqTools ? 4 : 6),
       child: Column(
         children: [
           Row(
@@ -1657,15 +1698,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                 Icon(Icons.local_fire_department_rounded, size: 18, color: AC.orange.pg),
                 Text('${_run.streak}', style: numStyle(14, color: AC.orange.pg)),
               ],
-              if (cfg.mcqTools && env.hooks.favorites != null && _it != null) ...[const SizedBox(width: 4), _favBtn(_it!)],
-              if (env.hooks.music != null)
-                _miniBtn(
-                  const ValueKey('game_music'),
-                  _musicShown ? Icons.music_note_rounded : Icons.music_off_rounded,
-                  '${s.t('mcqo.music')}: ${s.t(_musicShown ? 'mcqo.on' : 'mcqo.mOff')}',
-                  _musicShown ? AC.gold : AC.muted,
-                  _toggleMusic,
-                ),
+              if (!cfg.mcqTools && env.hooks.music != null) _musicBtn(),
             ],
           ),
           if (pu.isNotEmpty) ...[
@@ -1722,8 +1755,16 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
       key: key,
       customBorder: const SlantBorder(slant: 6),
       onTap: onTap,
-      child: SizedBox(width: 38, height: Plain.h(36), child: Icon(icon, size: 22, color: onCard ? color : color.pg)),
+      child: SizedBox(width: 36, height: 36, child: Icon(icon, size: 22, color: onCard ? color : color.pg)),
     ),
+  );
+
+  Widget _musicBtn() => _miniBtn(
+    const ValueKey('game_music'),
+    _musicShown ? Icons.music_note_rounded : Icons.music_off_rounded,
+    '${env.s.t('mcqo.music')}: ${env.s.t(_musicShown ? 'mcqo.on' : 'mcqo.mOff')}',
+    _musicShown ? AC.gold : AC.muted,
+    _toggleMusic,
   );
 
   Widget _favBtn(DrillItem it, {Key key = const ValueKey('mcq_fav'), bool onCard = false}) {
@@ -2733,7 +2774,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     final font = !wide ? 0.0 : _fitFont(it.options, laneW - (tall ? 74 : 68), chipH - 15, max: tall || longest <= 40 ? 16 : 14.5);
     final digits = it.options.every((o) => RegExp(r'^[\d\s.,/%−-]+$').hasMatch(o)); // अंक 4 बड़े अक्षर में छपते हैं
     final wordFont = lettered ? 0.0 : _fitFont(it.options, (laneW - 44) * (digits ? .8 : 1), chipH - 15, max: longest > 14 ? 17 : 22);
-    final smallFont = wide || !lettered ? 0.0 : _fitFont(it.options, laneW - 68, chipH - 15, max: 21);
+    final smallFont = wide || !lettered ? 0.0 : _fitFont(it.options, laneW - 78, chipH - 15, max: 21);
     final landY = area.height - chipH - 10;
     return [
       for (var i = 0; i < n; i++)

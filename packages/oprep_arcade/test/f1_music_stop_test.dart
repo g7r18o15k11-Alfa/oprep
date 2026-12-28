@@ -30,7 +30,7 @@ class NativeSim implements MusicPort {
   @override
   Future<void> load(String id, List<Uint8List> layers) async {}
   @override
-  Future<String> play(String id, List<double> gains, double volume) async {
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false}) async {
     calls.add('play:$id');
     nativePlaying = true;
     nativePaused = false;

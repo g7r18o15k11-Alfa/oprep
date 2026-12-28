@@ -8,6 +8,7 @@ import '../widgets/common.dart';
 import '../widgets/community_ui.dart';
 import '../widgets/gfx/game.dart';
 import '../widgets/premium_gate.dart' show ensurePremium;
+import 'tutor_chat.dart';
 import 'tutor_service.dart';
 import 'tutor_text.dart';
 import 'tutor_ui.dart';
@@ -142,6 +143,7 @@ class _MyBatchScreenState extends State<MyBatchScreen> {
               TuNote(t.t('e_${sv.error ?? 'offline'}'), center: true),
               Center(child: TuLink(t.t('retry'), icon: Icons.refresh_rounded, onTap: _again)),
             ] else ...[
+              TutorChatStrip(b: b, myName: d.$2.name),
               if (d.$1.isEmpty) TuNote(t.t('s_none'), center: true),
               if (todo.isNotEmpty) CommSection(t.t('s_todo'), color: G.orange.pg, count: todo.length),
               for (final (i, w) in todo.indexed)

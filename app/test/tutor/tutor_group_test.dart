@@ -11,11 +11,13 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/premium.dart' show proAccount;
 import 'package:oprep/screens/community.dart';
 import 'package:oprep/screens/test_runner.dart';
+import 'package:oprep/tutor/tutor_chat.dart';
 import 'package:oprep/tutor/tutor_group.dart';
 import 'package:oprep/tutor/tutor_home.dart';
 import 'package:oprep/tutor/tutor_service.dart';
 import 'package:oprep/tutor/tutor_student.dart';
 import 'package:oprep/tutor/tutor_text.dart';
+import 'package:oprep/widgets/chat_view.dart' show ChatViewState, ChatView;
 import 'package:oprep/widgets/shot_share.dart' show ShotFrame;
 import 'package:oprep_style/plain.dart' show Duo;
 
@@ -321,6 +323,51 @@ void main() {
     await done(t);
   });
 
+  testWidgets('चैट: शिक्षक और छात्र लिखें, नंबर छिपे, "केवल शिक्षक" और पैक ख़त्म पर लिखने का खाना बंद', (t) async {
+    commPhone(t);
+    final st = await make(t);
+    final b = await full(t, st);
+    for (final (i, m) in [('k0', 'सर, वैदिक काल के प्रश्न कल तक कर दूँगी।'), ('u_me', 'ठीक है। पहले नोट्स पढ़ लीजिए।'), ('k1', 'जी सर, मैंने कर लिया।')].indexed) {
+      commDb.docs['batches/b1/messages/m$i'] = {'uid': m.$1, 'name': m.$1 == 'u_me' ? 'राजेश सर' : names[int.parse(m.$1.substring(1))], 'text': m.$2, 'at': st.now.subtract(Duration(minutes: 30 - i * 5))};
+    }
+    await open(t, host(st, BatchScreen(b: b, phase: .3)));
+    await io(t);
+    await t.tap(find.byKey(const ValueKey('tu_chat')));
+    await io(t);
+    expect(find.byType(TutorChatScreen), findsOneWidget);
+    for (final x in [find.text(st.s.t('ok')), find.text('ठीक है'), find.text('समझ गया')]) {
+      if (x.evaluate().isNotEmpty) await t.tap(x.first);
+    }
+    await settle(t);
+    final v = t.state<ChatViewState>(find.byType(ChatView));
+    expect(v.widget.room.canWrite('u_me'), isTrue);
+    await t.runAsync(() => st.cloud.sendTo(v.widget.room, 'कल शाम 6 बजे टेस्ट होगा, 9876543210'));
+    await io(t);
+    final m = commDb.docs.entries.where((e) => e.key.startsWith('batches/b1/messages/') && !e.key.endsWith('/m0') && !e.key.endsWith('/m1') && !e.key.endsWith('/m2')).single.value;
+    expect((m['name'], m['uid'], '${m['text']}'.contains('9876543210')), ('राजेश सर', 'u_me', false));
+    expect(commDb.docs['batches/b1/clock/u_me'], isNotNull);
+    await snap(t, '16_chat_teacher');
+
+    await open(t, host(st, BatchScreen(b: b, phase: .3, kidsTab: true)));
+    await io(t);
+    await t.tap(find.byKey(const ValueKey('tu_say')));
+    await io(t);
+    expect(commDb.docs['batches/b1']!['say'], 'owner');
+    // छात्र की ओर से वही ग्रुप
+    final kid = Batch(id: 'b1', owner: 'teach', tname: 'राजेश सर', name: 'सुबह का बैच', exam: 'sipahi', code: 'K7Q2ZP', say: 'owner');
+    await open(t, host(st, TutorChatScreen(b: kid, myName: 'आरव कुमार', phase: .3)));
+    await io(t);
+    expect(find.byKey(const ValueKey('chat_locked')), findsOneWidget);
+    await snap(t, '17_chat_owner_only');
+    // शिक्षक का पैक ख़त्म: पुरानी चैट दिखे, लिखना बंद
+    plan(st.now, days: -1);
+    await t.runAsync(() => TutorService.of(st.cloud).load());
+    await open(t, host(st, TutorChatScreen(b: b, myName: 'राजेश सर', phase: .3)));
+    await io(t);
+    expect(find.byKey(const ValueKey('chat_locked')), findsOneWidget);
+    await done(t);
+  });
+
   testWidgets('सबको वही प्रश्न: बैंक में कुछ प्रश्न जुड़ें तो भी सेट लगभग वही', (t) async {
     final st = await make(t);
     await t.runAsync(() async {
@@ -341,10 +388,14 @@ void main() {
     commDb.docs['batches/z'] = {'owner': 'teach', 'code': 'AAAAAA'};
     commDb.docs['batches/z/members/u_me'] = {'name': 'x', 'r': <String, Object>{}};
     commDb.docs['tutorSeats/${proAccount('teach')}'] = {'n': 1, 'ever': ['u_me'], 'last': ['z', 'u_me']};
-    commDb.docs['users/u_me/private/meta'] = {'batches': ['z']};
+    commDb.docs['users/u_me/private/meta'] = {'batches': ['z'], 'tutorChats': ['z', 'left']};
+    commDb.docs['batches/b1/messages/m'] = {'uid': 'k1', 'name': 'रोहित', 'text': 'x', 'at': st.now};
+    commDb.docs['batches/left/messages/m'] = {'uid': 'u_me', 'name': 'आरव', 'text': 'x', 'at': st.now};
     await t.runAsync(() => TutorService.deleteMine(_NoList(commDb), 'u_me'));
     expect(commDb.docs.keys.where((k) => k.startsWith('batches/b1') || k.startsWith('batchCodes') || k == 'batches/z/members/u_me'), isEmpty);
     expect(commDb.docs['tutorSeats/${proAccount('teach')}']!['n'], 0);
+    expect(commDb.docs['batches/left/messages/m']!['uid'], 'deleted');
+    expect(commDb.docs['batches/left/messages/m']!['name'], '');
     await done(t);
   });
 
@@ -366,6 +417,7 @@ void main() {
           ('kid', KidScreen(v: v, k: v.kids[2], phase: .3)),
           ('invite', InviteScreen(b: b, phase: .3)),
           ('mine', MyBatchScreen(b: b, phase: .3)),
+          ('chat', TutorChatScreen(b: b, myName: 'राजेश सर', phase: .3)),
         ]) {
           await open(t, host(st, w));
           await io(t);

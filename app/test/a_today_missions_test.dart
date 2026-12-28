@@ -30,9 +30,9 @@ import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep/widgets/common.dart' show navigatorKey;
 import 'package:oprep/widgets/today/today_tasks.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
-import 'package:oprep_physical/oprep_physical.dart';
 
 import 'screens_test.dart' show seeded, app, settle, teardown, testNow;
+import 'support/ol_read.dart';
 import 'support/test_fonts.dart';
 
 /// testNow (2 दिसं) बुधवार; इसी हफ़्ते का रविवार (मॉक-खिड़की) और सोमवार (PET)
@@ -128,15 +128,10 @@ Future<void> doNotes(WidgetTester t, AppState st) async {
 }
 
 /// 2. वन-लाइनर: पट्टी → आज के 50 → "अगले" ×5 → पुष्टि; [secPerPage] = हर पन्ने पर बिताया समय
-Future<void> doOneLiners(WidgetTester t, AppState st, {Duration secPerPage = const Duration(seconds: 12)}) async {
+Future<void> doOneLiners(WidgetTester t, AppState st, {double sec = 1.2}) async {
   await _tapStrip(t, 'ol');
   await _until(t, find.byType(OneLinerPager));
-  final pager = t.state<OneLinerPagerState>(find.byType(OneLinerPager));
-  pager.dwellOverride = () => secPerPage;
-  for (var i = 0; i < 10 && find.byKey(const ValueKey('rw_next')).evaluate().isEmpty; i++) {
-    await t.tap(find.byKey(const ValueKey('ol_next')));
-    await settle(t);
-  }
+  await readOneLiners(t, sec: sec);
   expect(find.byKey(const ValueKey('rw_set_done')), findsOneWidget, reason: 'पुष्टि आई');
   await t.tap(find.byKey(const ValueKey('rw_next'))); // "ठीक है" → वन-लाइनर पन्ना अपने-आप बंद
   await settle(t);
@@ -176,12 +171,12 @@ Future<void> doQuiz(WidgetTester t, AppState st) async {
   expect(GamePractice.last!.first.length, 20);
 }
 
-/// ग़लतियाँ: पट्टी → वही प्रश्न खेल में → 5+ (या सारी) के उत्तर = पूरा
+/// अपनी ग़लतियाँ (हफ़्ता): पट्टी → MCQ की खिड़की → खेल में 5+ (या सारी) के उत्तर = पूरा
 Future<void> doFix(WidgetTester t, AppState st) async {
   GamePractice.opener = _playAll;
   addTearDown(() => GamePractice.opener = ArcadePractice.open);
   GamePractice.last = null;
-  await _tapStrip(t, 'fix');
+  await _tapStrip(t, 'w_wfix');
   await _until(t, find.byWidgetPredicate((_) => GamePractice.last?.recordCount == 1), tries: 80);
 }
 
@@ -251,18 +246,15 @@ void main() {
     await _home(t, st);
     await _tapStrip(t, 'ol');
     await _until(t, find.byType(OneLinerPager));
-    t.state<OneLinerPagerState>(find.byType(OneLinerPager)).dwellOverride = () => const Duration(seconds: 2);
-    for (var i = 0; i < 10 && find.byKey(const ValueKey('rw_next')).evaluate().isEmpty; i++) {
-      await t.tap(find.byKey(const ValueKey('ol_next')));
-      await settle(t);
-    }
+    await readOneLiners(t, sec: .2);
     expect(find.text(st.s.f('rw_set_done_s', {'n': 50})), findsNothing, reason: 'गिने 0 थे — "50 वन-लाइनर दोहराए" झूठ होता');
     expect(find.byKey(const ValueKey('rw_ol_uncounted')), findsOneWidget, reason: 'साफ़ बताया कि कितने नहीं गिने');
     await t.tap(find.byKey(const ValueKey('rw_next')));
     await settle(t);
     await _backHome(t);
     expect(_ticked(t, 'ol'), isFalse);
-    expect(_strip(t, 'ol').task.count, '0/50');
+    // उतनी ही गिनती जितनी सच में ठहरकर पढ़ीं (पूरी सूची ≈ 12 सेकंड में खिसकाई)
+    expect(st.progress.olToday, lessThan(15));
     await teardown(t);
   });
 
@@ -341,22 +333,14 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('PET (हफ़्ते का काम, किसी भी दिन): इस हफ़्ते की नाप → ✔, पुराने हफ़्ते की नाप से नहीं', (t) async {
+  testWidgets('हफ़्ते का काम "अपनी ग़लतियाँ सुधारें": 5 दोबारा कीं → ✔', (t) async {
     _phone(t);
-    final st = await _fresh(t, now: monday.add(const Duration(days: 2)));
+    final st = await _fresh(t);
     await _home(t, st);
-    expect(_ticked(t, 'w_pet'), isFalse);
-    {
-      await _tapStrip(t, 'w_pet');
-      await _until(t, find.byType(PhysicalHome));
-      final home = t.widget<PhysicalHome>(find.byType(PhysicalHome));
-      home.onPetTestSaved!(PetTestEntry(date: st.now.subtract(const Duration(days: 9)), exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 380)));
-      expect(st.progress.weekCount('pet'), 0);
-      home.onPetTestSaved!(PetTestEntry(date: monday, exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 360)));
-      await settle(t);
-    }
+    expect(_ticked(t, 'w_wfix'), isFalse);
+    await doFix(t, st);
     await _backHome(t);
-    expect(_ticked(t, 'w_pet'), isTrue);
+    expect(_ticked(t, 'w_wfix'), isTrue);
     await teardown(t);
   });
 
@@ -395,7 +379,6 @@ void main() {
       for (final (id, run) in [
         ('ol', () => doOneLiners(t, st)),
         ('ca', () => doCa(t, st)),
-        ('fix', () => doFix(t, st)),
         ('quiz', () => doQuiz(t, st)),
         ('paper', () => doPaper(t, st)),
         ('room', () => doRoom(t, st)),
@@ -406,7 +389,7 @@ void main() {
         expect(_ticked(t, id), isTrue, reason: id);
       }
       expect(_count(t), st.mission().where((m) => m.done).length);
-      expect(st.progress.tasksToday, contains('mission_all'), reason: 'फ़िज़िकल/पेपर जैसे वैकल्पिक को छोड़ सब पूरे = बोनस');
+      expect(st.progress.tasksToday.contains('mission_all'), st.mission().where((m) => !m.optional).every((m) => m.done), reason: 'सब पूरे = बोनस');
       await shot('after');
       await t.ensureVisible(find.byKey(const ValueKey('mission_bar_paper')));
       await settle(t);
@@ -417,18 +400,14 @@ void main() {
 
   // वन-लाइनर की पुष्टि-खिड़की: सामान्य गति (सब गिने, "आज का मिशन: 50/50 ✔") / बहुत तेज़ (सच्ची गिनती + "न गिने")
   for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
-    for (final (tag, dwell) in [('ok', const Duration(seconds: 12)), ('fast', const Duration(seconds: 2))]) {
+    for (final (tag, sec) in [('ok', 1.2), ('fast', .2)]) {
       testWidgets('golden $lang${w.toInt()} वन-लाइनर पुष्टि ($tag)', (t) async {
         _phone(t, w: w, h: 640);
         final st = await _fresh(t, lang: lang);
         await _home(t, st);
         await _tapStrip(t, 'ol');
         await _until(t, find.byType(OneLinerPager));
-        t.state<OneLinerPagerState>(find.byType(OneLinerPager)).dwellOverride = () => dwell;
-        for (var i = 0; i < 10 && find.byKey(const ValueKey('rw_next')).evaluate().isEmpty; i++) {
-          await t.tap(find.byKey(const ValueKey('ol_next')));
-          await settle(t);
-        }
+        await readOneLiners(t, sec: sec);
         await t.pump(const Duration(seconds: 5)); // toast हटे
         await settle(t);
         expect(find.byKey(const ValueKey('rw_ol_today')), findsOneWidget);

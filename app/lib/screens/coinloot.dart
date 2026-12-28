@@ -17,7 +17,10 @@ import '../widgets/photo_avatar.dart' show FriendPhotoOr, PersonPhotoOr;
 import '../widgets/top_banner.dart' show errorToast;
 import 'package:share_plus/share_plus.dart';
 import '../core/flavor.dart';
+import '../core/recorder.dart' show RecordingController;
+import '../engine/mission.dart' show lootMatch, weekLootSteps;
 import 'challenges.dart' show ChallengeBadge, openChallenges;
+import 'record_flow.dart' show RecordSession;
 import 'test_runner.dart' show QuestionView;
 
 /// Coin Loot — पढ़ाई से कमाए सिक्कों का ज्ञान-चैलेंज (2 या 4 खिलाड़ी, मित्र/ग्रुप/कोड से; अनजान से मिलान नहीं)।
@@ -1124,8 +1127,11 @@ class LootRoomScreenState extends State<LootRoomScreen> {
     if (res == null) return const [SizedBox(height: 40), Loading()];
     final lang = st.mcqLangFor(r.exam);
     final cancel = res.why == 'cancel';
-    // हफ़्ते का काम "दोस्त को चुनौती दो": दो या ज़्यादा खिलाड़ियों का पूरा हुआ मैच
-    if (!cancel && r.players.length > 1) WidgetsBinding.instance.addPostFrameCallback((_) => st.progress.markWeek('loot', r.id));
+    // हफ़्ते का काम "दोस्त के साथ Coin Loot": दो या ज़्यादा खिलाड़ियों का पूरा हुआ मैच; रिकॉर्डिंग चल रही हो तो वीडियो में भी है
+    if (!cancel && r.players.length > 1) {
+      if (RecordingController.instance.recording) RecordSession.instance.lootInVideo = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => st.progress.markWeek('loot', lootMatch, target: weekLootSteps));
+    }
     final net = res.net;
     final k = cancel || net == 0 ? CommPalette.of().accent : (net > 0 ? G.green : G.red);
     return [

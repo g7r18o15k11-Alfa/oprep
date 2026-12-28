@@ -51,14 +51,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('engine: करंट अफ़ेयर्स मिशन का काम', () {
-    testWidgets('caToday → ज़रूरी काम "ca" (आख़िर में पूरा पेपर)', (t) async {
+    testWidgets('करंट अफ़ेयर्स पहला, मॉक टेस्ट आख़िरी; अंक खुला हो तो ज़रूरी', (t) async {
       final st = await seeded(t);
       final now = DateTime(2026, 12, 7, 9);
-      final items = buildMission(now, st.progress, caToday: true);
+      final items = buildMission(now, st.progress, caReady: true);
       final ca = items.firstWhere((i) => i.id == 'ca');
       expect(ca.optional, false);
+      expect(items.first.id, 'ca');
       expect(items.last.id, 'paper');
-      expect(buildMission(now, st.progress).any((i) => i.id == 'ca'), false);
+      expect(buildMission(now, st.progress).first.optional, true);
       await teardown(t);
     });
   });
@@ -119,17 +120,6 @@ void main() {
       }
       expect(st.progress.tasksToday, contains('ca'));
       expect(st.mission().firstWhere((m) => m.id == 'ca').done, true);
-      await teardown(t);
-    });
-
-    testWidgets('PET टेस्ट हफ़्ते के कामों में (सिपाही), रोज़ की सूची में नहीं; NTPC में कहीं नहीं', (t) async {
-      phone(t);
-      final st = await seeded(t);
-      st.clock.set(DateTime(2026, 12, 7, 10)); // सोमवार
-      expect(st.mission().any((m) => m.id == 'pet'), false);
-      expect(st.weekItems().any((m) => m.id == 'pet'), true);
-      st.currentExam = 'ntpc';
-      expect(st.weekItems('ntpc').any((m) => m.id == 'pet'), false);
       await teardown(t);
     });
 

@@ -118,11 +118,11 @@ class _RoomBannerState extends State<_RoomBanner> {
       decoration: BoxDecoration(gradient: OpLinear(colors: [C.tint(C.easy, .30), C.tint(C.easy, .12)])),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 4, 12, 3),
+          padding: const EdgeInsets.fromLTRB(14, 2, 12, 2),
           child: Row(children: [
             StatusDot(color, size: 9),
             const SizedBox(width: 7),
-            Expanded(child: Text(st.s.t('room_banner'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.easy, fontWeight: FontWeight.w800))),
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(st.s.t('room_banner'), maxLines: 1, style: const TextStyle(fontSize: 13, color: C.easy, fontWeight: FontWeight.w800)))),
             StudyClock(
               size: 14,
               millis: () => st.room.clockMs,

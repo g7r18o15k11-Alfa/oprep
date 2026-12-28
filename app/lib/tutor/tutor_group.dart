@@ -17,6 +17,7 @@ import '../widgets/share_card.dart' show shareFiles;
 import '../widgets/shot_share.dart' show ShotFrame;
 import 'tutor_home.dart' show sendInvite;
 import 'tutor_service.dart';
+import 'tutor_chat.dart';
 import 'tutor_text.dart';
 import 'tutor_ui.dart';
 
@@ -49,8 +50,8 @@ class _BatchScreenState extends State<BatchScreen> {
     _again();
   }
 
-  Future<void> _door() async {
-    final e = await sv.setOpen(b, !b.open);
+  Future<void> _set(Future<String?> job) async {
+    final e = await job;
     if (!mounted) return;
     if (e != null) return toast(context, t.t(e));
     setState(() => b = sv.mine.firstWhere((x) => x.id == b.id, orElse: () => b));
@@ -80,6 +81,7 @@ class _BatchScreenState extends State<BatchScreen> {
               Expanded(child: Text('${st.examName(b.exam)} · ${b.code}', style: tuText(14, color: tuSoft.pg))),
               CommChipBtn(key: const ValueKey('tu_invite'), label: t.t('inv_send'), color: G.orange, icon: Icons.share_rounded, onTap: () => sendInvite(context, b)),
             ]),
+            TutorChatStrip(b: b, myName: b.tname),
             Row(children: [
               Expanded(child: _tab(t.t('tab_work'), !_kids, () => setState(() => _kids = false), 'tu_tab_work')),
               const SizedBox(width: 6),
@@ -108,12 +110,8 @@ class _BatchScreenState extends State<BatchScreen> {
                   ),
                 ),
             ] else ...[
-              Row(children: [
-                Icon(b.open ? Icons.lock_open_rounded : Icons.lock_rounded, size: 18, color: b.open ? G.green.pg : G.danger1.pg),
-                const SizedBox(width: 6),
-                Expanded(child: Text(t.t(b.open ? 'door_open' : 'door_shut'), style: tuText(13.5, color: C.hi.pg))),
-                Switch(key: const ValueKey('tu_door'), value: b.open, onChanged: (_) => _door()),
-              ]),
+              _switch('tu_door', b.open, b.open ? Icons.lock_open_rounded : Icons.lock_rounded, t.t(b.open ? 'door_open' : 'door_shut'), (v) => _set(sv.setOpen(b, v))),
+              _switch('tu_say', b.say == 'all', b.say == 'all' ? Icons.forum_rounded : Icons.campaign_rounded, t.t(b.say == 'all' ? 'say_all' : 'say_own'), (v) => _set(sv.setSay(b, v))),
               if (v.kids.isEmpty) TuNote(t.t('kids_none'), center: true),
               for (final k in v.kids) TuBar(key: ValueKey('tu_k_${k.uid}'), name: k.name, pct: k.avg(v.tasks), note: k.avg(v.tasks) == null ? t.t('r_left') : null, onTap: () => _open(KidScreen(v: v, k: k))),
             ],
@@ -122,6 +120,13 @@ class _BatchScreenState extends State<BatchScreen> {
       },
     );
   }
+
+  Widget _switch(String key, bool on, IconData icon, String label, ValueChanged<bool> set) => Row(children: [
+        Icon(icon, size: 18, color: on ? G.green.pg : G.danger1.pg),
+        const SizedBox(width: 6),
+        Expanded(child: Text(label, style: tuText(13.5, color: C.hi.pg))),
+        Switch(key: ValueKey(key), value: on, onChanged: set),
+      ]);
 
   Widget _tab(String label, bool on, VoidCallback tap, String key) => SizedBox(width: double.infinity, child: TuChip(label, key: ValueKey(key), on: on, onTap: tap));
 }

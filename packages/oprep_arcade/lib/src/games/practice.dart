@@ -517,7 +517,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
             // SingleChildScrollView: पूरा सेटअप एक साथ बने (गिनती का डिब्बा नीचे हो तब भी)
             child: SingleChildScrollView(
               key: const ValueKey('mcq_setup_list'),
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -527,12 +527,11 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
                     key: const ValueKey('mcq_scope'),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final b in r.scope) Padding(padding: const EdgeInsets.only(bottom: 6), child: _ScopeButton(b)),
+                      for (final b in r.scope) Padding(padding: const EdgeInsets.only(bottom: 5), child: _ScopeButton(b)),
                     ],
                   )
                 else
                   _topicBox(r),
-                const SizedBox(height: 4),
                 // (2) किस तरह के प्रश्न
                 if (r.typeIds != null && !_fixed && _visibleTypeIds(r).isNotEmpty) ...[
                   _typesBox(r),
@@ -547,7 +546,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
           // (4) स्टार्ट MCQ (चमकता) + रिकॉर्डिंग — नीचे टिके, हमेशा दिखें
           Container(
             key: const ValueKey('mcq_start_bar'),
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+            padding: const EdgeInsets.fromLTRB(12, 5, 12, 7),
             decoration: const BoxDecoration(
               color: Duo(0xF20E121B, 0xFFFFFDF6, 0xF2FFFFFF),
               border: Border(top: BorderSide(color: Duo(0x33E8B84A, 0x337A5A10, 0x331457B8))),
@@ -811,7 +810,7 @@ class _PracticeStartPageState extends State<PracticeStartPage> {
   }
 }
 
-/// विषय/टॉपिक बटन: हल्का नीला भराव, सफ़ेद गाढ़ा पाठ, तिरछे किनारे (40)। बाएँ छोटा लेबल, दाएँ ▾।
+/// विषय/टॉपिक बटन: हल्का नीला भराव, सफ़ेद गाढ़ा पाठ, तिरछे किनारे (32)। बाएँ छोटा लेबल, दाएँ ▾।
 class _ScopeButton extends StatelessWidget {
   const _ScopeButton(this.b);
   final PracticeScopeButton b;
@@ -832,12 +831,12 @@ class _ScopeButton extends StatelessWidget {
         child: Opacity(
           opacity: on ? 1 : 0.55,
           child: Container(
-            height: Plain.h(40),
-            padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
+            height: 32,
+            padding: const EdgeInsets.fromLTRB(14, 0, 10, 0),
             decoration: ShapeDecoration(
               shape: const SlantBorder(slant: 9, side: BorderSide(color: Duo(0xFF9CC4FF, 0xFF3A425E, 0xFF56657A), width: 1.2)),
               gradient: const OpLinear(colors: [Duo(0xFF5B9DFF, 0xFF5B9DFF, 0xFF1457B8), _blue]),
-              shadows: [OpGlow(color: _blue.withValues(alpha: 0.30), blurRadius: 10, spreadRadius: -2), const OpGlow(color: Duo(0xFF1E4FA8, 0xFF1E4FA8, 0xFF1457B8), offset: Offset(0, 3))],
+              shadows: [OpGlow(color: _blue.withValues(alpha: 0.30), blurRadius: 10, spreadRadius: -2), const OpGlow(color: Duo(0xFF1E4FA8, 0xFF1E4FA8, 0xFF1457B8), offset: Offset(0, 2))],
             ),
             child: Row(
               children: [
@@ -876,7 +875,7 @@ const kQTypeColors = <String, Color>{
   'picture': Duo(0xFF0EA5C6, 0xFF09677C, 0xFF1457B8), // आसमानी
 };
 
-/// प्रश्न-प्रकार की एक पंक्ति (≥40, तिरछी, 3D): अपने रंग का भराव (ऊपर हल्का → नीचे गहरा), ऊपर चमक-किनारा, नीचे गहरी परत
+/// प्रश्न-प्रकार की एक पंक्ति (≥34, तिरछी, 3D): अपने रंग का भराव (ऊपर हल्का → नीचे गहरा), ऊपर चमक-किनारा, नीचे गहरी परत
 /// (3 dp "मोटाई")। चुना = सुनहरा किनारा + सुनहरी चमक + सुनहरा ☑; बाक़ी = वही रंग डिम (पाठ सफ़ेद, पढ़ने लायक)।
 /// कोई प्रश्न नहीं (जल्द / "इसमें आपने ग़लती नहीं की") = और फीका, छूने पर कुछ नहीं।
 class _TypeRow extends StatelessWidget {
@@ -945,7 +944,7 @@ class _TypeRow extends StatelessWidget {
     final edge = selected ? AC.gold : opShade(mix ? const Duo(0xFF9AA6C4, 0xFF4D5D84, 0xFF56657A) : color, Colors.white, 0.25).withValues(alpha: on ? 0.55 : 0.25);
     final depth = opShade(mix ? const Duo(0xFF3A3F66, 0xFFCDBF95, 0xFFD5DCE6) : color, Colors.black, 0.62);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 5),
       child: Semantics(
         button: true,
         enabled: on,
@@ -959,7 +958,7 @@ class _TypeRow extends StatelessWidget {
             opacity: on ? 1 : 0.6,
             child: Container(
               // समीक्षा 13 🟠7: नाम 2 पंक्ति तक (कटे नहीं), कारण दाएँ अलग जगह (2 पंक्ति तक)
-              constraints: BoxConstraints(minHeight: Plain.h(40)),
+              constraints: const BoxConstraints(minHeight: 34),
               decoration: ShapeDecoration(
                 shape: _shape.copyWith(side: BorderSide(color: edge, width: selected ? 2 : 1)),
                 gradient: mix
@@ -972,7 +971,7 @@ class _TypeRow extends StatelessWidget {
                 ],
               ),
               child: Stack(
-                fit: StackFit.passthrough, // वरना नाम 40 की पट्टी में ऊपर चिपकता है
+                fit: StackFit.passthrough, // वरना नाम पट्टी में ऊपर चिपकता है
                 children: [
                   // ऊपर का चमक-किनारा + ऊपरी आधे पर हल्की परत (उभरा हुआ)
                   Positioned(
@@ -999,7 +998,7 @@ class _TypeRow extends StatelessWidget {
                     // सब मिक्स: बहुरंगी पर पाठ साफ़ दिखे — हल्की गहरी परत
                     Positioned.fill(child: IgnorePointer(child: ClipPath(clipper: const ShapeBorderClipper(shape: _shape), child: ColoredBox(color: Colors.black.withValues(alpha: 0.18))))),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 5, 14, 5),
+                    padding: const EdgeInsets.fromLTRB(14, 3, 14, 3),
                     child: Row(
                       children: [
                         _CheckBox(selected: selected),

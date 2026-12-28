@@ -6,17 +6,19 @@ import '../core/flavor.dart';
 
 import '../cloud/cloud_service.dart';
 import '../cloud/live_service.dart';
+import '../cloud/notify_service.dart' show NotifyService;
 import '../cloud/together_service.dart';
 import '../widgets/common.dart';
 import '../widgets/attract.dart' show LoopBtn;
 import '../widgets/community_ui.dart';
-import '../widgets/gfx/game.dart' show FitTwoLines, G, SlantBorder;
+import '../widgets/gfx/game.dart' show FitTwoLines, G, SlantBorder, StripGo;
 import '../widgets/photo_avatar.dart';
 import 'challenges.dart';
 import 'cloud_ui.dart';
 import 'coinloot.dart';
 import 'friends.dart';
 import '../tutor/tutor_home.dart' show TutorDoor;
+import 'groups.dart' show GroupStrip, createGroupFlow;
 import 'qa.dart';
 
 /// कम्युनिटी (निदेशक, 20 दिसं: "आते ही ख़ुशी आए"): [PlayerBar] → बड़ा "कम्युनिटी" → 🔊🔔भाषा (बाएँ "अभी N पढ़ रहे") →
@@ -82,7 +84,10 @@ class CommunityTab extends StatelessWidget {
         ),
       ),
       pair(
-        tile('cm_groups', Icons.groups_rounded, CommTone.groups, 'cx_groups', () => Navigator.push(context, page(const GroupsScreen()))),
+        ValueListenableBuilder<int>(
+          valueListenable: NotifyService.groupTick,
+          builder: (c, _, _) => tile('cm_groups', Icons.forum_rounded, CommTone.groups, 'gc_tile', () => Navigator.push(context, page(const GroupsScreen())), badge: signed && !minor ? NotifyService.of(st).unreadGroups : 0),
+        ),
         tile('cm_loot', Icons.bolt_rounded, CommTone.loot, 'cx_loot', () => openCoinLoot(context)),
       ),
       pair(
@@ -91,8 +96,33 @@ class CommunityTab extends StatelessWidget {
         tile('cm_invite', Icons.share_rounded, CommTone.invite, 'lay_invite', () => inviteToAlfa(context), guestOk: true),
       ),
       const TutorDoor(),
+      if (signed && !minor) const MyGroupsPeek(),
     ]);
     return backdrop ? CommBackdrop(phase: phase, child: list) : list;
+  }
+}
+
+/// "मेरे ग्रुप": सबसे ताज़ी तीन चैट, छूते ही वही चैट (28 दिसं)। ग्रुप न हो तो बनाने की एक पट्टी।
+class MyGroupsPeek extends StatelessWidget {
+  const MyGroupsPeek({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final s = st.s;
+    final k = CommPalette.of().strips[2];
+    return ListenableBuilder(
+      listenable: Listenable.merge([st.cloud, NotifyService.groupTick]),
+      builder: (context, _) {
+        final ns = NotifyService.of(st);
+        int at(GroupInfo g) => ns.lastMsg[g.id]?.at?.millisecondsSinceEpoch ?? 0;
+        final gs = [...st.cloud.groups]..sort((a, b) => at(b).compareTo(at(a)));
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          CommSection(s.t('cx_gr_mine'), color: k, count: gs.isEmpty ? null : gs.length),
+          for (final g in gs.take(3)) GroupStrip(key: ValueKey('peek_${g.id}'), group: g),
+          if (gs.isEmpty) CommStrip(key: const ValueKey('peek_new'), color: k, height: 38, lead: CommHexIcon(Icons.group_add_rounded, color: k, size: 25), title: s.t('gc_peek_new'), trailing: StripGo(color: k), onTap: () => createGroupFlow(context)),
+        ]);
+      },
+    );
   }
 }
 
@@ -249,7 +279,7 @@ class _CommSquadState extends State<CommSquad> {
             if (!(l.isEmpty && snap.hasData)) const SizedBox(height: 6),
             if (!(l.isEmpty && snap.hasData))
               SizedBox(
-                height: 66,
+                height: 48 + MediaQuery.textScalerOf(context).scale(24.4), // नाम की दो पंक्ति, बड़े अक्षर पर भी
                 child: Stack(children: [
                   if (commLook == CommLook.tara) Positioned.fill(child: CustomPaint(painter: _LinkPainter(n: l.length + 1, color: pal.accent))),
                   ListView(scrollDirection: Axis.horizontal, children: [
@@ -259,7 +289,7 @@ class _CommSquadState extends State<CommSquad> {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => showFriendSheet(context, f, status: p),
                       child: SizedBox(
-                        width: 56,
+                        width: 60,
                         child: Column(children: [
                           HexAvatar(
                             size: 40,
@@ -268,7 +298,8 @@ class _CommSquadState extends State<CommSquad> {
                             child: FriendPhotoOr(uid: f.uid, size: 60, fallback: LetterFace(f.username, color: commColorFor(f.username))),
                           ),
                           const SizedBox(height: 3),
-                          Text(f.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Duo(0xFFDCE2FF, 0xFF3A425E, 0xFF56657A), height: 1.1)),
+                          // नाम "…" से न कटे: "_" के बाद दूसरी पंक्ति (अदृश्य तोड़-बिंदु)
+                          Text(f.username.replaceAll('_', '_\u200B'), maxLines: 2, textAlign: TextAlign.center, semanticsLabel: f.username, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 11, color: Duo(0xFFDCE2FF, 0xFF3A425E, 0xFF56657A), height: 1.1)),
                         ]),
                       ),
                     ),

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
+
 import 'music_synth.dart';
 
 /// v0.3.4 native संगीत-player से बात (ऐप में MethodChannel `oprep/music`, टेस्ट में [FakeMusicPort])।
@@ -9,8 +11,9 @@ abstract class MusicPort {
   Future<bool> has(String id);
   Future<void> load(String id, List<Uint8List> layers);
 
-  /// "ok" | "silent" (फ़ोन silent/vibrate) | "busy" (दूसरा ऐप संगीत बजा रहा) | "missing"
-  Future<String> play(String id, List<double> gains, double volume);
+  /// "ok" | "silent" (फ़ोन silent/vibrate) | "busy" (दूसरा ऐप संगीत बजा रहा; [force] = छात्र ने ख़ुद बटन दबाया, तब भी बजे) |
+  /// "missing" | "error"
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false});
   Future<void> gains(List<double> g);
   Future<void> duck(int ms);
   Future<void> pause();
@@ -25,7 +28,7 @@ class SilentMusicPort implements MusicPort {
   @override
   Future<void> load(String id, List<Uint8List> layers) async {}
   @override
-  Future<String> play(String id, List<double> gains, double volume) async => 'silent';
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false}) async => 'silent';
   @override
   Future<void> gains(List<double> g) async {}
   @override
@@ -43,6 +46,7 @@ class FakeMusicPort implements MusicPort {
   final List<String> calls = [];
   final Set<String> loaded = {};
   String playResult = 'ok';
+  int forced = 0;
   @override
   Future<bool> has(String id) async => loaded.contains(id);
   @override
@@ -52,7 +56,8 @@ class FakeMusicPort implements MusicPort {
   }
 
   @override
-  Future<String> play(String id, List<double> gains, double volume) async {
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false}) async {
+    if (force) forced++;
     calls.add('play:$id:${gains.join(',')}');
     return playResult;
   }
@@ -68,6 +73,9 @@ class FakeMusicPort implements MusicPort {
   @override
   Future<void> stop() async => calls.add('stop');
 }
+
+/// 🎵 बटन की सच्ची हालत: [on] केवल तब जब native ने सच में बजाना शुरू किया। बाक़ी तीन = चाहा, पर नहीं बजा (और क्यों)
+enum MusicState { off, starting, on, silent, busy, failed }
 
 /// खेल का संगीत: शैली चुनें, intensity (0 शांत · 1 लड़ी · 2 चरम) से परतें, stinger पर duck।
 /// [enabled] = सेटिंग "खेल का संगीत" (बंद = कुछ नहीं बजता)। संगीत सजावट है: कोई गड़बड़ी खेल नहीं रोकती।
@@ -87,7 +95,10 @@ class GameMusic {
 
   MusicStyle? style;
   int intensity = 0;
-  bool playing = false;
+  bool get playing => state.value == MusicState.on;
+
+  /// बटन इसी को सुनता है
+  final state = ValueNotifier<MusicState>(MusicState.off);
   bool paused = false;
   int _gen = 0;
 
@@ -129,7 +140,7 @@ class GameMusic {
   /// native अभी बजा रहा है (हमारी जानकारी में): चालू, न खेल ने रोका, न किसी hold ने
   bool get audible => playing && !paused && _holds.isEmpty;
 
-  Future<void> start(MusicStyle s, {Object? owner}) async {
+  Future<void> start(MusicStyle s, {Object? owner, bool force = false}) async {
     if (!enabled()) return;
     final gen = ++_gen;
     this.owner = owner;
@@ -137,6 +148,7 @@ class GameMusic {
     intensity = 0;
     paused = false;
     _starting++;
+    if (!playing) state.value = MusicState.starting;
     try {
       final id = trackOf?.call(s) ?? s.name;
       if (!await port.has(id)) {
@@ -144,30 +156,36 @@ class GameMusic {
         if (gen != _gen) return;
         await port.load(id, layers);
       }
-      if (gen != _gen || !enabled()) return;
+      if (gen != _gen) return;
+      if (!enabled()) return _none(MusicState.off);
       // v0.3.9: native "busy" = AudioManager.isMusicActive — true also while OUR OWN effect/voice (a ding, the guide clip,
       // TTS) is still sounding when the round starts. Before, one "busy" meant no music for the whole round. Try again a
       // few times; the student's own song keeps it "busy", so it is still never interrupted.
-      var r = await port.play(id, gainsFor(0), volume);
+      var r = await port.play(id, gainsFor(0), volume, force: force);
       for (var k = 0; r == 'busy' && k < 4; k++) {
         await Future<void>.delayed(retryDelay);
-        if (gen != _gen || !enabled()) return;
+        if (gen != _gen) return;
+        if (!enabled()) return _none(MusicState.off);
         r = await port.play(id, gainsFor(0), volume);
       }
       // बीच में stop / नया start हो चुका: उसका port.stop/play native पर इस play के बाद चला — यहाँ हालत न बदलें
       if (gen != _gen) return;
-      playing = r == 'ok';
+      if (r != 'ok') return _none(switch (r) { 'silent' => MusicState.silent, 'busy' => MusicState.busy, _ => MusicState.failed });
+      state.value = MusicState.on;
       // बीच में खेल रुका (pause) या ऐप पीछे गया (hold) — native को भी रोकें
-      if (!playing) {
-        paused = false;
-      } else if (paused || _holds.isNotEmpty) {
+      if (paused || _holds.isNotEmpty) {
         unawaited(_safe(port.pause));
       }
     } catch (_) {
-      if (gen == _gen) playing = false;
+      if (gen == _gen) _none(MusicState.failed);
     } finally {
       _starting--;
     }
+  }
+
+  void _none(MusicState s) {
+    paused = false;
+    state.value = s;
   }
 
   void setIntensity(int level) {
@@ -223,9 +241,11 @@ class GameMusic {
     _gen++;
     this.owner = null;
     final wasStarting = _starting > 0;
-    if (!playing && !wasStarting) return;
-    playing = false;
+    final native = playing || wasStarting;
     paused = false;
+    // पन्ना हटते समय (dispose) भी बुलाया जाता है: सुनने वाले बटन तब तक हट चुके होते हैं
+    state.value = MusicState.off;
+    if (!native) return;
     unawaited(_safe(port.stop));
   }
 

@@ -364,6 +364,17 @@ class _LoginView extends StatelessWidget {
         icon: Icons.login_rounded,
         onPressed: busy ? null : onLogin,
       ),
+      const SizedBox(height: 8),
+      // Play की UGC नीति: चैट/सवाल-जवाब से पहले शर्तें मानना साफ़ दिखे
+      Text(s.t('lg_accept'), key: const ValueKey('lg_accept'), textAlign: TextAlign.center, style: tiny.pg),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (final (k, t, u) in [('lg_terms', 'lg_n_terms', termsUrl), ('lg_priv', 'lg_n_priv', privacyUrl)])
+          TextButton(
+            key: ValueKey(k),
+            onPressed: () => openLink(context, u),
+            child: Text(s.t(t), style: ts(13, w: FontWeight.w800, c: C.gold).pg.copyWith(decoration: TextDecoration.underline)),
+          ),
+      ]),
       if (err != null) ...[
         const SizedBox(height: 10),
         Text(s.t(err == 'cl_offline' ? 'lg_err_offline' : err!), key: const ValueKey('lg_err'), textAlign: TextAlign.center, style: ts(13.5, w: FontWeight.w700, c: C.yellowText, h: 1.4).pg),

@@ -1,7 +1,7 @@
 // "आज" टैब (निदेशक, 1 दिसंबर 2026 — ux_simplify/PLAN.md §1): इस पन्ने पर सिर्फ़ आज के काम।
 //   • हेडर (सुनहरा पैनल) → "आज की पढ़ाई" का अलग डिब्बा (समय, लक्ष्य, पट्टी) → "आज का मिशन": सारे काम एक ही डिब्बे में,
 //     पतली रेखाओं से अलग। पहला अधूरा काम खुला ("अभी यह करें": क्या + क्यों + कितने सिक्के + बटन)।
-//   • रोज़ की सूची में केवल निदेशक के 8 काम (27 और 28 दिसं), सब एक साथ दिखते हैं; हफ़्ते के काम नीचे अलग खंड में।
+//   • रोज़ की सूची में केवल निदेशक के 6 काम, हफ़्ते की सूची में केवल 3 (28 दिसं, 14:11); सब एक साथ दिखते हैं।
 //   • सिक्कों की हर संख्या CoinRules से गिनी जाती है — कोड में कोई अलग अंक नहीं।
 import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
@@ -18,17 +18,14 @@ import '../../core/study_time.dart';
 import '../../engine/mission.dart';
 import '../../engine/qfilter.dart' show StudentLevel;
 import '../../engine/schedule.dart';
-import '../../integrations.dart';
 import '../../screens/alfa_soon.dart' show openAlfaSoon;
-import '../../engine/builder.dart' show StudyBuilder;
 import '../../screens/coinloot.dart' show openCoinLoot;
-import '../../screens/news.dart' show openNews;
 import '../../screens/papers.dart' show PapersScreen;
-import '../../screens/record_flow.dart' show RecordSession;
+import '../../core/recorder.dart' show RecordingController;
 import '../../screens/current_affairs.dart';
 import '../../screens/essentials.dart';
 import '../../content/models.dart';
-import '../../screens/home.dart' show LevelUpCard, missionLook;
+import '../../screens/home.dart' show LevelUpCard, RecordShareButton, missionLook;
 import '../../screens/launchers.dart';
 import '../../screens/oneliners.dart';
 import '../../screens/qfilter_sheet.dart' show startMistakes;
@@ -82,14 +79,8 @@ class TodayTask {
   final bool special;
 }
 
-/// दिखाने का क्रम, निदेशक (27 दिसं): आज का समाचार → करंट अफ़ेयर्स → अपनी ग़लतियाँ → फ़्लैश कार्ड → स्टडी नोट्स → वन-लाइनर →
-/// MCQ → पूरा पेपर। साप्ताहिक टेस्ट रोज़ की सूची में नहीं, "इस हफ़्ते के काम" में ([buildWeekTasks])।
-const todayOrder = ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper', 'levelup'];
-
-void _openPhysical(BuildContext context) {
-  final st = AppScope.read(context);
-  Navigator.push(context, page(Integrations.physicalScreen(context, exam: st.exam, lang: st.lang, gender: st.profile.gender)));
-}
+/// दिखाने का क्रम, निदेशक (28 दिसं, 14:11): करंट अफ़ेयर्स → एसेंशियल किट → स्टडी नोट्स → 50 वन-लाइनर्स → MCQ गेम → मॉक टेस्ट
+const todayOrder = ['ca', 'ess', 'room', 'ol', 'quiz', 'paper', 'levelup'];
 
 /// आज के सारे काम, दिखाने के क्रम में (पूरे हुए भी — UI उन्हें तह में रखता है)
 List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, List<MissionItem> items, bool available) {
@@ -99,30 +90,12 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
 
   for (final i in items) {
     final (icon, color) = missionLook(i.id);
-    final enabled = available || const {'room', 'news', 'ca'}.contains(i.id);
+    final enabled = available || const {'room', 'ca'}.contains(i.id);
     final id = i.id;
     late final String title, sub, why, action;
     String? reward, short;
     late final VoidCallback tap;
     switch (id) {
-      case 'news':
-        title = s.t('nw_title');
-        sub = s.t('nw_sub');
-        why = s.t('nw_sub');
-        action = s.t('ga_go');
-        reward = s.f('tk_coins', {'n': CoinRules.missionTask});
-        short = plus(CoinRules.missionTask);
-        tap = () => openNews(context);
-      case 'fix':
-        // निदेशक (27 दिसं): ग़लतियाँ करंट अफ़ेयर्स के ठीक बाद, बाकी मिशनों जैसी पट्टी (पहले ऊपर अलग बड़ा लाल बटन)
-        final open = st.progress.openMistakes(exam).length;
-        title = open == 0 ? s.t('mk_page_title') : s.f('aaj3_m_fix', {'n': open});
-        sub = s.t('tk_fix_sub');
-        why = s.t('tk_fix_why');
-        action = s.t('tk_fix_btn');
-        reward = s.f('tk_coins_fix', {'n': CoinRules.mistakeFixed});
-        short = s.f('ga_per_q', {'n': CoinRules.mistakeFixed});
-        tap = () => startMistakes(context, exam);
       case 'ol':
         title = s.f('aaj2_m_ol', {'n': i.target});
         sub = s.f('tk_ol_sub', {'n': i.progress, 't': i.target});
@@ -147,7 +120,7 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         short = plus(CoinRules.missionTask);
         tap = () => Navigator.push(context, page(const CurrentAffairsScreen()));
       case 'quiz':
-        title = s.f('ga_quiz_t', {'n': Launch.missionQuizTarget});
+        title = s.t('ga_quiz_t');
         sub = s.t('tk_quiz_sub');
         why = s.t('tk_quiz_why');
         action = s.t('tk_quiz_btn');
@@ -172,7 +145,7 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         short = s.f('tk_per_min', {'n': CoinRules.studyPerMin});
         tap = () => HomeShell.goTab(context, 2);
       case 'ess':
-        title = s.f('aaj3_m_ess', {'n': i.target});
+        title = s.t('aaj3_m_ess');
         sub = s.f('tk_ess_sub', {'n': i.progress, 't': i.target});
         why = s.t('tk_ess_why');
         action = s.t('tk_ess_btn');
@@ -238,22 +211,16 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
 /// "इस हफ़्ते के काम" (निदेशक, 27 दिसं): सोमवार से रविवार, हर हफ़्ते नए। गिनती [buildWeek], बटन यहाँ।
 List<TodayTask> buildWeekTasks(BuildContext context, AppState st, String exam, bool available) {
   final s = st.s;
-  final now = st.now;
   return [
     for (final i in st.weekItems(exam))
       () {
         final (IconData icon, VoidCallback tap) = switch (i.id) {
           'pyq' when noFullPaperExams.contains(exam) => (Icons.history_edu_rounded, () => showPyqPicker(context, exam)),
           'pyq' when sampleExams.contains(exam) => (Icons.history_edu_rounded, () => Navigator.push(context, page(PapersScreen(exam: exam, samples: true)))),
-          'pyq' || 'mock' => (i.id == 'pyq' ? Icons.history_edu_rounded : Icons.emoji_events_rounded, () => Navigator.push(context, page(PapersScreen(exam: exam)))),
-          'loot' => (Icons.flash_on_rounded, () => openCoinLoot(context)),
-          'wtest' => (Icons.fact_check_rounded, () => openWeekTest(context, exam)),
-          'pet' => (Icons.directions_run_rounded, () => _openPhysical(context)),
-          'rec' => (Icons.videocam_rounded, () => recordOneGame(context, exam)),
-          _ => (Icons.replay_rounded, () => startTest(context, () => Launch.weekMistakes(st, exam), tag: 'mission_wfix')),
+          'pyq' => (Icons.history_edu_rounded, () => Navigator.push(context, page(PapersScreen(exam: exam)))),
+          'loot' => (Icons.flash_on_rounded, () => playLootAndRecord(context)),
+          _ => (Icons.replay_rounded, () => startMistakes(context, exam)),
         };
-        // साप्ताहिक टेस्ट शनि-रवि को खुलता है; पिछले हफ़्ते का अधूरा टेस्ट किसी भी दिन
-        final locked = i.id == 'wtest' && !i.done && !Schedule.weekTestOpen(now) && Launch.weekUnfinished(st, exam) == null;
         final word = i.id != 'pyq' ? i.id : (sampleExams.contains(exam) ? 'army' : (noFullPaperExams.contains(exam) ? 'pyqn' : 'pyq'));
         return TodayTask(
           id: 'w_${i.id}',
@@ -267,9 +234,7 @@ List<TodayTask> buildWeekTasks(BuildContext context, AppState st, String exam, b
           action: s.t('ga_go'),
           onTap: tap,
           done: i.done,
-          enabled: available || const {'loot', 'pet'}.contains(i.id),
-          locked: locked,
-          lockLabel: s.t('wk_sat'),
+          enabled: available || i.id == 'loot',
           count: i.target > 1 ? '${i.progress}/${i.target}' : null,
           fraction: i.progress / i.target,
         );
@@ -277,46 +242,14 @@ List<TodayTask> buildWeekTasks(BuildContext context, AppState st, String exam, b
   ];
 }
 
-/// साप्ताहिक टेस्ट: इस हफ़्ते जो पढ़ा उसी से। कुछ न पढ़ा हो तो ख़ाली टेस्ट नहीं, साफ़ बात और पढ़ाई का बटन;
-/// कम पढ़ा हो तो पहले बता दिया जाता है कि टेस्ट छोटा है और क्यों।
-Future<void> openWeekTest(BuildContext context, String exam) async {
-  final st = AppScope.read(context);
-  final last = Launch.weekUnfinished(st, exam) != null;
-  if (!last) {
-    final n = st.progress.studiedTopics(exam, st.progress.week).length;
-    final made = st.progress.weekTests.containsKey('$exam|${st.progress.week}');
-    if (!made && n < StudyBuilder.weekSmallTopics) {
-      final go = await showDialog<bool>(
-        context: context,
-        builder: (c) {
-          final s = AppScope.of(c).s;
-          return AlertDialog(
-            key: const ValueKey('week_small'),
-            title: Text(s.t(n == 0 ? 'wk_none_t' : 'wk_small_t')),
-            content: Text(n == 0 ? s.t('wk_none_s') : s.f('wk_small_s', {'n': n})),
-            actions: [
-              GameBtn(key: const ValueKey('week_study'), label: s.t('wk_go_study'), height: 38, expand: false, kind: n == 0 ? GameBtnKind.gold : GameBtnKind.dark, onTap: () => Navigator.pop(c, false)),
-              if (n > 0) GameBtn(key: const ValueKey('week_start'), label: s.t('wk_start_small'), height: 38, expand: false, onTap: () => Navigator.pop(c, true)),
-            ],
-          );
-        },
-      );
-      if (!context.mounted || go == null) return;
-      if (!go) return HomeShell.goTab(context, 1);
-    }
-  }
-  await startTest(context, () => Launch.weekTest(st, exam, resumeLast: last), tag: 'mission_w_wtest');
+/// "दोस्त के साथ Coin Loot खेलो, रिकॉर्ड और शेयर करो": पहले रिकॉर्डिंग की वही शीट, फिर खेल। शीट बंद कर दी या फ़ोन रिकॉर्ड
+/// नहीं कर सकता, तब भी खेल खुलता है।
+Future<void> playLootAndRecord(BuildContext context) async {
+  if (!RecordingController.instance.busy) await RecordShareButton.start(context);
+  if (context.mounted) openCoinLoot(context);
 }
 
-/// "एक गेम रिकॉर्ड करके डालो": रिकॉर्ड-बटन तैयार करके सीधे MCQ खेल; वीडियो शेयर करने पर काम पूरा (record_flow.dart)
-Future<void> recordOneGame(BuildContext context, String exam) async {
-  final st = AppScope.read(context);
-  RecordSession.instance.arm(true);
-  toast(context, st.s.t('rs_again_hint'));
-  await startTest(context, () => Launch.dailyQuiz(st, exam), tag: 'mission_w_rec');
-}
-
-/// मिशन 2 (वन-लाइनर): परीक्षा में वन-लाइनर ही न हों तो सीधे "ALFA वन-लाइनर जल्द आ रहे हैं" पन्ना (toast नहीं);
+/// 50 वन-लाइनर्स: परीक्षा में वन-लाइनर ही न हों तो सीधे "ALFA वन-लाइनर जल्द आ रहे हैं" पन्ना (toast नहीं);
 /// वरना आज के वन-लाइनर (वहाँ भी ख़ाली/त्रुटि का अपना साफ़ पन्ना है)
 Future<void> openDailyOneLiners(BuildContext context, String exam) async {
   final st = AppScope.read(context);
@@ -621,7 +554,7 @@ class _TodayMissionState extends State<TodayMission> with SingleTickerProviderSt
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, t) in week.indexed)
-              strip(t, mission.length + i, n: i + 1),
+              strip(t, mission.length + i, n: i + 1, wrap: true),
           ],
         ),
       ],
@@ -648,7 +581,7 @@ Widget _coins(AppState st) {
   );
 }
 
-/// "इस हफ़्ते के काम ······ 2/6" + कब तक + इनाम: डार्क में मुख्य पट्टी से हल्की (गहरी पट्टी, सुनहरी किनार), लाइट में भरी सुनहरी
+/// "इस हफ़्ते के काम ······ 2/6" + कब तक + इनाम: "आज का मिशन" जैसी भरी सुनहरी पट्टी, थोड़ी पतली
 class WeekHead extends StatelessWidget {
   const WeekHead({super.key, required this.count, required this.total});
   final int count, total;
@@ -671,7 +604,7 @@ class WeekHead extends StatelessWidget {
               : '${left == 0 ? s.t('wk_last_day') : s.f('wk_days_left', {'n': left})}  ·  ${s.f('wk_each', {'n': CoinRules.weekTask})}  ·  ${s.f('wk_all', {'n': CoinRules.weekAll})}',
           key: const ValueKey('week_line'),
           maxLines: 1,
-          style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: Duo.light ? G.onGold : (all ? C.greenText : (left <= 1 ? G.readable(G.red) : G.text)), height: 1.1),
+          style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 12, color: G.onGold, height: 1.1),
         ),
       ),
       Padding(
@@ -683,7 +616,7 @@ class WeekHead extends StatelessWidget {
 }
 
 /// "आज का मिशन ······ 1/6": बाएँ चिह्न, शीर्षक और उसके नीचे छोटी पंक्ति [sub]; दाएँ बड़ा अंक।
-/// आज = भरी सुनहरी (पन्ने की एक ही), [week] = गहरी पट्टी पर सुनहरी किनार
+/// आज और [week] दोनों भरी सुनहरी, डार्क और लाइट दोनों में (निदेशक, 28 दिसं 2026); सफ़ेद में आज हरी, हफ़्ता लाल
 class AajMissionHead extends StatelessWidget {
   const AajMissionHead({super.key, required this.title, required this.sub, required this.count, required this.total, this.week = false});
   final bool week;
@@ -694,10 +627,8 @@ class AajMissionHead extends StatelessWidget {
   static double get weekHeight => Plain.on ? 36 : 38;
   @override
   Widget build(BuildContext context) {
-    // लाइट: हफ़्ते का शीर्षक भी "आज का मिशन" जैसी भरी सुनहरी पट्टी (निदेशक, 27 दिसं 2026)
-    final gold = !week || Duo.golden;
     // सफ़ेद: आज = भरी हरी, हफ़्ता = भरी लाल पट्टी, सफ़ेद अक्षर (निदेशक, 27 दिसं: शीर्षक नीला नहीं, दोनों अलग दिखें)
-    final ink = Plain.on ? Plain.white : (gold ? G.onGold : G.gold1);
+    final ink = Plain.on ? Plain.white : G.onGold;
     return Semantics(
       header: true,
       label: '$title $count/$total',
@@ -709,10 +640,9 @@ class AajMissionHead extends StatelessWidget {
         decoration: Plain.on
             ? BoxDecoration(color: week ? Plain.red : Plain.green, borderRadius: opRadius(4))
             : ShapeDecoration(
-          shape: SlantBorder(slant: 12, side: BorderSide(color: gold ? G.goldLip : G.gold2.withValues(alpha: .55), width: 1.2)),
-          color: gold ? null : aajCalmStrip,
-          gradient: !gold ? null : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
-          shadows: !gold || GfxScope.lite(context) ? null : const [OpGlow(color: G.goldLip, offset: Offset(0, 2))],
+          shape: SlantBorder(slant: 12, side: const BorderSide(color: G.goldLip, width: 1.2)),
+          gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
+          shadows: GfxScope.lite(context) ? null : const [OpGlow(color: G.goldLip, offset: Offset(0, 2))],
         ),
         child: Row(
           children: [
@@ -767,20 +697,15 @@ bool aajLineFills = true;
 /// मिशन-पट्टी का ठोस रंग (रंग = अर्थ: नोट्स हरा, वन-लाइनर नारंगी, करंट अफ़ेयर्स आसमानी, MCQ नीला, खेल गुलाबी-बैंगनी,
 /// पूरा पेपर बैंगनी, सेल्फ़ स्टडी फ़िरोज़ी, मॉक गहरा गुलाबी-लाल)। सब इतने गहरे कि सफ़ेद अक्षर ≥ 4.5:1 (WCAG AA) — टेस्ट में नापा।
 Color aajStripColor(String id) => switch (id) {
-  'news' => const Duo(0xFF15703D, 0xFF15703D, 0xFF1457B8),
-  'fix' || 'w_wfix' => const Duo(0xFFB3261E, 0xFFB3261E, 0xFFC02020),
+  'w_wfix' => const Duo(0xFFB3261E, 0xFFB3261E, 0xFFC02020),
   'ol' => const Duo(0xFF9A4A08, 0xFF9A4A08, 0xFF1457B8),
   'ca' => const Duo(0xFF0B5F8C, 0xFF0B5F8C, 0xFF1457B8),
   'quiz' => const Duo(0xFF1F47B8, 0xFF1F47B8, 0xFF1457B8),
   'w_pyq' => const Duo(0xFF5A2DB0, 0xFF5A2DB0, 0xFF1457B8),
   'w_loot' => const Duo(0xFF85570A, 0xFF85570A, 0xFF1457B8),
-  'w_wtest' => const Duo(0xFF1F47B8, 0xFF1F47B8, 0xFF1457B8),
-  'w_rec' => const Duo(0xFF8E1F78, 0xFF8E1F78, 0xFF1457B8),
   'paper' => const Duo(0xFF5A2DB0, 0xFF5A2DB0, 0xFF1457B8),
   'room' => const Duo(0xFF0D6B64, 0xFF0D6B64, 0xFF1457B8),
   'ess' => const Duo(0xFF0F6B50, 0xFF0F6B50, 0xFF1457B8),
-  'w_pet' => const Duo(0xFFA0420F, 0xFFA0420F, 0xFF1457B8),
-  'w_mock' => const Duo(0xFFA51E45, 0xFFA51E45, 0xFF1457B8),
   'levelup' => const Duo(0xFF6A1FC2, 0xFF6A1FC2, 0xFF1457B8),
   _ => const Duo(0xFF2A3360, 0xFFCDBF95, 0xFFD5DCE6),
 };
@@ -855,9 +780,8 @@ class AajMissionStrip extends StatelessWidget {
     final sub = calm ? G.text : aajStripSub(bg);
     final numInk = Plain.on ? (t.done ? Plain.greenInk : Plain.navy) : aajStripText;
     final count = countOf(t);
-    // तंग फ़ोन: गिनती "25/50" में लक्ष्य लिखा ही है, इसलिए नाम में वही "50" दोबारा नहीं; नाम बाकी पट्टियों जितना बड़ा रहे
     final narrow = MediaQuery.sizeOf(context).width < 340;
-    final title = narrow && count != null ? t.title.replaceFirst('${count.split('/').last} ', '') : t.title;
+    final title = t.title;
     final content = Row(
       children: [
         // क्रमांक-खाना (गहरा तिरछा खाना, सफ़ेद अंक) — साइड पैनल की पट्टी के आइकन-खाने जैसा

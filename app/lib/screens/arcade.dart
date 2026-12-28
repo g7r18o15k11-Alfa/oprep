@@ -111,10 +111,11 @@ GameMusic appGameMusic(AppState st) {
   );
 }
 
-/// आवाज़ से मार्गदर्शन की क्लिप के लिए: संगीत बज रहा हो तो थामें — true = थामा (क्लिप के बाद [resumeGameMusic])।
+/// आवाज़ से मार्गदर्शन की क्लिप के लिए: संगीत थामें (क्लिप के बाद हमेशा [releaseMusic])। [by]: 'voice', 'lesson' (AI टीचर), 'mic' (Study Bot) — हर एक केवल अपनी
+/// रोक हटाता है; जो रोके वही हटाए, चाहे उस पल संगीत बज रहा था या नहीं।
 /// F1: खेल के अपने pause से अलग "hold" — क्लिप के बाद खेल रुका हो तो संगीत रुका ही रहे।
-bool pauseGameMusicIfPlaying() => _music?.hold('voice') ?? false;
-void resumeGameMusic() => _music?.release('voice');
+void holdMusic(String by) => _music?.hold(by);
+void releaseMusic(String by) => _music?.release(by);
 
 /// ऐप पीछे गया / लौटा (main.dart)। F1 जड़-कारण: पहले लौटते ही `resume()` — खेल का pause-पर्दा खुला हो या खेल पहले ही
 /// छोड़ा जा चुका हो (stop खोया) तब भी संगीत फिर बजता था। अब अलग hold: लौटने पर केवल वही हटे जो पीछे जाते समय लगा।

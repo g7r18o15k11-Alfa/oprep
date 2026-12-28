@@ -29,8 +29,11 @@ class TutorPlan {
 }
 
 class Batch {
-  const Batch({required this.id, required this.owner, required this.tname, required this.name, required this.exam, required this.code, this.open = true, this.ban = const []});
+  const Batch({required this.id, required this.owner, required this.tname, required this.name, required this.exam, required this.code, this.open = true, this.say = 'all', this.ban = const []});
   final String id, owner, tname, name, exam, code;
+
+  /// चैट में कौन लिखे: 'all' या 'owner' (केवल शिक्षक)
+  final String say;
   final bool open;
   final List<String> ban;
   static Batch from(String id, Map<String, dynamic> d) => Batch(
@@ -41,6 +44,7 @@ class Batch {
         exam: '${d['exam'] ?? ''}',
         code: '${d['code'] ?? ''}',
         open: d['open'] != false,
+        say: d['say'] == 'owner' ? 'owner' : 'all',
         ban: [for (final x in (d['ban'] as List? ?? const [])) '$x'],
       );
 }
@@ -252,9 +256,14 @@ class TutorService extends ChangeNotifier with SafeNotifier {
       : 'e_$error';
 
   /// नए बच्चों का दरवाज़ा
-  Future<String?> setOpen(Batch b, bool v) async {
+  Future<String?> setOpen(Batch b, bool v) => _set(b, {'open': v});
+
+  /// चैट में बच्चे भी लिखें या केवल शिक्षक
+  Future<String?> setSay(Batch b, bool all) => _set(b, {'say': all ? 'all' : 'owner'});
+
+  Future<String?> _set(Batch b, Map<String, Object?> d) async {
     final ok = await _try(() async {
-      await _db!.commit([WriteOp.update('batches/${b.id}', {'open': v})]);
+      await _db!.commit([WriteOp.update('batches/${b.id}', d)]);
       return true;
     });
     await load();
@@ -305,7 +314,7 @@ class TutorService extends ChangeNotifier with SafeNotifier {
         WriteOp.set('batches/${b.id}/members/$_me', {'name': n, 'ok': true, 'code': b.code, 'at': const ServerTime(), 'r': <String, Object?>{}}),
         WriteOp.update('tutorSeats/${proAccount(b.owner)}', {'n': const Increment(1), 'ever': ArrayUnion([_me]), 'last': [b.id, _me]}),
       ]);
-      await _db!.commit([WriteOp.merge('users/$_me/private/meta', {'batches': ArrayUnion([b.id])})]);
+      await _db!.commit([WriteOp.merge('users/$_me/private/meta', {'batches': ArrayUnion([b.id]), 'tutorChats': ArrayUnion([b.id])})]);
       return true;
     });
     final e = error;
@@ -441,13 +450,28 @@ class TutorService extends ChangeNotifier with SafeNotifier {
           if (e.code != 'permission-denied') rethrow; // इस ग्रुप में नहीं, या अभी-अभी ख़ुद निकल गया
         }
       }
+      while (true) {
+        final l = await db.query(Q('batches/${b.id}/messages', limit: 400));
+        if (l.isEmpty) break;
+        await db.commit([for (final m in l) WriteOp.delete('batches/${b.id}/messages/${m.id}')]);
+      }
       await db.commit([
+        WriteOp.delete('batches/${b.id}/clock/$me'),
         for (final t in await db.query(Q('batches/${b.id}/tasks', limit: 400))) WriteOp.delete('batches/${b.id}/tasks/${t.id}'),
         WriteOp.delete('batchCodes/${x.code}'),
       ]);
       await db.commit([WriteOp.delete('batches/${b.id}')]);
     }
     final meta = await db.get('users/$me/private/meta');
+    // जिन ग्रुप में कभी जुड़ा (छोड़े हुए भी): मेरे संदेशों से नाम हटे, बातचीत बाकी के लिए बनी रहे
+    for (final id in (meta?['tutorChats'] as List? ?? const [])) {
+      while (true) {
+        final l = await db.query(Q('batches/$id/messages', where: [Where('uid', '==', me)], limit: 400));
+        if (l.isEmpty) break;
+        await db.commit([for (final m in l) WriteOp.update('batches/$id/messages/${m.id}', {'uid': 'deleted', 'name': ''})]);
+      }
+      await db.commit([WriteOp.delete('batches/$id/clock/$me')]);
+    }
     for (final id in (meta?['batches'] as List? ?? const [])) {
       try {
         final b = await db.get('batches/$id');
