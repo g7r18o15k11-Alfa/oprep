@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_state.dart';
 
 /// सूचना का प्रकार (आइकन/रंग और "कहाँ खुले")
-enum InboxKind { friend, live, loot, together, group, qa, remind }
+enum InboxKind { friend, live, loot, together, group, qa, remind, report }
 
 InboxKind inboxKindFrom(String s) => InboxKind.values.firstWhere((k) => k.name == s, orElse: () => InboxKind.remind);
 
@@ -24,7 +24,7 @@ class InboxItem {
   final int atMs;
   final bool read;
 
-  /// छूने पर कहाँ: {'open': 'friends'|'live'|'loot'|'together'|'group'|'qa', + 'mid'/'code'/'rid'/'gid'/'qid'/'exam'}
+  /// छूने पर कहाँ: {'open': 'friends'|'live'|'loot'|'together'|'group'|'qa'|'mod', + 'mid'/'code'/'rid'/'gid'/'qid'/'exam'}
   final Map<String, String> go;
 
   InboxItem copyWith({bool? read}) => InboxItem(id: id, kind: kind, title: title, body: body, atMs: atMs, read: read ?? this.read, go: go);

@@ -157,3 +157,12 @@ export const groupMessage = onDocumentCreated('groups/{gid}/messages/{mid}', asy
   const args = { u: String(m.name ?? ''), g: String(g.name ?? ''), t: excerpt(m.text) };
   for (const uid of to) await notify(uid, 'group_msg', args, `gm:${e.params.gid}`, { open: 'group', gid: e.params.gid });
 });
+
+// छात्र की नई रिपोर्ट → संचालक (mods/{uid}; नियम वहाँ केवल निदेशक के खाते को लिखने देते हैं)। नाम या संदेश सूचना में नहीं।
+export const reportCreated = onDocumentCreated('reports/{id}', async (e) => {
+  const r = e.data?.data();
+  if (!r) return;
+  const why: Record<string, string> = { abuse: 'गाली या बुरी भाषा', harass: 'परेशान करना', photo: 'ग़लत फ़ोटो', fake: 'नकली खाता' };
+  const mods = await db().collection('mods').limit(5).get();
+  for (const m of mods.docs) await notify(m.id, 'report', { t: why[String(r.why ?? '')] ?? 'छूकर देखें' }, `rp:${e.params.id}`, { open: 'mod' });
+});

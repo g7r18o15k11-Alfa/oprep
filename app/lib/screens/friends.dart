@@ -18,6 +18,7 @@ import '../widgets/photo_avatar.dart';
 import '../engine/study_pick.dart' show StudyPick;
 import 'challenges.dart' show startLiveChallenge;
 import 'cloud_ui.dart' show GroupChatScreen, levelRing;
+import 'find_friends.dart';
 import 'person_sheet.dart';
 import 'shell.dart';
 import 'notes.dart' show NotesScreen;
@@ -99,17 +100,16 @@ class FriendsScreenState extends State<FriendsScreen> {
     return (l, await tg.statuses(l));
   }
 
-  void _reload() => setState(() => _f = _load());
+  void _reload() => setState(() { _f = _load(); });
 
+  /// नाम, यूज़रनेम, ज़िला, परीक्षा से खोज; 18 से कम को केवल यूज़रनेम
   Future<void> _add() async {
-    final st = AppScope.read(context);
-    final s = st.s;
-    final r = await showCommInput(context, title: s.t('cx_fr_add'), icon: Icons.person_add_alt_1_rounded, fields: [CommField(s.t('un_label'), prefix: '@ ')], button: s.t('fr_send'), buttonIcon: Icons.send_rounded);
-    final name = r?.first;
-    if (name == null || name.trim().isEmpty) return;
-    final e = await st.cloud.requestFriend(name);
-    if (mounted) toast(context, s.t(e ?? 'fr_sent'));
-    _reload();
+    if (AppScope.read(context).cloud.isMinor) {
+      await requestByUsername(context);
+    } else {
+      await Navigator.push(context, page(const FindFriendsScreen()));
+    }
+    if (mounted) _reload();
   }
 
   @override
@@ -139,7 +139,7 @@ class FriendsScreenState extends State<FriendsScreen> {
                 ]),
           bottom: GameBtn(key: const ValueKey('fr_add_btn'), label: s.t('cx_fr_add'), icon: Icons.person_add_alt_1_rounded, height: 42, loop: true, onTap: _add),
           children: [
-            CommHint(s.t('cx_fr_h1'), icon: Icons.alternate_email_rounded, color: pal.strips[0]),
+            CommHint(s.t(st.cloud.isMinor ? 'cx_fr_h1' : 'ff_h1'), icon: Icons.alternate_email_rounded, color: pal.strips[0]),
             CommHint(s.t('cx_fr_h2'), icon: Icons.touch_app_rounded, color: pal.accent2),
             if (!snap.hasData)
               const SizedBox(height: 160, child: Loading())
@@ -149,7 +149,7 @@ class FriendsScreenState extends State<FriendsScreen> {
               const SizedBox(height: 8),
               Text(s.t('cx_fr_none_t'), key: const ValueKey('fr_none'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 17, color: C.hi)),
               const SizedBox(height: 6),
-              CommHint(s.t('cx_fr_none_h'), icon: Icons.south_rounded, color: G.gold2),
+              CommHint(s.t(st.cloud.isMinor ? 'cx_fr_none_h' : 'ff_none_t2'), icon: Icons.south_rounded, color: G.gold2),
             ] else ...[
               if (inc.isNotEmpty) ...[CommSection(s.t('cx_fr_in'), color: G.green, count: inc.length), rows(inc)],
               if (ok.isNotEmpty) ...[CommSection(s.t('cx_fr_ok'), color: pal.strips[0], count: ok.length), rows(ok)],
@@ -215,7 +215,8 @@ class FriendTile extends StatelessWidget {
                     color: G.green,
                     icon: Icons.check_rounded,
                     onTap: () async {
-                      await st.cloud.acceptFriend(f);
+                      final ok = await st.cloud.acceptFriend(f);
+                      if (context.mounted) toast(context, s.t(ok ? 'ff_now_friends' : (st.cloud.lastError ?? 'cl_offline')));
                       onChanged?.call();
                     }),
               ]
@@ -227,7 +228,9 @@ class FriendTile extends StatelessWidget {
                     filled: false,
                     icon: Icons.close_rounded,
                     onTap: () async {
-                      await st.cloud.removeFriend(f);
+                      if (!await confirm(context, s.t('ff_cancel_q'), s.f('ff_cancel_b', {'u': f.username}), s.t('ff_cancel_ok'))) return;
+                      final ok = await st.cloud.removeFriend(f);
+                      if (!ok && context.mounted) toast(context, s.t(st.cloud.lastError ?? 'cl_offline'));
                       onChanged?.call();
                     }),
               ];

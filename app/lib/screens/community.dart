@@ -19,6 +19,7 @@ import 'coinloot.dart';
 import 'friends.dart';
 import '../tutor/tutor_home.dart' show TutorDoor;
 import 'groups.dart' show GroupStrip, createGroupFlow;
+import 'mod_reports.dart' show ModStrip;
 import 'qa.dart';
 
 /// कम्युनिटी (निदेशक, 20 दिसं: "आते ही ख़ुशी आए"): [PlayerBar] → बड़ा "कम्युनिटी" → 🔊🔔भाषा (बाएँ "अभी N पढ़ रहे") →
@@ -96,6 +97,7 @@ class CommunityTab extends StatelessWidget {
         tile('cm_invite', Icons.share_rounded, CommTone.invite, 'lay_invite', () => inviteToAlfa(context), guestOk: true),
       ),
       const TutorDoor(),
+      if (signed) const ModStrip(),
       if (signed && !minor) const MyGroupsPeek(),
     ]);
     return backdrop ? CommBackdrop(phase: phase, child: list) : list;
@@ -233,7 +235,7 @@ class _CommSquadState extends State<CommSquad> {
         final now = st.now;
         l.sort((a, b) => (b.$2?.liveAt(now) ?? false ? 1 : 0).compareTo(a.$2?.liveAt(now) ?? false ? 1 : 0));
         final live = l.where((e) => e.$2?.liveAt(now) ?? false).length;
-        void add() => Navigator.push(context, page(const FriendsScreen(openAdd: true))).then((_) => setState(() => _f = _load()));
+        void add() => Navigator.push(context, page(const FriendsScreen(openAdd: true))).then((_) => setState(() { _f = _load(); }));
         final addHex = OpGesture(
           key: const ValueKey('cx_squad_add'),
           behavior: HitTestBehavior.opaque,

@@ -63,7 +63,7 @@ class MainActivity : FlutterActivity() {
         )
 
         /** v0.3.7 सूचना छूने पर खुलने वाले पन्ने (Dart: inbox.dart openInboxTarget) */
-        val OPEN_KINDS = setOf("loot", "group", "together", "friends", "qa")
+        val OPEN_KINDS = setOf("loot", "group", "together", "friends", "qa", "mod")
         val OPEN_ARGS = listOf("code", "rid", "gid", "qid", "exam")
     }
 

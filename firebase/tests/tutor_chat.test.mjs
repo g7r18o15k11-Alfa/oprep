@@ -3,7 +3,7 @@ import { test, before, after, beforeEach, describe } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp, Timestamp, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, deleteDoc, collection, getDoc, getDocs, query, where, serverTimestamp, Timestamp, writeBatch } from 'firebase/firestore';
 
 const mark = (u) => createHash('sha256').update('oprep-acct|' + u).digest('hex').slice(0, 32);
 let env;
@@ -83,5 +83,47 @@ describe('शिक्षक-ग्रुप की चैट', () => {
     await assertSucceeds(getDocs(query(collection(db(S), 'batches', B, 'messages'), where('uid', '==', S))));
     await assertSucceeds(updateDoc(doc(db(S), 'batches', B, 'messages', 'm1'), { uid: 'deleted', name: '' }));
     await assertSucceeds(deleteDoc(doc(db(S), 'batches', B, 'clock', S)));
+  });
+  const ban = (uid, min = 60) => seed((f) => setDoc(doc(f, 'bans', uid), { until: at(min), name: 'x', at: at(-1), by: 'mod' }));
+  test('रोक: छात्र और शिक्षक दोनों का लिखना बंद, पढ़ना चालू; तारीख़ बीतते ही खुल जाए', async () => {
+    await make();
+    await ban(S);
+    await assertFails(say(S, 'मैं'));
+    await assertSucceeds(read(S));
+    await assertSucceeds(say(R, 'जी'));
+    await ban(T);
+    await assertFails(say(T, 'x'));
+    await ban(S, -1);
+    await assertSucceeds(say(S, 'वापस'));
+  });
+  test('"ग्रुप में पूछो": प्रश्न साथ जाए; लंबा, नंबर वाला या ग़लत रूप नहीं', async () => {
+    await make();
+    await assertSucceeds(say(S, 'यह कैसे?', { q: '2 + 2 = ?\n(A) 3\n(B) 4' }));
+    await assertFails(say(R, 'x', { q: 'अ'.repeat(1201) }));
+    await assertFails(say(R, 'x', { q: '9876543210 पर पूछो' }));
+    await assertFails(say(R, 'x', { q: '' }));
+    await assertFails(say(R, 'x', { q: 5 }));
+    await assertFails(say(R, 'x', { img: 'y' }));
+    await assertSucceeds(say(R, 'x', { q: 'अ'.repeat(1200) }));
+  });
+  test('बाहरी एक संदेश भी न देखे, न हटाए; बिना जाँचे ईमेल वाला संचालक नहीं', async () => {
+    await make();
+    await seed((f) => setDoc(doc(f, 'batches', B, 'messages', 'm1'), { uid: S, name: 'सीता', text: 'हाय', at: at(-5) }));
+    for (const f of [db(X), env.authenticatedContext('mod', { email: 'x@example.com', email_verified: true }).firestore()]) {
+      await assertFails(getDoc(doc(f, 'batches', B, 'messages', 'm1')));
+      await assertFails(deleteDoc(doc(f, 'batches', B, 'messages', 'm1')));
+    }
+  });
+  // संचालक का ईमेल repo में नहीं: MOD_TEST_MAIL=… npm test (rules.test.mjs जैसा)
+  const MAIL = process.env.MOD_TEST_MAIL;
+  test('संचालक रिपोर्ट वाला एक संदेश देखे और हटाए, पूरी चैट या ग्रुप नहीं', { skip: !MAIL }, async () => {
+    await make();
+    await seed((f) => setDoc(doc(f, 'batches', B, 'messages', 'm1'), { uid: S, name: 'सीता', text: 'हाय', at: at(-5) }));
+    const f = env.authenticatedContext('mod', { email: MAIL, email_verified: true }).firestore();
+    await assertSucceeds(getDoc(doc(f, 'batches', B, 'messages', 'm1')));
+    await assertFails(getDocs(collection(f, 'batches', B, 'messages')));
+    await assertFails(getDoc(doc(f, 'batches', B)));
+    await assertFails(getDocs(collection(f, 'batches', B, 'members')));
+    await assertSucceeds(deleteDoc(doc(f, 'batches', B, 'messages', 'm1')));
   });
 });

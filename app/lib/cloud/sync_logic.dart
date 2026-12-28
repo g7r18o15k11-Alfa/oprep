@@ -27,8 +27,8 @@ class CloudBudget {
   static const homeTopN = 3;
   static const commTopN = 15;
 
-  /// ग्रुप-चैट: आख़िरी 30 संदेश (listener सिर्फ़ चैट-स्क्रीन खुली होने तक)
-  static const chatPage = 30;
+  /// ग्रुप-चैट: आख़िरी 20 संदेश, बाकी "पुराने संदेश" से (listener सिर्फ़ चैट-स्क्रीन खुली होने तक)
+  static const chatPage = 20;
 
   /// backup: दिन में एक बार अपने-आप (बदलाव हो तो), chunk ≤ 300 KB
   /// v0.5.2: लॉगिन अनिवार्य है और खाता ही "दूसरा फ़ोन/दूसरा बिल्ड" है, इसलिए backup अब हर 15 मिनट (केवल तब जब कुछ बदला हो)

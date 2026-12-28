@@ -202,3 +202,14 @@ test('ट्यूशन में जुड़ने को PRO ज़रूर
   await seed((f) => setDoc(doc(f, 'proUsers', mark('s3')), { until: past() }));
   await assertSucceeds(result('s3'));
 });
+
+test('जिस पर रोक लगी है वह न ग्रुप बनाए, न किसी ग्रुप में जुड़े', async () => {
+  const ban = (u, until) => seed((f) => setDoc(doc(f, 'bans', u), { until, name: 'x', at: past(), by: 'mod' }));
+  await ban(T, soon());
+  await assertFails(mkBatch());
+  await ban(T, past());
+  await assertSucceeds(mkBatch());
+  await ban('s1', soon());
+  await assertFails(join('s1'));
+  await assertSucceeds(join('s2'));
+});

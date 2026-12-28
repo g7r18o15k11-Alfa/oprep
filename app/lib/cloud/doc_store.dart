@@ -40,12 +40,16 @@ class Where {
 }
 
 class Q {
-  const Q(this.collection, {this.where = const [], this.orderBy, this.desc = false, this.limit});
+  const Q(this.collection, {this.where = const [], this.orderBy, this.desc = false, this.limit, this.byId = false, this.after});
   final String collection;
   final List<Where> where;
   final String? orderBy;
   final bool desc;
   final int? limit;
+
+  /// दस्तावेज़-id के क्रम में (पन्नों वाली सूची); [after] = पिछले पन्ने का आख़िरी id
+  final bool byId;
+  final String? after;
 }
 
 class Doc {
@@ -235,7 +239,7 @@ class MemoryDocStore implements DocStore {
   }
 
   bool _match(Map<String, dynamic> d, Where w) {
-    final v = d[w.field];
+    final v = w.field.split('.').fold<Object?>(d, (m, k) => m is Map ? m[k] : null);
     int cmp(Object? a, Object? b) {
       if (a is DateTime && b is DateTime) return a.compareTo(b);
       if (a is num && b is num) return a.compareTo(b);
@@ -265,6 +269,10 @@ class MemoryDocStore implements DocStore {
         final c = (x is Comparable && y is Comparable) ? Comparable.compare(x, y) : 0;
         return q.desc ? -c : c;
       });
+    }
+    if (q.byId) {
+      out.sort((a, b) => a.id.compareTo(b.id));
+      if (q.after != null) out.removeWhere((d) => d.id.compareTo(q.after!) <= 0);
     }
     if (q.limit != null && out.length > q.limit!) out = out.sublist(0, q.limit!);
     return out;
