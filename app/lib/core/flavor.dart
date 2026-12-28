@@ -12,8 +12,28 @@ class Flavor {
   static const oprep = 'oprep';
   static const constable = 'constable';
 
-  /// सीधा APK (Drive/WhatsApp) — in.alfaacademy.oprep.direct: UPI + ALFA अनलॉक-कोड; Play वाले build में यह सब बंद
+  /// सीधा APK (Drive/WhatsApp) — in.alfaacademy.oprep.direct: Razorpay से भुगतान, केवल अकादमी की परख के लिए
   static const direct = 'direct';
+
+  /// Play Store वाले रूप में PRO, डाउट-पैक, फ़्री महीना और ताले? बिल्ड में `--dart-define=OPREP_PLAY_PAY=true`।
+  /// बंद = पहले जैसा Play वाला ऐप: सब खुला, ख़रीद का कोई शब्द नहीं
+  static const _playPay = bool.fromEnvironment('OPREP_PLAY_PAY');
+  static bool? _playPayOverride;
+  @visibleForTesting
+  static set debugPlayPay(bool? v) => _playPayOverride = v;
+
+  /// Play Store वाला रूप, जिसमें Google Play से ख़रीद चालू है
+  static bool get playShop => name == oprep && (_playPayOverride ?? _playPay);
+
+  /// इस रूप में PRO और डाउट बिकते हैं (Direct: Razorpay, Play: Google Play)
+  static bool get shop => isDirect || playShop;
+
+  /// Google के पन्ने पर छात्र Razorpay भी चुन सके: Play Console में कार्यक्रम से जुड़ने के बाद ही (build.gradle.kts का oprepUcb)
+  static const _playUcb = bool.fromEnvironment('OPREP_PLAY_UCB');
+  static bool? _playUcbOverride;
+  @visibleForTesting
+  static set debugPlayUcb(bool? v) => _playUcbOverride = v;
+  static bool get playUcb => playShop && (_playUcbOverride ?? _playUcb);
 
   /// सिपाही-ऐप की एकमात्र परीक्षा
   static const constableExam = 'sipahi';

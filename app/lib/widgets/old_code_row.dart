@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/ai_teacher_api.dart';
+import '../core/flavor.dart';
 import '../core/payment.dart';
 import '../core/premium.dart';
 import '../core/pro_access.dart';
@@ -21,7 +22,7 @@ class OldCodeRow extends StatelessWidget {
   const OldCodeRow({super.key});
   @override
   Widget build(BuildContext context) {
-    if (!kOldCodeRow || !Premium.instance.enabled) return const SizedBox.shrink();
+    if (!kOldCodeRow || !Flavor.isDirect || !Premium.instance.enabled) return const SizedBox.shrink();
     final s = AppScope.of(context).s;
     return Center(
       child: TextButton(

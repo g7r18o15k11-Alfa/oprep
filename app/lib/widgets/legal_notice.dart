@@ -44,7 +44,7 @@ Future<bool> maybeShowLegalNotice(BuildContext context) async {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(s.t('lg_n_t'), textAlign: TextAlign.center, style: ts(18, w: FontWeight.w800, c: Plain.title(G.gold1), h: 1.2)),
             const SizedBox(height: 8),
-            for (final k in [if (Flavor.isDirect) 'lg_n_pro', 'lg_n_find', 'lg_n_ai', 'lg_n_photo'])
+            for (final k in [if (Flavor.shop) 'lg_n_pro', 'lg_n_find', 'lg_n_ai', 'lg_n_photo'])
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

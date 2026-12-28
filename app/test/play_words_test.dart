@@ -51,7 +51,10 @@ void main() {
         .setMockMethodCallHandler(const MethodChannel('oprep/device'), (c) async => c.method == 'simCountry' ? 'in' : null);
     await loadAppFonts();
   });
-  tearDown(() => Flavor.debugOverride = null);
+  tearDown(() {
+    Flavor.debugOverride = null;
+    Flavor.debugPlayPay = null;
+  });
 
   /// लंबा पर्दा, ताकि सूची की सारी पंक्तियाँ बनें
   void tall(WidgetTester t) {
@@ -93,6 +96,20 @@ void main() {
         if (e.key == 'drawer') expect(_texts(t), contains(st.s.t('dr2_g_coins_p')));
         expect(_texts(t).length, greaterThan(3), reason: 'पन्ना सच में खुला');
         expect(_texts(t).where(_bad.hasMatch).toList(), isEmpty);
+        await teardown(t);
+      });
+
+      // भुगतान चालू (OPREP_PLAY_PAY): PRO का नाम आ सकता है, पर Google के बाहर के भुगतान या सीधे APK का इशारा कभी नहीं
+      testWidgets('Play में भुगतान चालू, ${e.key} ($lang): बाहर के भुगतान या APK का शब्द नहीं', (t) async {
+        tall(t);
+        Flavor.debugOverride = Flavor.oprep;
+        Flavor.debugPlayPay = true;
+        final st = await _signedOut(t, lang);
+        await t.pumpWidget(app(st, e.value()));
+        await _pump(t, 40);
+        expect(_texts(t).length, greaterThan(3), reason: 'पन्ना सच में खुला');
+        expect(_texts(t).where(RegExp(r'APK|Razorpay|UPI ID|@axl|अनलॉक कोड|unlock code|ट्रायल|\btrial\b', caseSensitive: false).hasMatch).toList(), isEmpty);
+        if (e.key == 'drawer') expect(find.byKey(const ValueKey('dr_pro')), findsOneWidget);
         await teardown(t);
       });
     }

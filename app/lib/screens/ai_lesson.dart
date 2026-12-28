@@ -329,7 +329,7 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
     if (url == 'about:blank' || !mounted) return;
     final (l, t) = aiLessonQuota(_quota);
     try {
-      await _js(aiLessonShimJs(left: l, total: t, direct: Flavor.isDirect));
+      await _js(aiLessonShimJs(left: l, total: t, direct: Flavor.shop));
       if (Duo.light) await _js(aiLessonLookJs(true));
     } catch (_) {}
     _pageReady = true;
@@ -396,9 +396,9 @@ class AiLessonScreenState extends State<AiLessonScreen> with WidgetsBindingObser
     if (a.code == 'quota') await _recharge();
   }
 
-  /// 402 / बैटरी 0 पर पट्टी छूना: Direct में रिचार्ज पन्ना; Play में (भुगतान-नीति) केवल पाठ ("कल फिर 5")
+  /// 402 / बैटरी 0 पर पट्टी छूना: रिचार्ज पन्ना; जहाँ ख़रीद नहीं वहाँ केवल पाठ ("कल फिर 5")
   Future<void> _recharge() async {
-    if (!Flavor.isDirect || !mounted) return;
+    if (!Flavor.shop || !mounted) return;
     unawaited(_js('window.__oprepPause && window.__oprepPause()'));
     final added = await Navigator.push<int>(context, page(AitRechargeScreen(api: _api, appId: _api.appId)));
     if (mounted && added != null && added > 0) await _refreshQuota();

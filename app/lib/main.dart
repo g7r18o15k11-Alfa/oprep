@@ -111,7 +111,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     final results = await Future.wait([AppState.create(cloud: cloud), Future<void>.delayed(widget.minSplash)]);
     final st = results.first as AppState;
     await st.diary.load();
-    // सीधे APK का प्रीमियम (Play build में बंद)
+    // प्रीमियम (constable में बंद)
     try {
       await Premium.instance.init(st.store.prefs);
     } catch (_) {}
@@ -123,7 +123,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     void syncTrial() => unawaited(Trial.instance.sync(cloud.auth));
     cloud.addListener(syncTrial);
     syncTrial();
-    // कटा हुआ पैसा कभी न अटके: खुलते ही और हर बार लौटने पर ख़ुद जाँच (Play में बेअसर)
+    // कटा हुआ पैसा कभी न अटके: खुलते ही और हर बार लौटने पर ख़ुद जाँच
     _payWatch = PayWatch(st.store.prefs, onPaid: (r) {
       st.payChanged();
       final d = proExpText(Premium.instance.exp, st.lang);
@@ -147,7 +147,7 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     cloud.addListener(() {
       if (Premium.instance.setAccount(cloud.uid)) st.payChanged();
     });
-    // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (Play build में ताले नहीं → बेअसर)
+    // खंड H: बंद टॉपिक के नोट्स/वन-लाइनर की जगह ताले-पन्ना (जहाँ ताले नहीं वहाँ बेअसर)
     pageGuard = proPageGuard;
     // "हल्के इफ़ेक्ट" अपने-आप: low-RAM / 3 GB से कम RAM वाला फ़ोन (Android ActivityManager)
     try {

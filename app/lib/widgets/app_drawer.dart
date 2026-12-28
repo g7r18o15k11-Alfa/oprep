@@ -155,9 +155,9 @@ class AppDrawer extends StatelessWidget {
       _Item(Icons.work_rounded, G.orange, s.t('c8_dr_jobs'), key: const ValueKey('dr_jobs'), badge: openJobs > 0 ? '$openJobs' : null, onTap: () => go(const JobsScreen())),
       _Item(Icons.fact_check_rounded, G.green, s.t('c8_dr_jobinfo'), key: const ValueKey('dr_jobinfo'), onTap: () => go(const JobInfoScreen())),
       _Item(Icons.verified_rounded, G.orange, s.t('c8_dr_elig'), key: const ValueKey('dr_elig'), onTap: () => go(const EligibilityScreen())),
-      if (Integrations.petExams.contains(exam))
-        _Item(Icons.directions_run_rounded, G.cyan, s.t('c8_dr_pet'),
-            key: const ValueKey('dr_physical'), onTap: () => go(Integrations.physicalScreen(context, exam: exam, lang: st.lang, gender: st.profile.gender))),
+      // सबके लिए: चुनी परीक्षा में दौड़ न हो तब भी पन्ने पर होमगार्ड और बाकी परीक्षाएँ हैं (निदेशक को 27 दिसं को होमगार्ड नहीं दिखा था)
+      _Item(Icons.directions_run_rounded, G.cyan, s.t('c8_dr_pet'),
+          key: const ValueKey('dr_physical'), onTap: () => go(Integrations.physicalScreen(context, exam: exam, lang: st.lang, gender: st.profile.gender))),
       _Item(Icons.list_alt_rounded, G.amber, s.t('c8_dr_syllabus'), key: const ValueKey('dr_syllabus'), onTap: () => go(const SyllabusScreen())),
     ];
     // खेल का नाम = खेल के पन्ने का शीर्षक, हूबहू (समीक्षा 06: "गणित जिम"/"गणित-शाला" जैसे बेमेल नाम)।
@@ -281,7 +281,7 @@ class AppDrawer extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
                   child: AiTrioStrip(id: 'dr', open: go),
                 ),
-                // 25 दिसं (निदेशक): क़ीमत वाला पन्ना फ़्री महीने में भी खुले। केवल Direct (Play में ऐप के अंदर ख़रीद नहीं)
+                // 25 दिसं (निदेशक): क़ीमत वाला पन्ना फ़्री महीने में भी खुले। केवल वहाँ, जहाँ ख़रीद है
                 if (ProAccess.enforced && PaymentProviders.canBuyInApp)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
@@ -304,7 +304,7 @@ class AppDrawer extends StatelessWidget {
                 if (tests.isNotEmpty) _Section(id: 'tests', icon: Icons.edit_note_rounded, title: s.t('dr_g_tests'), color: G.blue, children: tests),
                 _Section(id: 'jobs', icon: Icons.work_rounded, title: s.t('dr_g_jobs'), color: G.orange, children: jobs),
                 _Section(id: 'games', icon: Icons.sports_esports_rounded, title: s.t('dr2_g_games'), color: G.violet, children: games),
-                _Section(id: 'coins', icon: Icons.toll_rounded, title: s.t(Flavor.isDirect ? 'dr2_g_coins' : 'dr2_g_coins_p'), color: G.amber, children: coins),
+                _Section(id: 'coins', icon: Icons.toll_rounded, title: s.t(Flavor.shop ? 'dr2_g_coins' : 'dr2_g_coins_p'), color: G.amber, children: coins),
                 // ऐप-वीडियो — अलग चमकीली लाल पट्टी (निदेशक: रिकॉर्डिंग को उभारें)
                 _Strip(
                   key: const ValueKey('dr_video'),

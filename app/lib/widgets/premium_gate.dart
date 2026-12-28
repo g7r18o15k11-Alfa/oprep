@@ -1,7 +1,7 @@
 // खंड H (निदेशक, 20 दिसं 2026): Direct APK के प्रो-ताले — ताले की जाँचें और ताले-पन्ना (गेम-रूप)।
 // नियम (फ़्री-प्रो दस्तावेज़ v1.2 भाग 4.1/4.3/6/10): बंद चीज़ छिपे नहीं (🔒 दिखे); ताला केवल छात्र के छूने पर; कोई
 // अपने-आप पॉपअप/नकली जल्दबाज़ी नहीं। भुगतान का एक ही पन्ना: screens/pay_screen.dart (Razorpay; UPI + कोड का रास्ता 25 दिसं 2026 को हटा)।
-// Play build: ताले लगते ही नहीं (ProAccess.enforced = false); फिर भी यह पन्ना कभी खुले तो केवल जानकारी।
+// जहाँ ख़रीद नहीं (constable) वहाँ ताले लगते ही नहीं (ProAccess.enforced = false); फिर भी यह पन्ना कभी खुले तो केवल जानकारी।
 import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,9 +9,9 @@ import '../content/models.dart';
 import '../core/ai_teacher_api.dart' show AitApi;
 import '../core/l10n.dart' show S;
 import '../core/payment.dart';
+import '../core/play_pay.dart';
 import '../core/premium.dart';
 import '../core/pro_access.dart';
-import '../core/razorpay_checkout.dart';
 import '../core/trial.dart';
 import '../engine/study_pick.dart';
 import '../screens/notes.dart' show NotesScreen;
@@ -169,7 +169,7 @@ bool topicShowsLock(Topic t) => !ProAccess.topicOpen(t);
 
 // ---------------------------------------------------------------------------------------------- ताले-पन्ना
 
-/// ताले, साइड पैनल और फ़्री-महीने की पट्टी से खुलने वाला पन्ना = एक मानक भुगतान पन्ना ([PayScreen])। Play में केवल जानकारी।
+/// ताले, साइड पैनल और फ़्री-महीने की पट्टी से खुलने वाला पन्ना = एक मानक भुगतान पन्ना ([PayScreen])।
 class PremiumScreen extends StatefulWidget {
   const PremiumScreen({super.key, this.what, this.then, this.rzp});
 
@@ -208,7 +208,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 PayDesk openPayDesk(BuildContext context, {RazorpayPay? rzp, AitApi? ait}) {
   final prefs = AppScope.read(context).store.prefs, id = Premium.instance.appId;
   return PayDesk(
-    pay: rzp ?? RazorpayPay(prefs: prefs, appId: id, checkout: openRazorpayCheckout, apply: Premium.instance.apply),
+    pay: rzp ?? openPay(prefs),
     ait: ait ?? AitApi(prefs: prefs, appId: id),
   );
 }

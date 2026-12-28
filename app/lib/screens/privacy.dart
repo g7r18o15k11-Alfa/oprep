@@ -11,11 +11,11 @@ import '../widgets/page_kit.dart';
 
 Future<void> openPrivacy(BuildContext context) => Navigator.push(context, page(const PrivacyScreen()));
 
-/// ऐप में दिखने वाला निजता-पाठ; फ़ोन की पहचान वाली पंक्तियाँ केवल Direct APK में (Play वाला build वह नहीं भेजता), आख़िरी से पहले
+/// ऐप में दिखने वाला निजता-पाठ; फ़ोन की पहचान वाली पंक्तियाँ केवल वहाँ, जहाँ PRO और फ़्री महीना हैं (बाकी रूप वह नहीं भेजते), आख़िरी से पहले
 String privacyText(S s) {
   final l = s.t('privacy_trial').split('\n');
   l.insertAll(l.length - 1, [s.t('privacy_ai')]);
-  if (Flavor.isDirect) l.insertAll(l.length - 1, [s.t('privacy_phone'), s.t('privacy_pro_phone')]);
+  if (Flavor.shop) l.insertAll(l.length - 1, [s.t('privacy_phone'), s.t('privacy_pro_phone')]);
   return l.join('\n');
 }
 
@@ -39,7 +39,7 @@ class PrivacyScreen extends StatelessWidget {
     (Icons.account_circle_rounded, G.blue),
     (Icons.share_rounded, G.amber),
     (Icons.smart_toy_rounded, G.violet),
-    if (Flavor.isDirect) ...[(Icons.fingerprint_rounded, G.cyan), (Icons.phonelink_lock_rounded, G.cyan)],
+    if (Flavor.shop) ...[(Icons.fingerprint_rounded, G.cyan), (Icons.phonelink_lock_rounded, G.cyan)],
     (Icons.delete_forever_rounded, G.red),
   ];
 
