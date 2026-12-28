@@ -78,8 +78,9 @@ jobs:
             DEFS=(--dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=RAZORPAY_KEY_ID=rzp_live_UGDluCF5NC8WKn)
           fi
           # Play: Google Play Billing, PRO, डाउट-पैक और 1 महीना फ़्री। EPOCH = Play पर जारी होने का दिन, फिर हर अगले बिल्ड में यही रहे।
+          # RAZORPAY_KEY_ID ख़ाली: वरना payment.dart की डिफ़ॉल्ट test key-id फ़ाइल में चली जाती है (Razorpay चालू करते समय यहाँ live key-id)
           if [ "${{ inputs.flavor }}" = "oprep" ]; then
-            DEFS=(--dart-define=OPREP_PLAY_PAY=true --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-30)
+            DEFS=(--dart-define=OPREP_PLAY_PAY=true --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-30 --dart-define=RAZORPAY_KEY_ID=)
           fi
           # Direct APK में केवल फ़ोन वाले ABI; x86_64 (emulator, 30 MB) नहीं
           if [ "${{ inputs.flavor }}-${{ inputs.kind }}" = "direct-apk" ]; then DEFS+=(--target-platform android-arm,android-arm64); fi
