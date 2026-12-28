@@ -71,8 +71,19 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(u)).data.get('minor', false) == true;
     }
 
+    // चैट का पाठ: सीधा लिखा मोबाइल नंबर या लिंक सर्वर पर भी नहीं जाता (फ़ोन पहले ही •••• कर देता है; यह रोक बदले हुए ऐप के लिए)
+    function chatTextOk(t) {
+      return nonEmptyStr(t, 300)
+        && !t.matches('(?s)(.*[^0-9])?(91|0)?[6-9][0-9]{4}[ -]?[0-9]{5}([^0-9].*)?')
+        && !t.matches('(?s)(.*[^०-९])?[६-९][०-९]{4}[ -]?[०-९]{5}([^०-९].*)?')
+        && !t.lower().matches('(?s).*(https?://|www[.]|wa[.]me/|t[.]me/).*');
+    }
+
     match /users/{uid} {
-      allow read: if signedIn();
+      // 28 दिसं 2026: पूरी सूची एक साथ नहीं (केवल एक-एक; ऐप सूची कभी माँगता नहीं)। खोज का रास्ता केवल search/ है,
+      // जहाँ लिंग, आयु और "मुझे न दिखाएँ" की रोक लगती है।
+      allow get: if signedIn();
+      allow list: if false;
       // पहली बार: फ़ोन की पुरानी प्रगति के सिक्के (≤ 30,000) साथ ला सकते हैं
       allow create: if isUser(uid) && profileShapeOk() && usernameOwned()
         && data().earnedCoins is int && data().earnedCoins >= 0 && data().earnedCoins <= 30000
@@ -98,6 +109,62 @@ service cloud.firestore {
       match /progress/{chunk} {
         allow read, write: if isUser(uid);
       }
+    }
+
+    // ---------------------------------------------------------------- दोस्त-खोज (28 दिसं 2026, निदेशक)
+    // search/{uid}: नाम, username, ज़िला, परीक्षा, लेवल/अवतार और खोज की कुंजियाँ। फ़ोन, ईमेल, जन्मतिथि कभी नहीं।
+    //  * पुरुष को केवल पुरुष, महिला को केवल महिला (g); जिसने लिंग नहीं चुना वह न खोज सकता, न दिखता
+    //  * g एक बार ही लिखा जाता है; ग़लती हो तो ALFA टीम बदलती है (reports kind 'gender')
+    //  * 'T' (अन्य) किसी सूची में नहीं; 18 से कम भी नहीं; on=false = "मुझे खोज में न दिखाएँ"
+    //  * एक बार में ≤ 21 (20 + "और हैं?" जानने के लिए एक)
+    // u का लिंग: 'M' / 'F' / 'T'; '' = अभी चुना नहीं
+    function genderOf(u) {
+      return exists(/databases/$(database)/documents/search/$(u))
+        ? get(/databases/$(database)/documents/search/$(u)).data.g : '';
+    }
+    match /search/{uid} {
+      function searchShapeOk() {
+        let d = data();
+        let me = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+        return d.keys().hasOnly(['u', 'n', 'd', 'dk', 'ex', 'lv', 'eq', 'k', 'g', 'on', 'at'])
+          && d.keys().hasAll(['u', 'n', 'k', 'g', 'on', 'at'])
+          && d.u == me.username
+          // नाम में अंक या @ नहीं: फ़ोन नंबर/ईमेल नाम के रास्ते बाहर न जाए
+          && str(d.n, 40) && !d.n.matches('(?s).*[0-9@०-९].*')
+          && (!('d' in d) || (str(d.d, 40) && !d.d.matches('(?s).*[0-9@०-९].*'))) && (!('dk' in d) || str(d.dk, 40))
+          && (!('ex' in d) || (d.ex is map && d.ex.size() <= 6))
+          && (!('lv' in d) || (d.lv is int && d.lv >= 0 && d.lv <= 20))
+          && (!('eq' in d) || (d.eq is list && d.eq.size() <= 12))
+          && d.k is list && d.k.size() <= 90
+          && d.g in ['M', 'F', 'T'] && d.on is bool
+          && (d.on == false || (d.g != 'T' && me.get('minor', false) == false))
+          && d.at == request.time;
+      }
+      allow get: if isUser(uid) || (signedIn() && resource != null && old().on == true && old().g in ['M', 'F'] && old().g == genderOf(request.auth.uid));
+      allow list: if signedIn() && resource.data.on == true && resource.data.g in ['M', 'F']
+        && resource.data.g == genderOf(request.auth.uid) && request.query.limit <= 21;
+      allow create: if isUser(uid) && searchShapeOk();
+      allow update: if isUser(uid) && searchShapeOk() && data().g == old().g;
+      // केवल खाता मिटने के साथ (वरना मिटाकर लिंग बदला जा सकता)
+      allow delete: if isUser(uid) && !existsAfter(/databases/$(database)/documents/users/$(uid));
+    }
+
+    // दोस्ती के अनुरोध: 24 घंटे में 20। to = इसी batch का अनुरोध, ताकि एक गिनती पर कई अनुरोध न जाएँ।
+    match /friendQuota/{uid} {
+      allow get: if isUser(uid);
+      allow list: if false;
+      allow create, update: if isUser(uid)
+        && data().keys().hasOnly(['n', 'from', 'at', 'to']) && data().keys().hasAll(['n', 'from', 'at', 'to'])
+        && data().at == request.time && str(data().to, 128) && data().n is int
+        && ((data().n == 1 && data().from == request.time && (resource == null || request.time >= old().from + duration.value(24, 'h')))
+            || (resource != null && data().from == old().from && data().n == old().n + 1 && data().n <= 20));
+      allow delete: if isUser(uid) && !existsAfter(/databases/$(database)/documents/users/$(uid));
+    }
+    // पुराने ऐप (खोज से पहले के) गिनती नहीं लिखते; जिसने खोज चालू की उसके लिए गिनती ज़रूरी
+    function requestQuotaOk(from, to) {
+      let q = /databases/$(database)/documents/friendQuota/$(from);
+      return !exists(/databases/$(database)/documents/search/$(from))
+        || (existsAfter(q) && getAfter(q).data.at == request.time && getAfter(q).data.to == to);
     }
 
     // ---------------------------------------------------------------- लीडरबोर्ड
@@ -146,7 +213,9 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/groups/$(data().gid)).data.host == request.auth.uid
         && getAfter(/databases/$(database)/documents/groups/$(data().gid)).data.code == code;
       allow update: if false;
-      allow delete: if signedIn() && old().host == request.auth.uid;
+      // मेज़बानी बदल चुकी हो तो पुराने मेज़बान वाला कोड नया मेज़बान हटाए
+      allow delete: if signedIn() && (old().host == request.auth.uid
+        || get(/databases/$(database)/documents/groups/$(old().gid)).data.host == request.auth.uid);
     }
 
     match /groups/{gid} {
@@ -158,18 +227,31 @@ service cloud.firestore {
           && data().host in data().members && data().code.matches('^[A-Z0-9]{6}$');
       }
       allow read: if isMember();
-      allow create: if signedIn() && groupShapeOk() && data().host == request.auth.uid
+      // मेज़बान सदस्य-सूची बदले: हटाना खुला; जोड़ना एक बार में एक, और केवल आपसी दोस्त (किसी को उसकी हाँ के बिना ग्रुप में न डालें)
+      function hostMembersOk() {
+        let added = data().members.toSet().difference(old().members.toSet());
+        return added.size() == 0
+          || (added.size() == 1 && data().members[data().members.size() - 1] in added
+              && friendsOk(request.auth.uid, data().members[data().members.size() - 1]));
+      }
+      // कोड बदले तो नया कोड-दस्तावेज़ उसी batch में इसी ग्रुप का हो
+      function hostCodeOk() {
+        return data().code == old().code
+          || getAfter(/databases/$(database)/documents/groupCodes/$(data().code)).data.gid == gid;
+      }
+      // 18 से कम: न ग्रुप बनाना, न जुड़ना (फ़ोन पर भी यही रोक)
+      allow create: if signedIn() && !minorOf(request.auth.uid) && groupShapeOk() && data().host == request.auth.uid
         && data().members == [request.auth.uid] && data().createdAt == request.time && !('lastJoinCode' in data());
       allow update: if signedIn() && groupShapeOk()
-        && data().createdAt == old().createdAt && data().code == old().code
+        && data().createdAt == old().createdAt
         && (
           // मेज़बान: नाम/टॉपिक बदले, सदस्य जोड़े-हटाए, या मेज़बानी किसी सदस्य को दे
-          (request.auth.uid == old().host && onlyChanged(['name', 'topic', 'members', 'host']))
+          (request.auth.uid == old().host && onlyChanged(['name', 'topic', 'members', 'host', 'code']) && hostMembersOk() && hostCodeOk())
           // सदस्य ख़ुद छोड़े (मेज़बान नहीं)
           || (request.auth.uid in old().members && request.auth.uid != old().host && onlyChanged(['members'])
               && data().members.toSet() == old().members.toSet().difference([request.auth.uid].toSet()))
           // code से जुड़ना: सिर्फ़ ख़ुद को जोड़ना, सही code के साथ
-          || (!(request.auth.uid in old().members) && onlyChanged(['members', 'lastJoinCode'])
+          || (!(request.auth.uid in old().members) && !minorOf(request.auth.uid) && onlyChanged(['members', 'lastJoinCode'])
               && data().members.toSet() == old().members.toSet().union([request.auth.uid].toSet())
               && data().members.size() == old().members.size() + 1
               && data().lastJoinCode == old().code
@@ -188,9 +270,11 @@ service cloud.firestore {
           && request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(gid)).data.members
           && data().keys().hasOnly(['lastMessageAt', 'joinedAt'])
           && data().joinedAt == request.time && data().lastMessageAt is timestamp && data().lastMessageAt <= request.time;
-        allow update: if isUser(uid) && member() && onlyChanged(['lastMessageAt'])
-          && data().lastMessageAt == request.time
-          && request.time >= old().lastMessageAt + duration.value(1, 's');
+        allow update: if isUser(uid) && member()
+          && ((onlyChanged(['lastMessageAt']) && data().lastMessageAt == request.time
+                && request.time >= old().lastMessageAt + duration.value(1, 's'))
+              // "ग्रुप की आज की आग": मेरे आज के मिनट, केवल ग्रुप के लोग देखें
+              || (onlyChanged(['day', 'min']) && data().day.matches('^[0-9-]{8,10}$') && data().min is int && data().min >= 0 && data().min <= 1440));
         allow delete: if isUser(uid) || (signedIn() && request.auth.uid == groupDoc().host);
       }
 
@@ -222,7 +306,7 @@ service cloud.firestore {
         allow read: if member() || (signedIn() && resource.data.uid == request.auth.uid);
         allow create: if member() && data().keys().hasOnly(['uid', 'name', 'text', 'at'])
           && data().uid == request.auth.uid && str(data().name, 20)
-          && nonEmptyStr(data().text, 300) && data().at == request.time
+          && chatTextOk(data().text) && data().at == request.time
           // उसी batch में सदस्य-दस्तावेज़ का lastMessageAt = अभी (वह नियम 1 सेकंड की छिपी दूरी जाँचता है)
           && getAfter(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid)).data.lastMessageAt == request.time;
         // खाता मिटाने पर: लेखक "हटाया गया उपयोगकर्ता" (uid='deleted', name='') — पाठ नहीं बदलता
@@ -244,7 +328,7 @@ service cloud.firestore {
       allow create: if signedIn() && uid != other && shapeOk()
         // 20 दिसं: दोस्ती केवल अपने आयु-वर्ग (18 से कम ↔ 18 से कम, वयस्क ↔ वयस्क) में
         && minorOf(uid) == minorOf(other)
-        && ((request.auth.uid == uid && data().status == 'out')
+        && ((request.auth.uid == uid && data().status == 'out' && requestQuotaOk(uid, other))
             || (request.auth.uid == other && data().status == 'in'
                 && getAfter(/databases/$(database)/documents/friends/$(other)/list/$(uid)).data.status == 'out'));
       allow update: if signedIn() && shapeOk() && data().status == 'ok'

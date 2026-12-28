@@ -376,15 +376,20 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
 
   /// चाहा पर नहीं बजा: क्यों, एक बार साफ़ बताएँ
   MusicState _musicSaid = MusicState.off;
+  String? _musicNote;
+  Timer? _musicNoteT;
   void _onMusic() {
     if (!mounted) return;
     final v = env.hooks.music!.state.value;
     if (_musicWant && v != _musicSaid) {
       final k = switch (v) { MusicState.silent => 'mcqo.music_silent', MusicState.busy => 'mcqo.music_busy', MusicState.failed => 'mcqo.music_failed', _ => null };
       if (k != null) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(env.s.t(k)), duration: const Duration(seconds: 3)));
+        // नीचे का SnackBar "अगला" और भाषा-बटन ढक देता था; इसलिए ऊपर की पतली पट्टी, जो छूना नहीं रोकती
+        _musicNote = env.s.t(k);
+        _musicNoteT?.cancel();
+        _musicNoteT = Timer(const Duration(seconds: 3), () {
+          if (mounted) setState(() => _musicNote = null);
+        });
       }
     }
     _musicSaid = v;
@@ -716,6 +721,7 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
     if (widget.debug == null) env.hooks.record.onPlayLeave?.call();
     _next?.cancel();
     _rocketTimer?.cancel();
+    _musicNoteT?.cancel();
     _clock.dispose();
     _fx.dispose();
     _idle.dispose();
@@ -1519,6 +1525,22 @@ class DrillPlayPageState extends State<DrillPlayPage> with TickerProviderStateMi
                   child: IgnorePointer(
                     child: Center(
                       child: StreakBanner(text: _banner!, praise: _praise, tier: _bannerTier),
+                    ),
+                  ),
+                ),
+              if (_musicNote != null && _phase != _Phase.over)
+                Positioned(
+                  key: const ValueKey('mcq_music_note'),
+                  top: 48,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Container(
+                      height: 28,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      alignment: Alignment.center,
+                      color: const Duo(0xFF3A2A05, 0xFFFFE9B0, 0xFFE6EEFA),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(_musicNote!, maxLines: 1, style: small.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: const Duo(0xFFFFE08A, 0xFF5A3D00, 0xFF1457B8)))),
                     ),
                   ),
                 ),

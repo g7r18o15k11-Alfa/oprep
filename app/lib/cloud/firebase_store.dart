@@ -63,6 +63,10 @@ class FirebaseDocStore implements DocStore {
       };
     }
     if (q.orderBy != null) r = r.orderBy(q.orderBy!, descending: q.desc);
+    if (q.byId) {
+      r = r.orderBy(FieldPath.documentId);
+      if (q.after != null) r = r.startAfter([q.after]);
+    }
     if (q.limit != null) r = r.limit(q.limit!);
     return r;
   }

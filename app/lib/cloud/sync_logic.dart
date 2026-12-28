@@ -260,10 +260,40 @@ List<String> chunkText(String s, {int size = CloudBudget.chunkChars}) {
 
 // ------------------------------------------------------------ संदेश-फ़िल्टर (client; नियम सिर्फ़ लंबाई/दर जाँचते हैं)
 
-/// फ़ोन नंबर (10+ अंक, बीच में space/-), ईमेल, लिंक छिपाएँ
-final _phone = RegExp(r'(\+?\d[\d\s\-]{8,}\d)');
+/// अंकों की लड़ी (बीच में एक space/-/.); इनमें से फ़ोन नंबर [_phoneSpans] चुनता है
+final _digitRun = RegExp(r'\d+(?:[\s\-.]\d+)*');
 final _email = RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+');
-final _link = RegExp(r'(https?://\S+|www\.\S+|wa\.me/\S+|t\.me/\S+)', caseSensitive: false);
+final _link = RegExp(r'(https?://\S+|www\.\S+|(?:wa|t)\.me/\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|in|me|ly|co|app|link|gl)\b(?:/\S*)?)', caseSensitive: false);
+
+/// देवनागरी अंक → 0-9 (लंबाई वही, इसलिए जगह भी वही)
+String _asciiDigits(String t) => t.replaceAllMapped(RegExp('[०-९]'), (m) => '${m.group(0)!.codeUnitAt(0) - 0x0966}');
+
+/// भारतीय मोबाइल नंबर कहाँ-कहाँ है: 6–9 से शुरू 10 अंक (आगे 91/0 भी), टुकड़ों में या एक-एक अंक दूर लिखा हो तब भी।
+/// वर्षों की सूची ("1757 1857 1947") या पदों की संख्या नंबर नहीं मानी जाती।
+List<(int, int)> _phoneSpans(String text) {
+  final t = _asciiDigits(text);
+  final out = <(int, int)>[];
+  for (final run in _digitRun.allMatches(t)) {
+    final toks = [for (final m in RegExp(r'\d+').allMatches(run.group(0)!)) (run.start + m.start, run.start + m.end, m.group(0)!)];
+    for (var i = 0; i < toks.length; i++) {
+      var joined = '';
+      for (var j = i; j < toks.length; j++) {
+        joined += toks[j].$3;
+        if (joined.length > 13) break;
+        final core = joined.replaceFirst(RegExp(r'^(?:0?91|0)(?=\d{10}$)'), '');
+        if (core.length != 10 || !RegExp('^[6-9]').hasMatch(core)) continue;
+        final lens = [for (var k = i; k <= j; k++) toks[k].$3.length];
+        final body = joined.length > 10 && lens.length > 1 && lens.first <= 3 ? lens.sublist(1) : lens;
+        if (body.every((n) => n >= 3) || lens.every((n) => n == 1)) {
+          out.add((toks[i].$1, toks[j].$2));
+          i = j;
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
 
 /// गाली के शब्द (हिंदी/रोमन/अंग्रेज़ी) — सूची छोटी रखी है; Report से बाकी पकड़ में आता है
 const abuseWords = [
@@ -271,6 +301,18 @@ const abuseWords = [
   'हरामजादा', 'कमीना', 'कमीने', 'रंडी', 'लौड़ा', 'लौडा', 'लंड',
   'chutiya', 'chutiye', 'madarchod', 'mc', 'bc', 'behenchod', 'bhenchod', 'bhosdi', 'bhosdike', 'gandu', 'harami', 'haramzada',
   'kamina', 'kamine', 'randi', 'lauda', 'lund', 'fuck', 'fucking', 'shit', 'bitch', 'bastard', 'asshole', 'dick',
+];
+
+/// • रोमन: पूरा शब्द। 'bc'/'mc' केवल छोटे अक्षरों में और अंक के बाद नहीं ("300 BC", "BC आयोग" गाली नहीं)।
+/// • हिंदी: शब्द की शुरुआत से ("ब्लंडर" नहीं); छोटे शब्द पूरे हों तभी ("लंडन" नहीं)।
+final _abuseRe = [
+  for (final w in abuseWords)
+    if (w == 'bc' || w == 'mc')
+      RegExp('(?<![\\d\\w])(?<!\\d\\s)$w\\b')
+    else if (RegExp(r'^[a-z]+$').hasMatch(w))
+      RegExp('\\b$w\\b', caseSensitive: false)
+    else
+      RegExp('(?<![\\u0900-\\u0963])$w${w.length <= 4 ? '(?![\\u0900-\\u0963])' : ''}'),
 ];
 
 class MaskResult {
@@ -283,13 +325,15 @@ MaskResult maskMessage(String input) {
   var t = input.trim();
   var phone = false, abuse = false;
   String dots(Match m) => '•' * min(m.group(0)!.length, 10);
-  if (_phone.hasMatch(t) || _email.hasMatch(t) || _link.hasMatch(t)) {
+  if (_email.hasMatch(t) || _link.hasMatch(t)) {
     phone = true;
-    t = t.replaceAllMapped(_phone, dots).replaceAllMapped(_email, dots).replaceAllMapped(_link, dots);
+    t = t.replaceAllMapped(_email, dots).replaceAllMapped(_link, dots);
   }
-  for (final w in abuseWords) {
-    final latin = RegExp(r'^[a-z]+$').hasMatch(w);
-    final re = latin ? RegExp('\\b${RegExp.escape(w)}\\b', caseSensitive: false) : RegExp(RegExp.escape(w));
+  for (final (a, b) in _phoneSpans(t).reversed) {
+    phone = true;
+    t = t.replaceRange(a, b, '•' * min(b - a, 10));
+  }
+  for (final re in _abuseRe) {
     if (re.hasMatch(t)) {
       abuse = true;
       t = t.replaceAllMapped(re, (m) => '*' * m.group(0)!.runes.length);
@@ -298,7 +342,7 @@ MaskResult maskMessage(String input) {
   return MaskResult(t, phone: phone, abuse: abuse);
 }
 
-/// 2 मिनट में 1 संदेश — कितने सेकंड बाकी (0 = भेज सकते)
+/// दो संदेशों की छिपी दूरी — कितने सेकंड बाकी (0 = भेज सकते)
 int secondsUntilNextMessage(DateTime? last, DateTime now) {
   if (last == null) return 0;
   final left = CloudBudget.messageGap - now.difference(last);
