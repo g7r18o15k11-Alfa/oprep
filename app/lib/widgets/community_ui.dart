@@ -533,10 +533,12 @@ class CommSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = color ?? CommPalette.of().accent;
+    final sheet = Duo.light && !Plain.on && CommOnSheet.of(context);
+    final on = sheet ? G.readable(k) : k.pg; // सीधे गहरे पन्ने पर चमकीला, हल्की शीट पर गहरा
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 6),
       child: Row(children: [
-        Container(width: 4, height: 18, color: Plain.title(k, bad: Plain.snap(k) == Plain.red)),
+        Container(width: 4, height: 18, color: Plain.title(on, bad: Plain.snap(k) == Plain.red)),
         const SizedBox(width: 7),
         // शीर्षक को पहली जगह (पहले Expanded रेखा आधी चौड़ाई ले लेती थी → "…"); बहुत लंबा हो तो थोड़ा छोटा, कटे नहीं
         Flexible(
@@ -546,7 +548,7 @@ class CommSection extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(title,
                 maxLines: 1,
-                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Plain.on ? Plain.title(k, bad: Plain.snap(k) == Plain.red) : Color.lerp(k, Colors.white, .35), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .5), blurRadius: 8)])),
+                style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 15.5, color: Plain.on ? Plain.title(k, bad: Plain.snap(k) == Plain.red) : (sheet ? on : Color.lerp(on, Colors.white, .35)), height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .5), blurRadius: 8)])),
           ),
         ),
         if (count != null) ...[
@@ -554,7 +556,7 @@ class CommSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
             decoration: ShapeDecoration(shape: const SlantBorder(slant: 4), color: k.withValues(alpha: .25)),
-            child: Text('$count', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12, color: G.liftPg(k, .4))),
+            child: Text('$count', style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700, fontSize: 12, color: sheet ? on : G.liftPg(k, .4))),
           ),
         ],
         const SizedBox(width: 8),
@@ -828,9 +830,17 @@ Future<T?> showCommSheet<T>(BuildContext context, {required WidgetBuilder builde
           decoration: ShapeDecoration(shape: const SlantBorder(slant: 3), color: pal.accent.withValues(alpha: .7), shadows: [OpGlow(color: pal.accent.withValues(alpha: .6), blurRadius: 6)]),
         ),
       ),
-      Flexible(child: builder(c)),
+      Flexible(child: CommOnSheet(child: Builder(builder: builder))),
     ]),
   );
+}
+
+/// इसके भीतर सब कुछ हल्की शीट पर है, गहरे पन्ने पर नहीं: लाइट थीम में अक्षर गहरे रंग के रहें (`.pg` नहीं)
+class CommOnSheet extends InheritedWidget {
+  const CommOnSheet({super.key, required super.child});
+  static bool of(BuildContext c) => c.getInheritedWidgetOfExactType<CommOnSheet>() != null;
+  @override
+  bool updateShouldNotify(CommOnSheet old) => false;
 }
 
 /// शीट का शीर्षक: बीच में, चमकते अक्षर, कम ऊँचा
@@ -850,7 +860,7 @@ class CommSheetTitle extends StatelessWidget {
         Flexible(
           child: ShaderMask(
             blendMode: BlendMode.srcIn,
-            shaderCallback: (r) => OpLinear(colors: [for (final c in pal.titleGrad) Plain.title(c.pg)]).createShader(r),
+            shaderCallback: (r) => OpLinear(colors: [for (final c in pal.titleGrad) Plain.title(c)]).createShader(r),
             child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 19, color: Colors.white, height: 1.1, shadows: Duo.light ? null : [OpTextGlow(color: k.withValues(alpha: .6), blurRadius: 10)])),
           ),
         ),

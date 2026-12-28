@@ -3,6 +3,7 @@
 // • रिपोर्ट — कारण चुनना + क्या हुआ (लिखना) + ऐप का स्क्रीनशॉट (सबूत) तीनों ज़रूरी; लाल चेतावनी:
 //   "किसी के बारे में झूठी रिपोर्ट करने पर आप ख़ुद ब्लॉक हो सकते हैं।" मक़सद: कई लोग मिलकर झूठी रिपोर्ट से
 //   किसी को ब्लॉक न करा सकें — इसलिए बिना सबूत रिपोर्ट जाती ही नहीं।
+//   चैट के संदेश पर सबूत संदेश ख़ुद है, वहाँ स्क्रीनशॉट नहीं माँगा जाता (28 दिसं)।
 // सबूत फ़ोन में ही छोटा (≤ 60 KB JPEG) होकर reports/{id}.img में जाता है (firestore.rules में img/why)।
 import 'package:oprep_style/plain.dart';
 import 'dart:typed_data';
@@ -131,7 +132,9 @@ class ReportSheetState extends State<ReportSheet> {
     super.dispose();
   }
 
-  bool get ready => why != null && text.text.trim().length >= 10 && shot != null;
+  /// चैट के संदेश की रिपोर्ट: सबूत संदेश ख़ुद है (पाठ + उसकी पहचान सर्वर पर), इसलिए केवल कारण ज़रूरी
+  bool get proven => widget.quoted != null;
+  bool get ready => why != null && (proven || (text.text.trim().length >= 10 && shot != null));
 
   Future<void> _pick() async {
     final s = AppScope.read(context).s;
@@ -152,7 +155,7 @@ class ReportSheetState extends State<ReportSheet> {
     final s = st.s;
     if (!ready || busy) return;
     setState(() => busy = true);
-    final body = [text.text.trim(), if (widget.quoted != null) '“${widget.quoted}”', '@${widget.targetName}'].join('\n');
+    final body = [if (proven) '“${widget.quoted}”', '@${widget.targetName}', if (text.text.trim().isNotEmpty) text.text.trim()].join('\n');
     final ok = await st.cloud.report(kind: widget.kind, target: widget.target, gid: widget.gid, mid: widget.mid, text: body, why: why, img: shot);
     if (!mounted) return;
     setState(() => busy = false);
@@ -166,7 +169,7 @@ class ReportSheetState extends State<ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
-    final missing = [if (why == null) s.t('rb_need_why'), if (text.text.trim().length < 10) s.t('rb_need_text'), if (shot == null) s.t('rb_need_shot')];
+    final missing = [if (why == null) s.t('rb_need_why'), if (!proven && text.text.trim().length < 10) s.t('rb_need_text'), if (!proven && shot == null) s.t('rb_need_shot')];
     return SafeArea(
       child: SingleChildScrollView(
         key: const ValueKey('report_sheet'),
@@ -178,12 +181,13 @@ class ReportSheetState extends State<ReportSheet> {
           if (widget.quoted != null) ...[
             const SizedBox(height: 8),
             CommHint('“${widget.quoted}”', icon: Icons.format_quote_rounded, color: G.muted),
+            CommHint(s.t('gc_rep_note'), icon: Icons.verified_rounded, color: G.green),
           ],
-          CommSection(s.t('rb_s1'), color: G.orange),
+          CommSection(proven ? s.t('gc_rep_why') : s.t('rb_s1'), color: G.orange),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final r in reportReasons) CommPick(key: ValueKey('rb_why_$r'), label: s.t('rb_why_$r'), selected: why == r, color: G.orange, onTap: () => setState(() => why = r)),
           ]),
-          CommSection(s.t('rb_s2'), color: G.orange),
+          CommSection(s.t(proven ? 'gc_rep_more' : 'rb_s2'), color: G.orange),
           TextField(
             key: const ValueKey('rb_text'),
             controller: text,
@@ -193,7 +197,7 @@ class ReportSheetState extends State<ReportSheet> {
             onChanged: (_) => setState(() {}),
             style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, color: C.hi),
             decoration: InputDecoration(
-              hintText: s.t('rb_text_hint'),
+              hintText: proven ? null : s.t('rb_text_hint'),
               hintStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A)),
               counterStyle: const TextStyle(color: Duo(0xFF7A84A8, 0xFF7A84A8, 0xFF66758A), fontSize: 11),
               isDense: true,
@@ -204,8 +208,10 @@ class ReportSheetState extends State<ReportSheet> {
               focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: G.orange, width: 1.5)),
             ),
           ),
-          CommSection(s.t('rb_s3'), color: G.orange),
-          if (shot == null)
+          if (!proven) CommSection(s.t('rb_s3'), color: G.orange),
+          if (proven)
+            const SizedBox.shrink()
+          else if (shot == null)
             Padding(
               padding: const EdgeInsets.only(right: 4),
               child: CommStrip(

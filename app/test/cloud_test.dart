@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oprep/cloud/chat_room.dart';
 import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/cloud/sync_logic.dart';
@@ -113,6 +114,19 @@ void main() {
       expect(m.text.toLowerCase().contains('fuck'), isFalse);
       expect(maskMessage('MCQ अभ्यास करो, abc').abuse, isFalse);
       expect(maskMessage('कुत्ते का वैज्ञानिक नाम').abuse, isFalse);
+      // 28 दिसं 2026: पढ़ाई की आम बातें न कटें
+      for (final t in ['300 BC में मौर्य', 'BC आयोग', '300 bc', 'ब्लंडर मत करो', 'लंडन की संधि']) {
+        expect(maskMessage(t).text, t);
+      }
+    });
+    test('नंबर के बचने के रास्ते बंद; साल और गिनती नहीं कटती', () {
+      for (final t in ['९८७६५४३२१०', 'मेरा 98765-43210', '9 8 7 6 5 4 3 2 1 0', '987 654 3210', '+91 98765 43210', '09876543210', '9876.543.210', 'chat.whatsapp.com/AbC', 'instagram.com/x']) {
+        expect(maskMessage(t).phone, isTrue, reason: t);
+        expect(maskMessage(t).text, contains('•'), reason: t);
+      }
+      for (final t in ['1757 1857 1947 याद रखो', '1857, 1947, 1950', '12 से 35 तक', '0.5 + 1.25 = 1.75', 'पद 19838 हैं', '26-01-1950 और 15-08-1947']) {
+        expect(maskMessage(t).text, t);
+      }
     });
     test('संदेशों में छिपी 1 s दूरी (कोई इंतज़ार नहीं)', () {
       final t = DateTime(2026, 12, 2, 10);
@@ -280,6 +294,52 @@ void main() {
       expect(await st.cloud.leaveGroup(st.cloud.groups.single), isNull);
       expect(db.docs['groups/${g.id}']!['host'], 'u_bob');
       expect((db.docs['groups/${g.id}']!['members'] as List), ['u_bob']);
+    });
+
+    test('ग्रुप-एडमिन: दोस्त ही सीधे जुड़े, हटाने पर कोड बदले, संदेश हटे, पुराने संदेश खुलें', () async {
+      final st = await make();
+      await st.cloud.signIn();
+      await st.cloud.createAccount('aarav_kne');
+      db.docs['usernames/bob_99'] = {'uid': 'u_bob'};
+      db.docs['usernames/xyz_00'] = {'uid': 'u_xyz'};
+      db.docs['friends/u_aarav/list/u_bob'] = {'status': 'ok', 'username': 'bob_99', 'at': clock.now()};
+      final (g, e) = await st.cloud.newGroup('टीम', topic: 'गणित', friends: const [FriendRow(uid: 'u_bob', username: 'bob_99', status: 'ok')]);
+      expect(e, isNull);
+      expect(g!.members, ['u_aarav', 'u_bob']);
+      expect(await st.cloud.inviteByUsername(g, 'xyz_00'), 'gc_need_friend');
+      expect(await st.cloud.renameGroup(g, 'नई टीम', 'इतिहास'), isNull);
+      expect(st.cloud.groups.single.name, 'नई टीम');
+      expect(await st.cloud.removeMember(st.cloud.groups.single, 'u_bob'), isNull);
+      final now = st.cloud.groups.single;
+      expect(now.members, ['u_aarav']);
+      expect(now.code, isNot(g.code));
+      expect(db.docs['groupCodes/${g.code}'], isNull);
+      expect(db.docs['groupCodes/${now.code}']!['gid'], g.id);
+      final room = ChatRoom.group(now);
+      for (var i = 0; i < 40; i++) {
+        db.docs['groups/${g.id}/messages/m$i'] = {'uid': 'u_bob', 'name': 'bob_99', 'text': '$i', 'at': clock.now().subtract(Duration(minutes: 100 - i))};
+      }
+      final l = await st.cloud.roomMessages(room).first;
+      expect((l.length, l.first.text), (30, '39'));
+      final old = (await st.cloud.olderMessages(room, l.last.at!))!;
+      expect((old.length, old.first.text), (10, '9'));
+      expect(await st.cloud.deleteMessage(room, 'm39'), isNull);
+      expect(db.docs['groups/${g.id}/messages/m39'], isNull);
+    });
+
+    test('शिक्षक का ग्रुप: वही चैट, नाम batch वाला, घड़ी अलग, केवल शिक्षक लिखे / पैक ख़त्म', () async {
+      final st = await make();
+      await st.cloud.signIn();
+      await st.cloud.createAccount('aarav_kne');
+      const all = ChatRoom.batch(id: 'b1', title: 'गणित', owner: 'u_t', myName: 'आरव');
+      expect(await st.cloud.sendTo(all, 'नमस्ते सर'), isNull);
+      final m = db.docs.entries.singleWhere((e) => e.key.startsWith('batches/b1/messages/')).value;
+      expect((m['name'], m['uid']), ('आरव', 'u_aarav'));
+      expect(db.docs['batches/b1/clock/u_aarav'], isNotNull);
+      expect(await st.cloud.sendTo(const ChatRoom.batch(id: 'b1', title: '', owner: 'u_t', myName: 'आरव', say: 'owner'), 'x'), 'gc_read_only');
+      expect(await st.cloud.sendTo(const ChatRoom.batch(id: 'b1', title: '', owner: 'u_aarav', myName: 'आरव', active: false), 'x'), 'gc_read_only');
+      expect(all.canDelete('u_t', 'u_aarav'), isTrue);
+      expect(all.canDelete('u_z', 'u_aarav'), isFalse);
     });
 
     test('मित्र: अनुरोध → स्वीकार → दोनों तरफ़ ok', () async {
