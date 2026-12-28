@@ -871,7 +871,10 @@ class CommSheetTitle extends StatelessWidget {
 
 /// चुनाव-टैग (विषय, गिनती): तिरछा, 34dp; चुना = भरा रंग + ✓
 class CommPick extends StatelessWidget {
-  const CommPick({super.key, required this.label, required this.selected, this.onTap, this.color, this.icon});
+  const CommPick({super.key, required this.label, required this.selected, this.onTap, this.color, this.icon, this.maxWidth = 150});
+
+  /// लंबे नाम (परीक्षा) के लिए बड़ा रखें (न समाए तो अक्षर छोटे होते हैं, कटते नहीं)
+  final double maxWidth;
   final String label;
   final bool selected;
   final VoidCallback? onTap;
@@ -900,7 +903,7 @@ class CommPick extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (selected) ...[Icon(Icons.check_rounded, size: 15, color: fg), const SizedBox(width: 3)] else if (icon != null) ...[Icon(icon, size: 15, color: k), const SizedBox(width: 4)],
-            ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: fg, height: 1.1))),
+            ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w800, fontSize: 13, color: fg, height: 1.1)))),
           ]),
         ),
       ),
