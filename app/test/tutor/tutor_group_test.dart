@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep/cloud/doc_store.dart';
 import 'package:oprep/core/app_state.dart';
+import 'package:oprep/core/premium.dart' show proAccount;
 import 'package:oprep/screens/community.dart';
 import 'package:oprep/screens/test_runner.dart';
 import 'package:oprep/tutor/tutor_group.dart';
@@ -57,7 +58,7 @@ Future<void> io(WidgetTester t) async {
 
 const names = ['अंजलि कुमारी', 'रोहित यादव', 'मो. आसिफ़', 'प्रिया सिंह', 'सूरज पासवान', 'नेहा भारती', 'विकास मंडल', 'काजल राय'];
 
-void plan(DateTime now, {int days = 3, int cap = 10}) => commDb.docs['tutors/u_me'] = {'cap': cap, 'kids': 12, 'until': now.add(Duration(days: days))};
+void plan(DateTime now, {int days = 3, int cap = 10}) => commDb.docs['tutors/${proAccount('u_me')}'] = {'cap': cap, 'kids': 12, 'until': now.add(Duration(days: days))};
 
 /// शिक्षक का भरा ग्रुप: 8 बच्चे, 3 काम
 Future<Batch> full(WidgetTester t, AppState st) async {
@@ -66,7 +67,7 @@ Future<Batch> full(WidgetTester t, AppState st) async {
   await t.runAsync(() async {
     final m = await st.repo.manifest('sipahi');
     final tp = [for (final x in m.subjects.expand((s) => s.topics)) if (x.q >= 20) x].take(3).toList();
-    commDb.docs['tutorSeats/u_me'] = {'n': 8, 'ever': [for (var i = 0; i < 8; i++) 'k$i'], 'last': ['b1', 'k7']};
+    commDb.docs['tutorSeats/${proAccount('u_me')}'] = {'n': 8, 'ever': [for (var i = 0; i < 8; i++) 'k$i'], 'last': ['b1', 'k7']};
     commDb.docs['batches/b1'] = {'owner': 'u_me', 'tname': 'राजेश सर', 'name': 'सुबह का बैच', 'exam': 'sipahi', 'code': 'K7Q2ZP', 'open': true, 'ban': <String>[]};
     commDb.docs['batchCodes/K7Q2ZP'] = {'bid': 'b1', 'owner': 'u_me', 'tname': 'राजेश सर', 'name': 'सुबह का बैच', 'exam': 'sipahi'};
     final picks = <String, List<String>>{};
@@ -187,7 +188,7 @@ void main() {
     await io(t);
     final task = commDb.docs.entries.singleWhere((e) => e.key.startsWith('batches/${b.id}/tasks/')).value;
     expect(task.keys.toSet(), {'kind', 'title', 'exam', 'ref', 'n', 'due', 'at'});
-    expect((task['due'] as DateTime).isAfter(commDb.docs['tutors/u_me']!['until'] as DateTime), isFalse);
+    expect((task['due'] as DateTime).isAfter(commDb.docs['tutors/${proAccount('u_me')}']!['until'] as DateTime), isFalse);
     await done(t);
   });
 
@@ -257,11 +258,11 @@ void main() {
     commPhone(t);
     final st = await make(t);
     await full(t, st);
-    commDb.docs.remove('tutors/u_me');
+    commDb.docs.remove('tutors/${proAccount('u_me')}');
     for (final d in ['batches/b1', 'batchCodes/K7Q2ZP']) {
       commDb.docs[d]!['owner'] = 'teach';
     }
-    commDb.docs['tutorSeats/teach'] = commDb.docs.remove('tutorSeats/u_me')!;
+    commDb.docs['tutorSeats/${proAccount('teach')}'] = commDb.docs.remove('tutorSeats/${proAccount('u_me')}')!;
     await open(t, host(st, const TutorHome(phase: .3)));
     await io(t);
     await t.tap(find.byKey(const ValueKey('tu_join')));
@@ -277,12 +278,12 @@ void main() {
     expect(commDb.docs['batches/b1/members/u_me'], isNull, reason: 'सर्वर पर PRO नहीं');
     expect(find.text(TutorText.of(st).t('e_pro')), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
-    commDb.docs['proUsers/u_me'] = {'until': st.now.add(const Duration(days: 20))};
+    commDb.docs['proUsers/${proAccount('u_me')}'] = {'until': st.now.add(const Duration(days: 20))};
     await t.tap(find.byKey(const ValueKey('tu_yes')));
     await io(t);
     expect(commDb.docs['batches/b1/members/u_me']!['ok'], isTrue);
-    expect(commDb.docs['tutorSeats/teach']!['n'], 9);
-    expect(commDb.docs['tutorSeats/teach']!['last'], ['b1', 'u_me']);
+    expect(commDb.docs['tutorSeats/${proAccount('teach')}']!['n'], 9);
+    expect(commDb.docs['tutorSeats/${proAccount('teach')}']!['last'], ['b1', 'u_me']);
     expect(find.byType(MyBatchScreen), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
     await snap(t, '13_student_work');
@@ -316,7 +317,7 @@ void main() {
     await snap(t, '15_student_done');
     await t.runAsync(() => TutorService.of(st.cloud).leave(b));
     expect(commDb.docs['batches/b1/members/u_me'], isNull);
-    expect(commDb.docs['tutorSeats/teach']!['n'], 8);
+    expect(commDb.docs['tutorSeats/${proAccount('teach')}']!['n'], 8);
     await done(t);
   });
 
@@ -339,11 +340,11 @@ void main() {
     await full(t, st);
     commDb.docs['batches/z'] = {'owner': 'teach', 'code': 'AAAAAA'};
     commDb.docs['batches/z/members/u_me'] = {'name': 'x', 'r': <String, Object>{}};
-    commDb.docs['tutorSeats/teach'] = {'n': 1, 'ever': ['u_me'], 'last': ['z', 'u_me']};
+    commDb.docs['tutorSeats/${proAccount('teach')}'] = {'n': 1, 'ever': ['u_me'], 'last': ['z', 'u_me']};
     commDb.docs['users/u_me/private/meta'] = {'batches': ['z']};
     await t.runAsync(() => TutorService.deleteMine(_NoList(commDb), 'u_me'));
     expect(commDb.docs.keys.where((k) => k.startsWith('batches/b1') || k.startsWith('batchCodes') || k == 'batches/z/members/u_me'), isEmpty);
-    expect(commDb.docs['tutorSeats/teach']!['n'], 0);
+    expect(commDb.docs['tutorSeats/${proAccount('teach')}']!['n'], 0);
     await done(t);
   });
 

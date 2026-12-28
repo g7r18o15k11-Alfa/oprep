@@ -857,17 +857,19 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------- शिक्षक मोड: "मेरा ग्रुप" (मसौदा, 27 दिसं 2026)
     // हमेशा मुफ़्त कुछ नहीं: 3 दिन की परख भी सर्वर ही लिखता है (फ़ोन और खाता, दोनों पहली बार दिखें तभी)।
-    // tutors/{uid}            {cap, kids, until, stop}   सिर्फ़ सर्वर/Console लिखता है, फ़ोन कभी नहीं
+    // {निशान} = acctMark(uid): भुगतान-सर्वर uid नहीं रखता, केवल यही निशान (ऐप में proAccount())
+    // tutors/{निशान}          {cap, kids, until, stop}   सिर्फ़ सर्वर/Console लिखता है, फ़ोन कभी नहीं
     //                         cap = एक साथ सीटें, kids = 30 दिन में कुल कितने अलग बच्चे
-    // proUsers/{uid}          {until}   छात्र का PRO (या पहला मुफ़्त महीना) कब तक; सिर्फ़ भुगतान-सर्वर/Console लिखता है
-    // tutorSeats/{uid}        {n, ever, last}      n = अभी भरी सीटें; ever = जो अलग-अलग बच्चे जुड़ चुके (छोड़ने पर भी रहते हैं; 30 दिन पर केवल सर्वर ख़ाली करे)
+    // proUsers/{निशान}        {until}   छात्र का PRO (या पहला मुफ़्त महीना) कब तक; सिर्फ़ भुगतान-सर्वर/Console लिखता है
+    // tutorSeats/{निशान}      {own, n, ever, last}   own = शिक्षक का uid; n = अभी भरी सीटें; ever = जो अलग-अलग बच्चे जुड़ चुके (छोड़ने पर भी रहते हैं; 30 दिन पर केवल सर्वर ख़ाली करे)
     // batchCodes/{code}       {bid, owner, name, tname, exam}   न्योता (सिर्फ़ get, सूची नहीं)
     // batches/{bid}           {owner, tname, name, exam, code, open, ban, createdAt}
     //   /tasks/{tid}          {kind, title, exam, ref, n, due, at}
     //   /members/{uid}        {name, ok, code, at, r: {tid: {s, n, sec, w, at}}, last}
     // नतीजे छात्र के अपने सदस्य-दस्तावेज़ में हैं: ग्रुप छोड़ते ही वह मिटता है, इसलिए शिक्षक को दिखना उसी पल बंद।
     // शिक्षक सिर्फ़ अपने दिए काम का नतीजा देखता है; छात्र एक-दूसरे का नाम या नतीजा नहीं देखते।
-    function tutorPath(u) { return /databases/$(database)/documents/tutors/$(u); }
+    function acctMark(u) { return hashing.sha256('oprep-acct|' + u).toHexString().lower()[0:32]; }
+    function tutorPath(u) { return /databases/$(database)/documents/tutors/$(acctMark(u)); }
     // समय = Google के सर्वर की घड़ी (request.time); फ़ोन की तारीख़ बदलने से कुछ नहीं होता
     function tutorActive(u) {
       return exists(tutorPath(u)) && get(tutorPath(u)).data.until > request.time && get(tutorPath(u)).data.get('stop', false) == false;
@@ -883,27 +885,27 @@ service cloud.firestore {
 
     // ट्यूशन में जुड़ने के लिए PRO ज़रूरी (निदेशक, 28 दिसं 2026)
     function proActive(u) {
-      return exists(/databases/$(database)/documents/proUsers/$(u)) && get(/databases/$(database)/documents/proUsers/$(u)).data.until > request.time;
+      return exists(/databases/$(database)/documents/proUsers/$(acctMark(u))) && get(/databases/$(database)/documents/proUsers/$(acctMark(u))).data.until > request.time;
     }
 
-    match /proUsers/{uid} {
-      allow get: if isUser(uid);
+    match /proUsers/{mark} {
+      allow get: if signedIn() && mark == acctMark(request.auth.uid);
       allow list, write: if false;
     }
 
-    match /tutors/{uid} {
-      allow get: if isUser(uid);
+    match /tutors/{mark} {
+      allow get: if signedIn() && mark == acctMark(request.auth.uid);
       allow list, write: if false;
     }
 
-    match /tutorSeats/{uid} {
+    match /tutorSeats/{mark} {
       function anyMember(l) { return /databases/$(database)/documents/batches/$(l[0])/members/$(l[1]); }
-      allow get: if isUser(uid);
+      allow get: if signedIn() && mark == acctMark(request.auth.uid);
       allow list, delete: if false;
-      allow create: if isUser(uid) && data().keys().hasOnly(['n', 'ever', 'last']) && data().n == 0 && data().ever == [] && data().last == [];
+      allow create: if signedIn() && mark == acctMark(request.auth.uid) && data().keys().hasOnly(['own', 'n', 'ever', 'last']) && data().own == request.auth.uid && data().n == 0 && data().ever == [] && data().last == [];
       // last = [ग्रुप, छात्र]: गिनती तभी बदलती है जब वही सदस्य उसी पल सच में जुड़े या हटे
-      allow update: if signedIn() && data().keys().hasOnly(['n', 'ever', 'last']) && data().last is list && data().last.size() == 2
-        && get(/databases/$(database)/documents/batches/$(data().last[0])).data.owner == uid
+      allow update: if signedIn() && onlyChanged(['n', 'ever', 'last']) && data().last is list && data().last.size() == 2
+        && get(/databases/$(database)/documents/batches/$(data().last[0])).data.owner == old().own
         && ((data().n == old().n + 1 && data().last[1] == request.auth.uid
               // वही बच्चा बार-बार जुड़े-निकले तो गिनती एक ही रहे
               && data().ever == (request.auth.uid in old().ever ? old().ever : old().ever.concat([request.auth.uid]))
@@ -929,8 +931,8 @@ service cloud.firestore {
       function batch() { return get(/databases/$(database)/documents/batches/$(bid)).data; }
       function isOwner() { return signedIn() && batch().owner == request.auth.uid; }
       function inBatch() { return signedIn() && exists(/databases/$(database)/documents/batches/$(bid)/members/$(request.auth.uid)); }
-      function seats() { return get(/databases/$(database)/documents/tutorSeats/$(batch().owner)).data; }
-      function seatsAfter() { return getAfter(/databases/$(database)/documents/tutorSeats/$(batch().owner)).data; }
+      function seats() { return get(/databases/$(database)/documents/tutorSeats/$(acctMark(batch().owner))).data; }
+      function seatsAfter() { return getAfter(/databases/$(database)/documents/tutorSeats/$(acctMark(batch().owner))).data; }
 
       allow get: if owns() || inBatch();
       allow list: if owns();
@@ -939,7 +941,7 @@ service cloud.firestore {
         && nonEmptyStr(data().tname, 40) && !data().tname.lower().matches('.*(alfa|oprep|अल्फ़ा|अल्फा).*') && nonEmptyStr(data().name, 40) && nonEmptyStr(data().exam, 16)
         && data().code.matches('^[A-Z0-9]{6}$') && data().ban == [] && data().open == true && data().createdAt == request.time
         && adultFor(request.auth.uid) && tutorActive(request.auth.uid)
-        && existsAfter(/databases/$(database)/documents/tutorSeats/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/tutorSeats/$(acctMark(request.auth.uid)))
         && getAfter(/databases/$(database)/documents/batchCodes/$(data().code)).data.bid == bid;
       // open=false: लिंक किसी ग़लत ग्रुप में फैल जाए तो शिक्षक दरवाज़ा बंद कर दे; ban: हटाया बच्चा उसी कोड से दोबारा न आए
       // say: 'all' = ग्रुप की चैट में सब लिखें, 'owner' = केवल शिक्षक

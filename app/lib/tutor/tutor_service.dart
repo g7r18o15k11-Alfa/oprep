@@ -7,6 +7,7 @@ import '../cloud/cloud_service.dart';
 import '../cloud/doc_store.dart';
 import '../cloud/sync_logic.dart' show makeGroupCode;
 import '../content/models.dart';
+import '../core/premium.dart' show proAccount;
 import '../core/app_state.dart';
 import '../core/safe_notifier.dart';
 import '../screens/launchers.dart';
@@ -168,8 +169,8 @@ class TutorService extends ChangeNotifier with SafeNotifier {
   Future<void> load() async {
     if (!cloud.social) return;
     await _try(() async {
-      final p = await _db!.get('tutors/$_me');
-      final seats = p == null ? null : await _db!.get('tutorSeats/$_me');
+      final p = await _db!.get('tutors/${proAccount(_me)}');
+      final seats = p == null ? null : await _db!.get('tutorSeats/${proAccount(_me)}');
       plan = p == null || p['until'] is! DateTime
           ? null
           : TutorPlan(cap: (p['cap'] as num? ?? 0).toInt(), until: p['until'] as DateTime, used: (seats?['n'] as num? ?? 0).toInt(), stop: p['stop'] == true);
@@ -202,9 +203,9 @@ class TutorService extends ChangeNotifier with SafeNotifier {
     if (!canTeach) return 'e_plan';
     final bid = _db!.newId(), code = makeGroupCode(Random.secure());
     final ok = await _try(() async {
-      final seats = await _db!.get('tutorSeats/$_me');
+      final seats = await _db!.get('tutorSeats/${proAccount(_me)}');
       await _db!.commit([
-        if (seats == null) WriteOp.set('tutorSeats/$_me', {'n': 0, 'ever': <String>[], 'last': <String>[]}),
+        if (seats == null) WriteOp.set('tutorSeats/${proAccount(_me)}', {'own': _me, 'n': 0, 'ever': <String>[], 'last': <String>[]}),
         WriteOp.set('batches/$bid', {'owner': _me, 'tname': t, 'name': n, 'exam': exam, 'code': code, 'open': true, 'ban': <String>[], 'createdAt': const ServerTime()}),
         WriteOp.set('batchCodes/$code', {'bid': bid, 'owner': _me, 'name': n, 'tname': t, 'exam': exam}),
       ]);
@@ -262,7 +263,7 @@ class TutorService extends ChangeNotifier with SafeNotifier {
 
   List<WriteOp> _out(Batch b, String uid) => [
         WriteOp.delete('batches/${b.id}/members/$uid'),
-        WriteOp.update('tutorSeats/${b.owner}', {'n': const Increment(-1), 'last': [b.id, uid]}),
+        WriteOp.update('tutorSeats/${proAccount(b.owner)}', {'n': const Increment(-1), 'last': [b.id, uid]}),
       ];
 
   /// हटाया बच्चा उसी कोड से वापस नहीं आ सकता
@@ -295,14 +296,14 @@ class TutorService extends ChangeNotifier with SafeNotifier {
     if (joined.any((x) => x.id == b.id)) return 'e_already';
     // PRO की असली जाँच सर्वर का नियम करता है; यहाँ पहले पढ़ते हैं ताकि "सीट भरी" जैसा ग़लत कारण न दिखे
     final pro = await _try<bool>(() async {
-      final u = (await _db!.get('proUsers/$_me'))?['until'];
+      final u = (await _db!.get('proUsers/${proAccount(_me)}'))?['until'];
       return u is DateTime && u.isAfter(st.now);
     });
     if (pro != true) return pro == null ? 'e_$error' : 'e_pro';
     final ok = await _try(() async {
       await _db!.commit([
         WriteOp.set('batches/${b.id}/members/$_me', {'name': n, 'ok': true, 'code': b.code, 'at': const ServerTime(), 'r': <String, Object?>{}}),
-        WriteOp.update('tutorSeats/${b.owner}', {'n': const Increment(1), 'ever': ArrayUnion([_me]), 'last': [b.id, _me]}),
+        WriteOp.update('tutorSeats/${proAccount(b.owner)}', {'n': const Increment(1), 'ever': ArrayUnion([_me]), 'last': [b.id, _me]}),
       ]);
       await _db!.commit([WriteOp.merge('users/$_me/private/meta', {'batches': ArrayUnion([b.id])})]);
       return true;
@@ -422,7 +423,7 @@ class TutorService extends ChangeNotifier with SafeNotifier {
       return [for (final k in await db.query(Q('batches/$bid/members', limit: 100))) k.id];
     } on CloudError catch (e) {
       if (e.code != 'permission-denied') rethrow;
-      return [for (final x in ((await db.get('tutorSeats/$me'))?['ever'] as List? ?? const [])) '$x'];
+      return [for (final x in ((await db.get('tutorSeats/${proAccount(me)}'))?['ever'] as List? ?? const [])) '$x'];
     }
   }
 
@@ -434,7 +435,7 @@ class TutorService extends ChangeNotifier with SafeNotifier {
         try {
           await db.commit([
             WriteOp.delete('batches/${b.id}/members/$k'),
-            WriteOp.update('tutorSeats/$me', {'n': const Increment(-1), 'last': [b.id, k]}),
+            WriteOp.update('tutorSeats/${proAccount(me)}', {'n': const Increment(-1), 'last': [b.id, k]}),
           ]);
         } on CloudError catch (e) {
           if (e.code != 'permission-denied') rethrow; // इस ग्रुप में नहीं, या अभी-अभी ख़ुद निकल गया
@@ -453,7 +454,7 @@ class TutorService extends ChangeNotifier with SafeNotifier {
         if (b == null || await db.get('batches/$id/members/$me') == null) continue;
         await db.commit([
           WriteOp.delete('batches/$id/members/$me'),
-          WriteOp.update('tutorSeats/${b['owner']}', {'n': const Increment(-1), 'last': ['$id', me]}),
+          WriteOp.update('tutorSeats/${proAccount('${b['owner']}')}', {'n': const Increment(-1), 'last': ['$id', me]}),
         ]);
       } on CloudError catch (e) {
         if (e.code != 'permission-denied') rethrow;

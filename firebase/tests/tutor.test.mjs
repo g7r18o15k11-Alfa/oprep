@@ -1,8 +1,12 @@
 // शिक्षक मोड "मेरा ग्रुप": सीटें, सहमति, 18+, और शिक्षक को केवल अपने दिए काम का नतीजा
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, Timestamp, writeBatch, increment, arrayUnion } from 'firebase/firestore';
+
+// ऐप का proAccount() और भुगतान-सर्वर, दोनों यही निशान बनाते हैं
+const mark = (u) => createHash('sha256').update('oprep-acct|' + u).digest('hex').slice(0, 32);
 
 let env;
 before(async () => {
@@ -15,11 +19,11 @@ const day = 86400000, soon = () => Timestamp.fromMillis(Date.now() + day);
 const T = 'teach', T2 = 'teach2', B = 'b1';
 
 // जो काम असल में सर्वर करेगा: परख या ख़रीदा पैक लिखना
-const plan = (u = T, over = {}) => seed((f) => setDoc(doc(f, 'tutors', u), { cap: 3, kids: 3, until: Timestamp.fromMillis(Date.now() + 3 * day), ...over }));
+const plan = (u = T, over = {}) => seed((f) => setDoc(doc(f, 'tutors', mark(u)), { cap: 3, kids: 3, until: Timestamp.fromMillis(Date.now() + 3 * day), ...over }));
 const past = () => Timestamp.fromMillis(Date.now() - 1000);
 const mkBatch = async (u = T, bid = B, code = 'ABC123', tname = 'राजेश सर') => {
   const f = db(u), w = writeBatch(f);
-  if (!(await getDoc(doc(f, 'tutorSeats', u))).exists()) w.set(doc(f, 'tutorSeats', u), { n: 0, ever: [], last: [] });
+  if (!(await getDoc(doc(f, 'tutorSeats', mark(u)))).exists()) w.set(doc(f, 'tutorSeats', mark(u)), { own: u, n: 0, ever: [], last: [] });
   w.set(doc(f, 'batches', bid), { owner: u, tname, name: 'शाम का बैच', exam: 'sipahi', code, open: true, ban: [], createdAt: serverTimestamp() });
   w.set(doc(f, 'batchCodes', code), { bid, owner: u, name: 'शाम का बैच', tname, exam: 'sipahi' });
   return w.commit();
@@ -27,13 +31,13 @@ const mkBatch = async (u = T, bid = B, code = 'ABC123', tname = 'राजेश
 const join = (u, { bid = B, code = 'ABC123', owner = T, ok = true, count = true } = {}) => {
   const f = db(u), w = writeBatch(f);
   w.set(doc(f, 'batches', bid, 'members', u), { name: u, ok, code, at: serverTimestamp(), r: {} });
-  if (count) w.update(doc(f, 'tutorSeats', owner), { n: increment(1), ever: arrayUnion(u), last: [bid, u] });
+  if (count) w.update(doc(f, 'tutorSeats', mark(owner)), { n: increment(1), ever: arrayUnion(u), last: [bid, u] });
   return w.commit();
 };
 const out = (by, u, { bid = B, owner = T, count = true } = {}) => {
   const f = db(by), w = writeBatch(f);
   w.delete(doc(f, 'batches', bid, 'members', u));
-  if (count) w.update(doc(f, 'tutorSeats', owner), { n: increment(-1), last: [bid, u] });
+  if (count) w.update(doc(f, 'tutorSeats', mark(owner)), { n: increment(-1), last: [bid, u] });
   return w.commit();
 };
 const task = (by = T, tid = 't1', over = {}) => setDoc(doc(db(by), 'batches', B, 'tasks', tid), { kind: 'mcq', title: 'संधि', exam: 'sipahi', ref: 'hin-1-1', n: 10, due: soon(), at: serverTimestamp(), ...over });
@@ -43,8 +47,8 @@ beforeEach(async () => {
   await env.clearFirestore();
   await seed(async (f) => {
     for (const u of [T, T2, 's1', 's2', 's3', 's4']) await setDoc(doc(f, 'users', u), { username: u, minor: false });
-    for (const u of [T, T2]) await setDoc(doc(f, 'tutors', u), { cap: 3, kids: 3, until: Timestamp.fromMillis(Date.now() + 3 * day) });
-    for (const u of ['s1', 's2', 's3', 's4', 'kid', 'nodob', T2]) await setDoc(doc(f, 'proUsers', u), { until: soon() });
+    for (const u of [T, T2]) await setDoc(doc(f, 'tutors', mark(u)), { cap: 3, kids: 3, until: Timestamp.fromMillis(Date.now() + 3 * day) });
+    for (const u of ['s1', 's2', 's3', 's4', 'kid', 'nodob', T2]) await setDoc(doc(f, 'proUsers', mark(u)), { until: soon() });
     await setDoc(doc(f, 'users', 'kid'), { username: 'kid', minor: true });
     await setDoc(doc(f, 'users', 'nodob'), { username: 'nodob' });
   });
@@ -71,15 +75,15 @@ test('बिना हाँ, ग़लत कोड, 18 से कम, उम�
   await assertFails(join('kid'));
   await assertFails(join('nodob'));
   await assertFails(join('s1', { count: false }));
-  await assertFails(updateDoc(doc(db('s1'), 'tutorSeats', T), { n: increment(1), ever: arrayUnion('s1'), last: [B, 's1'] }));
-  await assertFails(updateDoc(doc(db(T), 'tutorSeats', T), { n: 0, ever: [], last: [] }));
+  await assertFails(updateDoc(doc(db('s1'), 'tutorSeats', mark(T)), { n: increment(1), ever: arrayUnion('s1'), last: [B, 's1'] }));
+  await assertFails(updateDoc(doc(db(T), 'tutorSeats', mark(T)), { n: 0, ever: [], last: [] }));
   await assertFails(mkBatch('kid', 'bk', 'KID123'));
 });
 
 test('हमेशा मुफ़्त कुछ नहीं: बिना पैक ग्रुप नहीं, मियाद के बाद काम और रिपोर्ट बंद, बच्चे का नतीजा चालू', async () => {
-  await seed((f) => deleteDoc(doc(f, 'tutors', T)));
+  await seed((f) => deleteDoc(doc(f, 'tutors', mark(T))));
   await assertFails(mkBatch());
-  await assertFails(setDoc(doc(db(T), 'tutors', T), { cap: 3, kids: 3, until: soon() }));
+  await assertFails(setDoc(doc(db(T), 'tutors', mark(T)), { cap: 3, kids: 3, until: soon() }));
   await plan();
   await mkBatch(); await join('s1'); await task(); await result('s1');
   await assertFails(task(T, 't9', { due: Timestamp.fromMillis(Date.now() + 30 * day) })); // पैक के बाद की तारीख़ वाला काम
@@ -104,9 +108,9 @@ test('सीटें: सारे ग्रुप मिलाकर; हट�
   for (let i = 0; i < 5; i++) { await assertSucceeds(join('s1')); await out('s1', 's1'); } // शरारत से कोटा ख़त्म नहीं होता
   await plan(T, { cap: 10, kids: 12 });
   await assertSucceeds(join('s4'));
-  await seed((f) => updateDoc(doc(f, 'tutorSeats', T), { ever: ['s2', 's3', 's4', 'a', 'b', 'c', 'd', 'e', 'g', 'h', 'i', 'j'] }));
+  await seed((f) => updateDoc(doc(f, 'tutorSeats', mark(T)), { ever: ['s2', 's3', 's4', 'a', 'b', 'c', 'd', 'e', 'g', 'h', 'i', 'j'] }));
   await assertFails(join('s1')); // 10 सीट ख़ाली हैं, पर महीने के 12 अलग बच्चे पूरे
-  await assertFails(updateDoc(doc(db(T), 'tutorSeats', T), { ever: [] }));
+  await assertFails(updateDoc(doc(db(T), 'tutorSeats', mark(T)), { ever: [] }));
 });
 
 test('निजता: दूसरा शिक्षक, दूसरा बच्चा, और छोड़ने के बाद', async () => {
@@ -120,7 +124,7 @@ test('निजता: दूसरा शिक्षक, दूसरा ब�
   await assertFails(out('s1', 's1', { count: false }));
   await assertSucceeds(out('s1', 's1'));
   assert((await getDocs(collection(db(T), 'batches', B, 'members'))).size === 1);
-  assert((await getDoc(doc(db(T), 'tutorSeats', T))).data().n === 1);
+  assert((await getDoc(doc(db(T), 'tutorSeats', mark(T)))).data().n === 1);
 });
 
 test('नतीजा एक बार, सही नाप का, केवल अपना; शिक्षक नहीं बदल सकता', async () => {
@@ -145,7 +149,7 @@ test('हटाना, दोबारा न आना, और शिकाय�
   await assertFails(join('s1'));
   await assertFails(updateDoc(doc(db(T), 'batches', B), { owner: T2 }));
   await assertFails(deleteDoc(doc(db(T), 'batches', B)));
-  await seed((f) => setDoc(doc(f, 'tutors', T), { cap: 10, kids: 12, until: Timestamp.fromMillis(Date.now() + 3 * day), stop: true }));
+  await seed((f) => setDoc(doc(f, 'tutors', mark(T)), { cap: 10, kids: 12, until: Timestamp.fromMillis(Date.now() + 3 * day), stop: true }));
   await assertFails(join('s2'));
   await assertFails(task());
   await assertFails(mkBatch(T, 'b3', 'GHI789'));
@@ -185,16 +189,16 @@ test('शिक्षक का खाता मिटाना: पैक ख�
 
 test('ट्यूशन में जुड़ने को PRO ज़रूरी: न हो या ख़त्म हो तो मना; फ़ोन ख़ुद नहीं लिख सकता', async () => {
   await mkBatch();
-  await seed((f) => deleteDoc(doc(f, 'proUsers', 's1')));
-  await seed((f) => setDoc(doc(f, 'proUsers', 's2'), { until: past() }));
+  await seed((f) => deleteDoc(doc(f, 'proUsers', mark('s1'))));
+  await seed((f) => setDoc(doc(f, 'proUsers', mark('s2')), { until: past() }));
   await assertFails(join('s1'));
   await assertFails(join('s2'));
-  await assertFails(setDoc(doc(db('s1'), 'proUsers', 's1'), { until: soon() }));
-  await assertFails(updateDoc(doc(db('s2'), 'proUsers', 's2'), { until: soon() }));
-  await assertFails(getDoc(doc(db('s1'), 'proUsers', 's2')));
+  await assertFails(setDoc(doc(db('s1'), 'proUsers', mark('s1')), { until: soon() }));
+  await assertFails(updateDoc(doc(db('s2'), 'proUsers', mark('s2')), { until: soon() }));
+  await assertFails(getDoc(doc(db('s1'), 'proUsers', mark('s2'))));
   await assertSucceeds(join('s3'));
   // PRO बीच में ख़त्म: पहले से किया काम और उसका नतीजा जमा हो सकता है, नया जुड़ना नहीं
   await task();
-  await seed((f) => setDoc(doc(f, 'proUsers', 's3'), { until: past() }));
+  await seed((f) => setDoc(doc(f, 'proUsers', mark('s3')), { until: past() }));
   await assertSucceeds(result('s3'));
 });
