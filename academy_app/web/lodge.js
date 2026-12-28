@@ -20,7 +20,7 @@ const offHostel = (s, z, n) => {
   const e = s.fee.pre, off = s.bed && s.bedD > z, pk = !lodX(s) && lgPl(s).type === 'hostel' && !s.fee.ask; let fr = '';
   if (off && pk && e) { s.batch = e.b; s.fee.plans = e.p; if (e.ask) s.fee.ask = 1; if (e.chk) s.chk = 1; if (e.h) s.fee.extra = (s.fee.extra || []).filter(x => x.h !== e.h); }
   else if (pk) { n = n || backB(s); const { type, ...r } = backPl(s, n); fr = addPlan(s, type, outFr(s, z), r); s.batch = n; }
-  delete s.fee.pre; lodEnd(s, z); if (s.hostel === 'हाँ') s.hostel = 'ना'; return fr;
+  delete s.fee.pre; lodEnd(s, z); if (off && pk && e && e.x && e.x.length) s.fee.extra = (s.fee.extra || []).filter(x => !x.lod).concat(e.x); if (s.hostel === 'हाँ') s.hostel = 'ना'; return fr;
 };
 /** 3-2 → बेड 12। बेड का नंबर 1 से कुल बेड तक, कमरा दर कमरा */
 const bedN = b => { const [r, i] = b.split('-').map(Number); return (r - 1) * S.seats.b + i; }, bedT = b => L(`बेड ${bedN(b)}, कमरा ${b.split('-')[0]}`, `Bed ${bedN(b)}, room ${b.split('-')[0]}`), bedAll = () => [...Array(S.seats.r)].flatMap((_, r) => [...Array(S.seats.b)].map((_, i) => (r + 1) + '-' + (i + 1)));
@@ -169,7 +169,7 @@ Object.assign(A, {
   gvOk: k => {
     const s = by(k), f = S.f, d = f.bd, a = num(f.ba); if (s.lodge) return; if (!f.bb) return say(L('बेड चुनिए', 'Choose a bed')); const e = bedBad(f.bb, d, k); if (e) return say(e); if (f.bo !== 'pk' && (!a || a > 100000)) return say(L('किराया लिखिए', 'Enter the rent'));
     const ls = lgPl(s), h0 = ls.type === 'hostel', ym = d.slice(0, 7), mx = x => x < s.fee.from ? s.fee.from : x; let m = '';
-    const pre = !h0 || s.fee.ask ? { b: s.batch, p: clone(s.fee.plans), ...(s.fee.ask ? { ask: 1 } : {}), ...(s.chk ? { chk: 1 } : {}) } : s.fee.pre;
+    const pre = !h0 || s.fee.ask ? { b: s.batch, p: clone(s.fee.plans), ...(s.fee.ask ? { ask: 1 } : {}), ...(s.chk ? { chk: 1 } : {}), x: clone((s.fee.extra || []).filter(x => x.lod)) } : s.fee.pre;
     if (f.bo === 'pk') { rentCut(s, ym); s.batch = 'दोनों'; if (s.fee.ask) { s.fee.plans = admPlans({ batch: 'दोनों', hostel: 'हाँ', target: s.target, date: s.fee.from }); delete s.fee.ask; s.chk = 0; } else if (!h0) { const ex = openMonth(s, { type: 'hostel' }, ym); if (ex) pre.h = ym; const fr = addPlan(s, 'hostel', mx(ym + '-01')); m = ex ? L('। ' + mnS(ym) + ' के ' + rs(ex) + ' जुड़े', '. ' + rs(ex) + ' added for ' + mnS(ym)) : L('। हॉस्टल पैकेज ', '. Hostel package from ') + dt(fr) + L(' से', ''); } }
     else {
       // इस महीने का पैकेज या किराया लग चुका हो (रहकर गए, फिर आए) तो दोबारा नहीं: ज़्यादा हो तो केवल अंतर, पूरा किराया अगले महीने से

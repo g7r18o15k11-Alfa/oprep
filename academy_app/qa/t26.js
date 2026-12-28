@@ -1,0 +1,21 @@
+// स्वतंत्र QA (q7): बेड, पैकेज और किराया बेतरतीब क्रम में; महीने की रक़म अलग गणित से मिलाना
+// अलग गणित से मिलान: एक छात्र (तय दाम ₹800), 60 बेतरतीब क़दम; हर क़दम बारी-बारी अलग फ़ोन से। महीना = पैकेज हो तो 5000, नहीं तो 800 + उस महीने का सबसे बड़ा किराया; पूरा महीना बाहर तो 0। node q7.js <seed>
+const Q=require('./phone.js'),{chromium}=require('playwright'),{mk}=require('./t2.js');let z=(+process.argv[2]||6)*7919+13;const r=n=>{z=(z*48271)%2147483647;return z%n};
+const add=(d,n)=>new Date(+new Date(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+(async()=>{await Q.serve();const br=await chromium.launch(),F=Q.fake();mk(F);const o={time:'2027-01-02T10:30:00+05:30',vp:{width:360,height:800}};const P=[await Q.phone(br,F,o),await Q.phone(br,F,o)];for(const p of P)await p.login();
+ const key=await P[0].ev(()=>{const s=act().find(s=>s.gender==='पुरुष'&&s.hostel!=='हाँ'&&!s.bed);s.chk=0;s.batch='फ़िज़िकल';s.fee={from:'2027-01-01',noAdm:1,plans:[{from:'2027-01-01',type:'single',amt:800,name:'फ़िज़िकल'}],seen:paysOf(s.key).map(p=>p.no)};commit();return s.key});for(let i=0;i<2;i++)for(const p of P)await p.sync();
+ let T='2027-01-02',stays=[],away=[],on=1,log=[],bad=[],cnt={};const PR={pk:0,food:4000,stay:1200};
+ for(let i=0;i<60;i++){if(i){T=add(T,r(9));for(const p of P){await p.p.clock.setFixedTime(new Date(T+'T1'+(i%60>29?1:0)+':'+String(10+i%30)+':00+05:30'));await p.p.reload();await p.p.waitForSelector('main')}}
+  const p=P[i%2],cur=stays.find(s=>!s.z),x=r(100);let n='';
+  if(!on){if(x<60){await p.ev(k=>{A.statOk(k+'~सक्रिय');commit();S.stack=[]},key);away[away.length-1].b=T;on=1;n='लौटा'}}
+  else if(!cur){if(x<75){const bo=['pk','food','stay'][r(3)],d=add(T,r(3)?0:1+r(20)),b='3-'+(1+r(5));const e=await p.ev(([k,b,bo,d])=>{A.gvS(k+'~'+b);S.f.bd=d;S.f.bo=bo;S.f.ba=String(S.lod[bo==='pk'?'food':bo]);A.gvOk(k);commit();const m=S.stack.length;S.stack=[];S.f={};return by(k).bed===b?'':'बेड नहीं मिला '+m},[key,b,bo,d]);if(e)n='मना '+bo+' '+d;else{stays.push({a:d,z:'',bo});n='दिया '+bo+' '+d}}
+   else if(x<85){await p.ev(k=>{A.statOk(k+'~छोड़ा');commit();S.stack=[]},key);away.push({a:T,b:''});on=0;n='छोड़ा'}}
+  else{if(x<60){const back=cur.a<=T&&r(4)===0?(add(T,-r(6))):T,zz=back<cur.a&&cur.a<=T?cur.a:back;await p.ev(([k,z,f])=>{A.bedOut(k);if(!f)S.f.bz=z;A.bedOutOk(k);commit();S.stack=[];S.f={}},[key,zz,cur.a>T]);if(cur.a>T)stays=stays.filter(s=>s!==cur);else cur.z=zz;n=(cur.a>T?'रद्द ':'ख़ाली ')+zz}
+   else if(x<75){await p.ev(k=>{A.statOk(k+'~छोड़ा');commit();S.stack=[]},key);if(cur.a>T)stays=stays.filter(s=>s!==cur);else cur.z=T;away.push({a:T,b:''});on=0;n='छोड़ा (बेड था)'}}
+  if(!n)continue;cnt[n.split(' ')[0]]=(cnt[n.split(' ')[0]]||0)+1;log.push(T+' '+n);for(let q=0;q<3;q++)for(const y of P)await y.sync();
+  const st=await Promise.all(P.map(y=>y.ev(k=>{const s=by(k),b=led(s),m={};b.ch.forEach(c=>{const q=c.ym||c.d.slice(0,7);m[q]=(m[q]||0)+c.amt});return{m,b:s.batch,h:s.hostel,bed:s.bed,au:audit().bad,open:LG.stays().filter(v=>v.k===k&&!v.z).length}},key)));
+  if(JSON.stringify(st[0])!==JSON.stringify(st[1]))bad.push([T,'फ़ोन अलग',st,log.slice(-4)]);
+  const exp={};for(let ym='2027-01';ym<=T.slice(0,7);ym=add(ym+'-28',5).slice(0,7)){const A0=ym+'-01',Z=ym+'-31',s=stays.filter(s=>s.a<=Z&&(!s.z||s.z>=A0)),out=away.some(w=>w.a<A0&&(!w.b||w.b>Z));exp[ym]=out?0:s.some(v=>v.bo==='pk')?5000:800+Math.max(0,...s.filter(v=>v.a<=T).map(v=>PR[v.bo]))}
+  const got=st[0].m;for(const ym in exp)if((got[ym]||0)!==exp[ym]&&!(exp[ym]===5000&&stays.some(v=>v.a>T)&&got[ym]===800+Math.max(0,...stays.filter(v=>v.a<=T&&(!v.z||v.z.slice(0,7)>=ym)).map(v=>PR[v.bo]))))bad.push([T,ym,'ऐप',got[ym]||0,'होना चाहिए',exp[ym],log.slice(-7)]);
+  if(on&&!stays.some(s=>!s.z)&&(st[0].b!=='फ़िज़िकल'||st[0].h==='हाँ'||st[0].bed))bad.push([T,'बिना बेड, पर',st[0].b,st[0].h,log.slice(-5)]);if(st[0].open!==(stays.some(s=>!s.z)?1:0))bad.push([T,'खुला इतिहास',st[0].open]);if(st[0].au.length)bad.push([T,'audit',st[0].au]);if(bad.length)break}
+ console.log(process.argv[2],JSON.stringify(cnt),'अंत',T,'दोष',bad.length);bad.slice(0,3).forEach(b=>console.log(JSON.stringify(b).slice(0,900)));const er=P.flatMap(p=>p.errs);if(er.length)console.log(er.slice(0,3));await br.close();Q.stop()})().catch(e=>{console.log('ERR',e.stack.slice(0,900));process.exit(1)});
