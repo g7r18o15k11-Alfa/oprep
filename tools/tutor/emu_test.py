@@ -113,6 +113,9 @@ def main():
     for w in DEV:
         r = adb(w, 'install', '-r', '-g', APK)
         adb(w, 'logcat', '-G', '8M')
+        # emulator के अपने System UI/Play services अटकें तो उनका डिब्बा बटन ढक देता है और दबाव खो जाता है।
+        # हमारा ऐप अटके तो वह नीचे log से पकड़ा जाता है।
+        adb(w, 'shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
         print(w, r.stdout[-200:], r.stderr[-200:], flush=True)
     check('शिक्षक जुड़ा', start('T') is not None)
     check('छात्र जुड़ा', start('S') is not None)
@@ -194,9 +197,10 @@ except Exception as e:
 finally:
     if voice[0]:
         voice[0].terminate()
-    json.dump({'res': res, 'events': events[-400:]}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False)
     for w in DEV:
         open(f'{OUT}/log_{w}.txt', 'wb').write(adb(w, 'logcat', '-b', 'all', '-d', 'wm_relaunch_activity:V', 'wm_relaunch_resume_activity:V', 'wm_destroy_activity:V', 'flutter:V', 'AndroidRuntime:V', 'ActivityManager:I', 'ActivityTaskManager:I', 'DEBUG:V', 'libc:V', 'FirebaseInitProvider:V', '*:S').stdout)
+        check(f'ऐप अटका नहीं ({w})', f'ANR in {PKG}' not in open(f'{OUT}/log_{w}.txt', encoding='utf-8', errors='replace').read())
+    json.dump({'res': res, 'events': events[-400:]}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False)
     print(sum(r['ok'] for r in res), '/', len(res))
     sys.stdout.flush()
 os._exit(0 if res and all(r['ok'] for r in res) else 1)
