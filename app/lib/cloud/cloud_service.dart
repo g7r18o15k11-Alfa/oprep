@@ -18,6 +18,7 @@ import 'notify_service.dart';
 import 'photo_service.dart';
 import 'push_service.dart';
 import 'qa_service.dart';
+import 'chat_room.dart';
 import 'sync_logic.dart';
 import 'ticker_service.dart';
 import 'together_service.dart';
@@ -988,12 +989,32 @@ class CloudService extends ChangeNotifier with SafeNotifier {
     return groups;
   }
 
+  /// सूचना-सेवा का listener यही सूची पहले से पढ़ रहा है: वही यहाँ, अलग से पढ़ने का ख़र्च नहीं
+  void applyGroups(List<Doc> ds) {
+    groups = [for (final d in ds) GroupInfo.from(d.id, d.data)];
+    notifyListeners();
+  }
+
+  GroupInfo? groupById(String id) => groups.where((g) => g.id == id).firstOrNull;
+
   /// null = ठीक; वरना l10n key
-  Future<String?> createGroup(String name, {String topic = ''}) async {
-    if (isMinor) return 'cl_minor';
-    if (!signedIn) return 'cl_not_signed';
+  Future<String?> createGroup(String name, {String topic = ''}) async => (await newGroup(name, topic: topic)).$2;
+
+  /// नया ग्रुप + चुने दोस्त। (ग्रुप, null) या (null, l10n key)। नियम एक बार में एक ही सदस्य जोड़ने देते हैं।
+  Future<(GroupInfo?, String?)> newGroup(String name, {String topic = '', List<FriendRow> friends = const []}) async {
+    final (gid, e) = await _createGroup(name, topic);
+    if (gid == null) return (null, e);
+    var g = groupById(gid);
+    if (g == null) return (null, 'cl_offline');
+    if (friends.isNotEmpty) await addFriends(g, friends);
+    return (groupById(gid) ?? g, null);
+  }
+
+  Future<(String?, String?)> _createGroup(String name, String topic) async {
+    if (isMinor) return (null, 'cl_minor');
+    if (!signedIn) return (null, 'cl_not_signed');
     final n = name.trim();
-    if (n.isEmpty || n.length > 40) return 'gr_name_bad';
+    if (n.isEmpty || n.length > 40) return (null, 'gr_name_bad');
     final gid = store!.newId();
     final code = makeGroupCode(Random(_now.microsecondsSinceEpoch));
     final ok = await _safe(() async {
@@ -1008,7 +1029,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
       return true;
     });
     if (ok == true) await loadGroups();
-    return ok == true ? null : (lastError ?? 'cl_offline');
+    return ok == true ? (gid, null) : (null, lastError ?? 'cl_offline');
   }
 
   Future<void> _ensureMember(String gid) async {
@@ -1043,17 +1064,15 @@ class CloudService extends ChangeNotifier with SafeNotifier {
     return ok ?? (lastError == 'cl_denied' ? 'gr_full' : lastError);
   }
 
-  /// मेज़बान: username से जोड़ें
+  /// मेज़बान: username से जोड़ें। केवल दोस्त को सीधे जोड़ा जा सकता है (किसी को बिना उसकी हाँ के ग्रुप में न डालें);
+  /// बाकी सब कोड से ख़ुद जुड़ते हैं।
   Future<String?> inviteByUsername(GroupInfo g, String name) async {
     if (isMinor) return 'cl_minor';
     final u = name.trim().toLowerCase();
     final r = await _safe(() async {
       final m = await store!.get(_p('usernames', u));
       if (m == null) return 'un_not_found';
-      if (g.members.length >= 10) return 'gr_full';
-      await store!.commit([WriteOp.update(_p('groups', g.id), {'members': ArrayUnion([m['uid']])})]);
-      unawaited(TickerService.of(this).post('grp', otherUid: '${m['uid']}', otherName: u));
-      return 'ok';
+      return await _addOne(g, '${m['uid']}', u) ?? 'ok';
     });
     if (r == 'ok') {
       await loadGroups();
@@ -1062,16 +1081,96 @@ class CloudService extends ChangeNotifier with SafeNotifier {
     return r ?? lastError;
   }
 
+  Future<String?> _addOne(GroupInfo g, String other, String name) async {
+    if (g.members.length >= 10) return 'gr_full';
+    final f = await store!.get(_p('friends', uid!, 'list', other));
+    if (f?['status'] != 'ok') return 'gc_need_friend';
+    await store!.commit([WriteOp.update(_p('groups', g.id), {'members': ArrayUnion([other])})]);
+    unawaited(TickerService.of(this).post('grp', otherUid: other, otherName: name));
+    return null;
+  }
+
+  /// चुने हुए दोस्त एक-एक करके। null = सब जुड़े; वरना पहली अड़चन
+  Future<String?> addFriends(GroupInfo g, List<FriendRow> l) async {
+    if (isMinor) return 'cl_minor';
+    String? err;
+    var cur = g.members.length;
+    for (final f in l) {
+      if (g.members.contains(f.uid)) continue;
+      if (cur >= 10) {
+        err ??= 'gr_full';
+        break;
+      }
+      final r = await _safe(() async => await _addOne(g, f.uid, f.username) ?? 'ok');
+      r == 'ok' ? cur++ : err ??= r ?? lastError;
+    }
+    await loadGroups();
+    return err;
+  }
+
+  /// हटाना + नया कोड एक साथ: हटाया हुआ छात्र पुराने कोड से वापस नहीं आ सकता
   Future<String?> removeMember(GroupInfo g, String member) async {
     final r = await _safe(() async {
+      final code = _freshCode();
       await store!.commit([
-        WriteOp.update(_p('groups', g.id), {'members': ArrayRemove([member])}),
+        WriteOp.update(_p('groups', g.id), {'members': ArrayRemove([member]), 'code': code}),
+        ..._codeOps(g, code),
         WriteOp.delete(_p('groups', g.id, 'members', member)),
       ]);
       return true;
     });
     await loadGroups();
     return r == true ? null : lastError;
+  }
+
+  String _freshCode() => makeGroupCode(Random(_now.microsecondsSinceEpoch ^ uid.hashCode));
+  List<WriteOp> _codeOps(GroupInfo g, String code) => [
+        WriteOp.set(_p('groupCodes', code), {'gid': g.id, 'host': uid}),
+        if (g.code.isNotEmpty && g.code != code) WriteOp.delete(_p('groupCodes', g.code)),
+      ];
+
+  /// कोड ग़लत जगह फैल गया: नया कोड, पुराना उसी पल बेकार
+  Future<String?> newGroupCode(GroupInfo g) async {
+    final r = await _safe(() async {
+      final code = _freshCode();
+      await store!.commit([WriteOp.update(_p('groups', g.id), {'code': code}), ..._codeOps(g, code)]);
+      return true;
+    });
+    await loadGroups();
+    return r == true ? null : lastError;
+  }
+
+  Future<String?> renameGroup(GroupInfo g, String name, String topic) async {
+    final n = name.trim();
+    if (n.isEmpty || n.length > 40) return 'gr_name_bad';
+    final r = await _safe(() async {
+      await store!.commit([WriteOp.update(_p('groups', g.id), {'name': n, 'topic': topic.trim()})]);
+      return true;
+    });
+    await loadGroups();
+    return r == true ? null : lastError;
+  }
+
+  // "ग्रुप की आज की आग": हर सदस्य के अपने दस्तावेज़ में आज के मिनट (केवल ग्रुप के लोग पढ़ सकते हैं)
+  final Map<String, DateTime> _dayAt = {};
+
+  /// ग्रुप खुला: मेरा दस्तावेज़ हो, और आज के मिनट 10 मिनट में एक बार से ज़्यादा न लिखें
+  Future<void> _touchDay(String gid) async {
+    final min = (st.tracker.todaySeconds ~/ 60).clamp(0, 1440);
+    final last = _dayAt[gid];
+    if (min == 0 || (last != null && _now.difference(last) < const Duration(minutes: 10))) return;
+    _dayAt[gid] = _now;
+    await store!.commit([WriteOp.update(_p('groups', gid, 'members', uid!), {'day': dayKey(_now), 'min': min})]);
+  }
+
+  /// uid → आज के मिनट (एक query, अधिकतम 10 दस्तावेज़)
+  Future<Map<String, int>> groupToday(GroupInfo g) async {
+    final r = await _safe(() async {
+      await _ensureMember(g.id);
+      await _touchDay(g.id);
+      return store!.query(Q(_p('groups', g.id, 'members'), limit: 10));
+    });
+    return {for (final d in r ?? const <Doc>[]) d.id: d.data['day'] == dayKey(_now) ? (d.data['min'] as num? ?? 0).toInt() : 0};
   }
 
   /// छोड़ें: मेज़बान हो तो मेज़बानी अगले सदस्य को; अकेला हो तो ग्रुप मिटे
@@ -1107,6 +1206,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
 
   /// सदस्य + "ऑनलाइन" बिंदु (presence ≤ CloudBudget.presenceWindow)
   Future<List<MemberRow>> members(GroupInfo g) async {
+    final today = await groupToday(g);
     final r = await _safe(() async {
       final out = <MemberRow>[];
       for (final m in g.members) {
@@ -1118,7 +1218,7 @@ class CloudService extends ChangeNotifier with SafeNotifier {
           username: '${p?['username'] ?? '—'}',
           level: (p?['level'] as num? ?? 0).toInt(),
           online: last != null && _now.difference(last) <= CloudBudget.presenceWindow,
-          todayMin: pr?['day'] == dayKey(_now) ? (pr?['todayMin'] as num? ?? 0).toInt() : 0,
+          todayMin: today[m] ?? 0,
         ));
       }
       return out;
@@ -1126,26 +1226,48 @@ class CloudService extends ChangeNotifier with SafeNotifier {
     return r ?? const [];
   }
 
-  /// चैट-स्क्रीन खुली रहने तक (listener)
-  Stream<List<ChatMsg>> messages(GroupInfo g) {
+  // ------------------------------------------------------------ चैट (साधारण ग्रुप और शिक्षक का ग्रुप, दोनों इसी से)
+
+  static ChatMsg _msg(Doc d) =>
+      ChatMsg(id: d.id, uid: '${d.data['uid']}', name: '${d.data['name'] ?? ''}', text: '${d.data['text'] ?? ''}', at: d.data['at'] as DateTime?);
+
+  /// चैट-स्क्रीन खुली रहने तक (listener): सबसे नए [CloudBudget.chatPage] संदेश, नया पहले
+  Stream<List<ChatMsg>> roomMessages(ChatRoom r) {
     if (!signedIn) return const Stream.empty();
-    unawaited(_safe(() => _ensureMember(g.id)));
-    return store!.watch(Q(_p('groups', g.id, 'messages'), orderBy: 'at', desc: true, limit: CloudBudget.chatPage)).map((ds) => [
-          for (final d in ds)
-            ChatMsg(id: d.id, uid: '${d.data['uid']}', name: '${d.data['name'] ?? ''}', text: '${d.data['text'] ?? ''}', at: d.data['at'] as DateTime?),
-        ]);
+    if (r.isGroup) unawaited(_safe(() => _ensureMember(r.id)));
+    return store!.watch(Q('${r.path}/messages', orderBy: 'at', desc: true, limit: CloudBudget.chatPage)).map((ds) => [for (final d in ds) _msg(d)]);
   }
+
+  /// [before] से पुराने संदेश (नया पहले); null = पढ़े नहीं जा सके
+  Future<List<ChatMsg>?> olderMessages(ChatRoom r, DateTime before) async {
+    final ds = await _safe(() => store!.query(Q('${r.path}/messages', where: [Where('at', '<', before)], orderBy: 'at', desc: true, limit: CloudBudget.chatPage)));
+    return ds == null ? null : [for (final d in ds) _msg(d)];
+  }
+
+  /// अपना संदेश, या ग्रुप-एडमिन/शिक्षक किसी का भी (नियम भी यही जाँचते हैं)। null = हटा दिया
+  Future<String?> deleteMessage(ChatRoom r, String mid) async {
+    final ok = await _safe(() async {
+      await store!.commit([WriteOp.delete('${r.path}/messages/$mid')]);
+      return true;
+    });
+    return ok == true ? null : lastError;
+  }
+
+  Stream<List<ChatMsg>> messages(GroupInfo g) => roomMessages(ChatRoom.group(g));
 
   int secondsToNextMessage() => secondsUntilNextMessage(_lastMessageAt, _now);
 
   Future<void>? _sendQueue;
 
+  Future<String?> send(GroupInfo g, String raw) => sendTo(ChatRoom.group(g), raw);
+
   /// null = भेजा; वरना l10n key। v0.3.8: कोई इंतज़ार-सीमा नहीं — बहुत जल्दी भेजे संदेश कतार में (1 s की छिपी दूरी, नियम)।
-  Future<String?> send(GroupInfo g, String raw) async {
+  Future<String?> sendTo(ChatRoom g, String raw) async {
     if (isMinor) return 'cl_minor';
     final m = maskMessage(raw);
     if (m.text.isEmpty) return 'ch_empty';
     if (m.text.length > 300) return 'ch_long';
+    if (!g.canWrite(uid)) return 'gc_read_only';
     final prev = _sendQueue;
     final done = Completer<void>();
     _sendQueue = done.future;
@@ -1157,8 +1279,11 @@ class CloudService extends ChangeNotifier with SafeNotifier {
         if (left > 0) await Future<void>.delayed(Duration(milliseconds: left.clamp(0, CloudBudget.messageGap.inMilliseconds) + 80));
         return _safe(() async {
           await store!.commit([
-            WriteOp.update(_p('groups', g.id, 'members', uid!), {'lastMessageAt': const ServerTime()}),
-            WriteOp.set(_p('groups', g.id, 'messages', store!.newId()), {'uid': uid, 'name': username ?? '', 'text': m.text, 'at': const ServerTime()}),
+            // साधारण ग्रुप में घड़ी सदस्य-दस्तावेज़ में है; शिक्षक के ग्रुप में अलग clock/ (शिक्षक का सदस्य-दस्तावेज़ नहीं होता)
+            g.isGroup
+                ? WriteOp.update(_p('groups', g.id, 'members', uid!), {'lastMessageAt': const ServerTime()})
+                : WriteOp.set('${g.path}/clock/$uid', {'lastMessageAt': const ServerTime()}),
+            WriteOp.set('${g.path}/messages/${store!.newId()}', {'uid': uid, 'name': g.myName ?? username ?? '', 'text': m.text, 'at': const ServerTime()}),
           ]);
           _lastMessageAt = _now;
           return true;

@@ -227,6 +227,9 @@ void main() {
         a = await _user(db, 'u_a', 'aarav_kne', clock);
         b = await _user(db, 'u_b', 'rahul_bpsc', clock, fresh: false);
         expect(await a.cloud.createGroup('सिपाही टीम', topic: ''), isNull);
+        for (final (x, y) in [(a, b), (b, a)]) {
+          db.docs['friends/${x.cloud.uid}/list/${y.cloud.uid}'] = {'status': 'ok', 'username': y.cloud.username, 'at': DateTime(2026)};
+        }
         final g = a.cloud.groups.single;
         expect(await a.cloud.inviteByUsername(g, 'rahul_bpsc'), isNull);
         InboxService.onBanner = banners.add;

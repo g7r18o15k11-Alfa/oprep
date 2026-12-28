@@ -6,7 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/cloud/chat_room.dart';
 import 'package:oprep/cloud/cloud_service.dart';
+import 'package:oprep/cloud/notify_service.dart';
+import 'package:oprep/core/storage.dart' show dayKey;
+import 'package:oprep/core/theme_mode.dart' show applyLook;
+import 'package:oprep/widgets/chat_view.dart';
+import 'package:oprep/widgets/gfx/game.dart' show G;
+import 'package:oprep_style/plain.dart';
 import 'package:oprep/cloud/live_logic.dart';
 import 'package:oprep/cloud/live_service.dart';
 import 'package:oprep/screens/challenges.dart';
@@ -89,34 +96,132 @@ void main() {
     await done(t);
   });
 
-  testWidgets('04 groups + 05 group chat + 06 members', (t) async {
+  // 28 दिसं 2026: "हर ग्रुप के अंदर चैट": कम्युनिटी की झलक, सूची, नया ग्रुप, चैट, संदेश-मेनू, जानकारी; तीनों थीम
+  for (final look in ['dark', 'light', 'white']) {
+    testWidgets('04–06 groups · chat · info ($look)', (t) async {
+      commPhone(t);
+      addTearDown(() => Duo.light = Duo.simple = false);
+      final st = await make(t);
+      final now = st.now;
+      st.store.write(NotifyService.key, {
+        'gseen': {'g1': now.subtract(const Duration(minutes: 39)).millisecondsSinceEpoch, 'g2': now.millisecondsSinceEpoch, 'g3': now.millisecondsSinceEpoch},
+        'gmute': ['g3'],
+      });
+      void group(String id, String name, String host, List<String> m, String topic) =>
+          commDb.docs['groups/$id'] = {'name': name, 'host': host, 'exam': 'sipahi', 'members': m, 'topic': topic, 'code': 'K7Q2ZP'};
+      group('g1', _group.name, 'u_me', _group.members, _group.topic);
+      group('g2', 'NTPC गणित अभ्यास', 'f2', ['u_me', 'f2', 'f6'], 'गणित');
+      group('g3', 'करंट अफ़ेयर्स रोज़', 'f3', ['u_me', 'f3'], '');
+      void msg(String g, String id, String uid, String name, String text, int min) =>
+          commDb.docs['groups/$g/messages/$id'] = {'uid': uid, 'name': name, 'text': text, 'at': now.subtract(Duration(minutes: min))};
+      msg('g1', 'm0', 'f4', 'aman_gd', 'कल का टेस्ट किसने दिया?', 60 * 14);
+      msg('g1', 'm1', 'f1', 'priya_sipahi', 'आज अनुच्छेद 12 से 35 पूरे करने हैं, कौन-कौन साथ है?', 40);
+      msg('g1', 'm2', 'u_me', 'aarav_kne', 'मैं हूँ! 7 बजे से शुरू करते हैं।', 38);
+      msg('g1', 'm3', 'f2', 'rohit_bpsc', 'अनुच्छेद 21A कब जोड़ा गया था?', 20);
+      msg('g1', 'm4', 'f2', 'rohit_bpsc', 'मेरा नंबर •••••••••• है', 19);
+      msg('g1', 'm5', 'f3', 'neha_2026', '86वाँ संशोधन, 2002 में।', 15);
+      msg('g2', 'm1', 'u_me', 'aarav_kne', 'प्रतिशत वाले 20 सवाल हो गए', 60 * 20);
+      const lv = {'f1': ('priya_sipahi', 5), 'f2': ('rohit_bpsc', 4), 'f3': ('neha_2026', 3), 'f4': ('aman_gd', 1)};
+      lv.forEach((u, x) {
+        commDb.docs['users/$u'] = {'username': x.$1, 'level': x.$2};
+        commDb.docs['groups/g1/members/$u'] = {'day': dayKey(now), 'min': x.$2 > 3 ? x.$2 * 12 : 0};
+      });
+      for (final u in ['f1', 'f2']) {
+        commDb.docs['presence/$u'] = {'lastActive': now, 'studying': true, 'exam': 'sipahi'};
+      }
+      for (final f in friends.where((f) => f.status == 'ok')) {
+        commDb.docs['friends/u_me/list/${f.uid}'] = {'status': 'ok', 'username': f.username, 'at': now};
+      }
+      Future<void> wait() async {
+        for (var i = 0; i < 4; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await t.pump(const Duration(milliseconds: 60));
+        }
+      }
+
+      final sq = [for (final f in friends.where((f) => f.status == 'ok')) (f, statuses(now)[f.uid])];
+      st.setLook(look);
+      applyLook(st);
+      NotifyService.of(st).start();
+      await t.pumpWidget(app(st, Scaffold(backgroundColor: G.page, body: SafeArea(child: CommunityTab(phase: .35, squad: sq)))));
+      await wait();
+      expect(NotifyService.of(st).unreadIn('g1'), 4);
+      await pshot(t, 'new_${look}_1_community');
+
+      await t.pumpWidget(app(st, const GroupsScreen(phase: .35)));
+      await wait();
+      await pshot(t, 'new_${look}_2_list');
+
+      await t.tap(find.byKey(const ValueKey('gr_create_btn')));
+      await wait();
+      await t.enterText(find.byKey(const ValueKey('comm_field_0')), 'दरोगा की रात की टोली');
+      await t.tap(find.byKey(const ValueKey('pick_f1')));
+      await t.tap(find.byKey(const ValueKey('pick_f3')));
+      await pshot(t, 'new_${look}_3_create');
+
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(app(st, const GroupChatScreen(group: _group, phase: .35)));
+      await wait();
+      expect(NotifyService.of(st).unreadIn('g1'), 0);
+      expect(find.byKey(const ValueKey('chat_sub')), findsOneWidget);
+      await pshot(t, 'new_${look}_4_chat');
+      await t.longPress(find.textContaining('मेरा नंबर'));
+      await wait();
+      expect(find.byKey(const ValueKey('msg_report')), findsOneWidget);
+      expect(find.byKey(const ValueKey('msg_del')), findsOneWidget); // एडमिन
+      await pshot(t, 'new_${look}_5_menu');
+      await t.tap(find.byKey(const ValueKey('msg_report')));
+      await wait();
+      await t.tap(find.byKey(const ValueKey('rb_why_abuse')));
+      await pshot(t, 'new_${look}_6_report');
+      expect(find.byKey(const ValueKey('rb_missing')), findsNothing);
+      await t.tap(find.byKey(const ValueKey('rb_send')));
+      await wait();
+      final rep = commDb.docs.entries.singleWhere((e) => e.key.startsWith('reports/')).value;
+      expect((rep['gid'], rep['mid'], rep['why']), ('g1', 'm4', 'abuse'));
+      expect('${rep['text']}', contains('मेरा नंबर'));
+
+      // ब्लॉक: उसके संदेश तुरंत छिपें
+      await t.longPress(find.textContaining('86वाँ'));
+      await wait();
+      await t.tap(find.byKey(const ValueKey('msg_block')));
+      await wait();
+      expect(find.textContaining('86वाँ'), findsNothing);
+      expect(find.byKey(const ValueKey('chat_hidden')), findsOneWidget);
+
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(app(st, const GroupInfoScreen(group: _group, phase: .35)));
+      await wait();
+      await pshot(t, 'new_${look}_7_info');
+      expect(find.byKey(const ValueKey('gc_unblock_f3')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('gc_rm_f2')));
+      await wait();
+      await t.tap(find.text('हटाएँ').last);
+      await wait();
+      expect(commDb.docs['groups/g1']!['members'], isNot(contains('f2')));
+      expect(commDb.docs['groups/g1']!['code'], isNot('K7Q2ZP'));
+      NotifyService.of(st).stop();
+      await done(t);
+    });
+  }
+
+  testWidgets('शिक्षक-ग्रुप की चैट: "शिक्षक" का निशान, केवल शिक्षक लिखे तो ताला', (t) async {
     commPhone(t);
     final st = await make(t);
-    commDb.docs['groups/g1'] = {'name': _group.name, 'host': 'u_me', 'exam': 'sipahi', 'members': _group.members, 'topic': _group.topic, 'code': 'K7Q2ZP'};
-    commDb.docs['groups/g2'] = {'name': 'NTPC गणित अभ्यास', 'host': 'f2', 'exam': 'sipahi', 'members': ['u_me', 'f2', 'f6'], 'topic': 'गणित', 'code': 'M4XR8T'};
-    await t.pumpWidget(app(st, const GroupsScreen(phase: .35)));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
-    await pshot(t, '04_groups');
-
-    final now = st.now;
-    final msgs = <ChatMsg>[
-      ChatMsg(id: 'm1', uid: 'f1', name: 'priya_sipahi', text: 'आज अनुच्छेद 12 से 35 पूरे करने हैं, कौन-कौन साथ है? 💪', at: now.subtract(const Duration(minutes: 40))),
-      ChatMsg(id: 'm2', uid: 'u_me', name: 'aarav_kne', text: 'मैं हूँ! 7 बजे से शुरू करते हैं।', at: now.subtract(const Duration(minutes: 38))),
-      ChatMsg(id: 'm3', uid: 'f2', name: 'rohit_bpsc', text: 'अनुच्छेद 21A कब जोड़ा गया था?', at: now.subtract(const Duration(minutes: 20))),
-      ChatMsg(id: 'm4', uid: 'f3', name: 'neha_2026', text: '86वाँ संशोधन, 2002 में।', at: now.subtract(const Duration(minutes: 18))),
-      ChatMsg(id: 'm5', uid: 'u_me', name: 'aarav_kne', text: 'सही! शिक्षा का अधिकार, 6 से 14 वर्ष।', at: now.subtract(const Duration(minutes: 15))),
+    final msgs = [
+      ChatMsg(id: 'm2', uid: 'u_me', name: 'आरव', text: 'जी सर', at: st.now),
+      ChatMsg(id: 'm1', uid: 'u_t', name: 'राजेश सर', text: 'कल 6 बजे बीजगणित का टेस्ट है।', at: st.now),
     ];
-    msgs.sort((a, b) => b.at!.compareTo(a.at!)); // सर्वर जैसा: नया पहले (सूची उलटी दिखती है, नया नीचे)
-    const mem = [
-      MemberRow(uid: 'u_me', username: 'aarav_kne', level: 2, online: true, todayMin: 55),
-      MemberRow(uid: 'f1', username: 'priya_sipahi', level: 5, online: true, todayMin: 70),
-      MemberRow(uid: 'f2', username: 'rohit_bpsc', level: 4, online: true, todayMin: 40),
-      MemberRow(uid: 'f3', username: 'neha_2026', level: 3, todayMin: 0),
-      MemberRow(uid: 'f4', username: 'aman_gd', level: 1, todayMin: 0),
-    ];
-    await t.pumpWidget(app(st, GroupChatScreen(group: _group, initial: msgs, initialMembers: mem, phase: .35)));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
-    await pshot(t, '05_group_chat');
+    Widget chat(String say) => app(st, Scaffold(backgroundColor: G.page, body: ChatView(key: ValueKey(say), room: ChatRoom.batch(id: 'b1', title: 'गणित', owner: 'u_t', myName: 'आरव', say: say), initial: msgs)));
+    await t.pumpWidget(chat('all'));
+    await settle(t);
+    expect(find.text('शिक्षक'), findsOneWidget);
+    expect(find.text('राजेश सर'), findsOneWidget);
+    expect(find.byKey(const ValueKey('chat_send')), findsOneWidget);
+    await t.pumpWidget(chat('owner'));
+    await settle(t);
+    expect(find.byKey(const ValueKey('chat_send')), findsNothing);
+    expect(find.byKey(const ValueKey('chat_locked')), findsOneWidget);
     await done(t);
   });
 
