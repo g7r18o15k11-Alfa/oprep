@@ -47,6 +47,9 @@ class Runner implements RunVoice {
   final chosen = <(String, int)>[];
   List<RunSession> history = const [];
 
+  /// The host's share callback; null = no button.
+  ValueChanged<RunSession>? onShare;
+
   /// Names handed back to the host.
   final names = <String>[];
 
@@ -72,7 +75,7 @@ class Runner implements RunVoice {
       builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: true), child: x!),
       home: RunWatchScreen(
           key: UniqueKey(), exam: e, gender: g, region: region, lang: lang, locationSource: src, voice: this, clock: () => Duration(seconds: sec),
-          coachName: coachName, history: history, onCoachNameChanged: names.add,
+          coachName: coachName, history: history, onShareRun: onShare, onCoachNameChanged: names.add,
           runTargets: targets, onRunTargetChanged: (k, x) => chosen.add((k, x))),
     ));
     await t.pump();

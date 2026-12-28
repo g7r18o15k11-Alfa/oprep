@@ -127,6 +127,17 @@ class PSlab extends StatelessWidget {
   }
 }
 
+/// "नतीजा शेयर करें": अभी पूरी हुई और सहेजी दौड़, दोनों पर एक ही बटन।
+class RunShareButton extends StatelessWidget {
+  const RunShareButton({super.key, required this.s, required this.onTap});
+  final PStrings s;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) =>
+      PSlab(key: const ValueKey('rc_share'), label: s.t('rc_share'), icon: Icons.share_rounded, expand: true, selected: true, onTap: onTap);
+}
+
 /// नीचे से खुलने वाली शीट: कटे कोने, keyboard के ऊपर रहती है, छोटे फ़ोन पर स्क्रोल होती है।
 Future<T?> showPSheet<T>(BuildContext context, WidgetBuilder builder) => showModalBottomSheet<T>(
       context: context,

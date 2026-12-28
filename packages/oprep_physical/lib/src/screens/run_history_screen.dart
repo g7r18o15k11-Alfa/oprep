@@ -9,13 +9,16 @@ import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
-import 'home_widgets.dart' show PSlab;
+import 'home_widgets.dart' show PSlab, RunShareButton;
 import 'run_watch_screen.dart' show bestExamTimeMs;
 
 /// Saved GPS runs of one exam (this gender) with personal bests. Opens on [exam]; when other exams have runs too, chips
 /// on top switch to them. Two exams' runs are never in one list.
 class RunHistoryScreen extends StatefulWidget {
-  const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang, this.region = PetRegion.general});
+  const RunHistoryScreen({super.key, required this.runs, required this.exam, required this.gender, required this.lang, this.region = PetRegion.general, this.onShareRun});
+
+  /// Share the picture of a saved run; null = no share button on its page.
+  final ValueChanged<RunSession>? onShareRun;
   final List<RunSession> runs;
   final PetRegion region;
   final PetExam exam;
@@ -73,7 +76,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
               const SizedBox(height: 12),
               for (final r in mine) ...[
                 PBox(
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RunDetailScreen(run: r, lang: lang))),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RunDetailScreen(run: r, lang: lang, onShareRun: widget.onShareRun))),
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -107,7 +110,10 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
 
 /// One saved run: time, splits, route shape.
 class RunDetailScreen extends StatelessWidget {
-  const RunDetailScreen({super.key, required this.run, required this.lang});
+  const RunDetailScreen({super.key, required this.run, required this.lang, this.onShareRun});
+
+  /// null = no share button.
+  final ValueChanged<RunSession>? onShareRun;
   final RunSession run;
   final String lang;
 
@@ -123,6 +129,7 @@ class RunDetailScreen extends StatelessWidget {
             Text(run.reachedTarget ? s.f('finish_time', {'dist': fmtDistance(s, run.targetMeters)}) : s.t('not_reached'), style: pSmall),
             Text(fmtClockMs(run.reachedTarget ? run.targetTimeMs! : run.elapsedMs), style: numStyle(40)),
             Text('${fmtDistance(s, run.distanceMeters)} · ${s.t('pace_avg')} ${fmtPace(s, run.paceSecPerKm)}', style: pSmall),
+            if (onShareRun case final share?) ...[const SizedBox(height: 6), RunShareButton(s: s, onTap: () => share(run))],
           ]),
         ),
         const SizedBox(height: 12),

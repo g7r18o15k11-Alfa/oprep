@@ -12,29 +12,12 @@ const reportPosterWidth = 1080, reportPosterHeight = 1920;
 /// WhatsApp-स्टेटस के नाप का पोस्टर (1080×1920)। बनाने वाला image को dispose करे।
 Future<ui.Image> renderReportPoster(ReportInput d) => drawReport(reportPosterWidth, reportPosterHeight, (c, size) => _poster(c, size, d));
 
-const _l = 60.0, _r = 1020.0, _w = _r - _l;
+const _l = posterLeft, _r = posterRight, _w = _r - _l;
 
 void _poster(Canvas c, Size size, ReportInput d) {
   const look = ReportLook.poster;
   final s = d.s;
-  final page = Offset.zero & size;
-  c.drawRect(page, grad(page, ReportLook.posterBg));
-  // बहुत हल्की तिरछी धारियाँ
-  for (var x = -700.0; x < size.width; x += 62) {
-    c.drawLine(Offset(x, 0), Offset(x + 700, size.height), stroke(const Color(0x0AFFFFFF), 1.5));
-  }
-
-  // शीर्ष: सुनहरी तिरछी पट्टी
-  const band = Rect.fromLTWH(0, 0, 750, 186);
-  c.drawPath(
-      Path()
-        ..lineTo(750, 0)
-        ..lineTo(690, 186)
-        ..lineTo(0, 186)
-        ..close(),
-      grad(band, ReportLook.goldBand));
-  ink(c, 'ALFA ACADEMY', _l, 142, 78, ReportLook.onGold, num: true, max: 596);
-  ink(c, s.t('rp_app'), _r, 140, 48, ReportLook.goldText, at: At.right, max: 280);
+  posterHead(c, size, s.t('rp_app'));
 
   ink(c, s.t('rp_title'), _l, 266, 42, look.accent, max: _w);
   final exam = examName(s, d.exam);
@@ -108,10 +91,5 @@ void _poster(Canvas c, Size size, ReportInput d) {
   ink(c, line, size.width / 2, 1637, 56, switch (dir) { 1 => look.good, 0 => look.text, _ => look.refPass }, at: At.center, max: _w);
   ink(c, s.t('rp_disclaimer'), size.width / 2, 1698, 36, look.text, weight: FontWeight.w600, at: At.center, max: _w);
 
-  // नीचे की पट्टी
-  c.drawRect(Rect.fromLTRB(0, 1732, size.width, size.height), fill(ReportLook.night));
-  c.drawRect(Rect.fromLTRB(0, 1732, size.width, 1738), fill(look.gold));
-  ink(c, s.t('rp_cta'), _l, 1812, 48, look.text, max: 620);
-  ink(c, 'alfaacademy.in', _l, 1874, 50, look.gold, num: true);
-  ink(c, d.dateText, _r, 1872, 40, look.muted, num: true, at: At.right, max: 320);
+  posterFoot(c, size, cta: s.t('rp_cta'), date: d.dateText);
 }

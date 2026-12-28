@@ -67,7 +67,11 @@ class PhysicalHome extends StatefulWidget {
     this.onCoachNameChanged,
     this.runTargets = const {},
     this.onRunTargetChanged,
+    this.onShareRun,
   });
+
+  /// Share the picture of one run (see [buildRunCard]); null = no share button on the result and saved-run pages.
+  final ValueChanged<RunSession>? onShareRun;
 
   /// Chosen target finish times for the running watch, by exam and gender (see [RunWatchScreen.runTargets]).
   final Map<String, int> runTargets;
@@ -428,6 +432,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
           _coachName = n;
           widget.onCoachNameChanged?.call(n);
         },
+        onShareRun: widget.onShareRun,
         runTargets: {...widget.runTargets, ..._runTargets},
         onRunTargetChanged: (key, seconds) {
           _runTargets[key] = seconds;
@@ -449,7 +454,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       ));
 
   void _openHistory() =>
-      _push(RunHistoryScreen(runs: _runs, exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang));
+      _push(RunHistoryScreen(runs: _runs, exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang, onShareRun: widget.onShareRun));
 
   void _openBmi() => _push(BmiScreen(
         exam: _exam,
@@ -517,7 +522,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       onEdit: _edit,
       onDelete: widget.onPetTestDeleted == null ? null : _deleteEntry,
       onDeleteRun: widget.onRunDeleted == null ? null : _deleteRun,
-      onOpenRun: (r) => _push(RunDetailScreen(run: r, lang: widget.lang)),
+      onOpenRun: (r) => _push(RunDetailScreen(run: r, lang: widget.lang, onShareRun: widget.onShareRun)),
       onShare: widget.onShareReport == null ? null : () => _share(e),
       photos: PhotoActions(
         photos: widget.photos,

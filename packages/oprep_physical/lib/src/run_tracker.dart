@@ -434,6 +434,7 @@ class RunTracker extends ChangeNotifier {
     required DateTime startedAt,
     required PetExam exam,
     required PetGender gender,
+    int? targetSec,
     int? marks,
     bool? passed,
   }) {
@@ -449,6 +450,9 @@ class RunTracker extends ChangeNotifier {
       splitsMs: List.of(splitsMs),
       splitMeters: splitMeters,
       route: simplifyRoute(route, 600),
+      routeMeters: simplifyRoute(routeMeters, 600),
+      lapsMs: [for (var m = 400.0; m <= marksMs.length * markMeters; m += 400) windowMs(m, at: m)!],
+      targetSec: targetSec,
       marks: marks,
       passed: passed,
     );
@@ -464,7 +468,7 @@ List<double> toLocalXY(double lat, double lon, double lat0, double lon0) {
 }
 
 /// Keep at most `maxPoints` points (uniform decimation, first and last kept).
-List<List<double>> simplifyRoute(List<List<double>> pts, int maxPoints) {
+List<T> simplifyRoute<T>(List<T> pts, int maxPoints) {
   if (pts.length <= maxPoints) return List.of(pts);
   final step = (pts.length - 1) / (maxPoints - 1);
   return [for (var i = 0; i < maxPoints; i++) pts[(i * step).round().clamp(0, pts.length - 1)]];

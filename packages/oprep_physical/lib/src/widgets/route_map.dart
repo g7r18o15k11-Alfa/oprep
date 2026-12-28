@@ -213,16 +213,54 @@ Rect _pathArea(Size size, double top) {
   return r.width > 0 && r.height > 0 ? r : Rect.fromCenter(center: size.center(Offset.zero), width: 1, height: 1);
 }
 
-class _MapPainter extends CustomPainter {
-  _MapPainter(this.shape, this.top, this.text, this.light, this.north, this.scaleLabel);
+/// Colours of a drawn route: the screen's theme, or the fixed palette of the result picture.
+class RouteLook {
+  const RouteLook({
+    required this.page,
+    required this.grid,
+    required this.skipped,
+    required this.glow,
+    required this.edge,
+    required this.line,
+    required this.text,
+    required this.start,
+    required this.arrow,
+  });
+
+  /// The map of the running screens.
+  factory RouteLook.screen({required bool light}) => RouteLook(
+        page: PC.card2.pg,
+        grid: PC.line.pg.withValues(alpha: .38),
+        skipped: PC.faint.pg.withValues(alpha: .6),
+        glow: G.gold2.pg,
+        edge: light ? G.goldLip.pg : G.goldB.pg,
+        line: light ? G.goldB.pg : G.goldA.pg,
+        text: PC.text.pg,
+        start: PC.green.pg,
+        arrow: G.gold2.pg,
+      );
+  final Color page, grid, skipped, glow, edge, line, text, start, arrow;
+}
+
+/// Draws the route, its distance marks, start flag, scale and north on any canvas: the screen's [RouteMap] and the
+/// result picture (buildRunCard).
+class RouteDrawing {
+  const RouteDrawing(this.shape, {required this.look, required this.north, required this.scaleLabel, this.top = 0, this.text = TextScaler.noScaling, this.lapsOnly = false});
   final RouteShape shape;
+  final RouteLook look;
+
+  /// Height of the strip along the top that the path never enters.
   final double top;
   final TextScaler text;
-  final bool light;
   final String north;
   final String Function(double meters) scaleLabel;
 
-  @override
+  /// Marks every 400 m only.
+  final bool lapsOnly;
+
+  /// Where the last point of the path lies in a picture of [size].
+  Offset end(Size size) => RouteFit(shape, _pathArea(size, top)).map(shape.points.last.dx, shape.points.last.dy);
+
   void paint(Canvas canvas, Size size) {
     _grid(canvas, size);
     if (!shape.drawable) return;
@@ -256,11 +294,11 @@ class _MapPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
     canvas
-      ..drawPath(skipped, line(PC.faint.pg.withValues(alpha: .6), 1.5))
-      ..drawPath(run, line(G.gold2.pg.withValues(alpha: .16), 17))
-      ..drawPath(run, line(G.gold2.pg.withValues(alpha: .28), 11))
-      ..drawPath(run, line(light ? G.goldLip.pg : G.goldB.pg, 6.5))
-      ..drawPath(run, line(light ? G.goldB.pg : G.goldA.pg, 3.5));
+      ..drawPath(skipped, line(look.skipped, 1.5))
+      ..drawPath(run, line(look.glow.withValues(alpha: .16), 17))
+      ..drawPath(run, line(look.glow.withValues(alpha: .28), 11))
+      ..drawPath(run, line(look.edge, 6.5))
+      ..drawPath(run, line(look.line, 3.5));
 
     _ticks(canvas, size, fit, seen);
     _flag(canvas, fit.map(shape.points.first.dx, shape.points.first.dy));
@@ -269,7 +307,7 @@ class _MapPainter extends CustomPainter {
 
   void _grid(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = PC.line.pg.withValues(alpha: .38)
+      ..color = look.grid
       ..strokeWidth = 1;
     for (var x = 24.0; x < size.width; x += 24) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
@@ -278,7 +316,7 @@ class _MapPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
     }
     // north
-    final tp = _tp(north, 13, PC.text.pg, FontWeight.w800);
+    final tp = _tp(north, 13, look.text, FontWeight.w800);
     final r = Offset(size.width - 14, size.height - _bottomStrip / 2);
     tp.paint(canvas, Offset(r.dx - 9 - tp.width, r.dy - tp.height / 2));
     canvas.drawPath(
@@ -288,7 +326,7 @@ class _MapPainter extends CustomPainter {
           ..lineTo(r.dx, r.dy + 3)
           ..lineTo(r.dx - 6, r.dy + 7)
           ..close(),
-        Paint()..color = G.gold2.pg);
+        Paint()..color = look.arrow);
   }
 
   TextPainter _tp(String t, double size, Color c, FontWeight w, {Paint? stroke}) => TextPainter(
@@ -304,9 +342,10 @@ class _MapPainter extends CustomPainter {
     Offset pos(RouteTick t) => fit.map(t.x, t.y);
     Offset normal(RouteTick t) => Offset(t.dy, t.dx); // screen y is down
     for (final t in shape.ticks) {
+      if (lapsOnly && !t.major) continue;
       final o = pos(t), n = normal(t) * (t.major ? 9 : 6);
       canvas.drawLine(o - n, o + n, Paint()
-        ..color = PC.text.pg
+        ..color = look.text
         ..strokeWidth = t.major ? 3 : 2);
     }
     // labels: 400 m marks first, newest first (on a track every lap passes the same spots); one that finds no
@@ -316,10 +355,10 @@ class _MapPainter extends CustomPainter {
     final here = fit.map(shape.points.last.dx, shape.points.last.dy);
     final taken = [Rect.fromLTRB(start.dx - 8, start.dy - 24, start.dx + 18, start.dy + 8), Rect.fromCircle(center: here, radius: 17)];
     final all = shape.ticks.reversed;
-    final long = shape.length > 2000;
+    final long = lapsOnly || shape.length > 2000;
     for (final t in [...all.where((t) => t.major), if (!long) ...all.where((t) => !t.major)]) {
       final size = t.major ? 14.5 : 12.0, weight = t.major ? FontWeight.w800 : FontWeight.w600;
-      final tp = _tp('${t.meters}', size, PC.text.pg, weight);
+      final tp = _tp('${t.meters}', size, look.text, weight);
       final o = pos(t), n = normal(t);
       final reach = (n.dx.abs() * tp.width + n.dy.abs() * tp.height) / 2 + (t.major ? 12 : 9);
       Rect? best;
@@ -337,12 +376,12 @@ class _MapPainter extends CustomPainter {
       }
       if (best == null) continue;
       taken.add(best);
-      _tp('${t.meters}', size, PC.card2.pg, weight,
+      _tp('${t.meters}', size, look.page, weight,
               stroke: Paint()
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 4
                 ..strokeJoin = StrokeJoin.round
-                ..color = PC.card2.pg)
+                ..color = look.page)
           .paint(canvas, best.topLeft);
       tp.paint(canvas, best.topLeft);
     }
@@ -350,10 +389,10 @@ class _MapPainter extends CustomPainter {
 
   void _flag(Canvas canvas, Offset o) {
     canvas
-      ..drawCircle(o, 7, Paint()..color = PC.card2.pg)
-      ..drawCircle(o, 5, Paint()..color = PC.green.pg)
+      ..drawCircle(o, 7, Paint()..color = look.page)
+      ..drawCircle(o, 5, Paint()..color = look.start)
       ..drawLine(o, o - const Offset(0, 21), Paint()
-        ..color = PC.text.pg
+        ..color = look.text
         ..strokeWidth = 2)
       ..drawPath(
           Path()
@@ -361,22 +400,36 @@ class _MapPainter extends CustomPainter {
             ..lineTo(o.dx + 15, o.dy - 16)
             ..lineTo(o.dx + 1, o.dy - 11)
             ..close(),
-          Paint()..color = PC.green.pg);
+          Paint()..color = look.start);
   }
 
   void _scale(Canvas canvas, Size size, RouteFit fit) {
     final m = scaleBarMeters(size.width * .3 / fit.scale);
     final len = m * fit.scale, y = size.height - _bottomStrip / 2;
     final p = Paint()
-      ..color = PC.text.pg
+      ..color = look.text
       ..strokeWidth = 2;
     canvas
       ..drawLine(Offset(14, y), Offset(14 + len, y), p)
       ..drawLine(Offset(14, y - 5), Offset(14, y + 5), p)
       ..drawLine(Offset(14 + len, y - 5), Offset(14 + len, y + 5), p);
-    final tp = _tp(scaleLabel(m), 12.5, PC.text.pg, FontWeight.w600);
+    final tp = _tp(scaleLabel(m), 12.5, look.text, FontWeight.w600);
     tp.paint(canvas, Offset(20 + len, y - tp.height / 2));
   }
+}
+
+class _MapPainter extends CustomPainter {
+  _MapPainter(this.shape, this.top, this.text, this.light, this.north, this.scaleLabel);
+  final RouteShape shape;
+  final double top;
+  final TextScaler text;
+  final bool light;
+  final String north;
+  final String Function(double meters) scaleLabel;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      RouteDrawing(shape, look: RouteLook.screen(light: light), top: top, text: text, north: north, scaleLabel: scaleLabel).paint(canvas, size);
 
   @override
   bool shouldRepaint(covariant _MapPainter old) =>

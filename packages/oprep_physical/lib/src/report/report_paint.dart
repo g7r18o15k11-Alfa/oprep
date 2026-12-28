@@ -118,7 +118,7 @@ double ink(Canvas c, String s, double x, double base, double size, Color color,
 }
 
 /// [ink] की चौड़ाई, बिना लिखे (अंकों वाला फ़ॉन्ट)।
-double _width(String s, double size) {
+double inkWidth(String s, double size) {
   final tp = TextPainter(
     text: TextSpan(text: s, style: TextStyle(fontFamily: 'SpaceGrotesk', fontFamilyFallback: const ['Mukta'], fontVariations: const [FontVariation('wght', 700)], fontWeight: FontWeight.w800, fontSize: size)),
     textDirection: TextDirection.ltr,
@@ -150,6 +150,39 @@ void watermark(Canvas c, Size page, Color color) {
   c.rotate(-math.atan2(page.height * .5, page.width));
   ink(c, 'ALFA ACADEMY', 0, page.width * .06, page.width * .165, color, num: true, at: At.center);
   c.restore();
+}
+
+/// दोनों पोस्टर (प्रगति रिपोर्ट, दौड़ का नतीजा) के बाएँ और दाएँ हाशिए।
+const posterLeft = 60.0, posterRight = 1020.0;
+
+/// पोस्टर का काग़ज़ और ऊपर की सुनहरी तिरछी पट्टी (186 तक)।
+void posterHead(Canvas c, Size size, String app) {
+  final page = Offset.zero & size;
+  c.drawRect(page, grad(page, ReportLook.posterBg));
+  // बहुत हल्की तिरछी धारियाँ
+  for (var x = -700.0; x < size.width; x += 62) {
+    c.drawLine(Offset(x, 0), Offset(x + 700, size.height), stroke(const Color(0x0AFFFFFF), 1.5));
+  }
+  const band = Rect.fromLTWH(0, 0, 750, 186);
+  c.drawPath(
+      Path()
+        ..lineTo(750, 0)
+        ..lineTo(690, 186)
+        ..lineTo(0, 186)
+        ..close(),
+      grad(band, ReportLook.goldBand));
+  ink(c, 'ALFA ACADEMY', posterLeft, 142, 78, ReportLook.onGold, num: true, max: 596);
+  ink(c, app, posterRight, 140, 48, ReportLook.goldText, at: At.right, max: 280);
+}
+
+/// पोस्टर के नीचे की पट्टी (1732 से)।
+void posterFoot(Canvas c, Size size, {required String cta, required String date}) {
+  const look = ReportLook.poster;
+  c.drawRect(Rect.fromLTRB(0, 1732, size.width, size.height), fill(ReportLook.night));
+  c.drawRect(Rect.fromLTRB(0, 1732, size.width, 1738), fill(look.gold));
+  ink(c, cta, posterLeft, 1812, 48, look.text, max: 620);
+  ink(c, 'alfaacademy.in', posterLeft, 1874, 50, look.gold, num: true);
+  ink(c, date, posterRight, 1872, 40, look.muted, num: true, at: At.right, max: 320);
 }
 
 /// [paint] से [w]×[h] का चित्र।
@@ -255,7 +288,7 @@ void paintChart(Canvas c, Rect r, ReportInput d, ReportSeries x, ReportLook look
 
   // मान और तारीख़: सब न आएँ तो बराबर अंतर से, सबसे नई हमेशा
   int stride(Iterable<String> texts, double size, double gap) {
-    final widest = texts.fold(0.0, (m, t) => math.max(m, _width(t, size)));
+    final widest = texts.fold(0.0, (m, t) => math.max(m, inkWidth(t, size)));
     return math.max(1, ((widest + gap * k) / slot).ceil());
   }
 

@@ -17,7 +17,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/route_map.dart';
 import 'band_boxes.dart';
-import 'home_widgets.dart' show EarphoneLine, PFit, PSlab;
+import 'home_widgets.dart' show EarphoneLine, PFit, PSlab, RunShareButton;
 import 'run_history_screen.dart';
 import 'run_live_view.dart';
 
@@ -45,7 +45,11 @@ class RunWatchScreen extends StatefulWidget {
     this.onCoachNameChanged,
     this.runTargets = const {},
     this.onRunTargetChanged,
+    this.onShareRun,
   });
+
+  /// Share the picture of this run (the host builds it with buildRunCard); null = no share button.
+  final ValueChanged<RunSession>? onShareRun;
 
   /// The chosen target finish time in seconds, by [RunTarget.keyOf]; a missing or unknown one = the exam's default.
   final Map<String, int> runTargets;
@@ -363,7 +367,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       passed = sc.passed;
       if (_run!.scored) marks = sc.marks;
     }
-    return t.toSession(startedAt: _startedAt!, exam: widget.exam, gender: widget.gender, marks: marks, passed: passed);
+    return t.toSession(startedAt: _startedAt!, exam: widget.exam, gender: widget.gender, targetSec: _target.seconds, marks: marks, passed: passed);
   }
 
   void _save() {
@@ -399,7 +403,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   void _openHistory() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RunHistoryScreen(runs: _history, exam: widget.exam, gender: widget.gender, region: widget.region, lang: widget.lang),
+      builder: (_) => RunHistoryScreen(runs: _history, exam: widget.exam, gender: widget.gender, region: widget.region, lang: widget.lang, onShareRun: widget.onShareRun),
     ));
   }
 
@@ -730,6 +734,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                 ]),
               const SizedBox(height: 6),
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),
+              if (widget.onShareRun case final share?) ...[const SizedBox(height: 6), RunShareButton(s: s, onTap: () => share(_session()))],
             ]),
           ),
           if (reached) ...[

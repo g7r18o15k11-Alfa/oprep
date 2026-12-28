@@ -15,6 +15,7 @@ export 'src/practice_result.dart' show Celebration, celebrationsFor, practiceLin
 export 'src/report/report_data.dart' show ReportFormat, ReportInput;
 export 'src/report/report_pages.dart' show renderReportPages, reportPageWidth, reportPageHeight;
 export 'src/report/report_poster.dart' show renderReportPoster, reportPosterWidth, reportPosterHeight;
+export 'src/report/run_card.dart' show buildRunCard;
 export 'src/run_coach.dart' show coachNameOf;
 export 'src/run_target.dart' show RunTarget, PaceZone;
 export 'src/run_tracker.dart';

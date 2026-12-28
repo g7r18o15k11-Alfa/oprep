@@ -137,6 +137,8 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       onDeletePhoto: (x) => photos.delete(x.withPath(x.path.substring(docs!.length + 1))),
       onSharePhoto: (x) => PhysicalPhotos.share(context, x, st.lang),
       onRunSaved: p.addRun,
+      onShareRun: (r) => PhysicalShare.shareRun(context, r,
+          history: p.runs, studentName: st.profile.name, lang: st.lang, showGender: st.profile.gender != 'T'),
       onRunDeleted: p.removeRun,
       onAnnounce: (line) {
         if (st.soundOn) Speaker.instance.speak(line, st.lang);
