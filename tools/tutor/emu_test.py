@@ -67,6 +67,24 @@ def tap(w, key):
     adb(w, 'shell', 'input', 'tap', str((a[0] + a[2]) // 2), str((a[1] + a[3]) // 2))
 
 
+def focus(w):
+    out = adb(w, 'shell', 'dumpsys', 'window').stdout.decode('utf-8', 'replace')
+    return next((x.strip() for x in out.splitlines() if 'mCurrentFocus' in x), '')
+
+
+def calm(w):
+    """emulator boot के काम से फ़ारिग हो जाए, तभी परख शुरू। System UI अटका हो तो ऐप दिखता नहीं और दबाव खो जाता है।
+    (हमारा ऐप अटके तो वह अंत में log से पकड़ा जाता है।)"""
+    good, t = 0, time.time()
+    while time.time() - t < 180:
+        f, load = focus(w), float((adb(w, 'shell', 'cat', '/proc/loadavg').stdout.split() or [b'99'])[0])
+        good = good + 1 if load < 4 and 'null' not in f and 'Not Responding' not in f and f else 0
+        if good >= 3:
+            break
+        time.sleep(3)
+    print(w, 'calm', good >= 3, round(time.time() - t), load, f, flush=True)
+
+
 def start(w):
     state.pop(w, None)
     adb(w, 'shell', 'am', 'force-stop', PKG)
@@ -74,6 +92,9 @@ def start(w):
     print(w, r.stdout[-300:], r.stderr[-300:], flush=True)
     ok = wait(lambda: state[w].get('live') and state[w].get('at'), 150)
     print(w, 'live', ok, flush=True)
+    if ok is not None and wait(lambda: PKG in focus(w), 30) is None:
+        print(w, 'सामने कौन:', focus(w), flush=True)
+        ok = None
     if ok is None:
         shot(w, f'x_{w}_नहीं_जुड़ा')
         raise RuntimeError(f'{w} नहीं जुड़ा')
@@ -117,10 +138,9 @@ def main():
         rv = adb(w, 'reverse', 'tcp:7071', 'tcp:' + str(next(p for p, u in WHO.items() if u == w)))
         if rv.returncode:
             raise RuntimeError(f'adb reverse {w}: {rv.stderr}')
-        # emulator के अपने System UI/Play services अटकें तो उनका डिब्बा बटन ढक देता है और दबाव खो जाता है।
-        # हमारा ऐप अटके तो वह नीचे log से पकड़ा जाता है।
-        adb(w, 'shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
         print(w, r.stdout[-200:], r.stderr[-200:], flush=True)
+    for w in DEV:
+        calm(w)
     check('शिक्षक जुड़ा', start('T') is not None)
     check('छात्र जुड़ा', start('S') is not None)
     time.sleep(12)  # नया emulator boot के बाद एक बार activity फिर बनाता है; उसके थमने पर ही नापो

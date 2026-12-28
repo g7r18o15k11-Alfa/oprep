@@ -24,7 +24,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           (git clone -q --depth 1 -b v1.14.1 https://github.com/livekit/livekit-server /tmp/lk && cd /tmp/lk && go build -o /tmp/livekit-server ./cmd/server) &
-          (yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --install emulator platform-tools 'system-images;android-34;google_apis;x86_64' >/dev/null) &
+          (yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --install emulator platform-tools 'system-images;android-34;default;x86_64' >/dev/null) &
           (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg libasound2-dev >/dev/null) &
           wait
           git clone -q --depth 1 --recurse-submodules --shallow-submodules https://github.com/livekit/livekit-cli /tmp/cli && (cd /tmp/cli && go build -o /tmp/lkcli ./cmd/lk)
@@ -49,11 +49,12 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" # avdmanager अपने-आप ~/.config में लिखता है, emulator वहाँ नहीं देखता
           for i in 0 1; do
-            echo no | "$ANDROID_HOME"/cmdline-tools/latest/bin/avdmanager create avd -n p$i -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
+            echo no | "$ANDROID_HOME"/cmdline-tools/latest/bin/avdmanager create avd -n p$i -k 'system-images;android-34;default;x86_64' -d pixel_6
             nohup "$ANDROID_HOME"/emulator/emulator -avd p$i -port $((5554+2*i)) -memory 2048 -cores 2 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim > out/emu$i.log 2>&1 &
           done
+          # सादा Android (Play services के बिना): वे boot पर मशीन को इतना भर देती थीं कि System UI अटक जाता और उसका डिब्बा बटन ढक देता
           for p in 5554 5556; do
-            timeout 400 adb -s emulator-$p wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done; settings put global window_animation_scale 0'
+            timeout 400 adb -s emulator-$p wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do settings put global hide_error_dialogs 1 >/dev/null 2>&1; sleep 2; done; settings put global hide_error_dialogs 1; settings put global window_animation_scale 0'
           done
           free -g | head -2
           timeout -k 10 900 python3 tools/tutor/emu_test.py out app/build/app/outputs/flutter-apk/app-direct-profile.apk "$IP" 2>&1 | tee out/run.txt; exit ${PIPESTATUS[0]}
