@@ -5,7 +5,7 @@
 //      सूची में कोई 🔒 नहीं। पढ़ाई टैब (नोट्स/वन-लाइनर/MCQ), PYQ-अभ्यास, पुराने v0.3 पन्ने बिना किसी जाँच के।
 //   2. पेपर (PaperAccess.trialAllFree), आर्केड (ArcadeHostRules.trialAllFree), Essential Kit — 2 दिसं (v0.3.2) के
 //      "Pro आने तक सब मुफ़्त ट्रायल" वाले स्विच, जो कभी Direct flavor/प्रीमियम से जुड़े ही नहीं (हमेशा true)।
-//   अब: हर ताला इसी फ़ाइल की एक जाँच से; Play/constable build में कोई ताला नहीं (Premium.enabled = केवल direct)।
+//   अब: हर ताला इसी फ़ाइल की एक जाँच से; जिस रूप में ख़रीद नहीं वहाँ कोई ताला नहीं (Premium.enabled)।
 //
 // ⚑ निदेशक का स्विच: [kDirectProLocks]। true = Direct APK में ताले चालू (डिफ़ॉल्ट, निदेशक 20 दिसं: "पैसे के लिए
 //   अनलॉकर के ज़रिए परचेज़ होना था")। false = Direct में भी सब मुफ़्त (पुराना ट्रायल)। बदलने के दो तरीक़े:
@@ -34,10 +34,10 @@ class ProAccess {
   @visibleForTesting
   static bool? debugPaid;
 
-  /// ताले लग रहे हैं? = Direct flavor + secret वाला build + स्विच चालू
+  /// ताले लग रहे हैं? = ख़रीद वाला रूप (Flavor.shop) + रिले की चाबी + स्विच चालू
   static bool get enforced => debugEnforce ?? (kDirectProLocks && Premium.instance.enabled);
 
-  /// छात्र ने सच में प्रो खोला है (मान्य अनलॉक-कोड)। Play build में हमेशा false — Play वाले "प्रो" नहीं, बस बिना ताले।
+  /// छात्र ने सच में प्रो खोला है (मान्य अनलॉक-कोड)। जहाँ ख़रीद नहीं वहाँ हमेशा false: "प्रो" नहीं, बस बिना ताले।
   static bool get paid => debugPaid ?? (Premium.instance.enabled && Premium.instance.active(Trial.instance.on ? Trial.instance.now().toLocal() : null));
 
   /// टेस्ट: महीना चल रहा/ख़त्म (null = असली हिसाब)

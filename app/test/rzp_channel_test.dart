@@ -86,24 +86,32 @@ void main() {
     expect((await openRazorpayCheckout(opts)).status, RzpCheckoutStatus.success);
   });
 
-  test('बिल्ड-ढाँचा: SDK केवल directImplementation; plugin नहीं; NFC-हटाई direct manifest में; तीनों flavor में PayBridge', () {
+  test('बिल्ड-ढाँचा: Razorpay का SDK केवल Direct में (Play में बंद स्विच के पीछे); Google Play Billing केवल Play में', () {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     expect(gradle, contains('"directImplementation"("com.razorpay:checkout:'));
-    expect(RegExp(r'^\s*implementation\(.*razorpay', multiLine: true).hasMatch(gradle), isFalse);
+    expect(gradle, contains('val playUcb = providers.gradleProperty("oprepUcb").orNull == "true"'));
+    for (final l in gradle.split('\n').where((l) => l.contains('com.razorpay:') && !l.contains('"directImplementation"'))) {
+      expect(l.trim(), startsWith('if (playUcb) "oprepImplementation"('), reason: 'स्विच के बिना Play में Razorpay नहीं');
+    }
+    expect([for (final l in gradle.split('\n')) if (l.contains('com.android.billingclient')) l.trim().split('(').first], ['"oprepImplementation"']);
+    expect(gradle, contains('getByName("oprep").kotlin.srcDir(if (playUcb) "src/rzp/kotlin" else "src/norzp/kotlin")'));
+    expect(gradle, contains('getByName("constable").kotlin.srcDir("src/norzp/kotlin")'));
+    expect(File('android/gradle.properties').readAsStringSync(), isNot(contains('oprepUcb')));
     expect(File('pubspec.yaml').readAsStringSync(), isNot(contains('razorpay_flutter')));
     expect(File('android/app/src/main/AndroidManifest.xml').readAsStringSync(), isNot(contains('android.permission.NFC')));
     expect(File('android/app/src/direct/AndroidManifest.xml').readAsStringSync(), contains('android.permission.NFC" tools:node="remove"'));
-    const k = 'kotlin/com/alfaacademy/oprep/PayBridge.kt';
-    final real = File('android/app/src/direct/$k').readAsStringSync();
-    expect(real, contains('import com.razorpay.Checkout'));
-    for (final f in ['oprep', 'constable']) {
-      final stub = File('android/app/src/$f/$k').readAsStringSync();
-      expect(stub, isNot(contains('com.razorpay')), reason: f);
-      expect(stub, contains('"oprep/razorpay"'), reason: f);
-      expect(stub, contains('"unavailable"'), reason: f);
+    const k = 'kotlin/com/alfaacademy/oprep';
+    String src(String f) => File('android/app/src/$f.kt').readAsStringSync();
+    expect(src('rzp/$k/RzpBridge'), contains('import com.razorpay.Checkout'));
+    final stub = src('norzp/$k/RzpBridge');
+    expect(stub, allOf(isNot(contains('com.razorpay')), contains('"oprep/razorpay"'), contains('"unavailable"')));
+    for (final f in ['direct', 'constable']) {
+      expect(src('$f/$k/PayBridge'), contains('typealias PayBridge = RzpBridge'), reason: f);
     }
-    expect(File('android/app/src/main/$k').existsSync(), isFalse, reason: 'main में हो तो flavor वाली से टकराएगी');
-    final main = File('android/app/src/main/kotlin/com/alfaacademy/oprep/MainActivity.kt').readAsStringSync();
+    expect(src('oprep/$k/PayBridge'), allOf(contains('RzpBridge(activity)'), contains('PlayBilling(activity)'), isNot(contains('com.razorpay'))));
+    expect(src('oprep/$k/PlayBilling'), isNot(contains('com.razorpay')));
+    expect(File('android/app/src/main/$k/PayBridge.kt').existsSync(), isFalse, reason: 'main में हो तो flavor वाली से टकराएगी');
+    final main = src('main/$k/MainActivity');
     expect(main, contains('pay.attach('));
     expect(main, contains('pay.onActivityResult('));
     expect(main, isNot(contains('com.razorpay')));

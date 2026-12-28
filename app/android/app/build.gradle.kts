@@ -108,6 +108,16 @@ androidComponents {
     }
 }
 
+// भुगतान का SDK किस रूप में जाए। Razorpay (src/rzp + SDK) केवल Direct में; Play वाले में केवल Google Play Billing।
+// oprepUcb: Google के "Google या अपना भुगतान, छात्र चुने" कार्यक्रम में Play Console से नाम जुड़ जाने के बाद ही
+//   ORG_GRADLE_PROJECT_oprepUcb=true (या -PoprepUcb=true) और --dart-define=OPREP_PLAY_UCB=true, दोनों साथ। उससे पहले कभी नहीं।
+val playUcb = providers.gradleProperty("oprepUcb").orNull == "true"
+android.sourceSets {
+    getByName("direct").kotlin.srcDir("src/rzp/kotlin")
+    getByName("oprep").kotlin.srcDir(if (playUcb) "src/rzp/kotlin" else "src/norzp/kotlin")
+    getByName("constable").kotlin.srcDir("src/norzp/kotlin")
+}
+
 flutter {
     source = "../.."
 }
@@ -115,7 +125,10 @@ flutter {
 // v0.3.4: रिकॉर्डिंग/संगीत के शुद्ध Kotlin हिसाब के JVM unit tests (APK में नहीं जाते)
 dependencies {
     testImplementation("junit:junit:4.13.2")
-    // Razorpay Standard Checkout — केवल Direct APK (src/direct/…/PayBridge.kt)। Play AAB (oprep) और constable में यह
-    // SDK, उसकी play-services-wallet/auth निर्भरता और उसके चौड़े <queries> आते ही नहीं (Play नीति)। R8 नियम SDK अपने साथ लाता है।
+    // Razorpay Standard Checkout: सामान्य Play AAB और constable में यह SDK, उसकी play-services-wallet/auth निर्भरता और उसके चौड़े
+    // <queries> आते ही नहीं। R8 नियम SDK अपने साथ लाता है।
     "directImplementation"("com.razorpay:checkout:1.6.41")
+    if (playUcb) "oprepImplementation"("com.razorpay:checkout:1.6.41")
+    // Google Play Billing: केवल Play Store वाला रूप
+    "oprepImplementation"("com.android.billingclient:billing:9.2.1")
 }

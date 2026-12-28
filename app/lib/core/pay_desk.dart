@@ -1,6 +1,6 @@
 // भुगतान पन्ने की सेवा: मेरी स्थिति, भुगतान, "मेरे भुगतान" की सूची, स्थिति-जाँच और शिकायत (अकादमी के WhatsApp पर भरा हुआ
 // संदेश; निदेशक, 25 दिसं 2026: "टेलीग्राम पर नहीं, व्हाट्सएप पे ही")। असली बहाव [RazorpayPay] का;
-// यहाँ केवल पन्ने के लिए एक जगह जोड़ना। केवल Direct (Play में पन्ना इसे कभी नहीं बुलाता)।
+// यहाँ केवल पन्ने के लिए एक जगह जोड़ना। Play Store वाले रूप में [pay] = PlayPay (Google Play)।
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -21,7 +21,7 @@ const kAlfaMail = 'help@alfaacademy.in';
 enum PayState { paid, pending, failed }
 
 class PayItem {
-  const PayItem({required this.orderId, required this.at, required this.plan, required this.rupees, required this.state, this.paymentId = '', this.exp = '', this.added = 0, this.pack = '', this.packRupees = 0, this.packWait = false});
+  const PayItem({required this.orderId, required this.at, required this.plan, required this.rupees, required this.state, this.paymentId = '', this.exp = '', this.added = 0, this.pack = '', this.packRupees = 0, this.packWait = false, this.play = false});
   final String orderId, plan, paymentId;
 
   /// PRO: अंतिम तारीख़ (YYMMDD); पैक: जुड़े डाउट
@@ -36,6 +36,9 @@ class PayItem {
 
   /// साथ के डाउट अभी जुड़ने बाकी
   final bool packWait;
+
+  /// Google Play से लिया: दोनों चीज़ों का दाम अलग नहीं मिलता ([packRupees] 0), और [rupees] 0 = रकम का पता नहीं चला
+  final bool play;
 
   /// केवल डाउट-पैक
   bool get isPack => isDoubtPack(plan);
@@ -135,6 +138,7 @@ class PayDesk extends ChangeNotifier {
       pack: '${x['pack'] ?? ''}',
       packRupees: ((x['pack_amount'] as num?) ?? 0) ~/ 100,
       packWait: x['pack_wait'] == true,
+      play: x['store'] == 'play',
     );
   }
 
@@ -142,11 +146,13 @@ class PayDesk extends ChangeNotifier {
   static bool _known(Object? plan) => proPlan('$plan') != null || kDoubtPacks.any((p) => p.id == plan);
 
   static String _pack(Map x) => kDoubtPacks.any((p) => p.id == x['pack']) ? '${x['pack']}' : '';
-  static int _sum(Map x) => planRupees('${x['plan']}') + planRupees(_pack(x));
+  static int _sum(Map x) => (x['rupees'] as num?)?.round() ?? planRupees('${x['plan']}') + planRupees(_pack(x));
+  static bool _play(Map x) => x['store'] == 'play';
+  static int _packSum(Map x) => _play(x) ? 0 : planRupees(_pack(x));
 
   List<PayItem> _pendingLocal() => [
         for (final x in pay.pendingOrders)
-          if (_known(x['plan'])) PayItem(orderId: '${x['order_id']}', at: _ms(x['at']), plan: '${x['plan']}', rupees: _sum(x), state: PayState.pending, paymentId: '${x['payment_id']}', pack: _pack(x), packRupees: planRupees(_pack(x))),
+          if (_known(x['plan'])) PayItem(orderId: '${x['order_id']}', at: _ms(x['at']), plan: '${x['plan']}', rupees: _sum(x), state: PayState.pending, paymentId: '${x['payment_id']}', pack: _pack(x), packRupees: _packSum(x), play: _play(x)),
       ];
 
   /// रिले चुप या पुरानी: इस फ़ोन में लिखे भुगतान
@@ -164,7 +170,8 @@ class PayDesk extends ChangeNotifier {
               exp: '${x['exp'] ?? ''}',
               added: (x['added'] as num?)?.toInt() ?? 0,
               pack: _pack(x),
-              packRupees: planRupees(_pack(x)),
+              packRupees: _packSum(x),
+              play: _play(x),
             ),
       ];
 

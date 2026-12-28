@@ -1,6 +1,6 @@
 // माइंड मैप: "NCERT बेस्ड माइंड मैप नोट्स", सातों विषय (assets/mindmap/www)। पाठ tools/mindmap/build_all.py बनाता है (data/<अध्याय>.js)।
 // WebView में केवल स्थानीय असेट से खुलती है। खोल (shell) के नियम (पैकेज README):
-//  • index.html?pro=1 (सब टॉपिक) / ?pro=0&free=<खुले टॉपिक> (सूची ऐप की: content/mind_map_access.dart) — ताला = ऐप का अपना प्रो-स्टेटस (Premium.active; Play में तंत्र बंद = सब खुला)
+//  • index.html?pro=1 (सब टॉपिक) / ?pro=0&free=<खुले टॉपिक> (सूची ऐप की: content/mind_map_access.dart) — ताला = ऐप का अपना प्रो-स्टेटस (Premium.active; तंत्र बंद = सब खुला)
 //  • बाहरी लिंक (WhatsApp/Telegram/वेबसाइट/ऑडियो) WebView में कभी नहीं — Android.openUrl शिम या नेविगेशन-रोक → url_launcher (बाहरी ऐप)
 //  • back: पहले window.alfaBack(); true = माइंड मैप ने अंदर पीछे लिया, false = यह स्क्रीन बंद
 //  • ?pro=0 में माइंड मैप का अपना कोड-पन्ना (#unl) नहीं — उसकी जगह OPrep का प्रीमियम-पन्ना (ensurePremium), सफल हो तो ?pro=1 से दोबारा
@@ -104,9 +104,9 @@ String mindMapShimJs({required bool pro, bool light = false, bool? shop}) => '''
 (function(){
   if (window.__oprepShell) return; window.__oprepShell = 1;
   var post = function(o){ try { $kMindMapChannel.postMessage(JSON.stringify(o)); } catch (e) {} };
-  // "OPrep जल्द आ रहा है" इसी ऐप के भीतर बेमानी है; Play में न ख़रीद है न ताला, तो "प्रीमियम चालू" भी नहीं
+  // "OPrep जल्द आ रहा है" इसी ऐप के भीतर बेमानी है; जहाँ न ख़रीद है न ताला, वहाँ "प्रीमियम चालू" भी नहीं
   var css = document.createElement('style');
-  css.textContent = '.ab-r.dim{display:none!important}${(shop ?? Flavor.isDirect) ? '' : '.prem-ok,.dr-i[data-act="unlock"]{display:none!important}'}';
+  css.textContent = '.ab-r.dim{display:none!important}${(shop ?? Flavor.shop) ? '' : '.prem-ok,.dr-i[data-act="unlock"]{display:none!important}'}';
   document.head.appendChild(css);
   window.Android = window.Android || {};
   window.Android.openUrl = function(u){ post({t:'url', u:String(u)}); };

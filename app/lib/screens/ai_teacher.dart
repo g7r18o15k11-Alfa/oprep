@@ -1018,10 +1018,10 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
       setState(() {
         _quota = AitQuota.from(r.json['quota']) ?? _quota;
         _st = _St.you;
-        _line = s.t(Flavor.isDirect ? 'ait_refill_line' : 'ait_free_done');
+        _line = s.t(Flavor.shop ? 'ait_refill_line' : 'ait_free_done');
       });
-      // Play वाले build में UPI/कोड से रिचार्ज नहीं (Play की भुगतान-नीति): केवल "कल फिर" की पंक्ति
-      if (!Flavor.isDirect) {
+      // जिस रूप में ख़रीद नहीं (constable), वहाँ केवल "कल फिर" की पंक्ति
+      if (!Flavor.shop) {
         _add(_Item(_K.msg, text: s.t('ait_free_done')));
         return false;
       }
@@ -1039,8 +1039,8 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
     final key = switch (r.status) {
       // रिले की छात्र-वार सीमा (relay_limits): 1 मिनट रुकने से नहीं खुलती, इसलिए अलग वाक्य
       429 => r.json['error'] == 'extra_limit' ? 'aitx_max' : 'ait_e429',
-      // मुफ़्त हिस्सा पूरा (सबका मिलाकर), ख़रीदे डाउट तब भी चलते हैं; Play वाले build में ख़रीद की बात नहीं
-      503 => r.json['error'] == 'busy' && _perTap && Flavor.isDirect && (AitQuota.from(r.json['quota'])?.paidLeft ?? 1) == 0 ? 'ait_free_busy' : 'ait_e503',
+      // मुफ़्त हिस्सा पूरा (सबका मिलाकर), ख़रीदे डाउट तब भी चलते हैं; जहाँ ख़रीद नहीं वहाँ उसकी बात नहीं
+      503 => r.json['error'] == 'busy' && _perTap && Flavor.shop && (AitQuota.from(r.json['quota'])?.paidLeft ?? 1) == 0 ? 'ait_free_busy' : 'ait_e503',
       0 => 'ait_enet',
       _ => 'ait_eother',
     };
@@ -2204,7 +2204,7 @@ class AiTeacherScreenState extends State<AiTeacherScreen> {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                s.f(n > 0 ? 'ait_tap_cost' : (Flavor.isDirect ? 'ait_tap_zero' : 'ait_tap_zero_p'), {'n': n}),
+                s.f(n > 0 ? 'ait_tap_cost' : (Flavor.shop ? 'ait_tap_zero' : 'ait_tap_zero_p'), {'n': n}),
                 key: const ValueKey('ait_cost_line'),
                 maxLines: 1,
                 style: TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, fontSize: 13, color: n == 0 ? G.red : G.text, height: 1.2),

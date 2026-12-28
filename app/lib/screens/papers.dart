@@ -372,8 +372,8 @@ class _MockRow extends StatelessWidget {
       // Wrap: PDF बटन के बाद जगह कम बचती है; छोटे फ़ोन पर "सबसे अच्छा %" अगली पंक्ति में
       below: download != null ? _DownloadLine(download!) : Wrap(spacing: 6, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
         if (short) Text(sub, style: ts(12, c: G.muted, h: 1.25)),
-        // Play में न ताला है न ख़रीद: "मुफ़्त/Pro/ट्रायल" का कोई निशान नहीं
-        if (Flavor.isDirect) free
+        // जहाँ न ताला है न ख़रीद: "मुफ़्त/Pro/ट्रायल" का कोई निशान नहीं
+        if (Flavor.shop) free
             ? OpTag(s.t('paper_free'), key: ValueKey('paper_free_$id'), fg: C.greenText, icon: Icons.lock_open_rounded, size: 11.5)
             : OpTag(s.t(PaperAccess.trialAllFree ? 'paper_pro_trial' : 'paper_pro'), key: ValueKey('paper_pro_$id'), fg: C.gold, icon: Icons.workspace_premium_rounded, size: short ? 10.5 : 11.5),
         if (best != null) Text(s.f('mt_done_best', {'p': best.round()}), style: numStyle(12, color: C.mock)),
