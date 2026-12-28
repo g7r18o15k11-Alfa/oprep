@@ -24,7 +24,7 @@ def ring():
 
 def snap():
     d = json.loads(js('Android.db()'))
-    return {'note': sorted(d['note'], key=str), 'meta': sorted(d['meta'], key=str), 'sch': sorted((r for r in d['sch'] if r['num'] != D), key=str), 'done': sorted(d['done'], key=str),
+    return {'note': sorted(d['note'], key=str), 'meta': sorted(d['meta'], key=str), 'sch': sorted((r for r in d['sch'] if r['num'] != D), key=str), 'done': sorted((r for r in d['done'] if r['num'] != D), key=str),
             'kv': js("Android.kvGet('leadst') + Android.kvGet('upd')"), 'store': js("Android.storeGet('upd')"), 'photo': js(IDB % "const g=s.get('ALFA-900');g.onsuccess=()=>ok(JSON.stringify(g.result||0))")}
 
 
