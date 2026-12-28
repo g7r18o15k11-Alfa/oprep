@@ -602,8 +602,6 @@ class AppState extends ChangeNotifier with SafeNotifier {
   static List<MissionItem>? debugMission;
 
   List<MissionItem> mission([String? forExam]) => debugMission ?? buildMission(now, progress,
-      petExam: Integrations.petExams.contains(forExam ?? exam),
-      physicalReady: Integrations.physicalReady,
       newsToday: news.today != null,
       caToday: feeds.ca != null,
       // आज की नई ग़लतियाँ कल के मिशन में: पूरा हुआ दिन बीच में दोबारा अधूरा न दिखे
@@ -619,7 +617,8 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   List<MissionItem> weekItems([String? forExam]) => buildWeek(progress,
       loot: cloud.social || (profile.ageOn(now) ?? 0) >= 18, // बिना लॉगिन: जन्मतिथि भरी हो और 18+; पन्ना ख़ुद लॉगिन माँगता है
-      hasMistakes: weekMistakes(forExam).isNotEmpty);
+      hasMistakes: weekMistakes(forExam).isNotEmpty,
+      pet: Integrations.physicalReady && Integrations.petExams.contains(forExam ?? exam));
 
   /// मिशन के काम पूरे होते ही सिक्के (UI build के बाद बुलाता है)
   void settle() {

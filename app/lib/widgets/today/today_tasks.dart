@@ -1,7 +1,7 @@
 // "आज" टैब (निदेशक, 1 दिसंबर 2026 — ux_simplify/PLAN.md §1): इस पन्ने पर सिर्फ़ आज के काम।
 //   • हेडर (सुनहरा पैनल) → "आज की पढ़ाई" का अलग डिब्बा (समय, लक्ष्य, पट्टी) → "आज का मिशन": सारे काम एक ही डिब्बे में,
 //     पतली रेखाओं से अलग। पहला अधूरा काम खुला ("अभी यह करें": क्या + क्यों + कितने सिक्के + बटन)।
-//   • ज़्यादा काम हों तो पहले 5, बाकी "और दिखाएँ" में; पूरे हुए काम एक तह में (दबाकर फिर कर सकते हैं)।
+//   • रोज़ की सूची में केवल निदेशक के 8 काम (27 और 28 दिसं), सब एक साथ दिखते हैं; हफ़्ते के काम नीचे अलग खंड में।
 //   • सिक्कों की हर संख्या CoinRules से गिनी जाती है — कोड में कोई अलग अंक नहीं।
 import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
@@ -84,7 +84,7 @@ class TodayTask {
 
 /// दिखाने का क्रम, निदेशक (27 दिसं): आज का समाचार → करंट अफ़ेयर्स → अपनी ग़लतियाँ → फ़्लैश कार्ड → स्टडी नोट्स → वन-लाइनर →
 /// MCQ → पूरा पेपर। साप्ताहिक टेस्ट रोज़ की सूची में नहीं, "इस हफ़्ते के काम" में ([buildWeekTasks])।
-const todayOrder = ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper', 'pet', 'weak', 'levelup'];
+const todayOrder = ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper', 'levelup'];
 
 void _openPhysical(BuildContext context) {
   final st = AppScope.read(context);
@@ -99,7 +99,7 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
 
   for (final i in items) {
     final (icon, color) = missionLook(i.id);
-    final enabled = available || const {'room', 'pet', 'news', 'ca'}.contains(i.id);
+    final enabled = available || const {'room', 'news', 'ca'}.contains(i.id);
     final id = i.id;
     late final String title, sub, why, action;
     String? reward, short;
@@ -179,14 +179,8 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
         reward = s.f('tk_coins_card', {'n': 1});
         short = null;
         tap = () => openEssentials(context);
-      default: // pet
-        title = s.t('aaj2_m_pet');
-        sub = s.t('tk_pet_sub');
-        why = s.t('tk_pet_why');
-        action = s.t('tk_pet_btn');
-        reward = s.f('tk_coins', {'n': CoinRules.missionTask});
-        short = plus(CoinRules.missionTask);
-        tap = () => _openPhysical(context);
+      default:
+        continue;
     }
     out.add(
       TodayTask(
@@ -237,27 +231,6 @@ List<TodayTask> buildTodayTasks(BuildContext context, AppState st, String exam, 
       ),
     );
   }
-  if (available) {
-    final weak = st.progress.weakTopics(exam: exam);
-    if (weak.isNotEmpty) {
-      final wt = weak.first.$2;
-      final t = st.repo.manifestIfLoaded(exam)?.topicById[wt];
-      out.add(
-        TodayTask(
-          id: 'weak',
-          icon: Icons.trending_up_rounded,
-          color: C.medium,
-          title: s.f('tk_weak_t', {'t': t?.name(st.lang) ?? wt, 'p': ((weak.first.$3) * 100).round()}),
-          sub: s.t('tk_fix_sub'),
-          why: s.t('tk_fix_why'),
-          reward: s.f('tk_coins_fix', {'n': CoinRules.mistakeFixed}),
-          rewardShort: null,
-          action: s.t('tk_fix_btn'),
-          onTap: () => startTest(context, () => Launch.weak(st, exam, wt)),
-        ),
-      );
-    }
-  }
   out.sort((a, b) => todayOrder.indexOf(a.id).compareTo(todayOrder.indexOf(b.id)));
   return out;
 }
@@ -275,6 +248,7 @@ List<TodayTask> buildWeekTasks(BuildContext context, AppState st, String exam, b
           'pyq' || 'mock' => (i.id == 'pyq' ? Icons.history_edu_rounded : Icons.emoji_events_rounded, () => Navigator.push(context, page(PapersScreen(exam: exam)))),
           'loot' => (Icons.flash_on_rounded, () => openCoinLoot(context)),
           'wtest' => (Icons.fact_check_rounded, () => openWeekTest(context, exam)),
+          'pet' => (Icons.directions_run_rounded, () => _openPhysical(context)),
           'rec' => (Icons.videocam_rounded, () => recordOneGame(context, exam)),
           _ => (Icons.replay_rounded, () => startTest(context, () => Launch.weekMistakes(st, exam), tag: 'mission_wfix')),
         };
@@ -293,7 +267,7 @@ List<TodayTask> buildWeekTasks(BuildContext context, AppState st, String exam, b
           action: s.t('ga_go'),
           onTap: tap,
           done: i.done,
-          enabled: available || i.id == 'loot',
+          enabled: available || const {'loot', 'pet'}.contains(i.id),
           locked: locked,
           lockLabel: s.t('wk_sat'),
           count: i.target > 1 ? '${i.progress}/${i.target}' : null,
@@ -805,9 +779,8 @@ Color aajStripColor(String id) => switch (id) {
   'paper' => const Duo(0xFF5A2DB0, 0xFF5A2DB0, 0xFF1457B8),
   'room' => const Duo(0xFF0D6B64, 0xFF0D6B64, 0xFF1457B8),
   'ess' => const Duo(0xFF0F6B50, 0xFF0F6B50, 0xFF1457B8),
-  'pet' => const Duo(0xFFA0420F, 0xFFA0420F, 0xFF1457B8),
+  'w_pet' => const Duo(0xFFA0420F, 0xFFA0420F, 0xFF1457B8),
   'w_mock' => const Duo(0xFFA51E45, 0xFFA51E45, 0xFF1457B8),
-  'weak' => const Duo(0xFF85570A, 0xFF85570A, 0xFF1457B8),
   'levelup' => const Duo(0xFF6A1FC2, 0xFF6A1FC2, 0xFF1457B8),
   _ => const Duo(0xFF2A3360, 0xFFCDBF95, 0xFFD5DCE6),
 };

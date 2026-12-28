@@ -159,25 +159,28 @@ void main() {
       final s = await store();
       final coins = CoinLedger(s, clock);
       final p = Progress(s, clock, coins);
-      var items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
+      var items = buildMission(clock.now(), p);
       expect(items.map((i) => i.id), ['room', 'ol', 'quiz', 'paper']);
-      expect(buildMission(clock.now(), p, petExam: false, physicalReady: true, newsToday: true, caToday: true, hasMistakes: true, essentialsToday: 0).map((i) => i.id),
+      expect(buildMission(clock.now(), p, newsToday: true, caToday: true, hasMistakes: true, essentialsToday: 0).map((i) => i.id),
           ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
       for (final t in ['quiz']) {
         p.markTask(t);
       }
       p.readByDay['2026-12-02'] = ['sipahi|a', 'sipahi|b'];
       p.olByDay['2026-12-02'] = 50;
-      items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
+      items = buildMission(clock.now(), p);
       expect(items.where((i) => !i.optional).every((i) => i.done), true, reason: '2 नोट्स = स्टडी रूम वाला मिशन पूरा');
       expect(items.singleWhere((i) => i.id == 'paper').optional, true, reason: 'पूरा पेपर बोनस');
       settleMission(items, p);
       settleMission(items, p);
       expect(coins.byReason['mission'], CoinRules.missionAll);
-      // सोमवार: PET काम
+      // PET: रोज़ की सूची में कभी नहीं (सोमवार को भी), हफ़्ते के कामों में एक बार
       clock.set(DateTime(2026, 11, 30, 10));
-      expect(buildMission(clock.now(), p, petExam: true, physicalReady: true).last.id, 'pet');
-      expect(buildMission(clock.now(), p, petExam: false, physicalReady: true).any((i) => i.id == 'pet'), false);
+      expect(buildMission(clock.now(), p).any((i) => i.id == 'pet'), false);
+      expect(buildWeek(p, loot: true, hasMistakes: true, pet: true).map((i) => i.id), ['wfix', 'wtest', 'loot', 'mock', 'rec', 'pyq', 'pet']);
+      expect(buildWeek(p, loot: true, hasMistakes: true).any((i) => i.id == 'pet'), false);
+      p.markWeek('pet', 'pet');
+      expect(buildWeek(p, loot: true, hasMistakes: true, pet: true).last.done, true);
     });
   });
 

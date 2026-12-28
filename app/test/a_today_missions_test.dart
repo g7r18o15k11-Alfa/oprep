@@ -341,17 +341,22 @@ void main() {
     await teardown(t);
   });
 
-  testWidgets('PET (सोमवार): PET टेस्ट दर्ज → ✔', (t) async {
+  testWidgets('PET (हफ़्ते का काम, किसी भी दिन): इस हफ़्ते की नाप → ✔, पुराने हफ़्ते की नाप से नहीं', (t) async {
     _phone(t);
-    final st = await _fresh(t, now: monday);
+    final st = await _fresh(t, now: monday.add(const Duration(days: 2)));
     await _home(t, st);
-    await _mission(t, st, 'pet', () async {
-      await _tapStrip(t, 'pet');
+    expect(_ticked(t, 'w_pet'), isFalse);
+    {
+      await _tapStrip(t, 'w_pet');
       await _until(t, find.byType(PhysicalHome));
       final home = t.widget<PhysicalHome>(find.byType(PhysicalHome));
-      home.onPetTestSaved!(PetTestEntry(date: st.now, exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 360)));
+      home.onPetTestSaved!(PetTestEntry(date: st.now.subtract(const Duration(days: 9)), exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 380)));
+      expect(st.progress.weekCount('pet'), 0);
+      home.onPetTestSaved!(PetTestEntry(date: monday, exam: home.exam, gender: home.gender, results: const PetResults(runSeconds: 360)));
       await settle(t);
-    });
+    }
+    await _backHome(t);
+    expect(_ticked(t, 'w_pet'), isTrue);
     await teardown(t);
   });
 

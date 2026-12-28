@@ -69,7 +69,7 @@ void main() {
   setUp(() => RecordingController.instance = RecordingController(port: FakeRecorderPort()));
 
   test('कंट्रास्ट (WCAG AA ≥ 4.5:1): हर मिशन-रंग × सफ़ेद शीर्षक/उप-पंक्ति; "चलो ▶"; "बदलें"', () {
-    final ids = ['news', 'ol', 'ca', 'quiz', 'fix', 'paper', 'room', 'ess', 'pet', 'w_pyq', 'w_mock', 'w_loot', 'w_wtest', 'w_rec', 'w_wfix', 'weak', 'levelup'];
+    final ids = ['news', 'ol', 'ca', 'quiz', 'fix', 'paper', 'room', 'ess', 'w_pet', 'w_pyq', 'w_mock', 'w_loot', 'w_wtest', 'w_rec', 'w_wfix', 'levelup'];
     final seen = <int>{};
     for (final id in ids) {
       final bg = aajStripColor(id);

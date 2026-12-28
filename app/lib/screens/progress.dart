@@ -10,6 +10,7 @@ import 'package:oprep_style/oprep_style.dart' show G;
 import '../cloud/sync_logic.dart' show boardWeekly, weekKeyIST;
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../engine/schedule.dart';
 import '../engine/progress.dart' show Mistake, TestRecord;
 import 'package:oprep_physical/oprep_physical.dart' show PhysicalLog, PStrings, eventName;
 
@@ -195,8 +196,8 @@ class ProgressTabState extends State<ProgressTab> with TickerProviderStateMixin 
   TodayTask? _tip(BuildContext context, AppState st) {
     if (!ProgressTab.tipsEnabled) return null;
     final exam = st.exam;
-    final tasks = buildTodayTasks(context, st, exam, st.mission(exam), st.examAvailable(exam));
-    return tasks.where((t) => t.id == 'pet' && !t.done && t.enabled).firstOrNull;
+    if (!Schedule.isPetDay(st.now)) return null;
+    return buildWeekTasks(context, st, exam, st.examAvailable(exam)).where((t) => t.id == 'w_pet' && !t.done && t.enabled).firstOrNull;
   }
 
   Widget _tipStrip(AppState st, TodayTask tip) => KeyedSubtree(

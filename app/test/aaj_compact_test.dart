@@ -67,10 +67,14 @@ void main() {
       aajLineFills = fills;
       _phone(t, w, h, font);
       final st = await seeded(t, lang: lang);
-      AppState.debugMission = [for (final id in const ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper', 'pet']) MissionItem(id, const {'news': 1, 'ca': 1, 'ess': 6, 'ol': 25}[id] ?? 0, id == 'ol' ? 50 : id == 'ess' ? 20 : 1)];
+      AppState.debugMission = [for (final id in const ['news', 'ca', 'fix', 'ess', 'room', 'ol', 'quiz', 'paper']) MissionItem(id, const {'news': 1, 'ca': 1, 'ess': 6, 'ol': 25}[id] ?? 0, id == 'ol' ? 50 : id == 'ess' ? 20 : 1)];
       addTearDown(() => AppState.debugMission = null);
       await t.pumpWidget(app(st, const HomeShell()));
       await shot(t, 'aaj_full_${fills ? 'fill' : 'plain'}_$tag');
+      // निदेशक (28 दिसं): रोज़ की सूची में केवल यही 8, कोई सुझाव-पट्टी नहीं
+      expect(find.descendant(of: _k('mission_list'), matching: find.byType(AajMissionStrip)), findsNWidgets(8));
+      expect(_k('mission_weak'), findsNothing);
+      expect(_k('home_mission_count'), findsOneWidget);
       for (final m in AppState.debugMission!) {
         expect(_k('mission_${m.id}'), findsOneWidget, reason: m.id);
       }

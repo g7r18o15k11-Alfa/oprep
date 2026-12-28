@@ -6,6 +6,7 @@ import 'package:oprep_physical/oprep_physical.dart' hide fmtClock;
 import 'package:oprep_style/plain.dart';
 import 'core/app_state.dart' show appExams;
 import 'core/tts.dart';
+import 'core/storage.dart' show dayKey;
 import 'engine/schedule.dart';
 import 'physical/physical_photos.dart';
 import 'physical/physical_share.dart';
@@ -118,8 +119,8 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       petTestOpen: Schedule.isPetDay(st.now), // नाप हर दिन; 'pet_test' सिक्के केवल सोमवार (रविवार आराम)
       onPetTestSaved: (e) {
         p.addPet(e);
-        // पुराने दिन की नाप सुधारने से आज का मिशन पूरा नहीं होता
-        if (Schedule.isPetDay(st.now) && DateUtils.isSameDay(e.date, st.now)) st.progress.markTask('pet');
+        // इसी हफ़्ते की नाप से हफ़्ते का काम पूरा; पुराने हफ़्ते की नाप सुधारने से नहीं
+        if (dayKey(e.date).compareTo(st.progress.week) >= 0) st.progress.markWeek('pet', 'pet');
       },
       onPetTestDeleted: p.removePet,
       onShareReport: (e, format) => PhysicalShare.share(
