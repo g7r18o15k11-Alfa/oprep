@@ -31,7 +31,7 @@ def js(e):
     """पन्ने से सीधे पूछना: Android 15 पर uiautomator कभी-कभी WebView के अंदर नहीं देख पाता"""
     try:
         m = re.search(r"webview_devtools_remote_\d+", adb("shell", "cat", "/proc/net/unix")); adb("forward", "tcp:9333", "localabstract:" + m[0])
-        t = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json", timeout=5)) if x["type"] == "page"][0]
+        t = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json", timeout=5)) if x["type"] == "page" and ":8080" in x["url"]][0]   # Razorpay का अपना छिपा पन्ना नहीं
         w = websocket.create_connection(t["webSocketDebuggerUrl"], timeout=5, suppress_origin=True); w.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": e, "returnByValue": True}}))
         while True:
             j = json.loads(w.recv())
