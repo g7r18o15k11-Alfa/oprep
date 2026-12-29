@@ -9,7 +9,15 @@
   const parts = (mode, amt) => { const m = /^नकद (\d+) \+ UPI (\d+)$/.exec(mode || ''); return m && +m[1] + +m[2] === amt ? { cash: +m[1], bank: +m[2], mix: 1 } : accOf(mode) === 'cash' ? { cash: amt, bank: 0 } : { cash: 0, bank: amt }; }, mixT = (cash, amt) => `नकद ${cash} + UPI ${amt - cash}`;
   const fees = (pays, name) => pays.filter(p => p.amt && !p.void).flatMap(p => { const x = parts(p.mode, p.amt); return ['cash', 'bank'].filter(a => x[a]).map(a => fee1(p, name, x[a], a, x.mix && a === 'bank' ? ':u' : '')); });
   const fee1 = (p, name, amt, acc, sf) => ({ id: 'fee:' + p.no + sf, date: p.date, time: p.time || '', dir: 'in', amt, acc, head: 'फ़ीस', to: name(p.key), utr: acc === 'bank' ? p.utr : '', src: 'fee', no: p.no, key: p.key });
-  const live = list => { const old = new Set(list.map(e => e.fix).filter(Boolean)); return list.filter(e => !old.has(e.id) && !e.del); };   // सुधारी या रद्द की गई पुरानी एंट्री गिनती से बाहर, पर दिखती रहती है; del = रद्द करने वाली ₹0 की पंक्ति
+  /** किस एंट्री की जगह अब कौन-सी है: Map(id → एंट्री)। दो फ़ोन एक ही एंट्री बदलें (या एक बदले, दूसरा हटाए) तो जो सबसे बाद में लिखी गई वही चलती है
+   *  (at = शीट में लिखने का समय; जो अभी लिखी ही जा रही है उसमें नहीं होता, वह सबसे नई), हर फ़ोन पर वही; हारी हुई भी यहाँ रहती है, इसलिए रक़म दो बार नहीं गिनती */
+  const rep = list => {
+    const kid = new Map(), by = new Map(), m = new Map(); for (const e of list) if (e.fix) kid.has(e.fix) ? kid.get(e.fix).push(e) : kid.set(e.fix, [e]); if (!kid.size) return m; for (const e of list) by.set(e.id, e);
+    const newer = (a, b) => { const x = a.at || '~', y = b.at || '~'; return x !== y ? x > y : !a.del !== !b.del ? !a.del : a.id > b.id; };
+    for (const root of kid.keys()) { const r = by.get(root); if (r && r.fix && kid.has(r.fix)) continue; const end = []; let top = null; const go = (id, n) => { let best = null, via = null; for (const c of kid.get(id)) { const t = kid.has(c.id) && n < 500 ? go(c.id, n + 1) : (end.push(c), c); if (!best || newer(t, best)) { best = t; via = c; } } m.set(id, via); return best; }; top = go(root, 0); for (const x of end) if (x !== top) m.set(x.id, top); }
+    return m;
+  };
+  const live = list => { const old = rep(list); return list.filter(e => !old.has(e.id) && !e.del); };   // सुधारी या रद्द की गई पुरानी एंट्री गिनती से बाहर, पर दिखती रहती है; del = रद्द करने वाली ₹0 की पंक्ति
   const sum = (l, dir, acc) => l.reduce((a, e) => a + (e.dir === dir && (!acc || e.acc === acc) ? e.amt : 0), 0);
   /** किसी दिन के अंत का बाकी: शुरुआती रक़म + आया − गया */
   const balance = (open, list, till) => { const l = live(list).filter(e => e.date <= till); return { cash: open.cash + sum(l, 'in', 'cash') - sum(l, 'out', 'cash'), bank: open.bank + sum(l, 'in', 'bank') - sum(l, 'out', 'bank') }; };
@@ -36,6 +44,6 @@
   }
   /** वही रसीद दोबारा आई (दो फ़ोल्डरों से)? */
   const seen = (r, list) => list.some(x => x.file !== r.file && (utr(r.utr) && utr(x.utr) === utr(r.utr)));
-  G.CASH = { DIFF, MOVE, neu, book, fees, live, sum, balance, match, seen, accOf, parts, mixT };
+  G.CASH = { DIFF, MOVE, neu, book, fees, rep, live, sum, balance, match, seen, accOf, parts, mixT };
   if (typeof module !== 'undefined') module.exports = G.CASH;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -44,6 +44,7 @@ const LD = (() => {
     try { r = await get(base.concat(["'Untitled'!A1:E", "'Untitled'!H1:L"])); } catch (e) { if (e.code !== 'HTTP400') throw e; try { r = await get(base); } catch (x) { if (x.code !== 'HTTP400') throw x; r = await get([base[0]]); } }
     const [act, cf, w1, w2] = r, C = t => (cf || []).slice(1).filter(x => String(x[0] || '').trim().toLowerCase() === t && x[1]); if (act.length && !act[0].map(x => String(x).trim()).includes('Key')) throw Object.assign(new Error(), { code: 'LDHEAD' });
     const s = C('status').map(x => { const o = ST0.find(y => y[0] === x[1]), n = String(x[4] == null ? '' : x[4]).trim(); return [x[1], String(x[2] || (o ? o[1] : x[1])).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, '').trim(), /^-?\d$/.test(n) ? +n : o ? o[2] : 1]; }), e = C('exam').map(x => [x[1], x[2] || '']);
+    if (S.coach) return;   // खिंचते-खिंचते कोच रूप चालू हुआ: प्रति फ़ोन में न लौटे
     d = { l: parse(w1 || [], w2 || [], act), st: s.length ? s : null, ex: e.length ? e : null, at: Date.now() }; N.put('ld', d);
   }
 

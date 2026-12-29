@@ -3,7 +3,7 @@
 'use strict';
 const WWC = (() => {
   const G = { on: () => !!CFG.diaryId && !S.coach && typeof WORKDIARY === 'object' }; let box = null, en = 0;
-  const get = async ask => { await gTok(ask, true); const r = await gReq('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(CFG.diaryId) + '?alt=media', {}, true); if (!r || !r.ok) throw Object.assign(new Error(), { code: 'HTTP' + (r ? r.status : 0) }); const j = await r.json(); if (!j || j.v !== 1 || !j.entries) throw new Error('diary'); N.put('wwc', j); return j; };
+  const get = async ask => { await gTok(ask, true); const r = await gReq('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(CFG.diaryId) + '?alt=media', {}, true); if (!r || !r.ok) throw Object.assign(new Error(), { code: 'HTTP' + (r ? r.status : 0) }); const j = await r.json(); if (!j || j.v !== 1 || !j.entries || !G.on()) throw new Error('diary'); N.put('wwc', j); return j; };
   /** फ़ोन की प्रति हो तो तुरंत वही, नई पीछे से; न हो तो नेट से */
   const load = () => { const c = N.get('wwc', null); if (!c) return get(true); get(true).then(j => { if (box) WORKDIARY.update(j); }).catch(() => { }); return c; };
   G.show = () => { const h = $('#wwc'); if (!h || !G.on()) return G.off(); if (box && en !== S.en) G.off(); if (!box) { box = document.createElement('div'); en = S.en; h.replaceChildren(box); WORKDIARY.mount(box, { load, head: false, en: !!S.en, open: u => { if (!/^https:\/\//.test(u)) return; if (!AN) { if (window.TESTURL) TESTURL(u); return; } if (N.run('openUrl', u, '') === false) say(L('लिंक नहीं खुला', 'The link did not open')); } }); } else if (box.parentNode !== h) h.replaceChildren(box); };
