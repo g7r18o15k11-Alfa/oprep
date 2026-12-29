@@ -31,7 +31,7 @@ def snap():
 def main():
     sh('settings put system screen_off_timeout 1800000'); sh('wm dismiss-keyguard')
     adb('install', '-r', '-g', OLD); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}')
-    check('पुराना संस्करण लगा, डायलर बना', ver() == '1' and wait(dialer), ver()); check('पुराना पन्ना खुला', web())
+    check('पुराना संस्करण लगा, डायलर बना', ver() == '2' and wait(dialer), ver()); check('पुराना पन्ना खुला', web())
     day = "String(Date.now()+864e5)"
     js(f"Android.noteSet('{A}', '{NOTE}'); Android.noteSet('{B}', 'केवल नोट'); Android.schSet('{A}', 'जाँच कुमार', {day}); Android.schSet('{B}', 'नमूना देवी', String(Date.now()+2*864e5)); "
        f"Android.metaSet('{A}','kind','अभिभावक'); Android.metaSet('{A}','fav','1'); Android.metaSet('{B}','kind','निजी'); Android.metaSet('{B}','name','नमूना देवी'); Android.doneSet('{B}', true); "

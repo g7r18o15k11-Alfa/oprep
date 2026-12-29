@@ -42,6 +42,7 @@ public class CallService extends InCallService {
     @Override
     public boolean onUnbind(Intent i) {
         Calls.svc = null;
+        lockWatch(false);
         Calls.list.clear();
         Calls.who.clear();
         cancel();
@@ -146,7 +147,20 @@ public class CallService extends InCallService {
     /** कॉल का पर्दा सामने आया या हटा: सामने हो तो ऊपर वाली उछलती सूचना न दिखे */
     void renote() { try { note(); } catch (Exception e) { android.util.Log.e("alfa", "note", e); } }
 
+    /** लॉक लगने और खुलने पर सूचना का रूप बदलता है: लॉक पर बटन सीधे दिखें */
+    private final android.content.BroadcastReceiver lockRx = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { renote(); h.postDelayed(CallService.this::renote, 1200); } };
+    private boolean lockOn;
+    private void lockWatch(boolean on) {
+        if (on == lockOn) return;
+        lockOn = on;
+        android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        f.addAction(Intent.ACTION_USER_PRESENT);
+        try { if (on) registerReceiver(lockRx, f); else unregisterReceiver(lockRx); } catch (RuntimeException e) { android.util.Log.e("alfa", "lock", e); }
+    }
+
     private void refresh() {
+        lockWatch(!Calls.list.isEmpty());
         try { note(); } catch (Exception e) { android.util.Log.e("alfa", "note", e); }
         Calls.changed();
     }
@@ -159,14 +173,14 @@ public class CallService extends InCallService {
         Call r = Calls.ringing(), m = Calls.main(), c = r != null ? r : m;
         if (c == null) { shown = ""; cancel(); return; }
         Who w = Calls.who(c);
-        boolean q = quiet.contains(c), pop = r != null && !q && !CallActivity.visible;
-        String sig = (r != null ? "R" : "C") + System.identityHashCode(c) + w.title() + Calls.st(c) + q + pop + Calls.started(c) + Calls.speaker() + Calls.muted() + L.en;
+        boolean lock = Ui.locked(this), q = quiet.contains(c), pop = r != null && !q && !CallActivity.visible;
+        String sig = (r != null ? "R" : "C") + System.identityHashCode(c) + w.title() + Calls.st(c) + q + pop + Calls.started(c) + Calls.speaker() + Calls.muted() + L.en + lock;
         if (sig.equals(shown)) return;
         if (r != null && !shown.isEmpty()) cancel();       // चैनल बदले तो नई सूचना बने
         shown = sig;
         PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, CallActivity.class).setAction("open").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent no = act("end", 2), yes = PendingIntent.getActivity(this, 3, new Intent(this, CallActivity.class).setAction("answer").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Builder b = new Notification.Builder(this, pop ? App.CH_RING : App.CH_LIVE).setSmallIcon(R.drawable.ic_call).setOngoing(true).setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC);
+        Notification.Builder b = new Notification.Builder(this, pop ? App.CH_RING : App.CH_LIVE).setSmallIcon(R.drawable.ic_call).setOngoing(true).setGroup("live").setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC);
         NotificationManager nm = getSystemService(NotificationManager.class);
         String t = w.title();
         if (r != null) {
@@ -184,12 +198,14 @@ public class CallService extends InCallService {
             boolean sp = Calls.speaker(), mu = Calls.muted();
             Notification.Action a1 = new Notification.Action.Builder(Icon.createWithResource(this, sp ? R.drawable.ic_spk_on : R.drawable.ic_spk), sp ? L.t("स्पीकर चालू", "Speaker on") : L.t("स्पीकर", "Speaker"), act("spk", 7)).build(),
                     a2 = new Notification.Action.Builder(Icon.createWithResource(this, mu ? R.drawable.ic_mic_off : R.drawable.ic_mic), mu ? L.t("म्यूट चालू", "Muted") : L.t("म्यूट", "Mute"), act("mute", 8)).build();
-            if (Build.VERSION.SDK_INT >= 31) {                                  // यही ढंग Android 14 पर भी सरकाने से नहीं हटता; काटें का बटन फ़ोन ख़ुद लगाता है
+            if (s > 0) b.setContentText(L.t("कॉल चालू है", "On call") + (sp ? L.t(", स्पीकर चालू", ", speaker on") : "") + (mu ? L.t(", म्यूट", ", muted") : ""));
+            if (Build.VERSION.SDK_INT >= 31 && !lock) {                         // यही ढंग Android 14 पर भी सरकाने से नहीं हटता; काटें का बटन फ़ोन ख़ुद लगाता है
                 b.setFullScreenIntent(open, false).setStyle(Notification.CallStyle.forOngoingCall(new Person.Builder().setName(t).setImportant(true).build(), no)).addAction(a1).addAction(a2);
                 try { nm.notify(NID, b.build()); return; }
-                catch (RuntimeException e) { android.util.Log.e("alfa", "callstyle", e); b.setStyle(null).setActions(); }
+                catch (RuntimeException e) { android.util.Log.e("alfa", "callstyle", e); b.setFullScreenIntent(null, false).setActions(); }
             }
-            b.addAction(new Notification.Action.Builder(null, L.t("काटें", "End"), no).build()).addAction(a1).addAction(a2);
+            // लॉक स्क्रीन पर, और Android 10-11 पर हर जगह: सूचना सिमटी हो, तब भी तीनों बटन दिखें
+            b.addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_end), L.t("काटें", "End"), no).build()).addAction(a1).addAction(a2).setStyle(new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2));
         }
         nm.notify(NID, b.build());
     }

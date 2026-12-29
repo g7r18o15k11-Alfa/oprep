@@ -532,3 +532,15 @@ look(); D.initSync(); D.tplPush(); G.info = JSON.parse(A.info()); D.readDb(); D.
 const start = D.reload('phone', 'calls', 'blocked', 'db').then(() => { G.loaded = 1; draw(); D.soon(1500); });
 start.then(() => A.ready());
 window.ALFA = { S, G, D, set, go, nb };                                       // जाँच के लिए
+
+// पुराना WebView (Chrome 84 से पहले) flex में gap नहीं मानता: वहाँ बीच की दूरी margin से
+export function gapFix(root = document.body) {
+  for (const el of root.querySelectorAll('*')) {
+    const c = getComputedStyle(el); if (!/flex/.test(c.display)) continue; const col = /column/.test(c.flexDirection), g = parseFloat(col ? c.rowGap : c.columnGap); if (!(g > 0)) continue;
+    for (const k of [...el.children].slice(1)) if (!k.dataset.g) { k.dataset.g = 1; const p = col ? 'marginTop' : 'marginLeft'; k.style[p] = (parseFloat(getComputedStyle(k)[p]) || 0) + g + 'px'; }
+  }
+}
+{
+  const t = document.createElement('div'); t.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'; t.append(document.createElement('i'), document.createElement('i')); document.body.append(t); const ok = t.scrollHeight === 1; t.remove();
+  if (!ok) { let w = 0; new MutationObserver(() => { if (!w) w = requestAnimationFrame(() => { w = 0; gapFix(); }); }).observe(document.body, { childList: true, subtree: true }); }
+}

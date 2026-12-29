@@ -252,7 +252,8 @@ async function fees() {
   const [a] = await Y.read(["'फ़ीस_सार'!A1:Z"]), h = (a[0] || []).map(s => s.trim()), i = n => h.indexOf(n), o = {};
   if (i('key') < 0 || i('बाकी') < 0) return;
   const g = (r, n) => String(i(n) < 0 || r[i(n)] == null ? '' : r[i(n)]).trim(), m = v => v === '' || isNaN(+v) ? null : +v;     // दाएँ के पाँच खाने अकादमी 1.0.6 से; न हों तो चुप
-  for (const r of a.slice(1)) if (r[i('key')]) o[r[i('key')]] = { due: m(g(r, 'बाकी')), next: g(r, 'अगली तारीख़').slice(0, 10), mon: m(g(r, 'महीने की फ़ीस')), paid: m(g(r, 'कुल जमा')), last: m(g(r, 'आख़िरी जमा')), lastAt: g(r, 'आख़िरी तारीख़').slice(0, 10), plan: g(r, 'योजना') };
+  // key_2: दाएँ के पाँच खाने इसी छात्र के हैं, इसका सबूत। न मिले तो केवल बाकी और तारीख़, ताकि किसी और की फ़ीस कभी न दिखे
+  for (const r of a.slice(1)) if (r[i('key')]) o[r[i('key')]] = g(r, 'key_2') !== r[i('key')] ? { due: m(g(r, 'बाकी')), next: g(r, 'अगली तारीख़').slice(0, 10) } : { due: m(g(r, 'बाकी')), next: g(r, 'अगली तारीख़').slice(0, 10), mon: m(g(r, 'महीने की फ़ीस')), paid: m(g(r, 'कुल जमा')), last: m(g(r, 'आख़िरी जमा')), lastAt: g(r, 'आख़िरी तारीख़').slice(0, 10), plan: g(r, 'योजना') };
   G.fees = o; A.storePut('fees', JSON.stringify(o));
 }
 

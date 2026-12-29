@@ -64,7 +64,7 @@ public class PopService extends Service {
     @Override
     public int onStartCommand(Intent i, int f, int id) {
         PendingIntent off = PendingIntent.getBroadcast(this, 6, new Intent(this, ActReceiver.class).setAction("drop"), PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(this, App.CH_CALL).setSmallIcon(R.drawable.ic_call).setContentTitle(L.t("नोट का बॉक्स खुला है", "Note box is open"))
+        Notification n = new Notification.Builder(this, App.CH_CALL).setSmallIcon(R.drawable.ic_call).setGroup("box").setContentTitle(L.t("नोट का बॉक्स खुला है", "Note box is open"))
                 .setDeleteIntent(off).addAction(new Notification.Action.Builder(null, L.t("हटाएँ", "Dismiss"), off).build())
                 .setContentIntent(PendingIntent.getActivity(this, 4, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE)).build();
         try {
@@ -164,7 +164,7 @@ public class PopService extends Service {
         LinearLayout p = Ui.col(c);
         p.setBackground(Ui.round(Ui.sf, Ui.dp(c, mini && top ? 28 : 24)));
         p.setElevation(Ui.dp(c, 8));
-        p.setPadding(Ui.dp(c, 10), Ui.dp(c, 3), Ui.dp(c, 10), Ui.dp(c, mini ? 3 : 10));
+        p.setPadding(Ui.dp(c, 12), Ui.dp(c, mini ? 4 : 7), Ui.dp(c, 12), Ui.dp(c, mini ? 4 : 11));
         LinearLayout head = Ui.row(c);
         head.setMinimumHeight(Ui.dp(c, 46));
         if (w.photo != null) { Ui.Hex x = new Ui.Hex(c, false); x.set(w, true); LinearLayout.LayoutParams q = Ui.lp(Ui.dp(c, mini ? 36 : 44), Ui.dp(c, mini ? 36 : 44), 0); q.rightMargin = Ui.dp(c, 8); head.addView(x, q); }

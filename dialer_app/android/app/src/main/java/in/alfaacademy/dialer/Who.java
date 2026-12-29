@@ -107,5 +107,13 @@ final class Who {
         }
     }
 
-    String initial() { return known && !name.isEmpty() && !Character.isDigit(name.charAt(0)) && name.charAt(0) != '+' ? new String(Character.toChars(name.codePointAt(0))).toUpperCase() : "?"; }
+    String initial() { return known && !name.isEmpty() && !Character.isDigit(name.charAt(0)) && name.charAt(0) != '+' ? first(name) : "?"; }
+
+    /** पहला पूरा अक्षर मात्रा सहित ("जाँ", "प्रि"), पन्ने जैसा */
+    private static String first(String s) {
+        android.icu.text.BreakIterator b = android.icu.text.BreakIterator.getCharacterInstance(new java.util.Locale("hi"));
+        b.setText(s);
+        int e = b.next();
+        return s.substring(0, e > 0 && e <= 6 ? e : 1).toUpperCase();
+    }
 }
