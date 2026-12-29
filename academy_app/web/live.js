@@ -57,7 +57,8 @@ function fold() {
   const P = new Map(), vo = {}, use = new Set(); for (const r of RW['फ़ीस']) if (r[10]) vo[r[10]] = r[6] || L('रद्द', 'void'); else P.set(r[0], { id: r[0], no: r[1], date: r[2].slice(0, 10), time: r[2].slice(11, 16), at: r[2], key: K(r[3]), amt: +r[4] || 0, disc: +r[5] || 0, why: r[6], mode: r[7], utr: r[8] });
   D.pays = [...P.values()].sort((a, b) => a.at + a.id < b.at + b.id ? -1 : 1); for (const p of D.pays) { if (vo[p.id]) p.void = vo[p.id]; const rc = docV('rc|' + p.id); if (rc && rc.it) p.it = rc.it; if (rc && rc.th) p.inv = 1; const no = p.no; for (let i = 2; use.has(p.no); i++) p.no = no + '/' + i; use.add(p.no); }
   /* कैश */
-  const C = new Map(); cAl = {}; for (const r of RW['कैश']) { const e = { id: r[0], date: r[1], time: r[2], dir: r[3] === 'आया' ? 'in' : 'out', amt: +r[4] || 0, acc: r[5] === 'नकद' ? 'cash' : 'bank', head: r[6], to: r[7], note: r[8], utr: r[9], rec: r[10], src: r[11] === 'रसीद' ? 'rec' : r[11] === 'हाथ' ? 'hand' : 'hand+rec', fix: r[12], staff: r[13], kind: r[14], month: r[15], at: r[16] || '' }; if (e.kind === 'रद्द') e.del = 1; let o = e.fix; while (cAl[o]) o = cAl[o]; e.fix = o || ''; if (e.src === 'hand+rec' && C.has(o)) { e.fix = C.get(o).fix; C.delete(o); cAl[o] = e.id; } C.set(e.id, e); } for (const e of C.values()) { let o = e.fix; while (cAl[o]) o = cAl[o]; if (o !== e.id) e.fix = o; }
+  const C = new Map(); cAl = {}; for (const r of RW['कैश']) { const e = { id: r[0], date: r[1], time: r[2], dir: r[3] === 'आया' ? 'in' : 'out', amt: +r[4] || 0, acc: r[5] === 'नकद' ? 'cash' : 'bank', head: r[6], to: r[7], note: r[8], utr: r[9], rec: r[10], src: r[11] === 'रसीद' ? 'rec' : r[11] === 'हाथ' ? 'hand' : 'hand+rec', fix: r[12], staff: r[13], kind: r[14], month: r[15], at: r[16] || '' }; if (e.kind === 'रद्द') e.del = 1; let o = e.fix; while (cAl[o]) o = cAl[o]; e.fix = o || ''; if (e.src === 'hand+rec' && C.has(o)) { e.fix = C.get(o).fix; C.delete(o); cAl[o] = e.id; } C.set(e.id, e); } for (const e of C.values()) { let o = e.fix; while (cAl[o]) o = cAl[o]; if (o !== e.id) e.fix = o; const p = !e.rec && !e.del && C.get(e.fix); if (p && p.src === 'hand+rec' && e.at && p.at > e.at && /^pic/.test(p.rec || '')) e.rec = p.rec; }   // फ़ोटो सुधार के बाद दूसरे फ़ोन से जुड़ी: चलती एंट्री पर भी दिखे (जान-बूझकर हटाई फ़ोटो नहीं लौटती)
+ 
   D.cash = [...C.values()];
   const st = {}; for (const r of RW['स्टाफ़']) if (!st[r[1]] || r[7] >= st[r[1]].at) st[r[1]] = { key: r[1], name: r[2], work: r[3], pay: +r[4] || 0, from: r[5], on: r[6] === 'छोड़ा' ? 0 : 1, at: r[7] }; D.staff = Object.values(st);
   const rc = {}; for (const r of RW['रसीद_सुझाव']) rc[r[1]] = { file: r[1], date: r[2], amt: +r[3] || 0, to: r[4], utr: r[5], done: r[6], cash: r[7] }; D.recs = PEND.filter(r => !rc[r.file]).map(r => ({ ...r })).concat(Object.values(rc));
@@ -139,6 +140,15 @@ function commit() {
 window.onMoved = (a, b) => { const r = ['ऐप_डेटा', [uid('d:'), nowT(), APP, 'alias', a, J(b)]]; B.addAll([r]); take(r[0], [r[1]], false); if (PH.has(a) && !PH.has(b)) PH.add(b, PH.src(a)); const ym = new Set(); for (const d in ATT.d) for (const q of ['m', 'e', 'n']) { const x = ATT.d[d][q]; if (x[a]) { if (!x[b]) x[b] = x[a]; delete x[a]; ym.add(d.slice(0, 7)); } } if (ym.size) ATT.save(ym); };
 
 /* ---------- हर रक़म की अपने-आप जाँच: वही जोड़ दूसरे रास्ते से, सीधे पंक्तियों से ---------- */
+/** कैश की कच्ची पंक्तियों में से गिनने वाली, CASH.live से अलग रास्ते से: "हाथ+रसीद" वाली पंक्ति अपनी पुरानी की ही जगह है (एक गाँठ);
+ *  एक ही मूल से निकली गाँठों में जो आगे नहीं बदली गईं, उनमें सबसे बाद में लिखी एक */
+function auditCash(C) {
+  const R = new Map(C.map(r => [r[0], r])), pic = r => r[11] === 'हाथ+रसीद' && R.has(r[12]), knot = id => { let r = R.get(id); while (r && pic(r)) r = R.get(r[12]); return r ? r[0] : id; }, up = k => { const r = R.get(k); return r && r[12] ? knot(r[12]) : ''; }, now = new Map(), par = new Set(), best = new Map();
+  for (const r of C) { const k = knot(r[0]); now.set(k, r); if (up(k)) par.add(up(k)); }
+  const key = r => (r[16] || '~') + '|' + (r[14] === 'रद्द' ? 0 : 1) + '|' + r[0];
+  for (const [k, r] of now) { if (par.has(k)) continue; let t = k; while (up(t)) t = up(t); const b = best.get(t); if (!b || key(r) > key(b)) best.set(t, r); }
+  return [...best.values()];
+}
 function audit() {
   const bad = [], F = RW['फ़ीस'], C = RW['कैश'], vo = new Set(F.filter(r => r[10]).map(r => r[10])), ok = F.filter(r => !r[10] && !vo.has(r[0])), sum = (l, f) => l.reduce((a, r) => a + f(r), 0), n0 = s => /^\d+$/.test(String(s));
   for (const r of F) if (!n0(r[4]) || !n0(r[5] || 0)) bad.push(L('रसीद ' + r[1] + ' की रक़म पढ़ी नहीं गई', 'Receipt ' + r[1] + ' has an unreadable amount'));
@@ -148,7 +158,7 @@ function audit() {
   const a1 = sum(ok, r => +r[4]), a2 = D.pays.filter(p => !p.void).reduce((a, p) => a + p.amt, 0); if (a1 !== a2) bad.push(L(`रसीदों का जोड़ नहीं मिलता: ${rs(a1)} और ${rs(a2)}`, `Receipt totals differ: ${rs(a1)} and ${rs(a2)}`));
   const nos = {}; for (const p of D.pays) nos[p.no] = (nos[p.no] || 0) + 1; for (const k in nos) if (nos[k] > 1) bad.push(L('रसीद नंबर दो बार: ', 'Receipt number used twice: ') + k); const tell = D.pays.filter(p => /\/\d/.test(p.no)).map(p => L('दो फ़ोन से एक ही नंबर बना था, बाद वाली रसीद अब ' + p.no + ' है', 'Two phones made one number, the later receipt is now ' + p.no)); for (const p of D.pays) if (!by(p.key)) bad.push(L('रसीद ' + p.no + ' का छात्र सूची में नहीं है', 'The student of receipt ' + p.no + ' is not on the list'));
   for (const s of D.S.concat(LG.all())) { const b = led(s), pd = paysOf(s.key).filter(p => !p.void && !seen(s, p)).reduce((a, p) => a + p.amt + (p.disc || 0), 0), due = b.ch.reduce((a, c) => a + c.amt, 0); if (b.paid + b.disc !== pd || b.bal - b.adv !== due - pd || b.ch.reduce((a, c) => a + c.left, 0) !== b.bal) bad.push(L('हिसाब नहीं मिलता: ', 'Account mismatch: ') + s.name); }
-  if (S.cashOpen) { const gone = new Set(C.map(r => r[12]).filter(Boolean)), lv = C.filter(r => !gone.has(r[0]) && r[1] >= S.cashOpen.d), f = ok.filter(r => r[2].slice(0, 10) >= S.cashOpen.d), B0 = bal(T); for (const [k, t] of [['cash', 'नकद'], ['bank', 'बैंक']]) { const x = S.cashOpen[k] + sum(f, r => CASH.parts(r[7], +r[4])[k]) + sum(lv, r => r[5] === t ? (r[3] === 'आया' ? 1 : -1) * +r[4] : 0); if (x !== B0[k]) bad.push(L(`${t} का बाकी नहीं मिलता: ${rs(x)} और ${rs(B0[k])}`, `${k} balance differs: ${rs(x)} and ${rs(B0[k])}`)); } }
+  if (S.cashOpen) { const lv = auditCash(C).filter(r => r[1] >= S.cashOpen.d), f = ok.filter(r => r[2].slice(0, 10) >= S.cashOpen.d), B0 = bal(T); for (const [k, t] of [['cash', 'नकद'], ['bank', 'बैंक']]) { const x = S.cashOpen[k] + sum(f, r => CASH.parts(r[7], +r[4])[k]) + sum(lv, r => r[5] === t ? (r[3] === 'आया' ? 1 : -1) * +r[4] : 0); if (x !== B0[k]) bad.push(L(`${t} का बाकी नहीं मिलता: ${rs(x)} और ${rs(B0[k])}`, `${k} balance differs: ${rs(x)} and ${rs(B0[k])}`)); } }
   return { bad, tell, n: F.length + C.length };
 }
 
