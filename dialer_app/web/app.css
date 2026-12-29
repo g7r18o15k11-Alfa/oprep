@@ -90,3 +90,12 @@ svg{display:block;flex:none}
 .pick{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:5px 4px 5px 10px;box-sizing:border-box}.pick+.pick,.pk+.pk{box-shadow:inset 0 1px 0 var(--ln)}
 .tk{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--mut);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:transparent}.tk.on{border-color:transparent;background:var(--gr);color:var(--aci);box-shadow:var(--v1)}
 .ans{display:flex;align-items:flex-start;gap:4px;border-radius:18px;background:var(--sf);box-shadow:var(--s1)}.ans.on{background:var(--ok);box-shadow:inset 0 0 0 2px #0f9a52}.ans>button:first-child{flex:1;min-width:0;padding:11px 2px 11px 14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+/* लीड: लेवल और बातचीत */
+.lvl .pr{display:flex;gap:5px;margin:8px 0 10px}.pr i{flex:1;height:7px;border-radius:4px;background:var(--sf2);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}.pr i.on{background:var(--gr);box-shadow:none}
+.wr{display:flex;flex-wrap:wrap;gap:7px}.wr .chip{min-height:44px;padding:4px 12px;flex:1 0 auto}
+.cht{display:flex;flex-direction:column;gap:6px;user-select:text;-webkit-user-select:text}
+.bub{max-width:86%;align-self:flex-start;box-sizing:border-box;padding:7px 12px 5px;border-radius:6px 17px 17px 17px;background:var(--sf2);color:var(--ink);font-size:16px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.bub.a,.bub.b{align-self:flex-end;border-radius:17px 6px 17px 17px;background:var(--ok);color:var(--ink)}
+.bub time{display:block;text-align:right;font-size:12.5px;line-height:1.3;color:var(--mut)}.bub time:empty{display:none}.bub small{display:block;font-size:13px;font-weight:600;color:var(--mut)}.bub a{color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+.cd{position:sticky;top:0;text-align:center;margin:6px 0 2px;z-index:1}.cd span{display:inline-block;padding:3px 13px;border-radius:12px;background:var(--sf);box-shadow:var(--s1);font-size:14px;font-weight:600;color:var(--mut)}
+.ln{padding:8px 0 6px;font-size:16px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.ln+.ln{border-top:1px solid var(--ln)}.ln small{display:block;font-size:13.5px}
+.pill.hi{background:var(--hi);color:var(--hii)}
