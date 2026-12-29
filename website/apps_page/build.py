@@ -179,6 +179,13 @@ s = s.replace('</body>', JS + '\n</body>')
 OLD = 'https://play.google.com/store/apps/details?id=com.ikiglq.fksbxw'
 s = s.replace(f'<a class="pill" href="{OLD}" rel="noopener">', '<a class="pill" href="#install">').replace('<use href="#s-down"/></svg>App</a>', '<use href="#s-down"/></svg>इंस्टॉल</a>')
 s = s.replace(OLD, '/oprep')
+# मेनू में इस पन्ने का नाम (पूरी साइट जैसा)
+AD = '<a href="/oprep" aria-current="page">'
+s = re.sub(r'(<nav class="topnav".*?)(\s*</nav>)', lambda m: m[1] + '\n      ' + AD + 'ऐप डाउनलोड</a>' + m[2], s, count=1, flags=re.S)
+s = re.sub(r'\s*<a href="/oprep" rel="noopener">📱 Android App</a>', '', s)
+s = s.replace('<span class="ttl">और देखें</span>', '<span class="ttl">और देखें</span>\n        ' + AD + '📱 ऐप डाउनलोड</a>')
+s = re.sub(r'(<nav class="ft3-n".*?)(\s*</nav>)', lambda m: m[1] + AD + 'ऐप डाउनलोड</a>' + m[2], s, count=1, flags=re.S)
+assert s.count('ऐप डाउनलोड</a>') == 3
 # बिना .html वाले ये पते साइट पर 404 देते थे
 for u in ('refund-policy', 'contact-us'): s = s.replace(f'href="/{u}"', f'href="/{u}.html"')
 assert 'fksbxw' not in s and 'refund-policy" aria-current' not in s
