@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -55,6 +57,7 @@ public class MainActivity extends Activity implements PaymentResultWithDataListe
     boolean failed;
     String want = BuildConfig.HOME + PATHS[0];
     long backAt;
+    ConnectivityManager.NetworkCallback net;
 
     int dp(float n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
@@ -83,6 +86,11 @@ public class MainActivity extends Activity implements PaymentResultWithDataListe
         stage.addView(off, new FrameLayout.LayoutParams(-1, -1));
         if (b == null || web.restoreState(b) == null) web.loadUrl(want);
         Checkout.preload(getApplicationContext());
+        net = new ConnectivityManager.NetworkCallback() {   // इंटरनेट लौटते ही पन्ना अपने-आप खुले
+            @Override
+            public void onAvailable(Network n) { stage.postDelayed(() -> { if (web != null && off.getVisibility() == View.VISIBLE) again(); }, 1200); }
+        };
+        getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(net);
     }
 
     LinearLayout tabs() {
@@ -102,7 +110,7 @@ public class MainActivity extends Activity implements PaymentResultWithDataListe
             x.setText(NAMES[i]);
             x.setTextSize(13);
             x.setMaxLines(1);
-            t.addView(x);
+            t.addView(x, new LinearLayout.LayoutParams(-2, -2));
             t.setOnClickListener(v -> open(BuildConfig.HOME + PATHS[k]));
             l.addView(t, new LinearLayout.LayoutParams(0, -1, 1));
         }
@@ -132,14 +140,14 @@ public class MainActivity extends Activity implements PaymentResultWithDataListe
         h.setTextSize(21);
         h.setTextColor(INK);
         h.setTypeface(h.getTypeface(), android.graphics.Typeface.BOLD);
-        l.addView(h);
+        l.addView(h, new LinearLayout.LayoutParams(-2, -2));
         TextView p = new TextView(this);
         p.setText("मोबाइल डेटा या Wi-Fi देखकर फिर कोशिश कीजिए।");
         p.setTextSize(16);
         p.setTextColor(MUT);
         p.setGravity(Gravity.CENTER);
         p.setPadding(0, dp(8), 0, dp(20));
-        l.addView(p);
+        l.addView(p, new LinearLayout.LayoutParams(-2, -2));
         Button b = new Button(this);
         b.setText("फिर कोशिश करें");
         b.setTextSize(16);
@@ -150,11 +158,13 @@ public class MainActivity extends Activity implements PaymentResultWithDataListe
         b.setBackground(g);
         b.setStateListAnimator(null);
         b.setPadding(dp(24), 0, dp(24), 0);
-        b.setOnClickListener(v -> { failed = false; web.loadUrl(want); });
+        b.setOnClickListener(v -> again());
         l.addView(b, new LinearLayout.LayoutParams(-2, dp(48)));
         l.setVisibility(View.GONE);
         return l;
     }
+
+    void again() { failed = false; web.loadUrl(want); }
 
     void open(String u) { want = u; failed = false; web.loadUrl(u); }
 
@@ -306,5 +316,5 @@ public class MainActivity extends Activity implements PaymentResultWithDataListe
     protected void onPause() { super.onPause(); android.webkit.CookieManager.getInstance().flush(); }
 
     @Override
-    protected void onDestroy() { if (web != null) { stage.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
+    protected void onDestroy() { getSystemService(ConnectivityManager.class).unregisterNetworkCallback(net); if (web != null) { stage.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
 }
