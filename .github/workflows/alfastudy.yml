@@ -1,0 +1,64 @@
+# ALFA Study का APK (unsigned) और emulator जाँच। नतीजे केवल draft release में: study-<run>, study-emu-<api>-<run>। कोई गुप्त चाबी नहीं।
+name: ALFA Study
+on:
+  push:
+    paths: ['alfa_study_app/**', '.github/workflows/alfastudy.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'alfa_study_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - working-directory: alfa_study_app/android
+        run: for i in 1 2 3; do gradle --no-daemon assembleRelease && break; sleep 45; done; ls app/build/outputs/apk/release/app-release-unsigned.apk
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp alfa_study_app/android/app/build/outputs/apk/release/app-release-unsigned.apk study-unsigned.apk
+          gh release create "study-${{ github.run_number }}" study-unsigned.apk --draft --target "${{ github.sha }}" --title "ALFA Study ${{ github.run_number }}" --notes "unsigned"
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { api: ['29', '35'] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'alfa_study_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - working-directory: alfa_study_app/android
+        run: for i in 1 2 3; do gradle --no-daemon assembleDebug && break; sleep 45; done; ls app/build/outputs/apk/debug/app-debug.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p out
+            pip install -q --break-system-packages websocket-client || pip install -q websocket-client
+            adb install -r alfa_study_app/android/app/build/outputs/apk/debug/app-debug.apk
+            timeout 900 python3 alfa_study_app/test/emu_test.py out || true
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls out || exit 0
+          tar czf study-emu-${{ matrix.api }}.tar.gz out
+          gh release create "study-emu-${{ matrix.api }}-${{ github.run_number }}" study-emu-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "ALFA Study emulator ${{ matrix.api }} run ${{ github.run_number }}" --notes "नक़ली पन्नों पर जाँच"
+          cat out/log.txt; grep -q 'कुल FAIL: 0' out/log.txt
