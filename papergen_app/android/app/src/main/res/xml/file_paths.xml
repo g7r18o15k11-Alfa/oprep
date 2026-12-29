@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><cache-path name="share" path="share/" /><cache-path name="pdf" path="pdf/" /></paths>
+<paths><cache-path name="share" path="share/" /><cache-path name="pdf" path="pdf/" /><files-path name="ppt" path="ppt/" /></paths>

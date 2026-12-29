@@ -13,7 +13,14 @@ final class Auth {
     /** Sheets + केवल इस ऐप की बनाई Drive फ़ाइलें (छात्र की फ़ोटो) + ईमेल पहचान */
     static final String SCOPES = "oauth2:https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email";
 
+    /** v2.8: "समझाने वाली PPT" उतारने के लिए केवल पढ़ने की अनुमति। अलग माँगी जाती है, ताकि जिसे PPT नहीं चाहिए उससे न पूछी जाए */
+    static final String DRIVE = "oauth2:https://www.googleapis.com/auth/drive.readonly";
+
     private Auth() {}
+
+    static String drive(Context c, String email) throws Exception {
+        return GoogleAuthUtil.getToken(c, new Account(email, "com.google"), DRIVE);
+    }
 
     /** background thread से ही बुलाएँ। UserRecoverableAuthException = पहली बार अनुमति-स्क्रीन चाहिए। */
     static String token(Context c, String email) throws Exception {

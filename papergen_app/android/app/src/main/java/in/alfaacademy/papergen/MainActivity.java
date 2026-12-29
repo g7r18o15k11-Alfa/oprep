@@ -408,7 +408,8 @@ public class MainActivity extends Activity {
         } else if (req == RC_AUTH) {
             String c = pendingAuthCb, e = pendingAuthEmail;
             pendingAuthCb = null;
-            if (res == RESULT_OK && c != null) fetchToken(c, e, false);
+            boolean d = pendingAuthDrive; pendingAuthDrive = false;
+            if (res == RESULT_OK && c != null) { if (d) fetchDrive(c, e, false); else fetchToken(c, e, false); }
             else cb(c, err("CANCELLED", "अनुमति नहीं दी गई"));
         } else if (req == RC_PICK) {
             String c = pendingPickCb;
@@ -420,6 +421,50 @@ public class MainActivity extends Activity {
     }
 
     // ---------- v2.4: Google खाता (साझा छात्र-शीट) ----------
+    private boolean pendingAuthDrive;
+    /** v2.8: Drive पढ़ने की अनुमति है या नहीं → {ok}; token कभी पन्ने (JS) तक नहीं जाता */
+    private void fetchDrive(final String cbId, final String email, final boolean interactive) {
+        authIo.execute(() -> {
+            try { Auth.drive(this, email); cb(cbId, ok()); }
+            catch (UserRecoverableAuthException ure) {
+                Intent i = ure.getIntent();
+                if (interactive && i != null) { pendingAuthCb = cbId; pendingAuthEmail = email; pendingAuthDrive = true; runOnUiThread(() -> startActivityForResult(i, RC_AUTH)); }
+                else cb(cbId, err("NEED_CONSENT", "अनुमति देनी है"));
+            } catch (GoogleAuthException gae) { cb(cbId, err("AUTH", String.valueOf(gae.getMessage())));
+            } catch (java.io.IOException ioe) { cb(cbId, err("OFFLINE", String.valueOf(ioe.getMessage())));
+            } catch (Exception e) { cb(cbId, err("ERROR", String.valueOf(e.getMessage()))); }
+        });
+    }
+
+    private static final String PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+    private static boolean okId(String id) { return id != null && id.matches("[A-Za-z0-9_-]{20,80}"); }
+    private File deckDir() { return new File(getFilesDir(), "ppt"); }
+    private static void wipeTree(File f) { File[] l = f.listFiles(); if (l != null) for (File x : l) wipeTree(x); f.delete(); }
+
+    /** केवल googleapis.com पर, केवल पढ़ना। 401 पर token एक बार नया */
+    private java.net.HttpURLConnection driveOpen(String email, String id) throws Exception {
+        for (int k = 0; ; k++) {
+            String t = Auth.drive(this, email);
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://www.googleapis.com/drive/v3/files/" + id + "?alt=media&supportsAllDrives=true").openConnection();
+            c.setConnectTimeout(20000); c.setReadTimeout(45000); c.setRequestProperty("Authorization", "Bearer " + t); c.setRequestProperty("Accept-Encoding", "identity");
+            int st = c.getResponseCode();
+            if (st == 401 && k == 0) { c.disconnect(); Auth.clear(this, t); continue; }
+            if (st != 200) {
+                String m = ""; try (InputStream i = c.getErrorStream()) { if (i != null) { byte[] b = new byte[4000]; int n = i.read(b); if (n > 0) m = new String(b, 0, n, "UTF-8"); } } catch (Exception ignored) {}
+                c.disconnect(); throw new DriveErr("HTTP" + st + (m.contains("accessNotConfigured") || m.contains("SERVICE_DISABLED") ? "_API" : ""));
+            }
+            return c;
+        }
+    }
+    private static final class DriveErr extends Exception { DriveErr(String m) { super(m); } }
+    private JSONObject driveWhy(Throwable e) {
+        if (e instanceof DriveErr) return err(e.getMessage(), e.getMessage());
+        if (e instanceof UserRecoverableAuthException) return err("NEED_CONSENT", "अनुमति देनी है");
+        if (e instanceof GoogleAuthException) return err("AUTH", String.valueOf(e.getMessage()));
+        if (e instanceof java.io.IOException) return err("OFFLINE", e.getClass().getSimpleName());
+        return err("ERROR", String.valueOf(e.getMessage()));
+    }
+
     private void fetchToken(final String cbId, final String email, final boolean interactive) {
         authIo.execute(() -> {
             try {
@@ -672,6 +717,74 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void getToken(String cbId, String email, boolean interactive) { fetchToken(cbId, email, interactive); }
+
+        // ---------- v2.8: समझाने वाली PPT (Drive से, केवल पढ़ना) ----------
+        /** अनुमति है? interactive = पहली बार अनुमति का पन्ना दिखाओ → {ok} */
+        @JavascriptInterface
+        public void driveAllow(String cbId, String email, boolean interactive) { fetchDrive(cbId, email, interactive); }
+
+        /** छोटी सूची-फ़ाइल (JSON, 1 MB तक) → {ok, text} */
+        @JavascriptInterface
+        public void driveText(String cbId, String email, String id) {
+            new Thread(() -> {
+                try {
+                    if (!okId(id)) { cb(cbId, err("PATH", "ग़लत पता")); return; }
+                    java.net.HttpURLConnection c = driveOpen(email, id); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int k;
+                    try (InputStream i = c.getInputStream()) { while ((k = i.read(b)) > 0) { o.write(b, 0, k); if (o.size() > 1048576) throw new Exception("सूची बहुत बड़ी है"); } }
+                    JSONObject r = ok(); r.put("text", o.toString("UTF-8")); cb(cbId, r);
+                } catch (Throwable e) { cb(cbId, driveWhy(e)); }
+            }).start();
+        }
+
+        /** PPT फ़ोन में उतारना; आकार और md5 मिलने पर ही रखी जाती है, पुराना रूप तभी हटता है → {ok, file, bytes} */
+        @JavascriptInterface
+        public void deckGet(String cbId, String email, String id, String name, String md5, String bytes) {
+            new Thread(() -> {
+                File tmp = null; awake(true); jobStop = false;
+                try {
+                    if (!okId(id) || name == null || !name.matches("[A-Za-z0-9][A-Za-z0-9._+-]{3,110}\\.pptx") || md5 == null || !md5.matches("[0-9a-f]{32}")) { cb(cbId, err("PATH", "ग़लत पता")); return; }
+                    long all = Long.parseLong(bytes); File dir = new File(new File(deckDir(), id), md5), out = new File(dir, name); dir.mkdirs();
+                    if (dir.getUsableSpace() < all + 20000000L) { cb(cbId, err("SPACE", "फ़ोन में जगह कम है")); return; }
+                    tmp = new File(dir, "part"); java.security.MessageDigest h = java.security.MessageDigest.getInstance("MD5"); long n = 0, last = 0; byte[] b = new byte[65536]; int k;
+                    java.net.HttpURLConnection c = driveOpen(email, id);
+                    try (InputStream i = c.getInputStream(); OutputStream o = new FileOutputStream(tmp)) {
+                        while ((k = i.read(b)) > 0) { if (jobStop) { c.disconnect(); throw new DriveErr("STOP"); } o.write(b, 0, k); h.update(b, 0, k); n += k; if (n > all) break; if (n - last > 300000) { last = n; tell("deck", n, all); } }
+                    }
+                    StringBuilder s = new StringBuilder(); for (byte x : h.digest()) s.append(String.format("%02x", x));
+                    if (n != all || !s.toString().equals(md5)) throw new DriveErr(n < all ? "SHORT" : "CHANGED");
+                    if (!tmp.renameTo(out)) throw new Exception("फ़ाइल नहीं रखी जा सकी");
+                    File[] old = new File(deckDir(), id).listFiles(); if (old != null) for (File x : old) if (!x.getName().equals(md5)) wipeTree(x);
+                    JSONObject r = ok(); r.put("file", out.getAbsolutePath()); r.put("bytes", n); cb(cbId, r);
+                } catch (Throwable e) { if (tmp != null) tmp.delete(); cb(cbId, driveWhy(e)); } finally { awake(false); }
+            }).start();
+        }
+
+        /** फ़ोन में रखी PPT → [{id, md5, file, bytes}] */
+        @JavascriptInterface
+        public String deckList() {
+            org.json.JSONArray a = new org.json.JSONArray(); File[] ids = deckDir().listFiles();
+            if (ids != null) for (File d : ids) { File[] vs = d.listFiles(); if (vs != null) for (File v : vs) { File[] fs = v.listFiles(); if (fs != null) for (File f : fs) if (f.getName().endsWith(".pptx")) try { a.put(new JSONObject().put("id", d.getName()).put("md5", v.getName()).put("file", f.getAbsolutePath()).put("bytes", f.length())); } catch (Exception ignored) {} } }
+            return a.toString();
+        }
+
+        /** action: open (PowerPoint में) · share · save (Download में प्रति) · del */
+        @JavascriptInterface
+        public void deckDo(String cbId, String id, String action) {
+            io.execute(() -> {
+                try {
+                    File f = null; if (okId(id)) { File[] vs = new File(deckDir(), id).listFiles(); if (vs != null) for (File v : vs) { File[] fs = v.listFiles(); if (fs != null) for (File x : fs) if (x.getName().endsWith(".pptx")) f = x; } }
+                    if (f == null) { cb(cbId, err("GONE", "फ़ाइल फ़ोन में नहीं है")); return; }
+                    if ("del".equals(action)) { wipeTree(new File(deckDir(), id)); cb(cbId, ok()); return; }
+                    if ("save".equals(action)) { if (Build.VERSION.SDK_INT >= 29) { JSONObject r = ok(); r.put("path", copyToDownloads(f, f.getName(), PPTX)); cb(cbId, r); return; } }
+                    final Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    runOnUiThread(() -> {
+                        if (!"open".equals(action)) { shareUri(u, PPTX); cb(cbId, ok()); return; }
+                        Intent i = new Intent(Intent.ACTION_VIEW); i.setDataAndType(u, PPTX); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        try { startActivity(i); cb(cbId, ok()); } catch (ActivityNotFoundException e) { cb(cbId, err("NOAPP", "PowerPoint खोलने वाला ऐप नहीं मिला")); }
+                    });
+                } catch (Throwable e) { cb(cbId, err("ERROR", String.valueOf(e.getMessage()))); }
+            });
+        }
 
         @JavascriptInterface
         public void clearToken(String token) { authIo.execute(() -> Auth.clear(MainActivity.this, token)); }
