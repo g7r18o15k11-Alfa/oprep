@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * दूसरे ऐप के ऊपर टिका बॉक्स: (1) कॉल का पॉपअप, पूरी कॉल में और उसके बाद "हटाएँ" तक; (2) शेड्यूल की हुई कॉल का बॉक्स।
+ * दूसरे ऐप के ऊपर टिका बॉक्स: (1) कॉल का पॉपअप, पूरी कॉल में और उसके बाद, "हटाएँ" या उँगली से खिसकाने तक; (2) शेड्यूल की हुई कॉल का बॉक्स।
  * सारी स्थिति static है; यह service केवल प्रक्रिया को ज़िंदा और खिड़की को ऊपर रखती है।
  */
 public class PopService extends Service {
@@ -43,6 +43,7 @@ public class PopService extends Service {
     static String mode() { return dismissed + "" + mini; }
 
     /** कॉल शुरू: पॉपअप ऊपर */
+    static void drop(Context c) { dismissed = true; mini = auto = false; poke(c); Calls.changed(); }     // हर नोट लिखते ही भंडार में सहेजा जा चुका होता है
     static void call(Context c) { dismissed = false; mini = auto = false; keep(c); }
     static void poke(Context c) { if (win != null) win.render(); }
     static void rem(Context c, String num, String name, long at) { remNum = num; remName = name; remAt = at; remMini = false; keep(c); }
@@ -62,7 +63,9 @@ public class PopService extends Service {
 
     @Override
     public int onStartCommand(Intent i, int f, int id) {
-        Notification n = new Notification.Builder(this, App.CH_CALL).setSmallIcon(R.drawable.ic_call).setContentTitle(L.t("कॉल का बॉक्स खुला है", "Call box is open"))
+        PendingIntent off = PendingIntent.getBroadcast(this, 6, new Intent(this, ActReceiver.class).setAction("drop"), PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(this, App.CH_CALL).setSmallIcon(R.drawable.ic_call).setContentTitle(L.t("नोट का बॉक्स खुला है", "Note box is open"))
+                .setDeleteIntent(off).addAction(new Notification.Action.Builder(null, L.t("हटाएँ", "Dismiss"), off).build())
                 .setContentIntent(PendingIntent.getActivity(this, 4, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE)).build();
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(2, n);
@@ -113,7 +116,13 @@ public class PopService extends Service {
                 drop(callV);
                 callV = null;
                 clock = null;
-                if (show) { callV = box(c, true, () -> { callSig = null; render(); }); clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false)); time(clock); }
+                if (show) {
+                    boolean live = live();
+                    Ui.Slide w = new Ui.Slide(c, mini, () -> { PopService.drop(c); if (live) Toast.makeText(c, L.t("नोट सहेजा है। कॉल के पर्दे से वापस खुलेगा।", "Note is saved. Reopen it from the call screen."), Toast.LENGTH_SHORT).show(); });
+                    w.addView(box(c, true, () -> { callSig = null; render(); }));
+                    callV = w; clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false));
+                    time(clock);
+                }
             }
             boolean rs = !remNum.isEmpty() && Calls.ringing() == null && !(Calls.main() != null && CallActivity.visible);
             String r = rs ? remNum + remMini + remAt + noteStamp : "";
@@ -153,7 +162,7 @@ public class PopService extends Service {
         FrameLayout f = new FrameLayout(c);
         f.setPadding(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 12));
         LinearLayout p = Ui.col(c);
-        p.setBackground(Ui.round(Ui.sf, Ui.dp(c, 16)));
+        p.setBackground(Ui.round(Ui.sf, Ui.dp(c, mini && top ? 28 : 24)));
         p.setElevation(Ui.dp(c, 8));
         p.setPadding(Ui.dp(c, 10), Ui.dp(c, 3), Ui.dp(c, 10), Ui.dp(c, mini ? 3 : 10));
         LinearLayout head = Ui.row(c);
@@ -180,13 +189,14 @@ public class PopService extends Service {
         Runnable small = () -> { if (top) { auto |= !mini; mini = true; redraw.run(); } };
         float dph = c.getResources().getDisplayMetrics().heightPixels / (c.getResources().getDisplayMetrics().density * Ui.z);
         Ui.add(p, Ui.note(c, Db.note(c, w.num), dph < 620 ? 70 : 112, () -> { small.run(); NoteActivity.open(c, w.num, w.title()); }), 0);
+        String[] ic = {Ui.F_WA, Ui.F_SMS, Ui.F_TG, Ui.P_GIFT, Ui.P_RS, Ui.P_MAP, Ui.P_BELL, Ui.P_NOTE};
         String[][] t = {{"WhatsApp", "", "w"}, {"SMS", "", "s"}, {"Telegram", "", "t"}, {L.t("बधाई भेजें", "Greeting"), Db.kv(c, "tpl_bday", BDAY), "w"}, {L.t("फ़ीस भेजें", "Fees"), Db.kv(c, "tpl_fee", FEE), "w"}, {L.t("पता भेजें", "Address"), Db.kv(c, "tpl_addr", ADDR), "w"}, {L.t("शेड्यूल", "Schedule"), "", "r"}, {L.t("नोट लिखें", "Write note"), "", "n"}};
         int[] bg = {Ui.WA, Ui.SMS, Ui.TG, 0xff7a1f5c, Ui.BLUE, Ui.BLUE, Ui.GOLD, Ui.GOLD};
         float fs = c.getResources().getDisplayMetrics().widthPixels / (c.getResources().getDisplayMetrics().density * Ui.z) < 380 ? 13 : 15;      // सँकरे पर्दे पर WhatsApp दो पंक्ति में न टूटे
         List<View> b = new ArrayList<>();
         for (int i = 0; i < t.length; i++) {
             String[] x = t[i];
-            b.add(Ui.chip(c, x[0], bg[i], 0xffffffff, fs, 46, v -> {
+            b.add(Ui.tile(c, ic[i], x[0], bg[i], 0xffffffff, Ui.ink, dph < 700 ? 40 : 46, fs - 1, false, v -> {
                 small.run();
                 if (x[2].equals("w")) miss(c, Tel.whatsapp(c, w.num, x[1]));
                 else if (x[2].equals("s")) miss(c, Tel.sms(c, w.num, ""));
@@ -195,7 +205,7 @@ public class PopService extends Service {
                 else NoteActivity.open(c, w.num, w.title());
             }));
         }
-        Ui.add(p, Ui.grid(c, 4, 6, b.toArray(new View[0])), 8);
+        Ui.add(p, Ui.grid(c, 4, 5, b.toArray(new View[0])), 9);
         if (!live) {
             if (!w.kind.equals("छात्र")) {
                 Ui.add(p, Ui.text(c, L.t("यह कौन है", "Who is this"), 15, Ui.ac, true), 7);
@@ -229,12 +239,9 @@ public class PopService extends Service {
         f.setClickable(true);
         ScrollView sc = new ScrollView(c);
         LinearLayout p = Ui.col(c);
-        p.setBackgroundColor(Ui.sf);
-        View bar = new View(c);
-        bar.setBackgroundColor(Ui.hi);
-        p.addView(bar, Ui.lp(-1, Ui.dp(c, 4), 0));
+        p.setBackground(Ui.round(Ui.sf, Ui.dp(c, 26)));
         LinearLayout in = Ui.col(c);
-        in.setPadding(Ui.dp(c, 12), Ui.dp(c, 8), Ui.dp(c, 12), Ui.dp(c, 12));
+        in.setPadding(Ui.dp(c, 16), Ui.dp(c, 14), Ui.dp(c, 16), Ui.dp(c, 16));
         p.addView(in);
         LinearLayout head = Ui.row(c);
         Ui.Hex x = new Ui.Hex(c, false);
@@ -257,7 +264,7 @@ public class PopService extends Service {
                 Ui.chip(c, "SMS", Ui.SMS, 0xffffffff, 19, 60, v -> { small.run(); miss(c, Tel.sms(c, num, "")); }),
                 Ui.chip(c, "WhatsApp", Ui.WA, 0xffffffff, 16, 60, v -> { small.run(); miss(c, Tel.whatsapp(c, num, "")); })), 10);
         Ui.add(in, Ui.grid(c, 3, 7,
-                Ui.chip(c, L.t("10 मिनट बाद", "In 10 min"), Ui.sf2, Ui.ink, 15, 46, v -> { Db.schSet(c, num, w.title(), System.currentTimeMillis() + 600_000L); finish(c, num, false); redraw.run(); Toast.makeText(c, L.t("10 मिनट बाद फिर याद दिलाएगा", "Will remind in 10 minutes"), Toast.LENGTH_SHORT).show(); }),
+                Ui.chip(c, L.t("10 मिनट बाद", "In 10 min"), Ui.sf2, Ui.ink, 15, 46, v -> { later(c, num, w.title()); redraw.run(); }),
                 Ui.chip(c, L.t("समय बदलें", "Change time"), Ui.sf2, Ui.ink, 15, 46, v -> { Db.schSet(c, num, w.title(), System.currentTimeMillis() + 600_000L); finish(c, num, false); redraw.run(); Tel.start(c, Ui.main(c, "rem", num)); }),
                 Ui.chip(c, L.t("हो गया", "Done"), Ui.ink, Ui.sf, 15, 46, v -> { finish(c, num, true); redraw.run(); })), 7);
         sc.addView(p);
@@ -265,11 +272,19 @@ public class PopService extends Service {
         return f;
     }
 
+    private static void later(Context c, String num, String name) {
+        Db.schSet(c, num, name, System.currentTimeMillis() + 600_000L);
+        finish(c, num, false);
+        Toast.makeText(c, L.t("10 मिनट बाद फिर याद दिलाएगा", "Will remind in 10 minutes"), Toast.LENGTH_SHORT).show();
+    }
+
+    /** छोटी पट्टी; खिसकाने पर हटती है और 10 मिनट बाद फिर याद दिलाती है, ताकि तय कॉल भूले नहीं */
     private static View remPill(Context c, Runnable redraw) {
+        final String num = remNum, name = remName;
         FrameLayout f = new FrameLayout(c);
         f.setPadding(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 10));
         LinearLayout r = Ui.row(c);
-        r.setBackground(Ui.round(Ui.sf, Ui.dp(c, 14)));
+        r.setBackground(Ui.round(Ui.sf, Ui.dp(c, 26)));
         r.setElevation(Ui.dp(c, 8));
         r.setMinimumHeight(Ui.dp(c, 48));
         r.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
@@ -277,7 +292,9 @@ public class PopService extends Service {
         r.addView(Ui.line(c, L.t("खोलें", "Open"), 15, Ui.ac, true));
         Ui.press(r, v -> { remMini = false; redraw.run(); });
         f.addView(r, Ui.fl(-1, -2, Gravity.TOP));
-        return f;
+        Ui.Slide w = new Ui.Slide(c, true, () -> { later(c, num, name); redraw.run(); });
+        w.addView(f);
+        return w;
     }
 
     static int sim(Context c) { try { return Integer.parseInt(Db.kv(c, "sim", "1")); } catch (Exception e) { return 1; } }

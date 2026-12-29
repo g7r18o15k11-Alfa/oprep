@@ -27,9 +27,10 @@ public class NoteActivity extends Activity {
         num = getIntent().getStringExtra("num");
         getWindow().setStatusBarColor(Ui.sf);
         getWindow().setNavigationBarColor(Ui.sf);
+        if (Ui.aci == 0xffffffff) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);     // हल्के रूप में ऊपर के चिह्न गहरे दिखें
         LinearLayout p = Ui.col(this);
         p.setBackgroundColor(Ui.sf);
-        p.setPadding(Ui.dp(this, 14), Ui.dp(this, PopService.overlay(this) && !PopService.dismissed ? 66 : 8), Ui.dp(this, 14), Ui.dp(this, 14));   // ऊपर छोटा पॉपअप टिका है
+        p.setPadding(Ui.dp(this, 14), Ui.dp(this, PopService.overlay(this) && !PopService.dismissed ? 74 : 8), Ui.dp(this, 14), Ui.dp(this, 14));   // ऊपर छोटा पॉपअप टिका है
         LinearLayout h = Ui.row(this);
         h.addView(Ui.line(this, getIntent().getStringExtra("name") + ": " + L.t("नोट", "Note"), 22, Ui.ink, true), Ui.lp(0, -2, 1));
         Ui.Icon x = new Ui.Icon(this, Ui.Icon.CLOSE, Ui.ink);
@@ -44,8 +45,8 @@ public class NoteActivity extends Activity {
         e.setHintTextColor(Ui.nti & 0x99ffffff);
         e.setHint(L.t("जैसे: सोमवार को पिता के साथ आएँगे", "e.g. Coming on Monday with father"));
         e.setGravity(Gravity.TOP | Gravity.START);
-        e.setBackground(Ui.round(Ui.nt, Ui.dp(this, 12)));
-        int d = Ui.dp(this, 12);
+        e.setBackground(Ui.round(Ui.nt, Ui.dp(this, 20)));
+        int d = Ui.dp(this, 15);
         e.setPadding(d, d, d, d);
         e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         String old = b != null ? b.getString("t") : Db.note(this, num);

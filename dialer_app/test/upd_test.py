@@ -41,7 +41,7 @@ def main():
     a = snap(); say('पहले', json.dumps(a, ensure_ascii=False)); check('पुराने में नमूना भरा', len(a['note']) == 2 and len(a['sch']) == 2 and len(a['meta']) == 2 and 'AAAA' in a['photo'] and a['store'] == 'बिना भेजा फ़ॉर्म')
     p0 = perms(); js(f"Android.schSet('{D}', 'अपडेट याद', String(Date.now()+150e3))"); due = time.time() + 150; sh('input keyevent HOME'); time.sleep(1)
 
-    r = subprocess.run(['adb', 'install', '-r', NEW], capture_output=True, text=True, timeout=180); check('ऊपर से अपडेट लगा', 'Success' in r.stdout + r.stderr and ver() == '2', (r.stdout + r.stderr)[-200:] + ver())
+    r = subprocess.run(['adb', 'install', '-r', NEW], capture_output=True, text=True, timeout=180); check('ऊपर से अपडेट लगा', 'Success' in r.stdout + r.stderr and ver() == '3', (r.stdout + r.stderr)[-200:] + ver())
     time.sleep(5); check('अपडेट के बाद भी डायलर वही', dialer()); check('ज़रूरी अनुमतियाँ बनी रहीं', {f'android.permission.{k}' for k in ('READ_CONTACTS', 'WRITE_CONTACTS', 'READ_CALL_LOG', 'CALL_PHONE')} <= perms(), p0 - perms())
     # ऐप खोले बिना कॉल: पुराना डेटाबेस कॉल वाला हिस्सा ही पहले खोलेगा
     ok = ring(); shot('u1_ring'); t = texts(); check('ऐप खोले बिना कॉल: नाम और पुराना नोट', ok and 'जाँच कुमार' in t and 'पहली पंक्ति' in t, t[:300])

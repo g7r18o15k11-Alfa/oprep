@@ -26,7 +26,7 @@ public class BoxActivity extends Activity {
         }
         FrameLayout f = new FrameLayout(this);
         LinearLayout p = Ui.col(this);
-        p.setBackgroundColor(Ui.sf);
+        p.setBackground(Ui.round(Ui.sf, Ui.dp(this, 26)));
         p.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18));
         TextView t = Ui.text(this, L.t("शेड्यूल की हुई कॉल का समय हुआ", "Time for a scheduled call"), 22, Ui.ink, true);
         t.setGravity(Gravity.CENTER);

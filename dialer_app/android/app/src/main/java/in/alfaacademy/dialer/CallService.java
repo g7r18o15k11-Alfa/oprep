@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.app.Person;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -29,7 +30,7 @@ public class CallService extends InCallService {
     static final int NID = 1;
     private final Handler h = new Handler(Looper.getMainLooper());
     private static final ExecutorService io = Executors.newSingleThreadExecutor();
-    private final Set<Call> quiet = new HashSet<>(), wasRing = new HashSet<>(), answered = new HashSet<>(), mine = new HashSet<>();
+    private final Set<Call> quiet = new HashSet<>(), wasRing = new HashSet<>(), answered = new HashSet<>(), mine = new HashSet<>(), popped = new HashSet<>();
 
     @Override
     public IBinder onBind(Intent i) {
@@ -87,7 +88,7 @@ public class CallService extends InCallService {
         Calls.list.remove(c);
         Calls.who.remove(c);
         if (quiet.remove(c) && !answered.contains(c)) { DisconnectCause d = c.getDetails().getDisconnectCause(); if (d != null && d.getCode() == DisconnectCause.MISSED) { final Context a = getApplicationContext(); final String n = Calls.num(c); io.execute(() -> Tel.classNote(a, n)); } }
-        wasRing.remove(c); answered.remove(c); mine.remove(c);
+        wasRing.remove(c); answered.remove(c); mine.remove(c); popped.remove(c);
         refresh();
     }
 
@@ -127,7 +128,7 @@ public class CallService extends InCallService {
         Calls.last = Calls.who(c);
         Calls.lastMs = 0;
         Calls.lastWhy = "";
-        PopService.call(getApplicationContext());
+        if (popped.add(c)) PopService.call(getApplicationContext()); else PopService.keep(getApplicationContext());      // इसी कॉल में हटाया या छोटा किया हो तो वैसा ही रहे
     }
 
     private void show() {
@@ -135,9 +136,11 @@ public class CallService extends InCallService {
     }
 
     @Override public void onBringToForeground(boolean pad) { show(); }
-    @Override public void onCallAudioStateChanged(CallAudioState s) { Calls.audio = s; Calls.changed(); }
+    @Override public void onCallAudioStateChanged(CallAudioState s) { Calls.audio = s; refresh(); }
 
     void route(int r) { try { setAudioRoute(r); } catch (Exception ignored) {} }
+    /** सूचना का स्पीकर बटन: बंद करने पर आवाज़ वहीं लौटे जहाँ फ़ोन रखता है (ब्लूटूथ हो तो उसी पर) */
+    void speaker(boolean on) { route(on ? CallAudioState.ROUTE_SPEAKER : Calls.audio != null && (Calls.audio.getSupportedRouteMask() & CallAudioState.ROUTE_BLUETOOTH) != 0 ? CallAudioState.ROUTE_BLUETOOTH : CallAudioState.ROUTE_WIRED_OR_EARPIECE); }
     void mute(boolean m) { try { setMuted(m); } catch (Exception ignored) {} }
 
     /** कॉल का पर्दा सामने आया या हटा: सामने हो तो ऊपर वाली उछलती सूचना न दिखे */
@@ -157,13 +160,14 @@ public class CallService extends InCallService {
         if (c == null) { shown = ""; cancel(); return; }
         Who w = Calls.who(c);
         boolean q = quiet.contains(c), pop = r != null && !q && !CallActivity.visible;
-        String sig = (r != null ? "R" : "C") + System.identityHashCode(c) + w.title() + Calls.st(c) + q + pop + Calls.started(c);
+        String sig = (r != null ? "R" : "C") + System.identityHashCode(c) + w.title() + Calls.st(c) + q + pop + Calls.started(c) + Calls.speaker() + Calls.muted() + L.en;
         if (sig.equals(shown)) return;
         if (r != null && !shown.isEmpty()) cancel();       // चैनल बदले तो नई सूचना बने
         shown = sig;
-        PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, CallActivity.class).setAction("open").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent no = act("end", 2), yes = PendingIntent.getActivity(this, 3, new Intent(this, CallActivity.class).setAction("answer").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Builder b = new Notification.Builder(this, pop ? App.CH_RING : App.CH_CALL).setSmallIcon(R.drawable.ic_call).setOngoing(true).setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC);
+        Notification.Builder b = new Notification.Builder(this, pop ? App.CH_RING : App.CH_LIVE).setSmallIcon(R.drawable.ic_call).setOngoing(true).setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC);
+        NotificationManager nm = getSystemService(NotificationManager.class);
         String t = w.title();
         if (r != null) {
             b.setContentTitle(t).setContentText(q ? L.t("क्लास मोड: घंटी बंद है", "Class mode: silent") : L.t("कॉल आ रही है", "Incoming call"));
@@ -177,9 +181,17 @@ public class CallService extends InCallService {
             long s = Calls.started(c);
             b.setContentTitle(t).setContentText(s > 0 ? L.t("कॉल चालू है", "On call") : L.t("कॉल लग रही है", "Calling"));
             if (s > 0) b.setWhen(s).setUsesChronometer(true).setShowWhen(true);
-            b.addAction(new Notification.Action.Builder(null, L.t("कॉल काटें", "End call"), no).build());
+            boolean sp = Calls.speaker(), mu = Calls.muted();
+            Notification.Action a1 = new Notification.Action.Builder(Icon.createWithResource(this, sp ? R.drawable.ic_spk_on : R.drawable.ic_spk), sp ? L.t("स्पीकर चालू", "Speaker on") : L.t("स्पीकर", "Speaker"), act("spk", 7)).build(),
+                    a2 = new Notification.Action.Builder(Icon.createWithResource(this, mu ? R.drawable.ic_mic_off : R.drawable.ic_mic), mu ? L.t("म्यूट चालू", "Muted") : L.t("म्यूट", "Mute"), act("mute", 8)).build();
+            if (Build.VERSION.SDK_INT >= 31) {                                  // यही ढंग Android 14 पर भी सरकाने से नहीं हटता; काटें का बटन फ़ोन ख़ुद लगाता है
+                b.setFullScreenIntent(open, false).setStyle(Notification.CallStyle.forOngoingCall(new Person.Builder().setName(t).setImportant(true).build(), no)).addAction(a1).addAction(a2);
+                try { nm.notify(NID, b.build()); return; }
+                catch (RuntimeException e) { android.util.Log.e("alfa", "callstyle", e); b.setStyle(null).setActions(); }
+            }
+            b.addAction(new Notification.Action.Builder(null, L.t("काटें", "End"), no).build()).addAction(a1).addAction(a2);
         }
-        getSystemService(NotificationManager.class).notify(NID, b.build());
+        nm.notify(NID, b.build());
     }
 
     private PendingIntent act(String a, int rc) { return PendingIntent.getBroadcast(this, rc, new Intent(this, ActReceiver.class).setAction(a), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT); }

@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: 'dialer_app' }
       - uses: actions/checkout@v4
-        with: { sparse-checkout: 'dialer_app', path: 'old', ref: 'e8fd178b0e5835fbddd539e2f1b00d59ead06b09' }      # जारी 1.0.0
+        with: { sparse-checkout: 'dialer_app', path: 'old', ref: '3e486691cff596244489f80245b47974fee76d8c' }      # जारी 1.0.1
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -52,5 +52,5 @@ jobs:
         run: |
           ls out || exit 0
           tar czf dl-upd-${{ matrix.api }}.tar.gz out
-          gh release create "dl-upd-${{ matrix.api }}-${{ github.run_number }}" dl-upd-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "Dialer update api ${{ matrix.api }} run ${{ github.run_number }}" --notes "1.0.0 के ऊपर अपडेट की जाँच (सब नंबर नक़ली)।"
+          gh release create "dl-upd-${{ matrix.api }}-${{ github.run_number }}" dl-upd-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "Dialer update api ${{ matrix.api }} run ${{ github.run_number }}" --notes "1.0.1 के ऊपर अपडेट की जाँच (सब नंबर नक़ली)।"
           ! grep -q '^FAIL' out/log.txt

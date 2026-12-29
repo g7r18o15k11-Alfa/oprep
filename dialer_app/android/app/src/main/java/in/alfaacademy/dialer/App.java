@@ -9,7 +9,7 @@ import java.io.File;
 
 /** कॉल वाली प्रक्रिया (:call) 10 मिनट में दो बार गिरे तो CallService हट जाता है और फ़ोन का मूल डायलर कॉल संभालता है। */
 public class App extends Application {
-    static final String CH_RING = "ring", CH_CALL = "call", CH_REM = "rem", CH_INFO = "info";
+    static final String CH_RING = "ring", CH_CALL = "call", CH_LIVE = "live", CH_REM = "rem", CH_INFO = "info";
 
     @Override
     public void onCreate() {
@@ -35,7 +35,12 @@ public class App extends Application {
         r.enableVibration(false);
         r.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
         n.createNotificationChannel(r);
-        n.createNotificationChannel(new NotificationChannel(CH_CALL, L.t("चालू कॉल और पॉपअप", "Ongoing call and popup"), NotificationManager.IMPORTANCE_LOW));
+        NotificationChannel v = new NotificationChannel(CH_LIVE, L.t("चालू कॉल", "Ongoing call"), NotificationManager.IMPORTANCE_DEFAULT);       // बिना आवाज़, पर लॉक स्क्रीन पर भी दिखे
+        v.setSound(null, null);
+        v.enableVibration(false);
+        v.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+        n.createNotificationChannel(v);
+        n.createNotificationChannel(new NotificationChannel(CH_CALL, L.t("नोट का बॉक्स", "Note box"), NotificationManager.IMPORTANCE_LOW));
         n.createNotificationChannel(new NotificationChannel(CH_REM, L.t("शेड्यूल की हुई कॉल", "Scheduled calls"), NotificationManager.IMPORTANCE_HIGH));
         n.createNotificationChannel(new NotificationChannel(CH_INFO, L.t("जन्मदिन और क्लास मोड", "Birthdays and class mode"), NotificationManager.IMPORTANCE_DEFAULT));
     }

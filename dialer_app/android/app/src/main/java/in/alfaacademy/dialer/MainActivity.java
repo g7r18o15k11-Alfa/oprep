@@ -513,6 +513,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public boolean openApp(String p) { Intent i = getPackageManager().getLaunchIntentForPackage(p); return i != null && Tel.start(MainActivity.this, i); }
+        /** अकादमी ऐप में इसी छात्र की फ़ीस: 2 = फ़ीस का पन्ना खुला, 1 = केवल ऐप खुला (पुराना संस्करण), 0 = ऐप नहीं है। रकम हम नहीं भेजते, हिसाब वहीं दर्ज होता है */
+        @JavascriptInterface public int openFee(String key) {
+            String p = "in.alfaacademy.academy";
+            Intent i = new Intent(p + ".FEE").setPackage(p).addCategory(Intent.CATEGORY_DEFAULT).putExtra("key", key);
+            if (getPackageManager().resolveActivity(i, 0) != null && Tel.start(MainActivity.this, i)) return 2;
+            return openApp(p) ? 1 : 0;
+        }
         @JavascriptInterface public void copy(String t) { runOnUiThread(() -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("ALFA", t))); }
         @JavascriptInterface public void clip(String id) { runOnUiThread(() -> { try { ClipData d = getSystemService(ClipboardManager.class).getPrimaryClip(); JSONObject o = ok(); o.put("v", d == null || d.getItemCount() == 0 ? "" : String.valueOf(d.getItemAt(0).coerceToText(MainActivity.this))); cb(id, o); } catch (Exception e) { cb(id, err("ERROR", "")); } }); }
 
@@ -543,7 +550,7 @@ public class MainActivity extends Activity {
                 w.setStatusBarColor(Color.parseColor(top));
                 w.setNavigationBarColor(Color.parseColor(bottom));
                 web.setBackgroundColor(Color.parseColor(bottom));
-                w.getDecorView().setSystemUiVisibility(light ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+                w.getDecorView().setSystemUiVisibility(light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
             });
         }
     }

@@ -125,6 +125,62 @@ def js1(e):
         if m.get('id') == 1: return m.get('result', {}).get('result', {}).get('value', m)
 
 
+def nt(tap=-1, i=1): m = re.search(r'data="([^"]*)"', sh(f'am broadcast -n {PKG}/.TestSt --es do nt --ei tap {tap} --ei id {i}')); time.sleep(1.2 if tap >= 0 else 0); return base64.b64decode(m[1]).decode() if m else ''
+def muted(): return 'isMuted: true' in audio()
+def ov(): return 'ALFA-call' in sh('dumpsys window windows')
+
+
+def slide(label, dx, dy=0):
+    """नाम वाली जगह से उँगली खिसकाना"""
+    q = [b for t, d, b in ns() if t == label]
+    if not q: say('  (खिसकाने को नहीं मिला:', label, ')'); return
+    x, y = (q[0][0] + q[0][2]) // 2, (q[0][1] + q[0][3]) // 2
+    sh(f'input swipe {x} {y} {x + dx} {max(5, y + dy)} 220'); time.sleep(1.5)
+
+
+def press(*labels, i=0):
+    """सूचना का बटन: पहले पर्दे पर असली छूना, न दिखे (चलती घड़ी पर uiautomator अटके) तो उसी बटन का असली PendingIntent"""
+    for t, d, (a, b, c, e) in nodes(ui()):
+        if (t or d).lower() in [x.lower() for x in labels]: sh(f'input tap {(a + c) // 2} {(b + e) // 2}'); time.sleep(1.5); return 'छूकर'
+    nt(i); return 'बटन के रास्ते'
+
+
+def popup():
+    """नोट का बॉक्स उँगली से हटे, नोट बचे, कॉल के पर्दे से लौटे; चलती कॉल की सूचना टिकी रहे और उसके बटन चलें"""
+    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(1)
+    sh('input keyevent HOME'); check('खिसकाने से पहले बॉक्स ऊपर', wait(ov)); time.sleep(1)
+    slide('जाँच कुमार', 120); check('थोड़ा खिसकाने पर बॉक्स वहीं', ov() and 'नोट लिखें' in texts())
+    slide('जाँच कुमार', 700); shot('50_swiped'); check('दाएँ खिसकाने पर बॉक्स गया', not ov(), texts()[:200])
+    n = nt(); check('चलती कॉल की सूचना टिकी, सरकने वाली नहीं', '#1 stay' in n and '#2' not in n, n); check('सूचना में स्पीकर और म्यूट', 'स्पीकर' in n and 'म्यूट' in n, n)
+    if SDK >= 31: check('कॉल वाला ढंग (CallStyle)', 'CallStyle' in n, n)
+    screen(); t = texts(); shot('51_restore'); check('कॉल के पर्दे पर "नोट और संदेश"', 'नोट और संदेश' in t and 'नोट लिखें' not in t, t[:300])
+    tap('रोकें'); wait(lambda: 'held' in gsm()); tap('फिर चालू करें'); wait(lambda: 'active' in gsm()); time.sleep(1); check('होल्ड से लौटने पर हटाया बॉक्स ख़ुद न लौटे', 'नोट लिखें' not in texts())
+    tap('नोट और संदेश'); time.sleep(1); t = texts(); shot('52_back'); check('बॉक्स लौटा, नोट बचा', 'नोट लिखें' in t and 'पहली पंक्ति' in t, t[:300])
+    sh('input keyevent HOME'); wait(ov); time.sleep(1); tap('छोटा करें'); shot('53_pill'); check('छोटी पट्टी', 'खोलें' in texts() and 'नोट लिखें' not in texts())
+    # सूचना के बटन, पर्दा खोले बिना
+    sh('cmd statusbar expand-notifications'); time.sleep(2); shot('54_shade'); k = 1 if '{' in nt() and nt().split('{')[1].startswith(('काटें', 'Hang', 'End')) else 0
+    w = press('म्यूट', i=k + 1); check('सूचना से म्यूट', wait(muted) and 'म्यूट चालू' in nt(), w + ' ' + nt()); shot('55_muted'); check('म्यूट पर कॉल का पर्दा नहीं खुला', 'CallActivity' not in top(), top())
+    a0 = audio(); w = press('स्पीकर', 'स्पीकर चालू', i=k); time.sleep(1); a1 = audio(); r = lambda x: (re.search(r'route: (\w+)', x) or [0, '?'])[1]; say('  स्पीकर', w, r(a0), r(a1), nt())
+    check('सूचना में स्पीकर की असली हालत', ('स्पीकर चालू' in nt()) == (r(a1) == 'SPEAKER'), nt())
+    if 'supportedRouteMask: SPEAKER,' in a0: say('INFO emulator में केवल स्पीकर है, बदलना फ़ोन पर देखना है')
+    else: check('सूचना से स्पीकर बदला', r(a0) != r(a1), r(a0) + ' ' + r(a1))
+    q = [b for t, d, b in nodes(ui()) if t == 'जाँच कुमार' and b[1] > 250]
+    if q: sh(f'input tap {(q[-1][0] + q[-1][2]) // 2} {(q[-1][1] + q[-1][3]) // 2}'); time.sleep(3)
+    say('  सूचना छूकर' if 'CallActivity' in top() else '  सूचना का असली रास्ता'); 'CallActivity' in top() or nt(9); sh('cmd statusbar collapse'); time.sleep(2); t = texts(); shot('56_opened')
+    check('सूचना छूने पर पूरा कॉल का पर्दा, बॉक्स खुला', 'CallActivity' in top() and all(x in t for x in ['कॉल काटें', 'आवाज़ बंद', 'नोट लिखें', 'पहली पंक्ति']), top() + t[:300]); check('म्यूट वैसा ही रहा', muted())
+    tap('कीपैड'); sh('input keyevent HOME'); time.sleep(1); nt(9); time.sleep(2); t = texts(); check('कीपैड खुला छोड़ा था: सूचना से सामान्य पर्दा', 'कीपैड छिपाएँ' not in t and 'नोट लिखें' in t, t[:300]); tap('आवाज़ बंद')
+    sh('input keyevent HOME'); wait(ov); time.sleep(1); tap('छोटा करें'); slide('जाँच कुमार', 0, -200); shot('57_pill_up'); check('छोटी पट्टी ऊपर खिसकाने पर गई', not ov())
+    sh('cmd statusbar expand-notifications'); time.sleep(2); w = press('काटें', 'Hang up', 'End call', i=0); check('सूचना से कॉल कटी', wait(idle), w + gsm()); sh('cmd statusbar collapse'); time.sleep(1); check('कटने के बाद हटाया बॉक्स नहीं लौटा, सूचना गई', not ov() and '#1' not in nt(), nt())
+    # कॉल के बाद का बॉक्स भी खिसके; और उसकी सूचना से भी हटे
+    for how in ['खिसकाकर', 'सूचना से']:
+        emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); tap('कॉल काटें'); wait(idle); time.sleep(2); check('कॉल के बाद बॉक्स', ov()); n = nt()
+        if how == 'खिसकाकर': slide('जाँच कुमार', -700)
+        else: check('बॉक्स की सूचना में हटाने का रास्ता', '#2' in n and 'del' in n and 'हटाएँ' in n, n); nt(0, 2)
+        check('कॉल के बाद बॉक्स गया: ' + how, wait(lambda: not ov())); time.sleep(1); check('बॉक्स की सूचना भी गई: ' + how, '#2' not in nt(), nt())
+    # घंटी की सूचना: दूसरा ऐप सामने, पर्दा नहीं तो सूचना में उठाएँ/काटें
+    check('अकादमी ऐप न हो तो फ़ीस का बटन 0 लौटाए', js("Android.openFee('kx')") == 0); sh('input keyevent HOME')
+
+
 def locked():
     # 3) लॉक स्क्रीन
     sh('locksettings set-pin 1234'); sh('input keyevent SLEEP'); time.sleep(3)
@@ -133,7 +189,14 @@ def locked():
     check('लॉक पर नोट छिपा', 'पहली पंक्ति' not in t)
     check('लॉक पर बैच और हॉस्टल छिपे', 'कॉम्बो' not in t and 'हॉस्टल' not in t, t[:300])
     tap('उठाएँ'); check('लॉक पर उठी', wait(lambda: 'active' in gsm()), gsm()); time.sleep(1); shot('16_locked_active'); check('लॉक पर चालू कॉल: बैच छिपा', 'कॉम्बो' not in texts() and 'हॉस्टल' not in texts())
-    check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); check('लॉक पर चालू कॉल: नोट छिपा, लॉक खोलकर लिखने का बटन', 'पहली पंक्ति' not in texts() and 'लॉक खोलकर' in texts(), texts()[:300]); tap('कॉल काटें'); check('लॉक पर कटी', wait(idle), gsm())
+    check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); check('लॉक पर चालू कॉल: नोट छिपा, लॉक खोलकर लिखने का बटन', 'पहली पंक्ति' not in texts() and 'लॉक खोलकर' in texts(), texts()[:300])
+    # लॉक स्क्रीन पर चलती कॉल की सूचना: बटन बिना लॉक खोले, छूने पर वही पर्दा
+    sh('input keyevent HOME'); time.sleep(2); shot('16b_lock_note'); n = nt(); check('लॉक पर सूचना और बटन', '#1 stay' in n and 'स्पीकर' in n and 'म्यूट' in n, n); say('  लॉक स्क्रीन पर दिखा', ' | '.join(a or b for a, b, _ in nodes(ui()))[:300])
+    k = 1 if n.split('{')[1].startswith(('काटें', 'Hang', 'End')) else 0; w = press('म्यूट', i=k + 1); check('लॉक पर सूचना से म्यूट', wait(muted), w); shot('16c_lock_muted'); check('लॉक खुला नहीं', 'mDreamingLockscreen=true' in sh('dumpsys window') or 'isKeyguardShowing=true' in sh('dumpsys window') or 'mShowingLockscreen=true' in sh('dumpsys window'))
+    q = [b for t, d, b in nodes(ui()) if t == 'जाँच कुमार']
+    if q: x, y = (q[-1][0] + q[-1][2]) // 2, (q[-1][1] + q[-1][3]) // 2; sh(f'input tap {x} {y}'); time.sleep(.3); sh(f'input tap {x} {y}'); time.sleep(3)
+    say('  सूचना छूकर' if 'CallActivity' in top() else '  सूचना का असली रास्ता'); 'CallActivity' in top() or nt(9); time.sleep(2); t = texts(); shot('16d_lock_open'); check('लॉक पर सूचना से वही कॉल का पर्दा', 'CallActivity' in top() and 'कॉल काटें' in t and muted(), top() + t[:200])
+    tap('कॉल काटें'); check('लॉक पर कटी', wait(idle), gsm())
     # लॉक पर शेड्यूल
     rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 6'); sh('input keyevent SLEEP'); time.sleep(11); shot('17_locked_rem'); t = ' | '.join(a or b for a, b, _ in nodes(ui()))  # बाहर से: ऐप अपनी ढकी खिड़की भी गिनता है
     check('लॉक पर शेड्यूल: नाम छिपा', 'जाँच कुमार' not in t and 'शेड्यूल' in t, t[:300])
@@ -252,6 +315,9 @@ def main():
     # 1ङ) Android service शुरू न करने दे: बॉक्स तब भी ऊपर
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh(f'am broadcast -n {PKG}/.TestSt --es do nofg'); emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); sh('input keyevent HOME'); time.sleep(2); shot('13k_nofg'); t = texts()
     check('service बिना भी पॉपअप टिका', ov() and 'नोट लिखें' in t and 'PopService' not in sh(f'dumpsys activity services {PKG}'), t[:300]); screen(); tap('कॉल काटें'); wait(idle); time.sleep(2); check('service बिना: कॉल के बाद पॉपअप', 'हटाएँ' in texts()); tap('हटाएँ'); time.sleep(1); check('service बिना: हटाएँ से गया', not ov()); sh(f'am broadcast -n {PKG}/.TestSt --es do fg')
+
+    # 1च) नोट का बॉक्स और चलती कॉल की सूचना
+    popup()
 
     # 2) काटना
     emu('gsm', 'call', B); wait(lambda: 'काटें' in texts()); time.sleep(1)

@@ -10,6 +10,18 @@ public class TestSt extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         if ("ui".equals(i.getStringExtra("do"))) c.startActivity(new Intent(c, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        if ("nt".equals(i.getStringExtra("do"))) {                       // सूचनाएँ: id, हटाई जा सकती है या नहीं, बटन; --ei tap N = N वाला बटन, 9 = सूचना ख़ुद
+            StringBuilder o = new StringBuilder();
+            for (android.service.notification.StatusBarNotification n : c.getSystemService(android.app.NotificationManager.class).getActiveNotifications()) {
+                android.app.Notification x = n.getNotification();
+                o.append('#').append(n.getId()).append(n.isClearable() ? " clear" : " stay").append(x.deleteIntent != null ? " del" : "").append(" [").append(x.extras.getCharSequence("android.title")).append("] ").append(x.extras.getString("android.template"));
+                if (x.actions != null) for (android.app.Notification.Action a : x.actions) o.append(" {").append(a.title).append('}');
+                int t = i.getIntExtra("tap", -1);
+                try { if (n.getId() == i.getIntExtra("id", 1) && t >= 0) { if (t == 9) x.contentIntent.send(); else x.actions[t].actionIntent.send(); } } catch (Exception e) { o.append(" त्रुटि ").append(e); }
+            }
+            setResultData(android.util.Base64.encodeToString(o.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8), android.util.Base64.NO_WRAP));
+            return;
+        }
         if ("nofg".equals(i.getStringExtra("do"))) { PopService.starter = x -> { throw new IllegalStateException("जाँच: service शुरू नहीं होने दी"); }; c.stopService(new Intent(c, PopService.class)); return; }
         if ("fg".equals(i.getStringExtra("do"))) { PopService.starter = x -> x.startForegroundService(new Intent(x, PopService.class)); return; }
         if ("miss".equals(i.getStringExtra("do"))) { try (android.database.Cursor q = c.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI, null, "new=1 AND type=3", null, null)) { setResultData("new=" + q.getCount()); } return; }
