@@ -30,7 +30,7 @@ def ui():
 def js(e):
     """पन्ने से सीधे पूछना: Android 15 पर uiautomator कभी-कभी WebView के अंदर नहीं देख पाता"""
     try:
-        m = re.search(r"webview_devtools_remote_\d+", adb("shell", "cat", "/proc/net/unix")); adb("forward", "tcp:9333", "localabstract:" + m[0])
+        adb("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + adb("shell", "pidof", PKG).split()[0])   # Google लॉगिन का अपना WebView नहीं
         t = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json", timeout=5)) if x["type"] == "page" and ":8080" in x["url"]][0]   # Razorpay का अपना छिपा पन्ना नहीं
         w = websocket.create_connection(t["webSocketDebuggerUrl"], timeout=5, suppress_origin=True); w.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": e, "returnByValue": True}}))
         while True:
@@ -83,7 +83,7 @@ ok("बिना Google खाते के लॉगिन पर ऐप नह
 if not has("LOGIN-NONE", 10): L.append("NOTE लॉगिन का जवाब नहीं दिखा")
 n = adb("shell", "ls", "/sdcard/Download"); ptap("GO-FILE"); time.sleep(3); ok("PDF बाहर नहीं गई", adb("shell", "ls", "/sdcard/Download") == n and PKG in top()); 
 adb("shell", "am", "start", "-n", PKG + "/.MainActivity"); tap("किताबें"); has("SHOP-PAGE")
-ptap("GO-OUT"); time.sleep(4); shot("4_bahar"); ok("बाहर का लिंक ऐप के अंदर नहीं खुला", "Example Domain" not in page())
+ok("बाहर का लिंक छुआ", ptap("GO-OUT")); time.sleep(4); shot("4_bahar"); ok("बाहर का लिंक ऐप के अंदर नहीं खुला", "Example Domain" not in page())
 adb("shell", "am", "start", "-n", PKG + "/.MainActivity"); time.sleep(2); ok("ऐप वहीं मिला", has("SHOP-PAGE") and PKG in ui())
 adb("shell", "settings", "put", "system", "accelerometer_rotation", "0"); adb("shell", "settings", "put", "system", "user_rotation", "1"); time.sleep(3); ok("फ़ोन घुमाने पर भी", has("SHOP-PAGE")); shot("5_aada"); adb("shell", "settings", "put", "system", "user_rotation", "0"); time.sleep(2)
 s.shutdown(); s.server_close(); tap("क्लास"); ok("इंटरनेट न होने का पन्ना", off()); shot("6_offline"); s = up(); time.sleep(1); ok("फिर कोशिश से खुला", tap("फिर कोशिश करें") and has("CLASS-PAGE") and "इंटरनेट नहीं मिला" not in ui())
