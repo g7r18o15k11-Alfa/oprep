@@ -64,7 +64,7 @@ function admLine(s, b, a) {
   return thin(L('दाख़िला फ़ीस', 'Admission fee'), L('पुराने छात्र, इसलिए नहीं लगी', 'Not charged, an existing student'), btn(a || 'tkAdm', '', L('लगाएँ', 'Charge') + ' ' + rs(S.R.adm)));
 }
 /** दाख़िला फ़ीस लग चुकी है (has), पैकेज में है (pk), या अभी लगी ही नहीं (none) */
-const admSt = (s, b) => s.lodge ? 'pk' : b.ch.some(c => secOf(c) === 'a') ? 'has' : planNow(s).type === 'hg' && !isWait(planNow(s)) ? 'pk' : 'none';
+const admSt = (s, b) => s.lodge ? 'pk' : b.ch.some(c => secOf(c) === 'a') || (s.fee.extra || []).some(x => x.id === 'adm' || isAdmN(x.name)) ? 'has' : planNow(s).type === 'hg' && !isWait(planNow(s)) ? 'pk' : 'none';
 const dcAmt = (d, full) => d ? d.u === '%' ? Math.round(full * num(d.n) / 100) : num(d.n) : 0;
 const plus1 = (s, x) => { (s.fee.extra = s.fee.extra || []).push({ id: uid('x'), from: T, every: 'once', ...x }); jot(s, L('फ़ीस में जोड़ा: ', 'added to fees: ') + X(x.name) + ' ' + rs(x.amt) + (x.every === 'month' ? L(' हर महीने', ' a month') : '')); };
 /** अपनी फ़ीस या सामान: रसीद में ("+ मद जोड़ें") भी यही, "बैच और फ़ीस" में भी यही। एक बार, या हर महीने (कब से, कब तक) */

@@ -114,6 +114,8 @@ const LD = (() => {
   };
   /** ऐप की अपनी पूछताछ शीट में जाने के बाद भी उसी पहचान से मिले */
   G.own = id => N.get('ld_own', {})[id];
+  /** कोच मोड: पूछताछ के नाम-नंबर इस फ़ोन की प्रति से हटें। जो बदलाव शीट में नहीं गए, वे कतार में रहते हैं (गिनती लौटाता है) */
+  G.wipe = () => { d = { l: [], st: d.st, ex: d.ex, at: 0 }; N.put('ld', null); D.leads = D.leads.filter(l => !l.ws); return G.n; };
   G.redo = () => { const own = D.leads.filter(x => !x.ws); D.leads = G.mix(own); };
   /** दाख़िला हुआ: उसी नंबर की खुली पूछताछ "जुड़ गया" */
   G.join = (...nums) => { for (const l of D.leads.filter(x => x.num && nums.includes(x.num))) if (l.ws ? (live().find(x => x.ws === l.ws) || {}).step < 5 : l.step < 5) G.set({ ...l, st: '' }, { st: 'Joined' }), l.ws || (l.step = 5); };

@@ -13,6 +13,15 @@
   const sum = (l, dir, acc) => l.reduce((a, e) => a + (e.dir === dir && (!acc || e.acc === acc) ? e.amt : 0), 0);
   /** किसी दिन के अंत का बाकी: शुरुआती रक़म + आया − गया */
   const balance = (open, list, till) => { const l = live(list).filter(e => e.date <= till); return { cash: open.cash + sum(l, 'in', 'cash') - sum(l, 'out', 'cash'), bank: open.bank + sum(l, 'in', 'bank') - sum(l, 'out', 'bank') }; };
+  /** अपना ही पैसा इधर से उधर (नकद ⇄ बैंक) या गिनती का फ़र्क: न आमदनी, न ख़र्च */
+  const DIFF = 'गिनती का फ़र्क', MOVE = 'नकद ⇄ बैंक', neu = e => e.head === DIFF || e.kind === 'अदला';
+  /** रोकड़ बही: a से b तक की पंक्तियाँ, हर एक के बाद बचा हुआ। acc = '' | 'cash' | 'bank'
+   *  → { op, inn, out, nt, cl: {cash, bank}, rows: [{ e, bal }] (पुरानी से नई) }; हर खाते में op + inn − out + nt = cl */
+  function book(open, list, a, b, acc) {
+    const l = live(list), op = balance(open, l.filter(e => e.date < a), '9999'), mk = () => ({ cash: 0, bank: 0 }), inn = mk(), out = mk(), nt = mk(), rows = []; let bal = acc ? op[acc] : op.cash + op.bank;
+    l.filter(e => e.date >= a && e.date <= b).map((e, i) => [e, i]).sort(([x, i], [y, j]) => { const p = x.date + (x.time || ''), q = y.date + (y.time || ''); return p < q ? -1 : p > q ? 1 : i - j; }).forEach(([e]) => { const v = e.dir === 'in' ? e.amt : -e.amt; if (neu(e)) nt[e.acc] += v; else (e.dir === 'in' ? inn : out)[e.acc] += e.amt; if (acc && e.acc !== acc) return; bal += v; rows.push({ e, bal }); });
+    return { op, inn, out, nt, cl: { cash: op.cash + inn.cash - out.cash + nt.cash, bank: op.bank + inn.bank - out.bank + nt.bank }, rows };
+  }
   const words = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w.length > 2);
   const same = (a, b) => { const x = words(a), y = words(b); return x.some(w => y.includes(w)); };
   const utr = u => String(u || '').replace(/\W/g, '').toUpperCase();
@@ -27,6 +36,6 @@
   }
   /** वही रसीद दोबारा आई (दो फ़ोल्डरों से)? */
   const seen = (r, list) => list.some(x => x.file !== r.file && (utr(r.utr) && utr(x.utr) === utr(r.utr)));
-  G.CASH = { fees, live, sum, balance, match, seen, accOf, parts, mixT };
+  G.CASH = { DIFF, MOVE, neu, book, fees, live, sum, balance, match, seen, accOf, parts, mixT };
   if (typeof module !== 'undefined') module.exports = G.CASH;
 })(typeof window !== 'undefined' ? window : globalThis);
