@@ -26,6 +26,22 @@ export const TPL = {
 };
 export const tplOwn = () => kv('tplx', {});
 export const tpl = k => (tplOwn()[k] || {})[LG.en ? 'en' : 'hi'] || TPL[k][LG.en ? 3 : 2];
+// ---------- पसंदीदा लिंक: शुरू की सूची निजी config से (ग्रुप के invite repo में नहीं), फिर जो निदेशक बदलें ----------
+const LINK0 = [['web', 'वेबसाइट', 'Website', 'https://www.alfaacademy.in/'], ['tgc', 'Telegram चैनल', 'Telegram channel', 'https://t.me/alfaacademykne'], ['yt', 'YouTube', 'YouTube', 'https://youtube.com/@alfakne'], ['ig', 'Instagram', 'Instagram', 'https://instagram.com/alfaacademykne'], ['fb', 'Facebook', 'Facebook', 'https://www.facebook.com/alfaacademykne'], ['map', 'अकादमी का नक्शा', 'Academy map', 'https://maps.app.goo.gl/XVSvKPErbnoGsCCP9']];
+export const links = () => kv('links', null) || (CFG.links || []).concat(LINK0).map(([id, n, e, u]) => ({ id, n, e, u }));
+export const linkN = l => LG.en && l.e || l.n;
+/** लिंक हो तो https जोड़ें; सादा संदेश जैसा लिखा वैसा */
+export const linkU = s => { s = s.trim(); return /^[a-z][a-z0-9+.-]*:\/\//i.test(s) || !/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s) ? s : 'https://' + s; };
+export function linkPut(id, n, u) { const l = links(), o = { n: n.trim(), e: '', u: linkU(u) }, i = l.findIndex(z => z.id === id); if (i < 0) l.push(Object.assign({ id: id = 'l' + Date.now().toString(36) }, o)); else l[i] = Object.assign({}, l[i], o, { e: o.n === l[i].n || o.n === l[i].e ? l[i].e : '', n: o.n === l[i].e ? l[i].n : o.n }); kvs('links', l); return id; }
+export function linkDel(id) { kvs('links', links().filter(z => z.id !== id)); }
+export const linkMsg = l => l.map(z => linkN(z) + ':\n' + z.u).join('\n\n');
+// ---------- छूटी कॉल के जवाब: तीन तैयार, बाकी अपने लिखे ----------
+export const replies = () => ['tpl_m1', 'tpl_m2', 'tpl_m3'].map(k => ({ k, t: tpl(k) })).concat(kv('rpl', []).map(z => ({ k: z.id, t: z.t, own: 1 })));
+export function replyPut(k, t) { t = t.trim(); if (TPL[k]) { tplSet(k, t); return k; } const l = kv('rpl', []), z = l.find(q => q.id === k); if (z) z.t = t; else l.push({ id: k = 'r' + Date.now().toString(36), t }); kvs('rpl', l); return k; }
+export function replyDel(k) { if (TPL[k]) tplSet(k, ''); else kvs('rpl', kv('rpl', []).filter(z => z.id !== k)); }
+/** किस छूटी कॉल का जवाब दे चुके: 10 अंक → समय; 60 दिन से पुराने हटते हैं */
+export function replied(n) { const o = kv('rep', {}), t = Date.now(); for (const k in o) if (t - o[k] > 60 * 864e5) delete o[k]; o[key(n)] = t; kvs('rep', o); }
+export const repAt = n => kv('rep', {})[key(n)] || 0;
 export function tplPush() { for (const k in TPL) A.kvSet(k, tpl(k)); }      // कॉल का पॉपअप यही पढ़ता है
 export function tplSet(k, v) { const o = tplOwn(), l = LG.en ? 'en' : 'hi'; o[k] = Object.assign({}, o[k], { [l]: v.trim() }); if (!v.trim() || v.trim() === TPL[k][LG.en ? 3 : 2]) delete o[k][l]; kvs('tplx', o); tplPush(); }
 
@@ -59,7 +75,9 @@ export const val = (v, en = LG.en) => (en ? EN : HI)[v] || v || '';
 export const missing = x => FL.filter(f => f[3] && !x[f[0]]).map(f => f[0]);
 export const stuNum = x => tel(x.mobile) || tel(x.wa) || '';
 export const guards = x => [...new Set([tel(x.pmobile), tel(x.pmobile2)].filter(n => n && n !== stuNum(x)))];
-export function feeT(x, en = LG.en) { const f = G.fees[x.key]; if (!f) return en ? 'Not entered' : 'दर्ज नहीं'; return +f.due > 0 ? '₹' + (+f.due).toLocaleString('en-IN') + (en ? ' due' : ' बाकी') : en ? 'Paid' : 'जमा है'; }
+export const rs = n => n == null || n === '' ? '' : '₹' + (+n).toLocaleString('en-IN');
+/** due null = अकादमी ऐप में शुरुआती बकाया अभी पक्का नहीं (खाना ख़ाली); उसे "जमा है" कभी न कहें */
+export function feeT(x, en = LG.en) { const f = G.fees[x.key]; if (!f) return en ? 'Not entered' : 'दर्ज नहीं'; if (f.due == null) return en ? 'Dues not confirmed' : 'बकाया पक्का नहीं'; return +f.due > 0 ? '₹' + (+f.due).toLocaleString('en-IN') + (en ? ' due' : ' बाकी') : en ? 'Paid' : 'जमा है'; }
 const rollT = (x, en) => x.roll || (done(x) ? en ? 'Pending' : 'लगना बाकी' : en ? 'Form pending' : 'फ़ॉर्म बाकी');
 const word = (x, en) => active(x) ? en ? 'Student' : 'छात्र' : en ? STE[x.status] + ' student' : x.status + ' छात्र';
 function stuInfo(x, en = LG.en) { const e = val(examOf(x), en); return word(x, en) + (e ? ', ' + e : ''); }
@@ -231,9 +249,10 @@ async function tabs(id) { return ((await Y.http(API + encodeURIComponent(id) + '
 /** फ़ीस केवल पढ़ी जाती है; हिसाब अकादमी ऐप रखता है (नियम §9)। टैब न हो तो "दर्ज नहीं" */
 async function fees() {
   fees.t = await tabs(CFG.sheetId); if (!fees.t.includes('फ़ीस_सार')) return;
-  const [a] = await Y.read(["'फ़ीस_सार'!A1:H"]), h = (a[0] || []).map(s => s.trim()), i = n => h.indexOf(n), o = {};
+  const [a] = await Y.read(["'फ़ीस_सार'!A1:Z"]), h = (a[0] || []).map(s => s.trim()), i = n => h.indexOf(n), o = {};
   if (i('key') < 0 || i('बाकी') < 0) return;
-  for (const r of a.slice(1)) if (r[i('key')]) o[r[i('key')]] = { due: +(r[i('बाकी')] || 0) || 0, next: (r[i('अगली तारीख़')] || '').slice(0, 10) };
+  const g = (r, n) => String(i(n) < 0 || r[i(n)] == null ? '' : r[i(n)]).trim(), m = v => v === '' || isNaN(+v) ? null : +v;     // दाएँ के पाँच खाने अकादमी 1.0.6 से; न हों तो चुप
+  for (const r of a.slice(1)) if (r[i('key')]) o[r[i('key')]] = { due: m(g(r, 'बाकी')), next: g(r, 'अगली तारीख़').slice(0, 10), mon: m(g(r, 'महीने की फ़ीस')), paid: m(g(r, 'कुल जमा')), last: m(g(r, 'आख़िरी जमा')), lastAt: g(r, 'आख़िरी तारीख़').slice(0, 10), plan: g(r, 'योजना') };
   G.fees = o; A.storePut('fees', JSON.stringify(o));
 }
 
@@ -315,7 +334,7 @@ async function diary() {
 
 // ================= बैकअप (केवल अपनी Drive) =================
 const BN = 'ALFA फ़ोन बैकअप ';
-export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : noteClean(n, true).trim()).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim'].map(k => [k, A.kvGet(k)])) });
+export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : noteClean(n, true).trim()).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim', 'links', 'rpl'].map(k => [k, A.kvGet(k)])) });
 export async function backup(force) {
   readDb(); const b = G.back; if (!b.on || !linked()) return; if (!force && b.at && iso(new Date(b.at)) === iso()) return;
   if (!G.phone.length && !Object.keys(G.db.note).length) return;             // ख़ाली ऐप कभी पुराने बैकअप की जगह न ले

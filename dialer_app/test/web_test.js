@@ -12,7 +12,7 @@ let bad = 0, n = 0; const ok = (c, t, x) => { n++; if (!c) { bad++; console.log(
   // ---- हाल की ----
   await nav('हाल की'); let t = await txt(); ok(/Ravi Kumar \(2\)/.test(t), 'छूटी कॉल जुड़ी', t.slice(0, 300)); ok(/छिपा हुआ नंबर/.test(t), 'छिपा नंबर');
   await tap('जवाब दें'); await p.keyboard.press('Escape'); await S(() => window.alfaBack());
-  await p.locator('button', { hasText: 'जवाब दें' }).first().click(); ok(/को WhatsApp जवाब/.test(await txt()), 'जवाब बॉक्स'); await tap('WhatsApp में खोलें'); ok((await log())[0] === 'wa', 'जवाब WhatsApp', await log());
+  await p.locator('button', { hasText: 'जवाब दें' }).first().click(); ok(/को जवाब/.test(await txt()), 'जवाब बॉक्स'); await tap('WhatsApp में खोलें'); ok((await log())[0] === 'wa', 'जवाब WhatsApp', await log());
   // ---- व्यक्ति ----
   await p.locator('.row', { hasText: 'Ravi Kumar' }).first().click(); t = await txt(); for (const k of ['कॉल', 'WhatsApp', 'Telegram', 'SMS', 'वीडियो', 'शेड्यूल', 'UPI', 'पसंदीदा', 'ब्लॉक']) ok(t.includes(k), 'विकल्प ' + k);
   await tap('कॉल', { exact: true }); ok((await log()).join() === 'place,9000000201,1', 'SIM 1 से कॉल', await log());

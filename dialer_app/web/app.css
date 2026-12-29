@@ -1,50 +1,92 @@
 *{-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#05060a;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 button,input,textarea,select{font:inherit;color:inherit}
-button{border:0;background:none;padding:0;text-align:inherit}
-button:active{opacity:.7}button:focus-visible,input:focus-visible{outline:3px solid #e2a100;outline-offset:-3px}
+button{border:0;background:none;padding:0;text-align:inherit;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:-3px}
 button:disabled{opacity:.45}
-#app{position:relative;width:100%;height:var(--hh);zoom:var(--z);overflow:hidden;display:flex;flex-direction:column;background:var(--sf);color:var(--ink);font-family:'Anek Devanagari',sans-serif;font-size:16px}
+#app{position:relative;width:100%;height:var(--hh);zoom:var(--z);overflow:hidden;display:flex;flex-direction:column;background:var(--pg);color:var(--ink);font-family:'Anek Devanagari',sans-serif;font-size:16px}
+/* ऊपर से उतरती थीम की रोशनी */
+#app::before{content:"";position:absolute;left:0;right:0;top:0;height:260px;background:var(--gl);pointer-events:none}
+#app>*{position:relative}#app>.shade,#app>.full,#app>.toast{position:absolute}
 p,h1,h2,dl,dd,dt{margin:0}
 svg{display:block;flex:none}
-.g2,.g3,.g4{display:grid;gap:8px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.g12{display:grid;grid-template-columns:1fr 2fr;gap:8px}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:7px 14px;box-sizing:border-box}
-.line{display:flex;align-items:center;border-bottom:1px solid var(--ln)}
-.main{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
+.g2,.g3,.g4{display:grid;gap:9px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.g12{display:grid;grid-template-columns:1fr 2fr;gap:9px}
+/* ---------- सूची: गोल तख़्ती, अंदर पंक्तियाँ ---------- */
+.card{margin:0 10px 12px;background:var(--sf);border-radius:22px;box-shadow:var(--s1);overflow:hidden}
+.day{padding:4px 22px 6px;font-size:14px;line-height:1.5;font-weight:600;color:var(--mut)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:9px 12px 7px;box-sizing:border-box}
+.line{display:flex;align-items:center;background:var(--sf);box-shadow:inset 0 -1px 0 var(--ln)}.card>:last-child,.card>:last-child .line{box-shadow:none}
+.main{overflow:hidden;flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
 .nm{font-size:18px;font-weight:600;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nl{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}.nl>.nm{flex:0 1 auto;min-width:0}
-.bt{flex:none;max-width:118px;font-size:14px;line-height:1.75;font-weight:600;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ho{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:20px;padding:0 5px;border-radius:6px;background:#8a4b08;color:#fff;font-size:13px;font-weight:600}
+.bt{flex:none;max-width:118px;font-size:13px;line-height:1.7;font-weight:600;color:var(--ac);background:var(--sf2);border-radius:8px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ho{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:22px;padding:0 6px;border-radius:8px;background:#8a4b08;color:#fff;font-size:13px;font-weight:600}
 .sub{font-size:14px;line-height:1.5;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mut{color:var(--mut)}
-.av{flex:none;width:46px;height:46px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;overflow:hidden}
+.pill{flex:none;font-size:14px;line-height:1.3;font-weight:600;padding:5px 9px;border-radius:10px;background:var(--sf2);color:var(--mut)}.pill.due{background:var(--bad);color:var(--badi)}.pill.ok{background:var(--ok);color:var(--oki)}
+.av{flex:none;width:46px;height:46px;border-radius:34%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;overflow:hidden;box-shadow:inset 0 9px 12px -8px rgba(255,255,255,.55),inset 0 -9px 12px -8px rgba(0,0,0,.4)}
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.ic{flex:none;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-.scroll{flex:1;min-height:0;overflow-y:auto;background:var(--sf);scrollbar-width:none}
-.shade{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(30,8,24,.6);display:flex;align-items:flex-end;z-index:5}
+.ic{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center}.ic:active{transform:scale(.88);background:var(--sf2)}
+/* उभरा हुआ गोल बटन */
+.orb{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--gr);box-shadow:var(--v3)}
+.orb.s{color:var(--oki);background:var(--ok);box-shadow:var(--v1)}
+.orb:active,.tile:active>span:first-child{transform:translateY(2px) scale(.94);box-shadow:var(--v0)}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px 0 34px;box-sizing:border-box}
+.bar{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 10px;scrollbar-width:none}
+/* ---------- खिसकने वाली पंक्ति ---------- */
+.sw{position:relative;overflow:hidden;touch-action:pan-y}.sw>.si{position:relative;z-index:1}
+.sw>.sl,.sw>.sr{position:absolute;top:0;bottom:0;width:60%;display:flex;align-items:center;gap:9px;padding:0 18px;color:#fff;font-size:17px;font-weight:600;visibility:hidden}.sw>.sl{left:0;background:#0b7a3e}.sw>.sr{right:0;justify-content:flex-end;background:#a34a08}
+.sw.L>.sl,.sw.R>.sr{visibility:visible}.sw.far>.sl{background:#0a9148}.sw.far>.sr{background:#c25a0c}.sw.far svg{transform:scale(1.25)}.sw svg{transition:transform .15s}
+/* ---------- नीचे से उठने वाली तख़्ती ---------- */
+.shade{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--dim);display:flex;align-items:flex-end;z-index:5;animation:fade .18s ease-out}
 .shade>.x{position:absolute;top:0;right:0;bottom:0;left:0}
-.sheet{position:relative;width:100%;max-height:94%;overflow-y:auto;background:var(--sf);border-top:3px solid var(--hi);animation:up .2s ease-out;padding:14px;box-sizing:border-box;scrollbar-width:none}
+.sheet{position:relative;width:100%;max-height:94%;overflow-y:auto;background:var(--sh);border-radius:28px 28px 0 0;box-shadow:0 -1px 0 var(--hl),0 -18px 44px -14px rgba(0,0,0,.45);animation:up .3s cubic-bezier(.2,1.05,.3,1);padding:20px 14px 16px;box-sizing:border-box;scrollbar-width:none}
+.sheet::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--mut);opacity:.45}
 .sheet.fix{display:flex;flex-direction:column;overflow:hidden}.sheet.tall{height:98%;max-height:98%}
 .sheet.fix>.sc{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
 .hd{flex:none;display:flex;align-items:center;gap:6px}.hd h2{flex:1;min-width:0;font-size:22px;line-height:1.4}
-.chip{min-height:46px;border-radius:3px;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));font-size:16px;font-weight:600;line-height:1.25;text-align:center;padding:4px 6px;background:var(--sf2)}
-.chip.a{background:var(--ac);color:var(--aci)}.chip.big{min-height:52px;font-size:18px}.chip.w{width:100%}.chip.sm{font-size:15px}.chip.n{flex:none;padding:4px 12px}
-.chip.gr{background:#0b7a3e;color:#fff}.chip.wa{background:#0f6b5c;color:#fff}.chip.te{background:#17586f;color:#fff}.chip.bd{background:var(--bad);color:var(--badi)}.chip.hi{background:var(--hi);color:var(--hii)}
-.fi{width:100%;box-sizing:border-box;min-height:46px;padding:6px 10px;border:2px solid var(--ln);border-radius:3px;background:var(--sf2);color:var(--ink);font:500 16px 'Anek Devanagari',sans-serif;color-scheme:var(--cs);user-select:text;-webkit-user-select:text}
-.fi:focus{outline:0;border-color:var(--ac)}
+/* ---------- बटन: ऊपर रोशनी, नीचे मोटाई, दबाने पर धँसे ---------- */
+.chip{min-height:46px;border-radius:15px;font-size:16px;font-weight:600;line-height:1.25;text-align:center;padding:6px 8px 3px;background:var(--bn);box-shadow:var(--v1)}
+.chip:active{transform:translateY(2px) scale(.985);box-shadow:var(--v0)}
+.chip.a,.chip.gr,.chip.wa,.chip.te,.chip.hi,.chip.or{box-shadow:var(--v2)}.chip.a:active,.chip.gr:active,.chip.wa:active,.chip.te:active,.chip.hi:active,.chip.or:active{box-shadow:var(--v0)}
+.chip.a{background:var(--gr);color:var(--aci)}.chip.big{min-height:54px;font-size:18px;border-radius:18px}.chip.w{width:100%}.chip.sm{font-size:15px}.chip.n{flex:none;padding:6px 14px 3px}
+.chip.gr{background:linear-gradient(180deg,#0d8745,#0a7038);color:#fff}.chip.wa{background:linear-gradient(180deg,#117868,#0c5d50);color:#fff}.chip.te{background:linear-gradient(180deg,#1b6fa3,#17587f);color:#fff}.chip.or{background:linear-gradient(180deg,#b4540b,#974306);color:#fff}.chip.bd{background:var(--bad);color:var(--badi)}.chip.hi{background:var(--hi);color:var(--hii)}
+.ib{display:flex;align-items:center;justify-content:center;gap:8px}
+/* चार बड़े काम */
+.tile{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;font-size:15px;font-weight:600;line-height:1.3;padding-bottom:4px}.tile>span:first-child{width:100%;max-width:76px;height:62px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:var(--v3);transition:transform .12s ease,box-shadow .12s ease}
+/* विकल्पों की पंक्ति */
+.op{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:4px 12px;box-sizing:border-box;font-size:17px;line-height:1.3;font-weight:600}.op:active{background:var(--sf2)}.op>i{flex:none;width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--sf2);color:var(--ac);font-style:normal}.op+.op{box-shadow:inset 0 1px 0 var(--ln)}
+.in2{background:var(--sf);border-radius:20px;box-shadow:var(--s1);overflow:hidden}
+.fi{width:100%;box-sizing:border-box;min-height:48px;padding:6px 12px;border:1.5px solid var(--ln);border-radius:14px;background:var(--sf2);color:var(--ink);font:500 16px 'Anek Devanagari',sans-serif;color-scheme:var(--cs);user-select:text;-webkit-user-select:text;box-shadow:inset 0 2px 4px -2px rgba(0,0,0,.18)}
+.fi:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--sf2)}
 .lb{min-width:0;display:block;font-size:14px;line-height:1.6;font-weight:600;color:var(--mut)}.lb.er{color:var(--badi)}.lb.w{grid-column:1/-1}
-.nt{display:flex;background:var(--nt);color:var(--nti);border-radius:12px;margin-top:9px}
-.nb{flex:1;min-width:0;overflow-y:auto;box-sizing:border-box;padding:8px 2px 8px 12px;font-size:16px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:var(--nti) transparent}
+.nt{display:flex;background:var(--nt);color:var(--nti);border-radius:18px;margin-top:10px;box-shadow:var(--s1)}
+.nb{flex:1;min-width:0;overflow-y:auto;box-sizing:border-box;padding:9px 2px 9px 14px;font-size:16px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:var(--nti) transparent}
 .h{font-size:15px;font-weight:600;color:var(--ac);padding:12px 14px 4px}
-.box{padding:10px 12px;border-radius:12px;font-size:16px;line-height:1.45}.box.ok{background:var(--ok);color:var(--oki)}.box.no{background:var(--bad);color:var(--badi)}.box.in{background:var(--sf2)}
-.kv{background:var(--sf2);border-radius:12px;padding:4px 12px}.kv div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:16.5px;line-height:1.4}.kv dt{flex:none;color:var(--mut)}.kv dd{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
-.no{padding:26px 20px;font-size:17px;line-height:1.5;text-align:center}
-.full{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;display:flex;flex-direction:column;background:var(--sf)}
-.lnk{min-height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--ac);text-decoration:underline}
-.num,h1,h2.r{font-family:Rajdhani,'Anek Devanagari',sans-serif;font-weight:700}
-.toast{position:absolute;left:12px;right:12px;bottom:70px;z-index:9;pointer-events:none;display:flex;justify-content:center}.toast span{background:var(--ink);color:var(--sf);padding:11px 16px;border-radius:12px;font-size:16px;line-height:1.35;animation:up .15s ease-out}
+.box{padding:11px 14px;border-radius:18px;font-size:16px;line-height:1.45}.box.ok{background:var(--ok);color:var(--oki)}.box.no{background:var(--bad);color:var(--badi)}.box.in{background:var(--sf2)}
+.kv{background:var(--sf);border-radius:20px;padding:5px 14px;box-shadow:var(--s1)}.kv div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:16.5px;line-height:1.4}.kv div+div{border-top:1px solid var(--ln)}.kv dt{flex:none;color:var(--mut)}.kv dd{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+/* फ़ीस की तख़्ती */
+.fee{margin-top:10px;padding:12px 14px;border-radius:20px;background:var(--sf);box-shadow:var(--s1)}.fee b{font-size:25px;line-height:1.25;font-weight:700}.fee.due b{color:var(--badi)}.fee.ok b{color:var(--oki)}
+.fee dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px}.fee dt{font-size:14px;color:var(--mut);line-height:1.4}.fee dd{font-size:16px;font-weight:600;line-height:1.4}
+.no{padding:30px 22px;font-size:17px;line-height:1.5;text-align:center}
+.full{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;display:flex;flex-direction:column;background:var(--pg)}
+.lnk{min-height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+.num{font-weight:700;font-variant-numeric:tabular-nums}
+/* ---------- ऊपर खोज, नीचे तैरती पट्टी ---------- */
+.find{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:48px;padding:0 6px 0 15px;background:var(--sf);border-radius:24px;box-shadow:var(--s1)}
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 10px 10px;padding:5px;background:var(--sf);border-radius:26px;box-shadow:var(--s2)}
+.nav.ov{margin-top:-34px;z-index:2}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:52px;border-radius:21px;font-size:14px;line-height:1.35;font-weight:600;color:var(--mut)}
+.nav button[aria-current]{background:var(--gr);color:var(--aci);box-shadow:var(--v2)}.nav button:active{transform:scale(.95)}
+.key{height:clamp(48px,7.8vh,64px);border-radius:22px;background:var(--bn);box-shadow:var(--v1);text-align:center;line-height:1.1}.key:active{transform:translateY(2px) scale(.96);box-shadow:var(--v0);filter:brightness(.94)}
+.seg{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 10px 8px;padding:4px;background:var(--sf);border-radius:20px;box-shadow:var(--s1)}.seg button{min-height:44px;border-radius:16px;text-align:center;font-weight:600;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--gr);color:var(--aci);box-shadow:var(--v2)}
+.toast{left:12px;right:12px;bottom:86px;z-index:9;pointer-events:none;display:flex;justify-content:center}.toast span{background:var(--ink);color:var(--pg);padding:12px 18px;border-radius:18px;font-size:16px;line-height:1.35;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);animation:pop .25s cubic-bezier(.2,1.3,.4,1)}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ln);border-top-color:var(--ac);animation:sp .8s linear infinite;box-sizing:border-box}
-@keyframes sp{to{transform:rotate(1turn)}}@keyframes up{from{transform:translateY(40px)}}@keyframes side{from{transform:translateX(-100%)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@keyframes sp{to{transform:rotate(1turn)}}@keyframes up{from{transform:translateY(60%)}}@keyframes side{from{transform:translateX(-100%)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:translateY(24px) scale(.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* बहुत कम चौड़ाई या बड़े अक्षर */
-.nar .four>button{gap:6px!important;padding:0 8px!important;font-size:16px!important}.nar .four svg{width:22px;height:22px}.nar .g4.nr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nar .tile{font-size:13px}.nar .tile>span:first-child{height:54px;border-radius:19px}.nar .g4.nr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mini{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:64px;padding:8px 2px 7px;border-radius:17px;background:var(--bn);box-shadow:var(--v1);font-size:14px;line-height:1.3;font-weight:600;text-align:center;color:var(--ink)}.mini svg{color:var(--ac)}.mini:active{transform:translateY(2px) scale(.97);box-shadow:var(--v0)}.mini.on{background:var(--gr);color:var(--aci)}.mini.on svg{color:var(--aci)}.mini.bd{background:var(--bad);color:var(--badi)}.mini.bd svg{color:var(--badi)}
+.pick{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:5px 4px 5px 10px;box-sizing:border-box}.pick+.pick,.pk+.pk{box-shadow:inset 0 1px 0 var(--ln)}
+.tk{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--mut);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:transparent}.tk.on{border-color:transparent;background:var(--gr);color:var(--aci);box-shadow:var(--v1)}
+.ans{display:flex;align-items:flex-start;gap:4px;border-radius:18px;background:var(--sf);box-shadow:var(--s1)}.ans.on{background:var(--ok);box-shadow:inset 0 0 0 2px #0f9a52}.ans>button:first-child{flex:1;min-width:0;padding:11px 2px 11px 14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
