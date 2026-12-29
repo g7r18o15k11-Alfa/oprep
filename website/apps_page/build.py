@@ -178,6 +178,8 @@ s = s.replace('</body>', JS + '\n</body>')
 OLD = 'https://play.google.com/store/apps/details?id=com.ikiglq.fksbxw'
 s = s.replace(f'<a class="pill" href="{OLD}" rel="noopener">', '<a class="pill" href="#install">').replace('<use href="#s-down"/></svg>App</a>', '<use href="#s-down"/></svg>इंस्टॉल</a>')
 s = s.replace(OLD, '/oprep')
+# बिना .html वाले ये पते साइट पर 404 देते थे
+for u in ('refund-policy', 'contact-us'): s = s.replace(f'href="/{u}"', f'href="/{u}.html"')
 assert 'fksbxw' not in s and 'refund-policy" aria-current' not in s
 if PV:
     s = s.replace('<script type="module" src="/js/v2.js"></script>', '')
@@ -192,7 +194,8 @@ if PV:
     (OUT/'index.html').write_text(s)
 else:
     (OUT/'css').mkdir(); (OUT/'data').mkdir()
-    (OUT/'oprep.html').write_text(s); shutil.copy(H/'css/apps.css', OUT/'css')
+    (OUT/'oprep.html').write_text(s);  # छोटा पता /oprep Wix redirect से (seo-redirects-service)
+    shutil.copy(H/'css/apps.css', OUT/'css')
     pub = {k: v for k, v in A.items() if k in ('id','mode','name','package','version','versionCode','date','bytes','sha256','minAndroid')} | ({'url': A['url']} if A['mode'] == 'live' else {})
     (OUT/'data/apps.json').write_text(json.dumps({"apps": [pub]}, ensure_ascii=False, indent=1))
 print('बना:', OUT, len(s))
