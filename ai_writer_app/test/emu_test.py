@@ -85,7 +85,7 @@ sh("dumpsys battery unplug"); sh("settings put global low_power 1"); main(); sh(
 for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 180"); time.sleep(1.2)
 t = [x for x in sh("dumpsys activity recents").split("\n") if "Recent #" in x and PKG in x and "aiw.other" not in x]; check("Recent से ऐप हट गया", not t, t); shot("09_recent_khali")
 sh("am start -a android.settings.SETTINGS"); time.sleep(2); other(); tap("PLAIN"); check("Recent से हटाने और बैटरी सेवर पर भी पैनल", panel()); shot("10_recent_baad")
-pid = sh(f"pidof {PKG}"); sh(f"am crash {PKG}"); time.sleep(4); t0 = time.time(); new = sh(f"pidof {PKG}"); sh("input keyevent 4"); other(); tap("PLAIN"); p1 = panel(); shot("10b_girne_baad")
+pid = sh(f"pidof {PKG}"); sh(f"am crash {pid}"); time.sleep(4); t0 = time.time(); new = sh(f"pidof {PKG}"); sh("input keyevent 4"); other(); tap("PLAIN"); p1 = panel(); shot("10b_girne_baad")
 if not p1: other(); tap("PLAIN"); p1 = seen("लिखो", 25)
 say("  गिरने के बाद: pid", pid, new, sh(f"pidof {PKG}"), "पैनल", bool(p1), round(time.time() - t0), "सेकंड"); check("ऐप गिरने के बाद Android ने फिर चलाया", p1 and sh(f"pidof {PKG}") != pid)
 check("कीबोर्ड वही चुना हुआ", IME in sh("settings get secure default_input_method")); sh("settings put global low_power 0"); sh("dumpsys battery reset")
