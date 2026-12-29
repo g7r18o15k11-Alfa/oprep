@@ -82,8 +82,12 @@ b = seen("SECRET")[0][2]; sh(f"input tap {W//2} {b[3]+100}"); time.sleep(2); sh(
 tap("✓ सुधारो"); seen("[fix] ठीक किया: [fix]", 6); check("वेब बॉक्स में लगा", srv()["last"][1].get("text") == "[fix] ठीक किया: web test", srv()["last"])
 # 7 Recent से हटाना + बैटरी सेवर: निदेशक की 7 दिसं वाली शिकायत
 sh("dumpsys battery unplug"); sh("settings put global low_power 1"); main(); sh("input keyevent KEYCODE_APP_SWITCH"); time.sleep(2.5); shot("09_recent")
-for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 180"); time.sleep(1.2)
-t = [x for x in sh("dumpsys activity recents").split("\n") if "Recent #" in x and PKG in x and "aiw.other" not in x]; check("Recent से ऐप हट गया", not t, t); shot("09_recent_khali")
+def bacha(): return [x for x in sh("dumpsys activity recents").split("\n") if "Recent #" in x and PKG in x and "aiw.other" not in x]
+for i in range(5):  # emulator पर स्वाइप कभी-कभी कार्ड नहीं पकड़ता, इसलिए Recent खोलकर फिर; नतीजे की शर्त वही
+    if i: sh("input keyevent 3"); time.sleep(1); sh("input keyevent KEYCODE_APP_SWITCH"); time.sleep(2.5)
+    for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 {(180, 120, 250)[i % 3]}"); time.sleep(1.2)
+    if not bacha(): break
+t = bacha(); say("  Recent से हटाने की कोशिश", i + 1); check("Recent से ऐप हट गया", not t, t); shot("09_recent_khali")
 sh("am start -a android.settings.SETTINGS"); time.sleep(2); other(); tap("PLAIN"); check("Recent से हटाने और बैटरी सेवर पर भी पैनल", panel()); shot("10_recent_baad")
 pid = sh(f"pidof {PKG}"); sh(f"am crash {pid}"); time.sleep(4); t0 = time.time(); new = sh(f"pidof {PKG}"); sh("input keyevent 4"); other(); tap("PLAIN"); p1 = panel(); shot("10b_girne_baad")
 if not p1: other(); tap("PLAIN"); p1 = seen("लिखो", 25)
