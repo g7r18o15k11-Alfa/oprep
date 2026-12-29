@@ -41,6 +41,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- ALFA फ़ोन से "फ़ीस जोड़ें": extra "key" = छात्र टैब की key; केवल पन्ना खुलता है -->
+            <intent-filter>
+                <action android:name="in.alfaacademy.academy.FEE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
         <provider
             android:name="androidx.core.content.FileProvider"

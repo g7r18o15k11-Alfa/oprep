@@ -91,6 +91,10 @@ public class MainActivity extends Activity {
     private static final int RC_AUTH = 21, RC_PICK = 22, RC_FILE = 24, RC_TALK = 25, RP_CALL = 11, RP_SMS = 12, RP_NOTIF = 13, RP_CAM = 14;
     private static final String ACT_SMS = "in.alfaacademy.academy.SMS";
 
+    /** ALFA फ़ोन (या कोई भी ऐप) यह action भेजे तो केवल उस छात्र का फ़ीस पन्ना खुलता है; पन्ना feeKey() से एक बार पढ़ता है */
+    private static final String ACT_FEE = "in.alfaacademy.academy.FEE";
+    private volatile String feeKey;
+
     private FrameLayout root;
     private WebView web, printWeb;
     private WebViewAssetLoader loader;
@@ -194,8 +198,19 @@ public class MainActivity extends Activity {
         AlertWorker.ensureChannel(this);
         IntentFilter f = new IntentFilter(ACT_SMS);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(smsRx, f, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(smsRx, f);
+        if (state == null) takeFee(getIntent());
         web.loadUrl(BASE + "index.html");
     }
+
+    private void takeFee(Intent i) {
+        if (i == null || !ACT_FEE.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String k = null;
+        try { k = i.getStringExtra("key"); } catch (RuntimeException ignored) {}   // दूसरे ऐप का बिगड़ा हुआ Bundle
+        feeKey = k == null || k.trim().isEmpty() ? "?" : k.trim().substring(0, Math.min(80, k.trim().length()));
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); takeFee(i); if (feeKey != null) js("window.alfaFee&&window.alfaFee()"); }
 
     @Override
     protected void onResume() { super.onResume(); js("window.alfaResume&&window.alfaResume()"); }
@@ -415,6 +430,9 @@ public class MainActivity extends Activity {
 
     // ---------- JS पुल ----------
     private class Bridge {
+        @JavascriptInterface
+        public String feeKey() { String k = feeKey; feeKey = null; return k; }
+
         @JavascriptInterface
         public String info() {
             try {

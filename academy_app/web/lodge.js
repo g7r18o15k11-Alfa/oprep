@@ -131,7 +131,7 @@ const IDF = (() => {
   P.has = s => S.coach || !ID ? 0 : q[s.key] ? q[s.key].v ? 2 : 0 : s.idf ? 1 : 0;
   P.set = (s, t, v) => { if (!ID) return; q[s.key] = { n: s.name, t, v, at: nowT(), id: uid('q') }; N.put('idq', q); };
   /** मिटाना: निशान (s.idf) पर भरोसा नहीं, हर बार शीट में देखकर मिटता है */
-  P.wipe = s => P.set(s, '', '');
+  P.wipe = s => { const z = !s.id4 && !s.idf && !q[s.key] ? 1 : 0; P.set(s, '', ''); if (z && q[s.key]) { q[s.key].z = 1; N.put('idq', q); } };
   P.get = async s => { if (S.coach || !ID) return ''; if (q[s.key]) return q[s.key].v; const l = await rows(), i = pick(l, at(l, s.key), s); return i < 0 || S.coach ? '' : String(l[i][2] || ''); };
   /** टक्कर में साझा शीट से निशान हट गया हो, पर नंबर निजी शीट में हो: निशान वापस */
   P.look = async s => { if (S.coach || !ID || q[s.key] || s.idf) return; try { const l = await rows(), i = pick(l, at(l, s.key), s); if (i < 0 || !l[i][2] || q[s.key] || s.idf || S.coach) return; s.idf = 1; if (!s.id4) { s.id4 = l4(l[i][2]); s.idt = l[i][1]; } commit(); syncSoon(); const t = tops(); if (t && t.t === 'idS' && t.k === s.key) { if (!S.f.idn && !S.f.id4) { S.f.idt = s.idt; S.f.id4 = s.id4; } calm(); } } catch (e) { } };
@@ -143,7 +143,7 @@ const IDF = (() => {
       else if (s && s.id4 && s.id4 !== l4(e.v)) s.idf = pick(l, i, s) >= 0 ? 1 : '';     // दूसरे फ़ोन का बाद वाला नंबर जीता: यह पुराना नहीं लिखना
       else { const v = [e.n, e.t, e.v, e.at, k]; if (i.length) { await put(i[0], v); await rub(i.slice(1)); } else { await add(v); const m = await rows(), n = at(m, k), w = pick(m, n, s); if (w >= 0) await rub(n.filter(x => x !== w)); } has(); }
       if (q[k] === e) { delete q[k]; N.put('idq', q); } P.no = 0; commit(); syncSoon();
-    } } catch (e) { if (!/HTTP40[34]/.test(e.code)) throw e; P.no = 1; }     // इस खाते को निजी शीट की अनुमति नहीं: नंबर फ़ोन में रुका रहता है, बाकी मिलान चलता है; कारण "मिलान और जाँच" में
+    } } catch (e) { if (!/HTTP40[34]/.test(e.code)) throw e; P.no = 1; let z = 0; for (const k of Object.keys(q)) if (q[k].z) { delete q[k]; z = 1; } if (z) { N.put('idq', q); if (!Object.keys(q).length) P.no = 0; } }     // इस खाते को निजी शीट की अनुमति नहीं: नंबर फ़ोन में रुका रहता है, बाकी मिलान चलता है; कारण "मिलान और जाँच" में। z = पहचान कभी लिखी ही नहीं थी, तो रुकने को कुछ नहीं
     finally { P.busy = 0; }
   };
   return P;
