@@ -43,6 +43,7 @@ def shot(n): subprocess.run(f"adb exec-out screencap -p > {OUT}/{n}.png", shell=
 def val(d): n = seen(d, 4); return n[0][0] if n else None
 def main(*x): sh(f"am start -n {PKG}/.MainActivity " + " ".join(x)); time.sleep(2.5)
 def other(): sh(f"am start -n {PKG}/.TestActivity"); time.sleep(2)
+def stop(): sh("input keyevent 3"); sh(f"am force-stop {PKG}"); time.sleep(3); sh(f"ime set {IME}"); time.sleep(1)
 def panel(): return bool(seen("लिखो", 6))
 def scroll_to(s):
     for _ in range(9):
@@ -87,7 +88,7 @@ sh("am start -a android.settings.SETTINGS"); time.sleep(2); other(); tap("PLAIN"
 pid = sh(f"pidof {PKG}"); sh(f"am crash {PKG}"); time.sleep(4); sh("input keyevent 4"); other(); tap("PLAIN"); check("ऐप गिरने के बाद Android ने फिर चलाया", panel() and sh(f"pidof {PKG}") != pid)
 check("कीबोर्ड वही चुना हुआ", IME in sh("settings get secure default_input_method")); sh("settings put global low_power 0"); sh("dumpsys battery reset")
 # 8 वापस बटन
-time.sleep(3); other(); tap("PLAIN"); tap("⌨ वापस"); time.sleep(2); check("वापस दबाने पर पिछला कीबोर्ड या सूची", IME not in sh("settings get secure default_input_method") or "InputMethod" in sh("dumpsys window windows | grep -i 'choose\\|picker\\|InputMethod' | head -5")); shot("11_wapas"); sh("input keyevent 4"); sh(f"ime set {IME}")
+time.sleep(3); other(); tap("PLAIN"); tap("⌨ वापस"); time.sleep(2); check("वापस दबाने पर पिछला कीबोर्ड या सूची", IME not in sh("settings get secure default_input_method") or seen("Gboard", 5)); shot("11_wapas"); sh("input keyevent 4"); sh(f"ime set {IME}")
 # 9 चुने पाठ वाला मेन्यू
 sh("input keyevent 3"); sh(f"am force-stop {PKG}"); check("force-stop के बाद भी सूची में चालू", IME in sh("ime list -s")); sh(f"ime set {IME}"); sh(f"am start -n {PKG}/.TestActivity --es pick namaste"); time.sleep(3); tap("→ English में"); check("चुने पाठ पर जवाब", seen("[tr_en] ठीक किया: namaste")); shot("12_chuna"); tap("✓ लगाएँ"); check("चुने पाठ की जगह नया", val("PLAIN") == "[tr_en] ठीक किया: namaste", val("PLAIN"))
 sh(f"am start -n {PKG}/.TextActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT sandesh"); time.sleep(2); tap("↩ जवाब दो"); check("शेयर किए पाठ पर केवल कॉपी", seen("कॉपी करें") and not seen("✓ लगाएँ", 1)); sh("input keyevent 4")
@@ -98,12 +99,12 @@ scroll_to("₹149"); tap("₹149"); time.sleep(8); shot("14_browser"); s = srv()
 urllib.request.urlopen("http://127.0.0.1:8792/pay").read(); main(); check("लौटते ही Pro चालू", seen("✓ Pro चालू", 12)); shot("15_pro_chalu")
 check("रसीद की पंक्ति", scroll_to("pay_FAKE")); scroll_to("WhatsApp"); shot("16_madad")
 # पन्ने के चित्र: असली स्क्रीन, नमूने का पाठ
-srv(demo=1, pool="free", left=5, paid=0); sh("input keyevent 3"); sh("am force-stop com.android.chrome"); sh(f"am force-stop {PKG}"); sh(f"ime set {IME}"); main(); time.sleep(3); shot("d_home")
+srv(demo=1, pool="free", left=5, paid=0); sh("input keyevent 3"); sh("am force-stop com.android.chrome"); stop(); main(); time.sleep(3); shot("d_home")
 tap("आज़माने का बॉक्स"); sh("input text 'sir%sghar%sme%sshadi%shai%s2%sdin%ski%schutti%schahiye'"); time.sleep(2); shot("d_panel"); tap("✍ लिखो"); seen("✓ लगाएँ"); time.sleep(1); shot("d_jawab")
 sh("input keyevent 4"); main("--ez pay true"); time.sleep(3); shot("d_pro")
-sh("input keyevent 3"); sh(f"am force-stop {PKG}"); sh(f"am start -n {PKG}/.TestActivity --es pick 'sir ghar me shadi hai 2 din nahi aa paunga'"); time.sleep(3); tap("औपचारिक"); seen("✓ लगाएँ"); time.sleep(1); shot("d_chuna"); sh(f"ime set {IME}"); srv(demo=0)
+stop(); sh(f"am start -n {PKG}/.TestActivity --es pick 'sir ghar me shadi hai 2 din nahi aa paunga'"); time.sleep(3); tap("औपचारिक"); seen("✓ लगाएँ"); time.sleep(1); shot("d_chuna"); sh(f"ime set {IME}"); srv(demo=0)
 # 11 छोटा फ़ोन, बड़े अक्षर
-sh("wm size 720x1280"); sh("wm density 320"); sh("settings put system font_scale 1.3"); time.sleep(4); W, HH = 720, 1280; sh(f"am force-stop {PKG}"); sh(f"ime set {IME}"); main(); shot("17_chhota")
+sh("wm size 720x1280"); sh("wm density 320"); sh("settings put system font_scale 1.3"); time.sleep(4); W, HH = 720, 1280; stop(); main(); shot("17_chhota")
 other(); tap("PLAIN"); check("छोटे फ़ोन पर पैनल", panel()); shot("18_chhota_panel"); sh("input text 'chhota'"); tap("✓ सुधारो"); check("छोटे फ़ोन पर लगाएँ दिखता है", seen("✓ लगाएँ")); shot("19_chhota_jawab")
 c = adb("logcat", "-d", "-b", "crash"); check("अपने-आप कोई crash नहीं", len(re.findall(rf"Process: {PKG}", c)) <= 1, c[-1500:])
 say("कुल FAIL:", fails)
