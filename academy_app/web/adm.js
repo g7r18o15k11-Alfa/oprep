@@ -21,7 +21,7 @@ const draft = () => { const f = S.f; return { key: NEW, name: f.name || '', gend
 /** दाम किस दाख़िले का: पुराने छात्र पर पुराना दाम */
 const admR = f => ({ from: f.date || T, ...(f.af === 'old' ? { noAdm: 1 } : {}) });
 /** दाख़िले की कोई बात बदली (बैच, तारीख़): हाथ से लिखी पुरानी रक़म नए हिसाब पर न चिपके */
-const admRe = () => { const t = S.f._t; if (t) Object.assign(t, { amt: '', auto: '', ty: 0, off: S.f.af === 'later' ? { adm: 1 } : {}, mn: null, am: 0, ln: Object.fromEntries(Object.entries(t.ln).filter(([k]) => k.startsWith('x:'))) }); if (S.f.af === 'later' && S.f.batch && (tops() || {}).t === 'adm') afMon(); };
+const admRe = () => { const t = S.f._t; if (t) Object.assign(t, { amt: '', auto: '', ty: 0, keep: '', off: S.f.af === 'later' ? { adm: 1 } : {}, mn: null, am: 0, ln: Object.fromEntries(Object.entries(t.ln).filter(([k]) => k.startsWith('x:'))) }); if (S.f.af === 'later' && S.f.batch && (tops() || {}).t === 'adm') afMon(); };
 
 /* ---------- पन्ना ---------- */
 /** तारे वाले खाने: पूरे फ़ॉर्म में वही जो जनरेटर के फ़ॉर्म में; छोटे फ़ॉर्म में केवल दाख़िले भर के */
