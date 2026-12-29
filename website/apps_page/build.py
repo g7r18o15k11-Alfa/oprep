@@ -61,6 +61,7 @@ MAIN = f'''<main class="ap">
   <div class="ap-act">
     <ul class="ap-facts"><li><b>19</b>परीक्षाएँ</li><li><b>{MB} MB</b>डाउनलोड</li><li><b>{A['minAndroid']}+</b>Android</li><li><b>13+</b>उम्र</li></ul>
     {btn(DOWN + 'फ़्री डाउनलोड करें')}
+    <p class="ap-sub"><b>संस्करण {A['version']}</b> · {A['date']}</p>
     <p class="ap-sub">पहले 30 दिन सब कुछ फ़्री · विज्ञापन नहीं</p>
     <div class="ap-msg" id="msg" role="status" hidden></div>
   </div>
@@ -115,7 +116,7 @@ MAIN = f'''<main class="ap">
 <a class="ap-wa sh" href="{SH}" rel="noopener">{ic('<path d="M4 5h16v11H9l-5 4z"/>')}यह पन्ना दोस्त को भेजें</a>
 <p class="ap-end">तस्वीरें डेमो खाते की हैं। <a href="/oprep-privacy.html">निजता नीति</a> · <a href="/oprep-terms.html">शर्तें</a> · <a href="/refund-policy">रिफ़ंड</a> · <a href="/oprep-delete-account.html">खाता मिटाएँ</a> · <a href="/contact-us">संपर्क</a></p>
 </div>
-<div class="ap-bar" id="bar"><b>OPrep<small>{MB} MB · Android {A['minAndroid']}+</small></b>{btn('डाउनलोड')}</div>
+<div class="ap-bar" id="bar"><b>OPrep<small>संस्करण {A['version']} · {MB} MB</small></b>{btn('डाउनलोड')}</div>
 <dialog class="ap-zoom" id="zoom" aria-label="ऐप की तस्वीर"><img alt="" width="540" height="960"><p></p><div><button type="button" data-s="-1">पिछली</button><button type="button" data-x>बंद करें</button><button type="button" data-s="1">अगली</button></div></dialog>
 </main>'''
 JS = '''<script>
