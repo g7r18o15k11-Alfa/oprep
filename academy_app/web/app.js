@@ -5,7 +5,7 @@ const D = DEMO; let T = today(), CUR = T.slice(0, 7);
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const pref = N.get('pref', {});
 if (pref.v !== 4) { pref.dark = 0; pref.v = 4; }   // v1.0.4: नया सफ़ेद रूप सबको एक बार
-const S = Object.assign({ dark: 0, sz: 1, en: 0 }, pref, { tab: 'home', ses: 'm', q: '', bat: '', stf: '', mseg: 'fee', ff: 'due', cf: '', rf: '', day: T, mon: CUR, stack: [], f: {}, told: {}, rem: {}, R: Object.assign({}, FEE.RULES), no0: 1505, todo: [], cashOpen: null, seats: { r: 8, b: 5 }, lod: { stay: 1200, food: 4000 }, idf: null, hrs: { m: ['05:30', '08:30'], e: ['14:30', '17:30'], n: ['21:00', '22:00'] } });
+const S = Object.assign({ dark: 0, sz: 1, en: 0 }, pref, { tab: 'home', ses: 'm', q: '', bat: '', stf: '', mseg: 'fee', ff: 'due', cf: '', rf: '', day: T, mon: CUR, stack: [], f: {}, told: {}, rem: {}, R: Object.assign({}, FEE.RULES), no0: 1505, todo: [], cashOpen: null, seats: { r: 8, b: 5 }, lod: { stay: 1200, food: 4000 }, hrs: { m: ['05:30', '08:30'], e: ['14:30', '17:30'], n: ['21:00', '22:00'] } });
 S.coach = S.coach || 0;
 /** अगली रसीद: सेटिंग का नंबर या आख़िरी रसीद + 1, जो बड़ा हो; एक नंबर दो बार नहीं */
 const recNo = p => +String(p.no).split('/')[0].replace(/\D/g, '') || 0;   // "/2" दो फ़ोन वाली दोहरी रसीद का निशान है, नंबर का हिस्सा नहीं
