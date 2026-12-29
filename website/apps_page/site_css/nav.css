@@ -12,4 +12,12 @@
 .tabs .more-sheet a[aria-current]{box-shadow:none;border-color:var(--ink,#111);background:var(--soft,#f5f5f5)}
 .tabs .more-sheet .ttl{grid-column:1/-1;font-weight:700;font-size:1.05rem;color:var(--ink,#111)}
 .topnav a[aria-current]{color:var(--red)}
-@media (min-width:860px){.topnav{gap:1.1rem}}
+@media (min-width:860px){.topnav{gap:1.1rem}}/* मेन्यू सूची: छोटे फ़ोन पर भी पूरी दिखे, लंबी हो तो अंदर ही सरके */
+.mnu-p{max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:859px){.mnu-p{max-height:calc(100vh - 140px)}}
+@media (max-width:350px){.mnu .mnu-p{right:-2.7rem}}
+@media (min-width:860px) and (max-width:1160px){.top .topnav{gap:.7rem;font-size:.92rem}.top .topnav a{white-space:nowrap}.top .mnu{margin-left:.6rem;margin-right:.3rem}}
+@media (min-width:860px) and (max-width:1023px){.top .topnav{gap:.6rem;font-size:.88rem}header.top .mnu summary span{display:none}}
+@media (min-width:1161px){.top .topnav a{white-space:nowrap}html.lang-en .top .topnav{gap:.7rem;font-size:.92rem}}
+@media (min-width:860px){.top .logo{flex:none;white-space:nowrap}.top .topnav{margin-left:auto}}
+@media (min-width:860px) and (max-width:1023px){.top .topnav{gap:.5rem}html.lang-en .top .logo{font-size:0;gap:0}html.lang-en .top .logo span{display:none}}
