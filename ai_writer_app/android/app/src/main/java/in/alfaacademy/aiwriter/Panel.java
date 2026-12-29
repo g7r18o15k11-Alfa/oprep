@@ -31,6 +31,7 @@ final class Panel extends LinearLayout {
     private final FrameLayout body;
     private int turn;                       // हर नया काम या "रद्द" इसे बढ़ाता है: देर से आया पुराना जवाब नहीं दिखता
     private String undoFrom, undoTo;
+    static java.lang.ref.WeakReference<Panel> last = new java.lang.ref.WeakReference<>(null);   // केवल जाँच वाले बिल्ड के लिए
 
     Panel(Context c, Host h, int bodyDp) {
         super(c);
@@ -53,6 +54,7 @@ final class Panel extends LinearLayout {
     }
 
     void open() {
+        last = new java.lang.ref.WeakReference<>(this);
         turn++; undoFrom = undoTo = null;
         idle(null);
         if (P.agreed(getContext())) Api.call(getContext(), "/me", new JSONObject(), j -> left.setText(Api.left(Api.me(getContext()))));

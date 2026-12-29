@@ -182,7 +182,9 @@ public class MainActivity extends Activity {
         if (m == null) { plan.setText("जुड़ रहा है…"); payNote.setText("दाम देखने के लिए इंटरनेट चाहिए।"); return; }
         String pool = m.optString("pool");
         plan.setText((pool.equals("pro") ? "Pro चालू, " + day(m.optString("till")) + " तक" : pool.equals("free") ? "मुफ़्त, " + day(m.optString("till")) + " तक" : "मुफ़्त 30 दिन पूरे हुए") + (pool.equals("over") ? "" : "   •   " + Api.left(m)));
-        payNote.setText("रोज़ " + m.optInt("per_day") + " बार AI से लिखवाएँ, और लंबे पाठ पर भी।");
+        boolean pro = pool.equals("pro");
+        payNote.setText((pro ? "✓ Pro चालू है, " + day(m.optString("till")) + " तक। " : "") + "रोज़ " + m.optInt("per_day") + " बार AI से लिखवाएँ, और लंबे पाठ पर भी।");
+        payNote.setTextColor(pro ? Ui.GREEN : Ui.SOFT);
         JSONArray a = Api.plans(m);
         for (int i = 0; a != null && i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);

@@ -1,6 +1,7 @@
 package in.alfaacademy.aiwriter;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.webkit.WebView;
@@ -21,5 +22,13 @@ public class TestActivity extends Activity {
         w.loadData("<body style='margin:0'><textarea aria-label='WEBBOX' style='width:100%;height:120px;font-size:20px'></textarea>", "text/html", "utf-8");
         l.addView(a); l.addView(p); l.addView(w, new LinearLayout.LayoutParams(-1, 400));
         setContentView(l);
+        box = a;
+        String pick = getIntent().getStringExtra("pick");   // चुने पाठ वाला रास्ता, जैसा दूसरा ऐप करता है
+        if (pick != null && b == null) {
+            a.setText(pick);
+            startActivityForResult(new Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain").setPackage(getPackageName()).putExtra(Intent.EXTRA_PROCESS_TEXT, pick), 1);
+        }
     }
+    private EditText box;
+    @Override protected void onActivityResult(int q, int r, Intent d) { if (r == RESULT_OK && d != null) box.setText(d.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)); }
 }
