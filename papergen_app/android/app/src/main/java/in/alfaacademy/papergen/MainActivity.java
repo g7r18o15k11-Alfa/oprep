@@ -439,7 +439,6 @@ public class MainActivity extends Activity {
     private static final String PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
     private static boolean okId(String id) { return id != null && id.matches("[A-Za-z0-9_-]{20,80}"); }
     private File deckDir() { return new File(getFilesDir(), "ppt"); }
-    private static void wipeTree(File f) { File[] l = f.listFiles(); if (l != null) for (File x : l) wipeTree(x); f.delete(); }
 
     /** केवल googleapis.com पर, केवल पढ़ना। 401 पर token एक बार नया */
     private java.net.HttpURLConnection driveOpen(String email, String id) throws Exception {
@@ -451,14 +450,13 @@ public class MainActivity extends Activity {
             if (st == 401 && k == 0) { c.disconnect(); Auth.clear(this, t); continue; }
             if (st != 200) {
                 String m = ""; try (InputStream i = c.getErrorStream()) { if (i != null) { byte[] b = new byte[4000]; int n = i.read(b); if (n > 0) m = new String(b, 0, n, "UTF-8"); } } catch (Exception ignored) {}
-                c.disconnect(); throw new DriveErr("HTTP" + st + (m.contains("accessNotConfigured") || m.contains("SERVICE_DISABLED") ? "_API" : ""));
+                c.disconnect(); throw new Deck.Err("HTTP" + st + (m.contains("accessNotConfigured") || m.contains("SERVICE_DISABLED") ? "_API" : ""));
             }
             return c;
         }
     }
-    private static final class DriveErr extends Exception { DriveErr(String m) { super(m); } }
     private JSONObject driveWhy(Throwable e) {
-        if (e instanceof DriveErr) return err(e.getMessage(), e.getMessage());
+        if (e instanceof Deck.Err) return err(e.getMessage(), e.getMessage());
         if (e instanceof UserRecoverableAuthException) return err("NEED_CONSENT", "अनुमति देनी है");
         if (e instanceof GoogleAuthException) return err("AUTH", String.valueOf(e.getMessage()));
         if (e instanceof java.io.IOException) return err("OFFLINE", e.getClass().getSimpleName());
@@ -740,22 +738,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void deckGet(String cbId, String email, String id, String name, String md5, String bytes) {
             new Thread(() -> {
-                File tmp = null; awake(true); jobStop = false;
+                awake(true); jobStop = false;
                 try {
                     if (!okId(id) || name == null || !name.matches("[A-Za-z0-9][A-Za-z0-9._+-]{3,110}\\.pptx") || md5 == null || !md5.matches("[0-9a-f]{32}")) { cb(cbId, err("PATH", "ग़लत पता")); return; }
                     long all = Long.parseLong(bytes); File dir = new File(new File(deckDir(), id), md5), out = new File(dir, name); dir.mkdirs();
                     if (dir.getUsableSpace() < all + 20000000L) { cb(cbId, err("SPACE", "फ़ोन में जगह कम है")); return; }
-                    tmp = new File(dir, "part"); java.security.MessageDigest h = java.security.MessageDigest.getInstance("MD5"); long n = 0, last = 0; byte[] b = new byte[65536]; int k;
-                    java.net.HttpURLConnection c = driveOpen(email, id);
-                    try (InputStream i = c.getInputStream(); OutputStream o = new FileOutputStream(tmp)) {
-                        while ((k = i.read(b)) > 0) { if (jobStop) { c.disconnect(); throw new DriveErr("STOP"); } o.write(b, 0, k); h.update(b, 0, k); n += k; if (n > all) break; if (n - last > 300000) { last = n; tell("deck", n, all); } }
-                    }
-                    StringBuilder s = new StringBuilder(); for (byte x : h.digest()) s.append(String.format("%02x", x));
-                    if (n != all || !s.toString().equals(md5)) throw new DriveErr(n < all ? "SHORT" : "CHANGED");
-                    if (!tmp.renameTo(out)) throw new Exception("फ़ाइल नहीं रखी जा सकी");
-                    File[] old = new File(deckDir(), id).listFiles(); if (old != null) for (File x : old) if (!x.getName().equals(md5)) wipeTree(x);
+                    java.net.HttpURLConnection c = driveOpen(email, id); long n;
+                    try { n = Deck.save(c.getInputStream(), out, md5, all, d -> { if (d > 0) tell("deck", d, all); return !jobStop; }); } finally { c.disconnect(); }
+                    Deck.keepOnly(new File(deckDir(), id), md5);
                     JSONObject r = ok(); r.put("file", out.getAbsolutePath()); r.put("bytes", n); cb(cbId, r);
-                } catch (Throwable e) { if (tmp != null) tmp.delete(); cb(cbId, driveWhy(e)); } finally { awake(false); }
+                } catch (Throwable e) { cb(cbId, driveWhy(e)); } finally { awake(false); }
             }).start();
         }
 
@@ -774,7 +766,7 @@ public class MainActivity extends Activity {
                 try {
                     File f = null; if (okId(id)) { File[] vs = new File(deckDir(), id).listFiles(); if (vs != null) for (File v : vs) { File[] fs = v.listFiles(); if (fs != null) for (File x : fs) if (x.getName().endsWith(".pptx")) f = x; } }
                     if (f == null) { cb(cbId, err("GONE", "फ़ाइल फ़ोन में नहीं है")); return; }
-                    if ("del".equals(action)) { wipeTree(new File(deckDir(), id)); cb(cbId, ok()); return; }
+                    if ("del".equals(action)) { Deck.wipe(new File(deckDir(), id)); cb(cbId, ok()); return; }
                     if ("save".equals(action)) { if (Build.VERSION.SDK_INT >= 29) { JSONObject r = ok(); r.put("path", copyToDownloads(f, f.getName(), PPTX)); cb(cbId, r); return; } }
                     final Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
                     runOnUiThread(() -> {

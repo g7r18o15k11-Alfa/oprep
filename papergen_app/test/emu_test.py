@@ -48,6 +48,21 @@ def ev(js):
 
 P('bridge', ev("Object.keys(window.Android||{}).join(',') + ' | ' + Android.info()"))
 shot('00_start')
+# 0क) v2.8 समझाने वाली PPT: फ़ोन में रखी फ़ाइल की सूची, खोलना, भेजना, Download में प्रति, हटाना; बिना खाते के साफ़ कारण
+ID, M5 = 'TESTTESTTESTTESTTESTTEST1', 'a' * 32
+open('/tmp/Bio_Test.pptx', 'wb').write(b'PK' + b'x' * 5000); adb('push', '/tmp/Bio_Test.pptx', '/data/local/tmp/Bio_Test.pptx')
+adb('shell', f"run-as {PKG} sh -c 'mkdir -p files/ppt/{ID}/{M5} && cp /data/local/tmp/Bio_Test.pptx files/ppt/{ID}/{M5}/Bio_Test.pptx'")
+P('DECK list', ev('Android.deckList()'))
+P('DECK save', ev(f"nb('deckDo','{ID}','save').then(r=>JSON.stringify(r))"), adb('shell', 'ls', '-laR', '/sdcard/Download/'))
+P('DECK open', ev(f"nb('deckDo','{ID}','open').then(r=>JSON.stringify(r))")); time.sleep(4); shot('00d_deck_open')
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(2)
+P('DECK share', ev(f"nb('deckDo','{ID}','share').then(r=>JSON.stringify(r))")); time.sleep(5); shot('00e_deck_share')
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(2); adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(2)
+P('DECK text no-account', ev(f"nb('driveText','none@example.com','{ID}').then(r=>JSON.stringify(r))"))
+P('DECK get no-account', ev(f"nb('deckGet','none@example.com','{ID}','Bio_Test.pptx','{'b'*32}','5002').then(r=>JSON.stringify(r))"))
+P('DECK bad path', ev(f"nb('deckGet','none@example.com','{ID}','../x.pptx','{M5}','5002').then(r=>JSON.stringify(r))"), ev("nb('deckDo','../../shared_prefs','del').then(r=>JSON.stringify(r))"))
+P('DECK kept', ev('Android.deckList()')); P('DECK del', ev(f"nb('deckDo','{ID}','del').then(r=>JSON.stringify(r))"), ev('Android.deckList()'))
+P('DECK alive', adb('shell', 'pidof', PKG) == pid)
 # 0) v2.5: थीम और भाषा का पुल, फिर ऐप बंद करके खोलने पर वही रूप
 ev("Android.setLook('#1F1148','#151622','#0A0B11',true,'en'),1"); time.sleep(2); shot('00b_look_dark')
 P('look-prefs', adb('shell', 'run-as', PKG, 'cat', f'/data/data/{PKG}/shared_prefs/look.xml'))
