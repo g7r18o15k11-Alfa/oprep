@@ -1,0 +1,18 @@
+<resources>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#5B3DF5</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="29">false</item>
+    </style>
+    <style name="Sheet" parent="android:Theme.Material.Light.Dialog.NoActionBar">
+        <item name="android:colorAccent">#5B3DF5</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+    <color name="bg">#F5F4FB</color>
+    <color name="ic">#5B3DF5</color>
+</resources>

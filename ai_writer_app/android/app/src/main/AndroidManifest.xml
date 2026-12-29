@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- केवल इंटरनेट की अनुमति। Accessibility और overlay जान-बूझकर नहीं: वेबसाइट से डाले ऐप में Play Protect उन्हें रोकता है,
+     और कीबोर्ड-सेवा को Android ख़ुद चलाता है, इसलिए Recent से हटाने पर भी बटन नहीं जाता। -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:label="AI Writer" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:theme="@style/App"
+        android:enableOnBackInvokedCallback="false" android:supportsRtl="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".TextActivity" android:exported="true" android:theme="@style/Sheet" android:label="AI Writer" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <service android:name=".WriterIme" android:exported="true" android:label="AI Writer" android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/ime" />
+        </service>
+    </application>
+</manifest>
