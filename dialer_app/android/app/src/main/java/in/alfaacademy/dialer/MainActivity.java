@@ -318,7 +318,7 @@ public class MainActivity extends Activity {
                 else old.put(q.getLong(0), q.getString(3));
             }
         }
-        if (raw < 0) throw new Exception("यह कॉन्टैक्ट यहाँ से नहीं बदल सकता");
+        if (raw < 0) throw new Exception(L.t("यह कॉन्टैक्ट यहाँ से नहीं बदल सकता", "This contact cannot be edited here"));
         if (nameId >= 0) op.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI).withSelection("_id=?", new String[]{"" + nameId})
                 .withValue(StructuredName.DISPLAY_NAME, name).withValue(StructuredName.GIVEN_NAME, name).withValue(StructuredName.MIDDLE_NAME, null).withValue(StructuredName.FAMILY_NAME, null).withValue(StructuredName.PREFIX, null).withValue(StructuredName.SUFFIX, null).build());
         else op.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValue(ContactsContract.Data.RAW_CONTACT_ID, raw).withValue(ContactsContract.Data.MIMETYPE, StructuredName.CONTENT_ITEM_TYPE).withValue(StructuredName.DISPLAY_NAME, name).build());

@@ -48,6 +48,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         getWindow().setNavigationBarColor(0);
         getWindow().setBackgroundDrawable(Ui.sky(this));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);      // लॉक पर पर्दा जगते समय पुरानी झलक (नोट सहित) कभी न दिखे
         root = new FrameLayout(this);
         root.setFitsSystemWindows(true);
         setContentView(root);

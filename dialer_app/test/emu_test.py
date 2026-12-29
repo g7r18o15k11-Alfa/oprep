@@ -40,7 +40,7 @@ def ns():
     """पर्दे के अक्षर। कॉल का अपना पर्दा: ऐप की खिड़कियों से, क्योंकि उसकी चलती घड़ी पर uiautomator अटकता है। बाकी सब (सूचना, दूसरा ऐप): Android 14 पर बाहर से"""
     m = re.search(r'data="([^"]*)"', sh(f'am broadcast -n {PKG}/.TestSt --es do win'))
     w = [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in base64.b64decode(m[1]).decode().split('\n') if x)] if m else []
-    return w if SDK < 34 or any(t == 'कॉल काटें' for t, _, _ in w) else nodes(ui())
+    return w if SDK < 34 or any(t in ('कॉल काटें', 'End call') for t, _, _ in w) else nodes(ui())
 
 
 def texts(): return ' | '.join(t or d for t, d, _ in ns() if t or d)
@@ -189,6 +189,10 @@ def popup():
 
 
 def locked():
+    # खुले फ़ोन पर नोट दिख रहा हो और तभी फ़ोन लॉक हो
+    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(1); check('लॉक से पहले नोट दिख रहा', 'पहली पंक्ति' in texts())
+    sh('locksettings set-pin 1234'); sh('input keyevent SLEEP'); time.sleep(3); sh('input keyevent WAKEUP'); time.sleep(2); t = texts(); shot('14b_lock_mid_call'); check('बीच कॉल में लॉक हुआ: नोट और बैच छिपे, काटें दिखे', 'पहली पंक्ति' not in t and 'कॉम्बो' not in t and 'कॉल काटें' in t, t[:300])
+    tap('कॉल काटें'); wait(idle); sh('input keyevent WAKEUP'); sh('wm dismiss-keyguard'); time.sleep(1); sh('input text 1234'); sh('input keyevent ENTER'); time.sleep(2); sh('locksettings clear --old 1234'); time.sleep(1); 'हटाएँ' in texts() and tap('हटाएँ')
     # 3) लॉक स्क्रीन
     sh('locksettings set-pin 1234'); sh('input keyevent SLEEP'); time.sleep(3)
     emu('gsm', 'call', A); wait(lambda: 'उठाएँ' in texts()); time.sleep(3); shot('15_locked'); t = texts()
@@ -197,6 +201,7 @@ def locked():
     check('लॉक पर बैच और हॉस्टल छिपे', 'कॉम्बो' not in t and 'हॉस्टल' not in t, t[:300])
     tap('उठाएँ'); check('लॉक पर उठी', wait(lambda: 'active' in gsm()), gsm()); time.sleep(1); shot('16_locked_active'); check('लॉक पर चालू कॉल: बैच छिपा', 'कॉम्बो' not in texts() and 'हॉस्टल' not in texts())
     check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); check('लॉक पर चालू कॉल: नोट छिपा, लॉक खोलकर लिखने का बटन', 'पहली पंक्ति' not in texts() and 'लॉक खोलकर' in texts(), texts()[:300])
+    sh('input keyevent SLEEP'); time.sleep(2); sh('input keyevent WAKEUP'); time.sleep(2); shot('16a_wake'); t = texts(); check('चलती कॉल में पर्दा बंद होकर जगा: नोट और बैच छिपे', 'पहली पंक्ति' not in t and 'कॉम्बो' not in t, t[:300])
     # लॉक स्क्रीन पर चलती कॉल की सूचना: बटन बिना लॉक खोले, छूने पर वही पर्दा
     sh('input keyevent HOME'); time.sleep(2); shot('16b_lock_note'); n = nt(); check('लॉक पर सूचना और बटन', '#1 stay' in n and 'स्पीकर' in n and 'म्यूट' in n, n); say('  लॉक स्क्रीन पर दिखा', ' | '.join(a or b for a, b, _ in nodes(ui()))[:300])
     k = 1 if n.split('{')[1].startswith(('काटें', 'Hang', 'End')) else 0; w = press('म्यूट', i=k + 1, at=(812, 698) if SDK >= 34 else (945, 925), ok=muted); check('लॉक पर सूचना से म्यूट', wait(muted), w); shot('16c_lock_muted'); check('लॉक खुला नहीं', 'mDreamingLockscreen=true' in sh('dumpsys window') or 'isKeyguardShowing=true' in sh('dumpsys window') or 'mShowingLockscreen=true' in sh('dumpsys window'))
