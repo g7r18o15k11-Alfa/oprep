@@ -17,9 +17,11 @@ COL.find(c => c[0] === 'dist')[3] = s => distN(s.dist);
 /* ---------- फ़ीस का मसौदा ---------- */
 const NEW = '~new', admT = () => S.f._t || (S.f._t = { amt: '', auto: '', mode: 'UPI', date: T, ln: {}, off: {}, nw: [] });
 /** जो छात्र अभी बन रहा है: by('~new') यही देता है */
-const draft = () => { const f = S.f; return { key: NEW, name: f.name || '', gender: f.gender, batch: f.batch, target: f.target, hostel: f.hostel, status: 'सक्रिय', fee: { from: f.date || T, plans: admPlans(f) } }; };
+const draft = () => { const f = S.f; return { key: NEW, name: f.name || '', gender: f.gender, batch: f.batch, target: f.target, hostel: f.hostel, status: 'सक्रिय', fee: { from: feeD(f), plans: admPlans(f), ...(f.af === 'old' ? { noAdm: 1 } : {}) } }; };
+/** दाम किस दाख़िले का: पुराने छात्र पर पुराना दाम */
+const admR = f => ({ from: f.date || T, ...(f.af === 'old' ? { noAdm: 1 } : {}) });
 /** दाख़िले की कोई बात बदली (बैच, तारीख़): हाथ से लिखी पुरानी रक़म नए हिसाब पर न चिपके */
-const admRe = () => { const t = S.f._t; if (t) Object.assign(t, { amt: '', auto: '', ty: 0, off: {}, mn: null, ln: Object.fromEntries(Object.entries(t.ln).filter(([k]) => k.startsWith('x:'))) }); };
+const admRe = () => { const t = S.f._t; if (t) Object.assign(t, { amt: '', auto: '', ty: 0, off: S.f.af === 'later' ? { adm: 1 } : {}, mn: null, am: 0, ln: Object.fromEntries(Object.entries(t.ln).filter(([k]) => k.startsWith('x:'))) }); if (S.f.af === 'later' && S.f.batch && (tops() || {}).t === 'adm') afMon(); };
 
 /* ---------- पन्ना ---------- */
 /** तारे वाले खाने: पूरे फ़ॉर्म में वही जो जनरेटर के फ़ॉर्म में; छोटे फ़ॉर्म में केवल दाख़िले भर के */
@@ -31,16 +33,16 @@ const admIn = (k, l, x, w) => admLb(k, l, `<input class="fi" id="f_${k}" data-i=
 const TEL = 'inputmode="numeric" maxlength="14"', admNo = (n, t, r) => h24(`<i class="no1">${n}</i>${t}`, r);
 /** पहले से लिखे नाम सुझाव में, ताकि एक ही जगह दो तरह न लिखी जाए */
 const admSg = k => `<datalist id="dl_${k}">${[...new Set(optsOf(k, S.f.state).map(x => x[0]))].sort().map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
-const btAmt = b => rs(b.amt != null ? b.amt : RT(b.pl, { from: S.f.date || T }));
+const btAmt = b => rs(b.amt != null ? b.amt : RT(b.pl, admR(S.f)));
 const OPT = { gender: ['पुरुष', 'महिला', 'अन्य'], cat: ['Gen', 'OBC', 'EBC', 'SC', 'ST'], qual: ['10वीं', '12वीं', 'स्नातक'], hostel: ['हाँ', 'ना'] };
 
-const ADS = f => { const nx = FEE.addM((f.date || T).slice(0, 7), 1) + '-01'; return { now: dt(f.date || T) + L(' से', ' on'), next: dt(nx) + L(' से', ' on'), wait: L('आने पर शुरू', 'On arrival') }; };
+const ADS = f => { const nx = feeNx(f); return { now: dt(feeD(f)) + L(' से', ' on'), next: dt(nx) + L(' से', ' on'), wait: L('आने पर शुरू', 'On arrival') }; };
 function admFee(o) {
-  const f = S.f, pl = admPlan(f), hg = pl === 'hg', cu = !hg && custom(f), one = f.target === 'बिहार होमगार्ड' && f.hostel !== 'हाँ', st = stOf(f), full = cu ? cu.amt : RT(pl, { from: f.date || T });
+  const f = S.f, pl = admPlan(f), hg = pl === 'hg', cu = !hg && custom(f), one = f.target === 'बिहार होमगार्ड' && f.hostel !== 'हाँ', st = stOf(f), full = cu ? cu.amt : RT(pl, admR(f));
   if (!f.batch) return `<p class="pad mut">${L('पहले बैच चुनिए, फिर फ़ीस यहाँ अपने-आप आएगी।', 'Choose the batch first and the fee fills itself here.')}</p>`;
-  const q = takeCalc(o), t = admT(), has = q.all.some(l => l.k === 'mon'), nx = !hg && FEE.nextDue(q.fee, [], T, S.R), can = !has && st !== 'wait' && FEE.ahead(q.fee, [], T, S.R, 3).length;
-  return `${one ? `<div class="pad g2">${btn('admPl', FEE.suggest(f), PL[FEE.suggest(f)](RT(FEE.suggest(f), { from: f.date || T })) + L(' हर महीने', ' a month'), hg ? '' : 'on')}${btn('admPl', 'hg', L('एकमुश्त ', 'One-time ') + rs(S.R.hg), hg ? 'on' : '')}</div>` : ''}${hg ? '' : `<div class="pad g2">${dd(whenT(f.when), L('फ़ीस', 'Fee'), 'admWn')}${dd(ADS(f)[st], L('कब से', 'From'), 'admSt')}</div>`}
-${invoice(q, hg || has ? '' : thin(L('महीने की फ़ीस ', 'Monthly fee ') + rs(full), st === 'wait' ? L('आने पर बैच पन्ने से शुरू कीजिए', 'Start it from the batch page on arrival') : nx ? L('पहली फ़ीस ', 'First due by ') + dt(nx.due) + L(' तक', '') : '', can ? btn('tkMon', '', L('अभी लें', 'Take now')) : ''))}
+  const q = takeCalc(o), t = admT(), has = q.all.some(l => l.k === 'mon') && !q.auto, nx = !hg && FEE.nextDue(q.fee, [], T, S.R), can = !has && st !== 'wait' && FEE.ahead(q.fee, [], T, S.R, 3).length;
+  return `${one ? `<div class="pad g2">${btn('admPl', FEE.suggest(f), PL[FEE.suggest(f)](RT(FEE.suggest(f), admR(f))) + L(' हर महीने', ' a month'), hg ? '' : 'on')}${btn('admPl', 'hg', L('एकमुश्त ', 'One-time ') + rs(S.R.hg), hg ? 'on' : '')}</div>` : ''}${hg ? '' : `<div class="pad g2">${dd(whenT(f.when), L('फ़ीस', 'Fee'), 'admWn')}${dd(ADS(f)[st], L('कब से', 'From'), 'admSt')}</div>`}
+${hg ? '' : admPick(f.af || '')}${invoice(q, hg || has ? '' : ivMon(q, thin(L('महीने की फ़ीस ', 'Monthly fee ') + rs(full), st === 'wait' ? L('आने पर बैच पन्ने से शुरू कीजिए', 'Start it from the batch page on arrival') : nx ? L('पहली फ़ीस ', 'First due by ') + dt(nx.due) + L(' तक', '') : '', can ? btn('tkMon', '', L('अभी लें', 'Take now')) : '')))}
 ${payHow(q)}<p class="nt" id="left">${takeNote(q)}</p>`;
 }
 SH.adm = o => {
@@ -57,7 +59,7 @@ ${admNo(2, L('संपर्क और पता', 'Contact and address'))}<div
 ${admNo(3, L('एडमिशन', 'Admission'))}<div class="pad frm">${tg}${own}${bh}${dts}</div>`;
   const short = `${admNo(1, L('छात्र', 'Student'), L('बाकी खाने बाद में छात्र के पन्ने पर', 'Fill the rest later on the student page'))}<div class="pad frm"><div class="admph">${photo}<div>${admIn('name', L('छात्र का नाम', 'Student name'))}${admIn('mobile', L('मोबाइल', 'Mobile'), TEL)}</div></div>${g(tg, dts)}${own}${bh}</div>`;
   const q = neu && f.batch && takeCalc(o);
-  return page(`<h2 class="cen"><small>ALFA ACADEMY</small>${ed ? L('फ़ॉर्म बदलें', 'Edit form') : L('एडमिशन फ़ॉर्म', 'Admission form')}</h2>${ed ? '' : `<button class="hb" ${act1('admS', sh ? '' : '1')}>${sh ? L('पूरा फ़ॉर्म', 'Full form') : L('छोटा फ़ॉर्म', 'Short form')}</button>`}`, DR.strip(o) + (sh ? short : full) + (neu ? admNo(sh ? 2 : 4, L('फ़ीस', 'Fee'), bt && f.hostel !== 'हाँ' ? esc(X(bt.n)) + ' ' + btAmt(bt) : f.hostel === 'हाँ' ? L('हॉस्टल पैकेज ', 'Hostel package ') + rs(RT('hostel', { from: f.date || T })) : '') + admFee(o) : ''),
+  return page(`<h2 class="cen"><small>ALFA ACADEMY</small>${ed ? L('फ़ॉर्म बदलें', 'Edit form') : L('एडमिशन फ़ॉर्म', 'Admission form')}</h2>${ed ? '' : `<button class="hb" ${act1('admS', sh ? '' : '1')}>${sh ? L('पूरा फ़ॉर्म', 'Full form') : L('छोटा फ़ॉर्म', 'Short form')}</button>`}`, DR.strip(o) + (sh ? short : full) + (neu ? admNo(sh ? 2 : 4, L('फ़ीस', 'Fee'), bt && f.hostel !== 'हाँ' ? esc(X(bt.n)) + ' ' + btAmt(bt) : f.hostel === 'हाँ' ? L('हॉस्टल पैकेज ', 'Hostel package ') + rs(RT('hostel', admR(f))) : '') + admFee(o) : ''),
     neu ? `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:6px">${btn('admLater', '', L('फ़ीस बाद में', 'Fee later'))}${btn('admPay', '', `<span id="tk">${q ? takeT(q) : L('दाख़िला और रसीद', 'Admit and receipt')}</span>`, 'go')}</div>` : btn('admOk', '', L('सहेजें', 'Save') + (nl ? `<small style="font-weight:500;margin-left:6px">${nl}</small>` : ''), 'pri', 'style="width:100%"'),
     ed ? '' : `<div class="tb"><button class="on">${L('नया फ़ॉर्म', 'New form')}</button><button ${act1('admLs')}>${L('छात्र ', 'Students ')}${act().length}</button></div>`);
 };
@@ -70,7 +72,7 @@ document.querySelector('#ph').addEventListener('change', e => {
   if (i === 'f_addr') { const p = PLACE.of(f.addr), put = (k, g, v) => { if (v && (!f[k] || f[g])) { f[k] = v; f[g] = 1; const x = $('#f_' + k); if (x) x.value = v; } }; put('vil', '_vg', p.vil); if (inB(f)) put('blk', '_bg', p.blk); }
 });
 Object.assign(A, {
-  adm: () => { S.bad = 0; S.f = { date: T, hostel: 'ना' }; open('adm'); },
+  adm: () => { S.bad = 0; S.f = { date: T, hostel: 'ना', ...(S.oldS ? { af: 'old' } : {}) }; open('adm'); },
   admPh: () => CAM.open(src => { S.f._ph = src; draw(); }), admPl: v => { S.f.plan = v; admRe(); draw(); },
   admLs: () => { S.stack = []; S.tab = 'stu'; draw(2); },
   admS: v => { pref.admS = v ? 1 : 0; draw(); },
@@ -80,12 +82,12 @@ Object.assign(A, {
   admDd: k => {
     const f = S.f, on = v => f[k] === v ? 'on' : ''; if (f.key && (k === 'batch' || k === 'hostel')) return say(L('बैच या हॉस्टल छात्र के पन्ने पर "बैच" छूकर बदलिए, ताकि फ़ीस भी साथ बदले', 'Change this from "Batch" on the student page, so the fee changes too'));
     if (k === 'batch') return menu(S.bt.filter(b => b.on).map(b => [b.n, esc(X(b.n)), btAmt(b), on(b.n)]), v => A.admBt(v), { w: 60 });
-    if (k === 'hostel') return menu([['ना', L('नहीं', 'No'), '', on('ना')], ['', L('अभी तय नहीं', 'Not decided yet'), L('बाद में बताएँगे', 'Later'), f.hostel ? '' : 'on'], ['हाँ', L('हाँ', 'Yes'), f.gender === 'महिला' ? L('केवल लड़कों के लिए', 'Boys only') : rs(RT('hostel', { from: f.date || T })) + L(', पढ़ाई और फ़िज़िकल साथ', ', classes included'), f.gender === 'महिला' ? 'off' : on('हाँ')]], v => { if (v === 'हाँ') return A.admBt('हॉस्टल'); f.hostel = v; admRe(); }, { w: 80 });
+    if (k === 'hostel') return menu([['ना', L('नहीं', 'No'), '', on('ना')], ['', L('अभी तय नहीं', 'Not decided yet'), L('बाद में बताएँगे', 'Later'), f.hostel ? '' : 'on'], ['हाँ', L('हाँ', 'Yes'), f.gender === 'महिला' ? L('केवल लड़कों के लिए', 'Boys only') : rs(RT('hostel', admR(f))) + L(', पढ़ाई और फ़िज़िकल साथ', ', classes included'), f.gender === 'महिला' ? 'off' : on('हाँ')]], v => { if (v === 'हाँ') return A.admBt('हॉस्टल'); f.hostel = v; admRe(); }, { w: 80 });
     if (k === 'target') return menu(exams().map(x => [x, esc(X(x)), '', !f.tOwn && x === f.target ? 'on' : '']).concat([['*', L('और कोई, ख़ुद लिखें', 'Another, write it')]]), v => { f.tOwn = v === '*' ? 1 : 0; f.target = v === '*' ? '' : v; admRe(); });
     if (k === 'state') return menu(STATES.map(v => [v, X(v), '', on(v)]), v => { f.state = v; f._st = 0; });
     menu([...new Set((k === 'qual' ? LT.get(k) : OPT[k]).concat(f[k] || []))].map(v => [v, esc(X(v)), '', on(v)]), v => { f[k] = v; if (k === 'gender' && v === 'महिला' && f.hostel === 'हाँ') { f.hostel = 'ना'; admRe(); say(L('हॉस्टल केवल लड़कों के लिए है, इसलिए हटा दिया', 'The hostel is for boys only, so it was removed')); } });
   },
-  admPay: () => { const o = tops(), f = S.f, l = admMiss(); if (l) return l; const q = takeCalc(o), e = !q.amt && !q.disc ? L('कितना मिला, लिखिए। पैसा नहीं मिला तो "फ़ीस बाद में" दबाइए', 'Enter the amount. If nothing was paid, press "Fee later"') : takeBad(q); if (e) return say(e); f._pay = 1; return A.admOk(); },
+  admPay: () => { const o = tops(), f = S.f, l = admMiss(); if (l) return l; const q = takeCalc(o), e = takeBad(q); if (!q.amt && !q.disc) return A.admLater(); if (e) return say(e); f._pay = 1; return A.admOk(); },
   admLater: () => { S.f._pay = 0; return A.admOk(); },
   editS: k => { S.bad = 0; const s = by(k); S.f = { ...s, dist: distN(s.dist), state: stN(s.state), vil: s.vil, blk: s.blk, _vg: s.vg, waOff: s.wa && s.wa !== s.mobile ? 1 : 0 }; open('adm'); },
   admOk: dup => {
@@ -96,8 +98,9 @@ Object.assign(A, {
     const v = {}; for (const c of ALFASync.COLS) if (f[c]) v[c] = f[c]; delete v.photo; if (f._st && pref.admS && !f.old) delete v.state; if (!v.wa) v.wa = v.mobile; const s = Y.add(v); if (dup === 'ok') { s._sib = 1; s._not = (d || []).map(x => x.key); }
     dress(s); Object.assign(s, { vil: f.vil || s.vil, blk: f.blk || s.blk, vg: !f.vil || f._vg ? s.vg : 0 }); if (f._ph) PH.add(s.key, f._ph);
     if (f.old) { s.fee.noAdm = 1; s.chk = 1; S.stack = S.stack.filter(x => x.t === 'dueIn'); if (tops()) dueMake(tops()); draw(1); say(L('छात्र जुड़ गया। अब बकाया चढ़ाइए', 'Student added. Now add the dues')); syncNow(); return; }
-    Object.assign(s, { chk: 0, fee: { from: f.date, plans: admPlans(f) } }); LD.join(f.mobile, f.pmobile, f.wa, ...(f.lead && ldBy(f.lead) ? [ldBy(f.lead).num] : []));
-    S.stack = []; if (f._pay === 0) A.welcome(s.key); else { newTake(s.key); if (f._pay) S.f = { ...t, uw: undefined }; open('take', { k: s.key, neu: 1, uw: f._pay ? t.utr : '' }); if (f._pay) A.takeOk(); }
+    Object.assign(s, { chk: 0, fee: { from: feeD(f), plans: admPlans(f), ...(f.af === 'old' ? { noAdm: 1 } : {}) } }); LD.join(f.mobile, f.pmobile, f.wa, ...(f.lead && ldBy(f.lead) ? [ldBy(f.lead).num] : []));
+    S.stack = []; if (f._pay === 0 && f.af === 'old') { A.adm(); say(L(s.name + ' जुड़ गया। अगला छात्र लिखिए', s.name + ' added. Enter the next student')); return syncNow(); }
+    if (f._pay === 0) A.welcome(s.key); else { newTake(s.key); if (f._pay) S.f = { ...t, uw: undefined }; open('take', { k: s.key, neu: 1, uw: f._pay ? t.utr : '' }); if (f._pay) A.takeOk(); }
     say(f._pay ? L('दाख़िला हुआ, रसीद कट गई। रोल नंबर अभी आ रहा है', 'Admitted and receipt made. The roll number is on its way') : L('दाख़िला हो गया। रोल नंबर अभी आ रहा है', 'Admitted. The roll number is on its way')); syncNow();
   },
 });

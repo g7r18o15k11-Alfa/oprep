@@ -146,10 +146,12 @@ const shot = () => `<div class="pad g2" style="padding-bottom:0">${btn('fmt', 'i
 const kv = (a, b, c) => `<div class="kv"><span>${a}</span><span class="${c || ''}">${b}</span></div>`;
 const TG = ['बिहार पुलिस सिपाही', 'बिहार पुलिस दरोगा', 'बिहार होमगार्ड', 'SSC GD', 'अग्निवीर', 'RRB NTPC', 'RRB Group-D', 'SSC CGL', 'SSC CHSL', 'SSC MTS', 'UP पुलिस'];
 const custom = f => f.hostel !== 'हाँ' && (S.bt || []).find(b => b.n === f.batch && b.amt != null),
-  stOf = f => f.st || ((f.date || T) < START ? 'next' : 'now'), WAIT = { type: 'hg', amt: 0, pk: 1, wait: 1 },
+  /* पुराना छात्र (f.af 'old'): दाख़िला कभी का हो, हिसाब इसी महीने से; पिछले महीने अपने-आप बकाया नहीं बनते */
+  feeD = f => f.af === 'old' ? T < START ? T : CUR + '-01' : f.date || T, feeNx = f => { const n = FEE.addM(feeD(f).slice(0, 7), 1) + '-01'; return n < START ? START : n; },
+  stOf = f => f.st || (feeD(f) < START ? 'next' : 'now'), WAIT = { type: 'hg', amt: 0, pk: 1, wait: 1 },
   admPlans = f => {
-    const type = admPlan(f), from = f.date || T; if (type === 'hg') return [{ from, type }]; const c = custom(f), st = stOf(f), nx = FEE.addM(from.slice(0, 7), 1) + '-01', p = { type, ...(c ? { amt: c.amt, name: f.batch } : {}), ...(f.when === 'after' ? { after: 1 } : {}) };
-    if (st === 'wait') return [{ ...WAIT, from, name: 'अभी आया नहीं' }]; if (from.slice(8) === '01' || S.R.mode !== 'cal') return [{ ...p, from }];
+    const type = admPlan(f), from = feeD(f); if (type === 'hg') return [{ from, type }]; const c = custom(f), st = stOf(f), nx = feeNx(f), p = { type, ...(c ? { amt: c.amt, name: f.batch } : {}), ...(f.when === 'after' ? { after: 1 } : {}) };
+    if (st === 'wait') return [{ ...WAIT, from, name: 'अभी आया नहीं' }]; if (S.R.mode !== 'cal') return [{ ...p, from }];
     return st === 'next' ? [{ ...WAIT, from, name: 'अगले महीने से' }, { ...p, from: nx }] : [{ ...p, from }];
   },
   admPlan = f => f.plan && (f.plan !== 'hg' || f.target === 'बिहार होमगार्ड') && f.hostel !== 'हाँ' ? f.plan : FEE.suggest(f);
@@ -214,8 +216,8 @@ function payCalc(p, at = p.date) {
   if (p.inv) {
     const G = new Map(), far = FEE.ledger(s.fee, prior, FEE.addM(at.slice(0, 7), 20) + '-28', S.R).ch, price = leftMap(s.fee, prior, at), real = sw ? leftMap(s.fee, others.concat({ ...p, void: '' }), at) : null; let cov = 0; for (const x of p.it) { const c = far.find(c => FEE.ck(c) === x.k); if (!c) continue; const k = lnK(c), pr = price.get(x.k), g = G.get(k) || G.set(k, { c, rows: [], pr: 0, v: 0, d: 0 }).get(k); g.rows.push({ c }); g.pr += pr; g.v += x.amt - (x.dc || 0); g.d += x.dc || 0; left -= x.amt; }
     let rest = 0; for (const g of G.values()) { let l = g.pr - g.v - g.d; const n = g.rows.length; if (real && l > 0) { const z = Math.min(l, g.rows.reduce((a, r) => a + (real.get(FEE.ck(r.c)) || 0), 0)); cov += l - z; l = z; } rest += Math.max(0, l); rows.push([g.c.type ? chR(g.c).split(', ')[0] + ', ' + spanL(g) + (n > 1 ? ', ' + moN(n) : '') : g.c.ym ? X(g.c.name) + ', ' + spanL(g) : chR(g.c), rs(g.v), 0, rs(g.pr), g.d ? rs(g.d) : '', l > 0 ? rs(l) : '']); }
-    const due = af.ch.filter(c => (p.it || []).every(x => x.k !== FEE.ck(c))).reduce((a, c) => a + c.left, 0), pr = [...G.values()].reduce((a, g) => a + g.pr, 0);
-    return { rows, before, after: af, rest: rest + due, tot: [[L('कुल फ़ीस', 'Total fee'), rs(pr)], ...(p.disc ? [[L('छूट', 'Discount') + (p.why && p.why !== 'निदेशक की छूट' ? ', ' + X(p.why) : ''), '−' + rs(p.disc), 'gn']] : []), ...(cov ? [[L('दूसरी रसीद के अग्रिम से', 'From advance on another receipt'), '−' + rs(cov), 'gn']] : []), ...(due ? [[L('पहले का और बाकी', 'Other dues'), rs(due)]] : []), [L('कुल जमा (Total Paid)', 'Total paid'), rs(p.amt), 'big'], left > 0 ? [L('अग्रिम', 'Advance'), rs(left), 'gn'] : [L('बाकी', 'Balance due'), rs(rest + due), rest + due ? 'r' : 'gn']] };
+    const oth = af.ch.filter(c => (p.it || []).every(x => x.k !== FEE.ck(c))), due = oth.reduce((a, c) => a + c.left, 0), dueA = oth.filter(c => secOf(c) === 'a').reduce((a, c) => a + c.left, 0), pr = [...G.values()].reduce((a, g) => a + g.pr, 0);
+    return { rows, before, after: af, rest: rest + due, tot: [[L('कुल फ़ीस', 'Total fee'), rs(pr)], ...(p.disc ? [[L('छूट', 'Discount') + (p.why && p.why !== 'निदेशक की छूट' ? ', ' + X(p.why) : ''), '−' + rs(p.disc), 'gn']] : []), ...(cov ? [[L('दूसरी रसीद के अग्रिम से', 'From advance on another receipt'), '−' + rs(cov), 'gn']] : []), ...(due - dueA > 0 ? [[L('पहले का और बाकी', 'Other dues'), rs(due - dueA)]] : []), ...(dueA ? [[L('दाख़िला फ़ीस बाकी', 'Admission fee due'), rs(dueA), 'r']] : []), [L('कुल जमा (Total Paid)', 'Total paid'), rs(p.amt), 'big'], left > 0 ? [L('अग्रिम', 'Advance'), rs(left), 'gn'] : [L('बाकी', 'Balance due'), rs(rest + due), rest + due ? 'r' : 'gn']] };
   }
   /* पुरानी रसीद: किसी मद में छूट हो तो पंक्ति = [मद, दिया, 0, मूल दाम, छूट] */
   const any = Object.values(dcs).some(Boolean), add = (t, g, k, full) => { const dc = Math.min(dcs[k] || 0, g); dl -= dc; rows.push(any ? [t, rs(g - dc), 0, rs(full), dc ? '−' + rs(dc) : ''] : [t, rs(g)]); };
