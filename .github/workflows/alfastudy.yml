@@ -52,6 +52,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             mkdir -p out
+            pip install -q --break-system-packages websocket-client || pip install -q websocket-client
             adb install -r alfa_study_app/android/app/build/outputs/apk/debug/app-debug.apk
             timeout 900 python3 alfa_study_app/test/emu_test.py out || true
       - if: always()
