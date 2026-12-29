@@ -181,6 +181,15 @@ def main():
         if p1 != p0: bad += 1; say('  प्रक्रिया बदली', i, p0, p1); say(why()[:6000]); p0 = p1
     check('25 बार पीछे जाकर लौटा, प्रक्रिया वही', not bad, bad)
     if bad: web()
+    # ALFA फ़ोन से "फ़ीस जोड़ें": बाहर से आया intent (खुला ऐप, पीछे गया ऐप, पूरी तरह बंद ऐप)
+    fee = lambda k: sh(f"am start -W -a {PKG}.FEE -p {PKG}" + (f" --es key '{k}'" if k else ''))
+    at = "(()=>{const t=tops();return (t&&t.t)+'|'+(t&&t.k)+'|'+S.tab+'|'+D.pays.length})()"
+    js("S.stack=[];S.tab='home';draw(2);1"); n = js('D.pays.length'); o = fee('STUKEY1002'); check('FEE, ऐप खुला: सही छात्र का फ़ीस पन्ना', till(lambda: js(at) == f'take|STUKEY1002|home|{n}'), [js(at), o]); shot('10_fee')
+    js("S.stack=[];draw();1"); sh('input keyevent HOME'); time.sleep(2); fee('STUKEY1003'); check('FEE, ऐप पीछे था', till(lambda: js(at) == f'take|STUKEY1003|home|{n}') and PKG in top(), js(at))
+    js("S.stack=[];draw();1"); fee('NAHIN'); check('FEE, अनजान key: छात्र-सूची', till(lambda: js(at) == f'undefined|undefined|stu|{n}'), js(at))
+    js("S.stack=[];S.tab='home';draw();1"); fee(''); check('FEE, key के बिना: छात्र-सूची', till(lambda: js(at) == f'undefined|undefined|stu|{n}'), js(at))
+    js("S.stack=[];S.tab='home';draw();commit();1"); time.sleep(1); sh(f'am force-stop {PKG}'); time.sleep(1); fee('STUKEY1002'); check('FEE, ऐप बंद था: खुलते ही फ़ीस पन्ना, कुछ दर्ज नहीं', web() and till(lambda: str(js(at)).startswith('take|STUKEY1002|') and str(js(at)).endswith(f'|{n}')), js(at)); shot('11_fee_cold')
+    js("S.stack=[];draw();1"); sh('input keyevent HOME'); time.sleep(1); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); check('FEE एक ही बार: सादा खोलने पर दोबारा नहीं', str(js(at)).startswith('undefined|'), js(at))
     sh(f'am start -n {PKG}/.MainActivity'); time.sleep(2); js("S.dark=S.dark?0:1;draw(2);1"); shot('08_theme')
     sh('settings put system font_scale 1.3'); time.sleep(2); shot('09_bigfont'); sh('settings put system font_scale 1.0')
     c = crashed(); check('कोई क्रैश नहीं', not c, c); c = [l for l in adb('logcat', '-d', '-b', 'events', '-s', 'am_anr').splitlines() if PKG in l]; check('हमारा ऐप कभी अटका नहीं', not c, c)

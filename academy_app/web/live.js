@@ -330,9 +330,11 @@ for (const a of Object.keys(A)) if (!COACH.has(a)) { const f = A[a]; A[a] = v =>
 /** ALFA फ़ोन में छात्र के नाम के साथ दिखने वाली बातें: महीने की फ़ीस, कुल जमा, आख़िरी जमा, उसकी तारीख़, योजना */
 const sumX = s => { const p = planNow(s), l = paysOf(s.key).filter(x => !x.void), z = l.reduce((a, x) => !a || x.date + x.time >= a.date + a.time ? x : a, null), one = p.type === 'hg' || isWait(p); return [one || planOff(s) ? '' : planAmt(p, s.fee), l.reduce((a, x) => a + x.amt, 0), z ? z.amt : '', z ? z.date : '', planOff(s) || isWait(p) ? '' : p.name || { single: 'मासिक', combo: 'कॉम्बो', hostel: 'हॉस्टल पैकेज', hg: 'होमगार्ड एकमुश्त' }[p.type] || '']; };
 /** ALFA फ़ोन से "फ़ीस जोड़ें": केवल उसी छात्र का फ़ीस पन्ना खुलता है। रक़म कहीं से नहीं आती, अपने-आप कुछ दर्ज नहीं होता (यह रास्ता कोई भी ऐप छू सकता है) */
+/** केवल देखने वाले पन्ने बिना पूछे बंद होते हैं; अधूरा दाख़िला, फ़ीस और ख़र्च ड्राफ़्ट में बचते हैं (DR.key)। बाकी हर पन्ने पर कुछ लिखा हो सकता है, इसलिए वहाँ रुकना है */
+const FEE_OK = ['stu', 'ls', 'hostel', 'bed', 'bedH', 'rcpt', 'sync', 'side', 'plus', 'batches', 'leads', 'msum'];
 window.alfaFee = () => {
   let k = ''; try { k = AN && AN.feeKey ? AN.feeKey() || '' : ''; } catch (e) { } if (!k || !Y.st.email) return; if (S.coach) return say(L('फ़ीस केवल निदेशक के रूप में ली जाती है', 'Fees can be taken only in director mode'));
-  if (S.stack.some(o => o.t === 'lodF' || (o.t === 'take' && (o.edit || o.neu)) || (o.t === 'adm' && S.f.key) || (o.t === 'spend' && o.fix))) return say(L('पहले खुला पन्ना सहेजिए या बंद कीजिए, फिर फ़ोन वाले ऐप से दोबारा खोलिए', 'Save or close the open page first, then try again from the phone app'));
+  if (S.stack.some(o => !(FEE_OK.includes(o.t) || (o.t === 'lec' && !S.lcm) || o.done || DR.key(o)))) return say(L('पहले खुला पन्ना सहेजिए या बंद कीजिए, फिर फ़ोन वाले ऐप से दोबारा खोलिए', 'Save or close the open page first, then try again from the phone app'));
   const s = by(K(String(k).slice(0, 80))), t = tops(); if (SCAN.on) SCAN.close(); if (CAM.on) CAM.end(); S.mn = null; if (s && !s.del && t && t.t === 'take' && t.k === s.key && !t.done) return draw();
   S.stack = []; if (s && !s.del) return A.take(s.key); S.tab = 'stu'; S.q = ''; draw(2); say(L('यह छात्र इस ऐप की सूची में नहीं मिला। नाम से खोजिए', 'This student was not found here. Search by name'));
 };
