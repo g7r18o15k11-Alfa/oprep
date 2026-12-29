@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaperGen print test</title></head><body style="font:16px sans-serif;padding:20px">
+<h3>छपाई-जाँच (केवल एमुलेटर टेस्ट)</h3><div id="st">तैयार</div>
+<script>
+// app.js जैसा ही पुल: window.__nb कॉलबैक
+const cbs = {}; let n = 0;
+window.__nb = (id, j) => { const f = cbs[id]; delete cbs[id]; f && f(JSON.parse(j)); };
+window.nb = (m, ...a) => new Promise(r => { const id = 'c' + (++n); cbs[id] = r; Android[m](id, ...a); });
+window.sample = () => fetch('sample_print.html').then(r => r.text());
+window.UI_READY = true;
+</script></body></html>
