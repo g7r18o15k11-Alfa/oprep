@@ -81,8 +81,8 @@ Object.assign(A, {
     S.stack.pop(); if (!o.k) return nwAdd(x, d); if (d) x.amt = a - d; plus1(s, x); if (d) jot(s, X(x.name) + L(': छूट ', ': discount ') + rs(d)); draw(); say(X(x.name) + ' ' + rs(x.amt) + L(' जुड़ गया', ' added'));
   },
   plNo: () => { admNone(by(tops().k)); draw(); say(L('दाख़िला फ़ीस हटी, बकाया में भी नहीं रहेगी', 'Admission fee removed, not in the dues either')); },
-  plAdm: () => { plus1(by(tops().k), { id: 'adm', name: 'दाख़िला फ़ीस', amt: S.R.adm }); draw(); }, wvM: k => menu([['1', L('यह महीना', 'This month')], ['12', L('1 साल', '1 year')]], v => A.waive(k + '~' + v)),
+  plAdm: () => { const s = by(tops().k); if (admSt(s, led(s)) === 'none' && !admBack(s)) plus1(by(tops().k), { id: 'adm', name: 'दाख़िला फ़ीस', amt: S.R.adm }); draw(); }, wvM: k => menu([['1', L('यह महीना', 'This month')], ['12', L('1 साल', '1 year')]], v => A.waive(k + '~' + v)),
   tkMon: () => { lnFix(); const f = TF(); delete f.off.mon; f.mn = 1; draw(); },
   tkBt: () => { const o = tops(), s = by(o.k); if (s.lodge) return A.lodFee(o.k); menu([['ch', s.fee.ask || !s.batch ? L('बैच और फ़ीस पक्की करें', 'Confirm batch and fee') : L('बैच या "फ़ीस कब" बदलें', 'Change batch or when')], ['bt', L('एक और बैच जोड़ें', 'Add another batch')], ['pk', L('पैकेज या लाइफ़टाइम', 'Package or lifetime')]], v => v === 'ch' ? A.planCh(o.k) : v === 'bt' ? A.addBt(o.k) : A.pack(o.k), { w: 80 }); },
-  tkAdm: () => nwAdd({ id: 'adm', name: 'दाख़िला फ़ीस', amt: S.R.adm }),
+  tkAdm: () => { const f = TF(), o = tops(); if (o.t === 'take' && (f.old === 1 || by(o.k).fee.noAdm === 2 && f.old !== -1)) { lnFix(); f.old = f.old === 1 ? 0 : -1; delete f.off.adm; return draw(); } nwAdd({ id: 'adm', name: 'दाख़िला फ़ीस', amt: S.R.adm }); },
 });

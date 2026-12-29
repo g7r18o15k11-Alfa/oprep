@@ -98,7 +98,7 @@ Object.assign(A, {
     const v = {}; for (const c of ALFASync.COLS) if (f[c]) v[c] = f[c]; delete v.photo; if (f._st && pref.admS && !f.old) delete v.state; if (!v.wa) v.wa = v.mobile; const s = Y.add(v); if (dup === 'ok') { s._sib = 1; s._not = (d || []).map(x => x.key); }
     dress(s); Object.assign(s, { vil: f.vil || s.vil, blk: f.blk || s.blk, vg: !f.vil || f._vg ? s.vg : 0 }); if (f._ph) PH.add(s.key, f._ph);
     if (f.old) { s.fee.noAdm = 1; s.chk = 1; S.stack = S.stack.filter(x => x.t === 'dueIn'); if (tops()) dueMake(tops()); draw(1); say(L('छात्र जुड़ गया। अब बकाया चढ़ाइए', 'Student added. Now add the dues')); syncNow(); return; }
-    Object.assign(s, { chk: 0, fee: { from: feeD(f), plans: admPlans(f), ...(f.af === 'old' ? { noAdm: 1 } : {}) } }); LD.join(f.mobile, f.pmobile, f.wa, ...(f.lead && ldBy(f.lead) ? [ldBy(f.lead).num] : []));
+    Object.assign(s, { chk: 0, fee: { from: feeD(f), plans: admPlans(f), ...(f.af === 'old' ? { noAdm: 2 } : {}) } }); LD.join(f.mobile, f.pmobile, f.wa, ...(f.lead && ldBy(f.lead) ? [ldBy(f.lead).num] : []));
     S.stack = []; if (f._pay === 0 && f.af === 'old') { A.adm(); say(L(s.name + ' जुड़ गया। अगला छात्र लिखिए', s.name + ' added. Enter the next student')); return syncNow(); }
     if (f._pay === 0) A.welcome(s.key); else { newTake(s.key); if (f._pay) S.f = { ...t, uw: undefined }; open('take', { k: s.key, neu: 1, uw: f._pay ? t.utr : '' }); if (f._pay) A.takeOk(); }
     say(f._pay ? L('दाख़िला हुआ, रसीद कट गई। रोल नंबर अभी आ रहा है', 'Admitted and receipt made. The roll number is on its way') : L('दाख़िला हो गया। रोल नंबर अभी आ रहा है', 'Admitted. The roll number is on its way')); syncNow();
