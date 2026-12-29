@@ -1,0 +1,18 @@
+/* ALFA नया फ़ुटर (सभी पेज) */
+.ft3{margin-top:2rem;padding:1.3rem 0 1rem;background:#0b1530;color:#e3e8f5}
+.ft3-b{display:flex;align-items:center;gap:.6rem}
+.ft3-b img{border-radius:50%;background:#fff}
+.ft3-b b{display:block;font-size:1.15rem;color:#fff}
+.ft3-b small{font-size:.8rem;color:#f2c14e;font-weight:600}
+.ft3-c{margin:.9rem 0 0;display:grid;gap:.35rem}
+.ft3-c li,.ft3-c a{display:flex;align-items:center;gap:.45rem;font-size:.9rem;text-decoration:none;color:#e3e8f5}
+.ft3-c svg.i{width:17px;height:17px;color:#f2c14e}
+.ft3-n{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .8rem;margin:1rem 0 0;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.15)}
+.ft3-n a{color:#fff;text-decoration:none;font-size:.9rem;font-weight:600;padding:.2rem 0}
+.ft3-n a::before{content:"›";color:#f2c14e;margin-right:.35rem}
+.ft3-s{display:flex;gap:.5rem;margin-top:1rem}
+.ft3-s a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff}
+.ft3-s svg.i{width:20px;height:20px}
+.ft3-x{margin-top:.9rem;font-size:.78rem;color:#9aa6c4}
+.ft3-x a{color:#c9d3ea}
+@media (min-width:860px){.ft3 .w{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:1.5rem}.ft3-n{margin:0;padding:0;border:0}.ft3-s,.ft3-x{grid-column:1/-1}}
