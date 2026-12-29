@@ -138,10 +138,13 @@ def slide(label, dx, dy=0):
     sh(f'input swipe {x} {y} {x + dx} {max(5, y + dy)} 220'); time.sleep(1.5)
 
 
-def press(*labels, i=0):
+def press(*labels, i=0, at=None, ok=None):
     """सूचना का बटन: पहले पर्दे पर असली छूना, न दिखे (चलती घड़ी पर uiautomator अटके) तो उसी बटन का असली PendingIntent"""
     for t, d, (a, b, c, e) in nodes(ui()):
         if (t or d).lower() in [x.lower() for x in labels]: sh(f'input tap {(a + c) // 2} {(b + e) // 2}'); time.sleep(1.5); return 'छूकर'
+    if at and ok:                                              # इसी emulator पर बटन की पक्की जगह (1080 चौड़ा)
+        sh(f'input tap {at[0]} {at[1]}'); time.sleep(1.5)
+        if wait(ok, 4): return 'उँगली से, जगह पर'
     nt(i); return 'बटन के रास्ते'
 
 
@@ -159,13 +162,14 @@ def popup():
     sh('input keyevent HOME'); wait(ov); time.sleep(1); tap('छोटा करें'); shot('53_pill'); check('छोटी पट्टी', 'खोलें' in texts() and 'नोट लिखें' not in texts())
     # सूचना के बटन, पर्दा खोले बिना
     sh('cmd statusbar expand-notifications'); time.sleep(2); shot('54_shade'); k = 1 if '{' in nt() and nt().split('{')[1].startswith(('काटें', 'Hang', 'End')) else 0
-    w = press('म्यूट', i=k + 1); check('सूचना से म्यूट', wait(muted) and 'म्यूट चालू' in nt(), w + ' ' + nt()); shot('55_muted'); check('म्यूट पर कॉल का पर्दा नहीं खुला', 'CallActivity' not in top(), top())
+    w = press('म्यूट', i=k + 1, at=(900, 895) if SDK >= 34 else (940, 1090), ok=muted); check('सूचना से म्यूट', wait(muted) and 'म्यूट चालू' in nt(), w + ' ' + nt()); shot('55_muted'); check('म्यूट पर कॉल का पर्दा नहीं खुला', 'CallActivity' not in top(), top())
     a0 = audio(); w = press('स्पीकर', 'स्पीकर चालू', i=k); time.sleep(1); a1 = audio(); r = lambda x: (re.search(r'route: (\w+)', x) or [0, '?'])[1]; say('  स्पीकर', w, r(a0), r(a1), nt())
     check('सूचना में स्पीकर की असली हालत', ('स्पीकर चालू' in nt()) == (r(a1) == 'SPEAKER'), nt())
     if 'supportedRouteMask: SPEAKER,' in a0: say('INFO emulator में केवल स्पीकर है, बदलना फ़ोन पर देखना है')
     else: check('सूचना से स्पीकर बदला', r(a0) != r(a1), r(a0) + ' ' + r(a1))
     q = [b for t, d, b in nodes(ui()) if t == 'जाँच कुमार' and b[1] > 250]
     if q: sh(f'input tap {(q[-1][0] + q[-1][2]) // 2} {(q[-1][1] + q[-1][3]) // 2}'); time.sleep(3)
+    else: sh('input tap 340 680' if SDK >= 34 else 'input tap 200 1090'); time.sleep(3)
     say('  सूचना छूकर' if 'CallActivity' in top() else '  सूचना का असली रास्ता'); 'CallActivity' in top() or nt(9); sh('cmd statusbar collapse'); time.sleep(2); t = texts(); shot('56_opened')
     check('सूचना छूने पर पूरा कॉल का पर्दा, बॉक्स खुला', 'CallActivity' in top() and all(x in t for x in ['कॉल काटें', 'आवाज़ बंद', 'नोट लिखें', 'पहली पंक्ति']), top() + t[:300]); check('म्यूट वैसा ही रहा', muted())
     tap('कीपैड'); sh('input keyevent HOME'); time.sleep(7); nt(9); time.sleep(2); t = texts(); check('कीपैड खुला छोड़ा था: सूचना से सामान्य पर्दा', 'कीपैड छिपाएँ' not in t and 'नोट लिखें' in t, t[:300]); tap('आवाज़ बंद')
@@ -177,7 +181,10 @@ def popup():
         if how == 'खिसकाकर': slide('जाँच कुमार', -700)
         else: check('बॉक्स की सूचना में हटाने का रास्ता', '#2' in n and 'del' in n and 'हटाएँ' in n, n); nt(0, 2)
         check('कॉल के बाद बॉक्स गया: ' + how, wait(lambda: not ov())); time.sleep(1); check('बॉक्स की सूचना भी गई: ' + how, '#2 ' not in nt(), nt())
-    # घंटी की सूचना: दूसरा ऐप सामने, पर्दा नहीं तो सूचना में उठाएँ/काटें
+    # English में वही पर्दा और सूचना
+    js("Android.kvSet('lang','en')"); sh('input keyevent HOME'); emu('gsm', 'call', A); wait(lambda: 'Answer' in texts()); time.sleep(1); shot('58_en_ring'); t = texts(); check('English: घंटी', 'Decline and message' in t, t[-200:]); screen(); tap('Answer'); wait(lambda: 'active' in gsm()); time.sleep(1); shot('59_en_call'); t = ' | '.join(a or b for a, b, _ in ns()); n = nt()
+    check('English: चालू कॉल और सूचना', all(x in t for x in ['Mute', 'Speaker', 'Keypad', 'Hold', 'Add call', 'Video', 'End call', 'Write note', 'Shrink']) and 'Mute' in n and 'Speaker' in n, t[:300] + n); check('English पर्दे पर हिंदी नहीं', not re.search('[\u0900-\u097f]', re.sub('जाँच कुमार|कॉम्बो|[^|]*पंक्ति[^|]*', '', t)), t[:400])
+    tap('End call'); wait(idle); time.sleep(1); shot('60_en_after'); tap('Dismiss'); js("Android.kvSet('lang','hi')")
     check('अकादमी ऐप न हो तो फ़ीस का बटन 0 लौटाए', js("Android.openFee('kx')") == 0); sh('input keyevent HOME')
 
 
@@ -192,9 +199,10 @@ def locked():
     check('लॉक पर कॉल के बटन', 'कॉल काटें' in texts(), texts()[:300]); check('लॉक पर चालू कॉल: नोट छिपा, लॉक खोलकर लिखने का बटन', 'पहली पंक्ति' not in texts() and 'लॉक खोलकर' in texts(), texts()[:300])
     # लॉक स्क्रीन पर चलती कॉल की सूचना: बटन बिना लॉक खोले, छूने पर वही पर्दा
     sh('input keyevent HOME'); time.sleep(2); shot('16b_lock_note'); n = nt(); check('लॉक पर सूचना और बटन', '#1 stay' in n and 'स्पीकर' in n and 'म्यूट' in n, n); say('  लॉक स्क्रीन पर दिखा', ' | '.join(a or b for a, b, _ in nodes(ui()))[:300])
-    k = 1 if n.split('{')[1].startswith(('काटें', 'Hang', 'End')) else 0; w = press('म्यूट', i=k + 1); check('लॉक पर सूचना से म्यूट', wait(muted), w); shot('16c_lock_muted'); check('लॉक खुला नहीं', 'mDreamingLockscreen=true' in sh('dumpsys window') or 'isKeyguardShowing=true' in sh('dumpsys window') or 'mShowingLockscreen=true' in sh('dumpsys window'))
+    k = 1 if n.split('{')[1].startswith(('काटें', 'Hang', 'End')) else 0; w = press('म्यूट', i=k + 1, at=(812, 698) if SDK >= 34 else (945, 925), ok=muted); check('लॉक पर सूचना से म्यूट', wait(muted), w); shot('16c_lock_muted'); check('लॉक खुला नहीं', 'mDreamingLockscreen=true' in sh('dumpsys window') or 'isKeyguardShowing=true' in sh('dumpsys window') or 'mShowingLockscreen=true' in sh('dumpsys window'))
     q = [b for t, d, b in nodes(ui()) if t == 'जाँच कुमार']
     if q: x, y = (q[-1][0] + q[-1][2]) // 2, (q[-1][1] + q[-1][3]) // 2; sh(f'input tap {x} {y}'); time.sleep(.3); sh(f'input tap {x} {y}'); time.sleep(3)
+    else: z = 'input tap 270 675' if SDK >= 34 else 'input tap 250 925'; sh(z + '; ' + z); time.sleep(3)
     say('  सूचना छूकर' if 'CallActivity' in top() else '  सूचना का असली रास्ता'); 'CallActivity' in top() or nt(9); time.sleep(2); t = texts(); shot('16d_lock_open'); check('लॉक पर सूचना से वही कॉल का पर्दा', 'CallActivity' in top() and 'कॉल काटें' in t and muted(), top() + t[:200])
     tap('कॉल काटें'); check('लॉक पर कटी', wait(idle), gsm())
     # लॉक पर शेड्यूल
