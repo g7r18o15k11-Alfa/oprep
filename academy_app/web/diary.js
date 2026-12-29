@@ -326,6 +326,7 @@ var WORKDIARY = (function () {
     var b = ev.target.closest('button');
     if (!b || b.disabled) return;
     var s = b.dataset;
+    if (!D && !('again' in s)) return;      // डेटा आने से पहले बटन कुछ नहीं करते
     if ('tab' in s) { clear(); st.tab = s.tab; st.sec = ''; st.kind = ''; st.day = ''; }
     else if ('mon' in s) st.mon = s.mon;
     else if ('day' in s) { st.tab = 'log'; st.cat = ''; st.day = s.day; draw(); var e = $('[data-k="' + s.day + '"]'); if (e) e.scrollIntoView({ block: 'start' }); return; }
