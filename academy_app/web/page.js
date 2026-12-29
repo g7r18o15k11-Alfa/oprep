@@ -49,20 +49,19 @@ function takeCalc(o) {
   const m = G.get('mon'), n0 = m ? m.rows.length : 0, mn0 = f.mn == null ? n0 : +f.mn, fut = mn0 > n0 ? FEE.ahead(fee, pz, T, S.R, 18).slice(0, mn0 - n0) : []; let mn = mn0, auto = 0; fut.forEach(c => put(c, 1)); let other = 0, oa = 0, cut = [], use = 0;
   { const m = G.get('mon'); if (m && m.rows.length > mn) { cut = m.rows.splice(mn); cut.forEach(r => { other += r.left; }); if (!m.rows.length) G.delete('mon'); } }
   const all = [...G.values()].sort((a, b) => lnO(a.c) - lnO(b.c)), lines = all.filter(l => !off[l.k]); all.filter(l => off[l.k]).forEach(l => l.rows.forEach(r => { if (!r.ah) { other += r.left; if (secOf(r.c) === 'a') oa += r.left; } }));
-  /* f.keep = लिखी हुई रक़म जिसमें अग्रिम था: उसके बाद मद जोड़ें, हटाएँ या बदलें तो कुल जमा वही रहे, केवल अग्रिम घटे-बढ़े */
-  const keep = num(f.keep), typed = !!f.ty || String(f.amt || '') !== String(f.auto || '') || keep > 0 && other > 0;
+  const typed = !!f.ty || String(f.amt || '') !== String(f.auto || '');
   /* कोई मद बाद के लिए छोड़ी हो और रक़म सूची से ज़्यादा लिखी हो: बची रक़म महीनों की फ़ीस में; आगे कोई महीना न हो तभी छोड़ी हुई मद में */
   if (typed && other) {
     const net = l => { const x = ln[l.k] || {}, p = l.rows.reduce((a, r) => a + r.left, 0); return Math.max(0, p - dcAmt({ n: x.d, u: x.u }, p)); }, ord = (a, b) => lnO(a.c) - lnO(b.c), nxt = off.mon ? [] : cut.map(r => ({ c: r.c, own: 1 })).concat(FEE.ahead(fee, pz, T, S.R, 18).slice(Math.max(0, mn0 - n0), 12).map(c => ({ c })));
     let need = num(f.amt) + num(f.disc) - lines.reduce((a, l) => a + net(l), 0);
-    for (const x of nxt) { if (need <= 0) break; put(x.c, x.own ? 0 : 1); if (x.own) other -= x.c.left; need -= x.c.left; mn++; auto = 1; }
+    for (const x of nxt) { if (need <= 0) break; put(x.c, x.own ? 0 : 1); if (!x.own) G.get('mon').rows.slice(-1)[0].x = 1; if (x.own) other -= x.c.left; need -= x.c.left; mn++; auto = 1; }
     if (auto && !lines.includes(G.get('mon'))) { const l = G.get('mon'); all.push(l); lines.push(l); all.sort(ord); }
     for (const l of all) if (need > 0 && !lines.includes(l)) { const p = l.rows.reduce((a, r) => a + (r.ah ? 0 : r.left), 0); lines.push(l); other -= p; if (secOf(l.c) === 'a') oa -= p; use += Math.min(need, net(l)); need -= net(l); }
     lines.sort(ord);
   }
   let whole = num(f.disc);
   for (const l of lines) { const x = ln[l.k] || {}; l.price = l.rows.reduce((a, r) => a + r.left, 0); l.d = dcAmt({ n: x.d, u: x.u }, l.price); if (whole > 0) { const g = Math.min(whole, Math.max(0, l.price - l.d)); l.d += g; whole -= g; } l.v = !typed && x.v != null ? num(x.v) : Math.max(0, l.price - l.d); }
-  let over = 0; if (typed) { let pool = num(f.amt); for (const l of lines) { l.v = Math.min(l.v, pool); pool -= l.v; } over = pool; } else { if (keep) { const own = l => (ln[l.k] || {}).v != null; let pool = keep - lines.reduce((a, l) => a + (own(l) ? l.v : 0), 0); for (const l of lines) if (!own(l)) { l.v = Math.min(l.v, Math.max(0, pool)); pool -= l.v; } } const t = lines.reduce((a, l) => a + l.v, 0); over = Math.max(0, keep - t); f.amt = f.auto = t + over > 0 ? String(t + over) : ''; }
+  let over = 0; if (typed) { let pool = num(f.amt); const cap = new Map(lines.map(l => [l, l.v])); /* पहले आज के महीने और मदें, अपने-आप जुड़े आगे के महीने सबसे अंत में */ for (const p of auto ? [0, 1] : [1]) for (const l of lines) { const c = p ? cap.get(l) : Math.max(0, cap.get(l) - l.rows.reduce((a, r) => a + (r.x ? r.left : 0), 0)), g = Math.min(c - (l.v = p && auto ? l.v : 0), pool); l.v += g; pool -= g; } over = pool; } else { const t = lines.reduce((a, l) => a + l.v, 0); f.amt = f.auto = t > 0 ? String(t) : ''; }
   for (const l of lines) { l.left = l.price - l.d - l.v; let d = l.d, v = l.v; for (const r of l.rows) { r.d = Math.min(r.left, d); d -= r.d; r.v = Math.min(r.left - r.d, v); v -= r.v; } }
   const rows = lines.flatMap(l => l.rows), price = lines.reduce((a, l) => a + l.price, 0), disc = lines.reduce((a, l) => a + l.d, 0) + whole, amt = num(f.amt), it = rows.map(r => ({ k: r.k, amt: r.v + r.d, ...(r.d ? { dc: r.d } : {}) }));
   /* बदलते समय जो रह गया, उसमें से कितना दूसरी रसीद के अग्रिम से पूरा हो जाएगा */
@@ -109,8 +108,9 @@ function takeLive(el) {
   const a = $('#f_amt'); if (a && a !== el) a.value = f.amt; $('#ivt').innerHTML = ivTot(q); $('#ivb').innerHTML = ivBal(q); $('#left').innerHTML = takeNote(q); { const m = $('#mixn'); if (m) m.innerHTML = mixN(q); } $('#tk').textContent = takeT(q);
 }
 /** एक पंक्ति बदलने से पहले: "कुल जमा" हाथ से लिखा था तो उसका बँटवारा पंक्तियों में पक्का हो जाए */
-const lnFix = () => { const f = TF(), q = takeCalc(tops()); f.ln = f.ln || {}; if (q.auto) f.mn = q.mn; if (f.ty || String(f.amt || '') !== String(f.auto || '')) { q.lines.forEach(l => { f.ln[l.k] = { ...f.ln[l.k], v: String(l.v) }; }); f.auto = f.amt; f.ty = 0; f.keep = q.over > 0 ? f.amt : ''; } if (num(f.disc)) { q.lines.forEach(l => { if (l.d) f.ln[l.k] = { ...f.ln[l.k], d: String(l.d), u: '₹' }; }); f.disc = ''; } return q; };
-function lnSet(k, g, v) { const f = TF(), l = lnFix().lines.find(x => x.k === k); if (!l) return; const x = f.ln[k] = { ...f.ln[k], [g]: v }; if (g !== 'v' && x.v != null && num(x.v) + dcAmt({ n: x.d, u: x.u }, l.price) > l.price) delete x.v; }
+/* f.keep: लिखी रक़म में अग्रिम था, इसलिए मद जोड़ें, हटाएँ या बदलें तो कुल जमा वही, बँटवारा फिर से। "दिया" हाथ से लिखते ही (hand) पंक्तियों का जोड़ ही कुल जमा */
+const lnFix = hand => { const f = TF(), q = takeCalc(tops()); f.ln = f.ln || {}; const ty = f.ty || String(f.amt || '') !== String(f.auto || ''); if (hand) f.keep = 0; if (!hand && ty && (q.over > 0 || q.auto || f.keep)) f.keep = f.ty = 1; else if (ty) { if (q.auto) f.mn = q.mn; q.lines.forEach(l => { f.ln[l.k] = { ...f.ln[l.k], v: String(l.v) }; }); f.auto = f.amt; f.ty = 0; } if (num(f.disc)) { q.lines.forEach(l => { if (l.d) f.ln[l.k] = { ...f.ln[l.k], d: String(l.d), u: '₹' }; }); f.disc = ''; } return q; };
+function lnSet(k, g, v) { const f = TF(), l = lnFix(g === 'v').lines.find(x => x.k === k); if (!l) return; const x = f.ln[k] = { ...f.ln[k], [g]: v }; if (g !== 'v' && x.v != null && num(x.v) + dcAmt({ n: x.d, u: x.u }, l.price) > l.price) delete x.v; }
 SH.take = o => {
   if (o.f) S.f = o.f; else o.f = S.f; const f = S.f, s0 = by(o.k), nob = !s0.batch && planNow(s0).type !== 'hg' && !o.edit, q = takeCalc(o), s = q.s, p = planNow(s), nx = planNext(s), run = p.type === 'hg' && nx ? nx : p, ud = f.mode !== 'नकद' && o.uw && o.uw === f.utr && utrDup(f.utr, o.edit), has = k => q.all.some(l => k === 'a' ? secOf(l.c) === 'a' : l.k === k);
   const adL = q.b.ch.find(c => secOf(c) === 'a' && c.left > 0), mon = has('mon') && !q.auto ? '' : isWait(p) ? nx ? L('महीने की फ़ीस ', 'Monthly fee ') + rs(planAmt(nx, q.fee)) + ', ' + dt(nx.from) + L(' से', ' on') : L('महीने की फ़ीस आने पर शुरू होगी', 'The monthly fee starts on arrival') : p.type === 'hg' ? planT(p, q.fee) : L('इस महीने की फ़ीस ', 'This month’s fee ') + (q.b.ch.some(c => c.k === CUR && !c.left) ? L('जमा है', 'is paid') : p.after ? L('महीना पूरा होने पर बनेगी', 'is made after the month') : dt(FEE.addM(CUR, 1) + '-01') + L(' से', ' on'));
@@ -138,7 +138,7 @@ Object.assign(A, {
   take: k => { newTake(); open('take', { k }); },
   /* "फ़ीस लेना" पन्ने पर चुनाव रसीद कटने पर ही पक्का होता है (f.old); तब तक कुछ नहीं बदलता */
   afSet: v => {
-    const o = tops(), f = TF(), fm = o.t === 'adm', typed = !!o.edit || !!f.ty || num(f.keep) > 0 || String(f.amt || '') !== String(f.auto || ''), amt = f.amt, was = S.f.af || '', isA = c => secOf(c) === 'a' && c.left > 0; let re = 0;
+    const o = tops(), f = TF(), fm = o.t === 'adm', typed = !!o.edit || !!f.ty || String(f.amt || '') !== String(f.auto || ''), amt = f.amt, was = S.f.af || '', isA = c => secOf(c) === 'a' && c.left > 0; let re = 0;
     if (fm) { S.f.af = v; S.oldS = v === 'old' ? 1 : 0; re = (v === 'old') !== (was === 'old'); }
     if (re) admRe(); else {
       lnFix(); if (v === 'old') { f.nw = f.nw.filter(x => !(x.id === 'adm' || isAdmN(x.name))); f.old = f.old === -1 ? 0 : 1; } else if (f.old === 1) f.old = 0;
@@ -146,7 +146,7 @@ Object.assign(A, {
     }
     if (v === 'later' || typed && num(amt)) afMon();
     /* "कुल जमा" हाथ से लिखा हो या रसीद बदली जा रही हो तो रक़म वही रहे, केवल मद बदलें */
-    if (typed && num(amt)) { for (const x in f.ln) delete f.ln[x].v; f.amt = amt; f.ty = 1; f.keep = ''; } else for (const l of takeCalc(o).lines) if (l.left < 0) f.ln[l.k].v = String(Math.max(0, l.price - l.d));
+    if (typed && num(amt)) { for (const x in f.ln) delete f.ln[x].v; f.amt = amt; f.ty = 1; } else for (const l of takeCalc(o).lines) if (l.left < 0) f.ln[l.k].v = String(Math.max(0, l.price - l.d));
     draw();
   },
   tkX: k => { if (tops().t === 'adm' && k === 'adm') return A.afSet('later'); if (k === 'adm' && TF().old === -1) { lnFix(); TF().old = 0; delete TF().ln.adm; return draw(); } lnFix(); const f = TF(), n = f.nw.length; delete f.ln[k]; f.nw = f.nw.filter(x => 'x:' + x.id !== k); if (k === 'mon' && !takeCalc(tops()).n0) f.mn = null; else if (n === f.nw.length) f.off[k] = 1; draw(); },
