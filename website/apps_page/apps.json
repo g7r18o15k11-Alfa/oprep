@@ -3,7 +3,7 @@
   "apps": [
     {
       "id": "oprep",
-      "mode": "soon",
+      "mode": "live",
       "name": "OPrep",
       "package": "in.alfaacademy.oprep.direct",
       "version": "0.6.6",

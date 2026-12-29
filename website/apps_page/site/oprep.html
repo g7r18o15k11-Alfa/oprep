@@ -64,7 +64,7 @@
     <div><h1>OPrep</h1><p>सरकारी परीक्षा की तैयारी, खेल जैसी</p><p><a href="/index.html">ALFA ACADEMY</a></p></div></div>
   <div class="ap-act">
     <ul class="ap-facts"><li><b>19</b>परीक्षाएँ</li><li><b>181 MB</b>डाउनलोड</li><li><b>7+</b>Android</li><li><b>13+</b>उम्र</li></ul>
-    <button class="ap-dl" type="button" data-dl>डाउनलोड जल्द चालू होगा</button>
+    <a class="ap-dl" data-dl href="https://github.com/g7r18o15k11-Alfa/oprep/releases/download/direct-v0.6.6/OPrep-0.6.6.apk" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>फ़्री डाउनलोड करें</a>
     <p class="ap-sub">पहले 30 दिन सब कुछ फ़्री · विज्ञापन नहीं</p>
     <div class="ap-msg" id="msg" role="status" hidden></div>
   </div>
@@ -119,7 +119,7 @@
 <a class="ap-wa sh" href="https://wa.me/?text=%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AA%E0%A4%B0%E0%A5%80%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%BE%20%E0%A4%95%E0%A5%80%20%E0%A4%A4%E0%A5%88%E0%A4%AF%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%95%E0%A5%87%20%E0%A4%B2%E0%A4%BF%E0%A4%8F%20OPrep%20%E0%A4%90%E0%A4%AA%2C%20%E0%A4%B8%E0%A5%80%E0%A4%A7%E0%A5%87%20ALFA%20ACADEMY%20%E0%A4%B8%E0%A5%87%3A%20https%3A//www.alfaacademy.in/oprep" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>यह पन्ना दोस्त को भेजें</a>
 <p class="ap-end">तस्वीरें डेमो खाते की हैं। <a href="/oprep-privacy.html">निजता नीति</a> · <a href="/oprep-terms.html">शर्तें</a> · <a href="/refund-policy.html">रिफ़ंड</a> · <a href="/oprep-delete-account.html">खाता मिटाएँ</a> · <a href="/contact-us.html">संपर्क</a></p>
 </div>
-<div class="ap-bar" id="bar"><b>OPrep<small>181 MB · Android 7+</small></b><button class="ap-dl" type="button" data-dl>जल्द</button></div>
+<div class="ap-bar" id="bar"><b>OPrep<small>181 MB · Android 7+</small></b><a class="ap-dl" data-dl href="https://github.com/g7r18o15k11-Alfa/oprep/releases/download/direct-v0.6.6/OPrep-0.6.6.apk" rel="noopener">डाउनलोड</a></div>
 <dialog class="ap-zoom" id="zoom" aria-label="ऐप की तस्वीर"><img alt="" width="540" height="960"><p></p><div><button type="button" data-s="-1">पिछली</button><button type="button" data-x>बंद करें</button><button type="button" data-s="1">अगली</button></div></dialog>
 </main>
 <footer class="ft3">
@@ -167,7 +167,7 @@
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
-  var msg = $("#msg"), ua = navigator.userAgent, live = false;
+  var msg = $("#msg"), ua = navigator.userAgent, live = true;
   var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
   var inApp = android && /; wv\)|FBAN|FBAV|Instagram|Telegram/i.test(ua);
   function say(html) { msg.innerHTML = html; msg.hidden = false; }
@@ -179,7 +179,7 @@
   document.querySelectorAll("[data-dl]").forEach(function (b) {
     b.addEventListener("click", function () {
       if (ios || inApp) { if (!live) msg.scrollIntoView({ block: "center" }); return; }
-      say((live ? "डाउनलोड शुरू हो रहा है।" : "डाउनलोड बहुत जल्द यहीं से चालू होगा।") +
+      say((live ? "डाउनलोड शुरू हो रहा है।" : "यह नमूना है, फ़ाइल अभी नहीं उतरेगी। चालू होने पर डाउनलोड यहीं से शुरू होगा।") +
         (android || !live ? ' <a href="#install">इंस्टॉल के 5 कदम देखें</a>' : " फ़ाइल को अपने Android फ़ोन पर खोलें।"));
       msg.scrollIntoView({ block: "center" });
     });
