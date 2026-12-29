@@ -416,6 +416,7 @@ def main():
         say('  काटने का बटन', x[:2])
         q = x[0][2] if x else (100, 760, 160, 830) if SDK < 34 else (230, 920, 290, 990)      # घड़ी चलने से uiautomator अटके तो चित्र से देखी हुई जगह (Hang up)
         sh(f'input tap {(q[0] + q[2]) // 2} {(q[1] + q[3]) // 2}')
+        if not x and SDK >= 34 and not wait(lambda: state() == 0, 5): sh('input tap 160 890'); shot('29c_hang2')      # Google का डायलर emulator में ख़ुद नया हुआ: लाल बटन अब बाईं ओर, बिना लिखावट
         check('गिरने पर अपनी बासी सूचना नहीं', not re.search(rf'pkg={PKG} \S+ id=1 ', sh("dumpsys notification --noredact | grep 'NotificationRecord('")))
     check('गिरने के बाद कॉल काटी जा सकी', wait(lambda: state() == 0), state()); sh('cmd statusbar collapse'); emu('gsm', 'cancel', A); time.sleep(2); tap('हटाएँ'); sh(f'run-as {PKG} rm -f files/safe files/crash1')
 
@@ -429,7 +430,7 @@ def main():
     sh(f'run-as {PKG} rm -f files/safe files/crash1'); rx('note', '--es num', B, '--es txt', 'xyz')
     emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); time.sleep(1); check('सुरक्षित मोड हटाने पर अपना पर्दा लौटा', 'active' in gsm(), gsm()); tap('कॉल काटें'); time.sleep(2)
     rx('place', '--es num', '112', '--ei sim 0'); time.sleep(5); shot('27_emergency'); check('आपातकालीन पर पॉपअप सिमटा', 'यह कौन है' not in texts() and 'नोट लिखें' not in texts()); say('112:', gsm(), top())
-    check('आपातकालीन कॉल मूल डायलर के पर्दे से लगी', 'incallui' in top() and PKG not in top(), top()); screen(); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
+    check('आपातकालीन कॉल मूल डायलर के पर्दे से लगी', re.search('incallui|InCallActivity', top()) and PKG not in top(), top()); screen(); tap('कॉल काटें'); time.sleep(3); hang(); tap('हटाएँ')
 
     say(sh(f'run-as {PKG} cat files/crash_log.txt')[:300])
     say('logcat', adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'alfa:E')[-3000:])
