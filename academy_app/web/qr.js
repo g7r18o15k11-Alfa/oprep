@@ -87,3 +87,15 @@ const after2 = after; after = async top => { if (top && top.t === 'qrM') qrDraw(
 const APPS = [['in.alfaacademy.dialer', 'ALFA फ़ोन', 'ALFA Phone', 'call'], ['in.alfaacademy.papergen', 'स्टडी मटेरियल जनरेटर', 'Material Generator', 'edit'], ['in.alfaacademy.studio', 'ALFA Studio', 'ALFA Studio', 'cam'], ['in.alfaacademy.unlocker', 'ALFA अनलॉकर', 'ALFA Unlocker', 'tick']];
 const myApps = () => { if (!OWNER()) return []; let l = []; try { l = JSON.parse(N.run('myApps') || '[]'); } catch (e) { } return APPS.filter(a => l.includes(a[0])); };
 A.app = p => { if (OWNER() && APPS.some(a => a[0] === p) && N.run('openApp', p) !== true) say(L('यह ऐप नहीं खुला', 'That app did not open')); };
+
+/* ---------- टू-डू, नोटबुक, डायरी, पासवर्ड: पूरा ऐप इसी APK के अंदर, अलग पन्ने में खुलता है ----------
+ * यह पन्ना उनका कोई डेटा न पढ़ता है, न शीट में भेजता है। केवल फ़ोन को बताता है कि मालिक का खाता है या नहीं;
+ * कोच रूप या दूसरे खाते पर फ़ोन ख़ुद दरवाज़ा बंद कर देता है (डेटा मिटता नहीं, लौटने पर वैसा ही मिलता है)। */
+const MINE = (() => {
+  let last = null, has = false;
+  const G = { P: [['/todo', 'टू-डू', 'To-do', 'tick'], ['/notebook', 'नोटबुक', 'Notebook', 'edit'], ['/diary', 'मेरी डायरी', 'My diary', 'book'], ['/pm', 'पासवर्ड', 'Passwords', 'lock']] };
+  G.sync = () => { const w = OWNER(); if (w === last) return; last = w; has = N.run('mineGate', w) === true; };
+  G.on = () => { G.sync(); return has && OWNER(); };
+  return G;
+})();
+A.mine = r => { if (!MINE.on() || !MINE.P.some(a => a[0] === r)) return; if (N.run('mineOpen', r) !== true) return say(L('यह पन्ना नहीं खुला', 'That page did not open')); close(); };

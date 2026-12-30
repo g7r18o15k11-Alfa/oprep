@@ -456,6 +456,13 @@ public class MainActivity extends Activity {
             try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { return false; }
         }
 
+        // --- निजी पन्ने: टू-डू, नोटबुक, डायरी, पासवर्ड ---
+        @JavascriptInterface
+        public boolean mineGate(boolean on) { return Mine.gate(MainActivity.this, on); }
+
+        @JavascriptInterface
+        public boolean mineOpen(String route) { return Mine.open(MainActivity.this, route); }
+
         /** QR से पढ़ा लिंक, निदेशक के "खोलें" दबाने पर: केवल http और https */
         @JavascriptInterface
         public boolean openWeb(String url) {
