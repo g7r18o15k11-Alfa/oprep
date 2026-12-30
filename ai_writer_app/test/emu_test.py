@@ -70,7 +70,7 @@ tap("आपका परिचय", last=True); sh("input text 'naam:%sRavi'"); 
 check("लिखने पर सहेजें चालू", on("सहेजें")); tap("साफ़ करें", last=True); check("साफ़ हुआ", not seen("naam: Ravi", 1)); tap("मिटा पाठ लौटाएँ"); check("मिटा पाठ लौटा", seen("naam: Ravi", 4))
 scroll_to("मदद"); tap("सहेजें"); time.sleep(1); check("सहेजने पर बटन फिर बंद", not on("सहेजें")); shot("02d_saheja")
 # 2 दूसरे ऐप के बॉक्स में
-other(); tap("PLAIN"); check("दूसरे ऐप में पैनल खुला", panel()); sh("input text 'me%skal%snahi%saunga'"); time.sleep(1); shot("03_panel")
+other(); tap("PLAIN"); check("दूसरे ऐप में पैनल खुला", panel()); sh("input text 'me%skal%snahi%saunga'"); time.sleep(1); shot("03_panel"); check("लिखते ही पैनल में वही पाठ दिखा", not seen("पहले बॉक्स में बात लिखें", 1))
 tap("सुधारो"); check("जवाब दिखा", seen("[fix] ठीक किया")); shot("04_jawab"); tap("लगाएँ")
 check("बॉक्स में लग गया", val("PLAIN") == "[fix] ठीक किया: me kal nahi aunga", val("PLAIN")); check("गिनती घटी", seen("4/5"))
 tap("पहले जैसा"); check("पुराना पाठ वापस", val("PLAIN") == "me kal nahi aunga", val("PLAIN"))
@@ -116,7 +116,7 @@ tap("आज़माने का बॉक्स"); sh("input text 'sir%sghar%s
 sh("input keyevent 4"); main("--ez pay true"); time.sleep(3); shot("d_pro")
 stop(); sh(f"am start -n {PKG}/.TestActivity --es pick 'sir ghar me shadi hai 2 din nahi aa paunga'"); time.sleep(3); tap("औपचारिक"); seen("लगाएँ"); time.sleep(1); shot("d_chuna"); sh(f"ime set {IME}"); srv(demo=0)
 # 10b आड़ा फ़ोन
-sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); other(); tap("PLAIN"); check("आड़े फ़ोन पर पैनल", panel()); shot("16b_aada"); sh("input text 'aada'"); tap("सुधारो"); check("आड़े फ़ोन पर लगाएँ दिखता है", seen("लगाएँ")); shot("16c_aada_jawab"); sh("settings put system user_rotation 0"); time.sleep(3)
+sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); stop(); other(); tap("PLAIN"); check("आड़े फ़ोन पर पैनल", panel() and seen("वापस")); check("आड़े फ़ोन पर सारे काम दिखते हैं", seen("हैशटैग", 3)); shot("16b_aada"); sh("input text 'aada'"); tap("सुधारो"); check("आड़े फ़ोन पर लगाएँ दिखता है", seen("लगाएँ")); shot("16c_aada_jawab"); sh("settings put system user_rotation 0"); time.sleep(3)
 # 11 छोटा फ़ोन, बड़े अक्षर
 sh("wm size 720x1280"); sh("wm density 320"); sh("settings put system font_scale 1.3"); time.sleep(4); W, HH = 720, 1280; stop(); main(); shot("17_chhota")
 other(); tap("PLAIN"); check("छोटे फ़ोन पर पैनल", panel()); shot("18_chhota_panel"); sh("input text 'chhota'"); tap("सुधारो"); check("छोटे फ़ोन पर लगाएँ दिखता है", seen("लगाएँ")); shot("19_chhota_jawab")

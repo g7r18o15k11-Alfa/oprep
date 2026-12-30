@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
                 android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
                 v.setPadding(s.left, s.top, s.right, s.bottom);
             } else v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom());
+            v.post(() -> { View f = getCurrentFocus(); if (f instanceof EditText) f.requestRectangleOnScreen(new android.graphics.Rect(0, -Ui.dp(this, 28), f.getWidth(), f.getHeight() + Ui.dp(this, 12))); });   // कीबोर्ड खुलने पर पूरा बॉक्स दिखे, आधा नहीं
             return i;
         });
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);

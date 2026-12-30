@@ -29,6 +29,9 @@ public class WriterIme extends InputMethodService implements Panel.Host {
             return i;
         });
         field = "";
+        View d = getWindow().getWindow().getDecorView();   // नीचे के सिस्टम-निशान गहरे, ताकि हल्के रंग पर दिखें
+        d.setSystemUiVisibility(d.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        getWindow().getWindow().setNavigationBarColor(Ui.BG);
         return panel;
     }
 
@@ -41,6 +44,8 @@ public class WriterIme extends InputMethodService implements Panel.Host {
         field = f;
         panel.requestApplyInsets();
     }
+
+    @Override public void onUpdateSelection(int a, int b, int c, int d, int e, int f) { super.onUpdateSelection(a, b, c, d, e, f); if (panel != null) panel.typed(); }
 
     private boolean secret() {
         EditorInfo e = getCurrentInputEditorInfo();

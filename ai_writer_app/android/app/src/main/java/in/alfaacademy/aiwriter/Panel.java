@@ -36,6 +36,7 @@ final class Panel extends LinearLayout {
     private final boolean low;              // आड़ा फ़ोन: जगह कम
     private int turn;                       // हर नया काम या "रद्द" इसे बढ़ाता है: देर से आया पुराना जवाब नहीं दिखता
     private String undoFrom, undoTo;
+    private TextView see;                   // ऊपर दिखता पाठ; सूचना या जवाब दिख रहा हो तो null
     static java.lang.ref.WeakReference<Panel> last = new java.lang.ref.WeakReference<>(null);   // केवल जाँच वाले बिल्ड के लिए
 
     Panel(Context c, Host h, int bodyDp) {
@@ -67,7 +68,18 @@ final class Panel extends LinearLayout {
         if (P.agreed(getContext())) Api.call(getContext(), "/me", new JSONObject(), j -> left.setText(Api.left(Api.me(getContext()))));
     }
 
-    private void show(android.view.View v) { body.removeAllViews(); body.addView(v, new FrameLayout.LayoutParams(-1, -1)); }
+    /** बॉक्स में लिखते या पेस्ट करते ही ऊपर की पंक्ति भी वही दिखाए */
+    void typed() {
+        if (see == null || !P.agreed(getContext())) return;
+        String t = host.read();
+        if (t != null) seen(see, t);
+    }
+    private void seen(TextView v, String t) {
+        boolean blank = t.trim().isEmpty();
+        v.setText(blank ? "पहले बॉक्स में बात लिखें, जैसे: \"2 दिन की छुट्टी का आवेदन\"" : t.trim().replaceAll("\\s+", " "));
+        v.setTextColor(blank ? Ui.SOFT : Ui.INK);
+    }
+    private void show(android.view.View v) { see = null; body.removeAllViews(); body.addView(v, new FrameLayout.LayoutParams(-1, -1)); }
 
     private void idle(String note, boolean warn) {
         Context c = getContext();
@@ -77,17 +89,16 @@ final class Panel extends LinearLayout {
         if (t == null) { message("यह पासवर्ड का बॉक्स है। यहाँ AI Writer कुछ नहीं पढ़ता।", R.drawable.i_lock, null, 0, null, false); return; }
         LinearLayout l = Ui.col(c);
         LinearLayout top = Ui.row(c);
-        boolean blank = t.trim().isEmpty();
         TextView see = Ui.note(c, note == null ? R.drawable.i_text : warn ? R.drawable.i_alert : R.drawable.i_done,
-            note != null ? note : blank ? "पहले बॉक्स में बात लिखें, जैसे: \"2 दिन की छुट्टी का आवेदन\"" : t.trim().replaceAll("\\s+", " "),
-            note == null ? blank ? Ui.SOFT : Ui.INK : warn ? Ui.AMBER : Ui.GREEN, note == null ? Ui.WHITE : warn ? Ui.PALE_AMBER : Ui.PALE_GREEN);
+            note, note == null ? Ui.SOFT : warn ? Ui.AMBER : Ui.GREEN, note == null ? Ui.WHITE : warn ? Ui.PALE_AMBER : Ui.PALE_GREEN);
         see.setMaxLines(2); see.setEllipsize(TextUtils.TruncateAt.END); see.setMinHeight(Ui.dp(c, 40));
+        if (note == null) seen(see, t);
         top.addView(see, Ui.lp(0, -2, 1));
         if (undoTo != null) {
             LayoutParams up = Ui.lp(-2, -2, 0); up.leftMargin = Ui.dp(c, 6);
             top.addView(new Btn(c, R.drawable.i_undo, "पहले जैसा", Btn.SOFT, () -> { boolean ok = host.put(undoTo, undoFrom); undoFrom = undoTo = null; idle(ok ? "पुराना पाठ वापस आ गया।" : "पाठ बदल चुका है, इसलिए वापस नहीं हुआ।", !ok); }).slim(40, 13.5f), up);
         }
-        l.addView(top);
+        if (!low) l.addView(top);
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = Ui.row(c);
@@ -100,11 +111,19 @@ final class Panel extends LinearLayout {
             chips.addView(b, lp);
         }
         hs.addView(chips);
-        l.addView(hs, Ui.fill(c, 6));
+        if (low) {   // आड़े फ़ोन में पाठ और भाषा एक ही पंक्ति में, ताकि सारे काम बिना सरकाए दिखें
+            LinearLayout one = Ui.row(c);
+            one.addView(top, Ui.lp(0, -2, 1));
+            LayoutParams hp = Ui.lp(-2, -2, 0); hp.leftMargin = Ui.dp(c, 8);
+            one.addView(hs, hp);
+            l.addView(one);
+        } else l.addView(hs, Ui.fill(c, 6));
+        hs.post(() -> { for (int i = 0; i < chips.getChildCount(); i++) if (chips.getChildAt(i).isSelected()) hs.scrollTo(Math.max(0, chips.getChildAt(i).getRight() - hs.getWidth()), 0); });   // चुनी भाषा कटी न रहे
         LinearLayout grid = Ui.col(c);
-        for (int i = 0; i < DO.length; i += 3) {
+        int per = low ? 6 : 3;
+        for (int i = 0; i < DO.length; i += per) {
             LinearLayout r = Ui.row(c);
-            for (int k = i; k < i + 3; k++) {
+            for (int k = i; k < i + per; k++) {
                 Object[] d = DO[k];
                 Btn b = new Btn(c, (int) d[2], (String) d[1], k == 0 ? Btn.MAIN : Btn.LINE, () -> run((String) d[0])).fit();
                 if (k > 0) b.tint((int) d[3]);
@@ -117,6 +136,7 @@ final class Panel extends LinearLayout {
         LayoutParams lp = Ui.fill(c, 8); lp.height = 0; lp.weight = 1;
         l.addView(s, lp);
         show(l);
+        this.see = note == null ? see : null;
     }
 
     private String lang() { String l = P.get(getContext(), "lang"); return l.isEmpty() ? "auto" : l; }
