@@ -21,9 +21,10 @@ public class BoloIme extends InputMethodService {
     enum At { IDLE, REC, WAIT, DONE, ASK, FAIL }      // ASK = पाठ तैयार है, पर बॉक्स बदल गया
     At at = At.IDLE;
     String err = "", text = "", which = P.OWN;        // which: इसी बार की चाबी; पैनल दोबारा खुलने पर तय वाली
-    boolean raw, silenced, spoke; double sec, level;
+    boolean raw, silenced, spoke, unsure; private boolean homing; double sec, level;
     Rec.Clip clip;                                     // न लिखी जा सकी आवाज़, केवल RAM में; लिखते ही या 10 मिनट में ख़त्म
     private Pad pad; private Rec rec; private int turn, field, sentTo; private boolean first = true, shown; private long born; private String put = "";
+    private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
 
     @Override public void onCreate() { super.onCreate(); born = SystemClock.elapsedRealtime(); which = P.get(this, "which", P.OWN); }
 
@@ -45,7 +46,7 @@ public class BoloIme extends InputMethodService {
         super.onStartInputView(e, again);
         shown = true; pad.requestApplyInsets();
         if (clip != null && !clip.fresh()) { clip = null; if (at == At.FAIL) at = At.IDLE; }
-        if (at == At.DONE) at = At.IDLE;
+        if (at == At.DONE && !homing) at = At.IDLE;                               // homing: ऐप ने बॉक्स दोबारा जोड़ा हो तब भी लौटना बाकी है
         boolean now = first && SystemClock.elapsedRealtime() - born < 4000;      // अभी-अभी चुना गया कीबोर्ड; फ़ोन चालू होने के बाद का पहला बॉक्स नहीं
         first = false;
         if (now && at == At.IDLE && ready() == null && P.on(this, "auto", true)) start(); else draw();
@@ -116,7 +117,17 @@ public class BoloIme extends InputMethodService {
     }
     private void after() {
         at = At.DONE;
-        if (P.on(this, "home", true) && !raw) back(); else draw();
+        unsure = false; homing = P.on(this, "home", true) && !raw;
+        if (homing) settle(turn, 0); else draw();
+    }
+    /** पाठ सच में बॉक्स में दिख जाए तभी कीबोर्ड बदले: तुरंत बदलने पर Android लगाया हुआ पाठ गिरा सकता है। न दिखे तो पैनल पर रहे, ताकि कॉपी हो सके। */
+    private void settle(int mine, int n) {
+        if (mine != turn || at != At.DONE) { homing = false; return; }
+        if (!shown) { homing = false; back(); return; }
+        InputConnection c = getCurrentInputConnection(); String tail = put.substring(Math.max(0, put.length() - 40));
+        if (c != null && tail.contentEquals(String.valueOf(c.getTextBeforeCursor(tail.length(), 0)))) { homing = false; back(); return; }
+        if (n >= 12) { homing = false; unsure = true; draw(); return; }
+        ui.postDelayed(() -> settle(mine, n + 1), 100);
     }
     void insertHere() { if (!secret() && insert()) after(); }
 

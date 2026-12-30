@@ -69,8 +69,9 @@ final class Pad extends LinearLayout {
                 LayoutParams lp = Ui.lp(Ui.dp(ime, 140), -2, 0); lp.topMargin = Ui.dp(ime, 12); l.addView(act("रद्द करें", false, ime::cancel), lp);
             }
             case DONE -> {
-                shown(l, ime.raw ? "लिख दिया, पर साफ़ नहीं हो पाया। एक बार पढ़ लें:" : "लिख दिया:");
-                buttons(l, act("हटाओ", false, () -> { if (ime.undo()) { ime.at = BoloIme.At.IDLE; draw(); } else if (hint != null) hint.setText("पाठ बदल चुका है, इसलिए अपने-आप नहीं हटा।"); }), act("और बोलें", true, ime::start));
+                if (ime.unsure) { shown(l, "बॉक्स में न दिखे तो कॉपी करके चिपका दें:"); buttons(l, act("कॉपी", false, () -> { Ui.copy(ime, ime.text); ime.back(); }), act("ठीक है", true, ime::back)); }
+                else shown(l, ime.raw ? "लिख दिया, पर साफ़ नहीं हो पाया। एक बार पढ़ लें:" : "लिख दिया:");
+                if (!ime.unsure) buttons(l, act("हटाओ", false, () -> { if (ime.undo()) { ime.at = BoloIme.At.IDLE; draw(); } else if (hint != null) hint.setText("पाठ बदल चुका है, इसलिए अपने-आप नहीं हटा।"); }), act("और बोलें", true, ime::start));
             }
             case ASK -> { shown(l, "आपका पाठ तैयार है, पर बॉक्स बदल गया था:"); buttons(l, act("छोड़ें", false, ime::cancel), act("कॉपी", false, () -> { Ui.copy(ime, ime.text); ime.cancel(); }), act("यहाँ लगाएँ", true, ime::insertHere)); }
             case FAIL -> {
