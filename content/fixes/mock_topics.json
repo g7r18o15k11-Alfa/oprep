@@ -2826,6 +2826,14 @@
   "sscgd-mock-prahar-g1004-en",
   "sscgd-mock-prahar-g1004-hi"
  ],
+ "swap": {
+  "sipahi-mock-prahar-a1007": {
+   "sipahi-q-004362": "sipahi-q-009692",
+   "sipahi-q-004363": "sipahi-q-009677",
+   "sipahi-q-004367": "sipahi-q-010548",
+   "sipahi-q-004375": "sipahi-q-010438"
+  }
+ },
  "options": {
   "daroga-q-003991": [
    "उत्तर-पश्चिम",

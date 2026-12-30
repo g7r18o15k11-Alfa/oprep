@@ -235,6 +235,15 @@ class Question {
         for (var i = 0; i < facts.length; i++) lang == 'en' && i < factsEn.length && factsEn[i] != null ? factsEn[i]! : facts[i],
       ];
 
+  /// वही प्रश्न दूसरे विषय-नाम में (दूसरी परीक्षा के बैंक से आया प्रश्न इस परीक्षा के विषय में गिना जाए)
+  Question inSubject(String s) => s == subject
+      ? this
+      : Question(
+          id: id, subject: s, chapter: chapter, topic: topic, type: type, qHi: qHi, qEn: qEn, oHi: oHi, oEn: oEn, answer: answer, xHi: xHi, xEn: xEn, //
+          origin: origin, year: year, pyqLabel: pyqLabel, difficulty: difficulty, facts: facts, factsEn: factsEn, img: img, perm: perm, qt: qt, df: df, //
+          timeSensitive: timeSensitive, ml: ml, mle: mle,
+        );
+
   /// विकल्पों का नया क्रम (p[दिखने की जगह] = मूल index); उत्तर-index और व्याख्या के (a)…(d) उसी हिसाब से
   Question permuted(List<int> p) {
     final n = (oHi ?? oEn ?? const []).length;

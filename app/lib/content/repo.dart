@@ -238,6 +238,26 @@ class ContentRepo {
     return j is List ? [for (final e in j) Question.fromJson(e as Map<String, dynamic>)] : const [];
   }
 
+  /// करंट अफेयर्स किसी परीक्षा में अलग विषय है, किसी में सामान्य जागरूकता का हिस्सा
+  static const gkNames = ['current_affairs', 'general_awareness'];
+
+  /// "+" वाले मॉक में दूसरी परीक्षा के बैंक से आए प्रश्न (practice_pool.py): ID का पहला शब्द उसी परीक्षा का नाम। लौटते समय विषय [subject]।
+  Future<List<Question>> lentQuestions(String exam, String subject, Set<String> ids) async {
+    final want = {...ids}, out = <Question>[];
+    for (final x in {for (final id in ids) id.split('-').first}.intersection(const {'sipahi', 'ssc_mts', 'bssc', 'ntpc'})..remove(exam)) {
+      final man = await manifest(x);
+      for (final name in gkNames.contains(subject) ? gkNames : [subject]) {
+        final parts = man.subject(name)?.parts ?? 0;
+        for (var p = 0; p < parts && want.any((id) => id.startsWith('$x-')); p++) {
+          for (final q in await questionPart(x, name, p)) {
+            if (want.remove(q.id)) out.add(q.inSubject(subject));
+          }
+        }
+      }
+    }
+    return out;
+  }
+
   Future<List<Question>> subjectQuestions(String exam, Subject s) async {
     final out = <Question>[];
     for (var p = 0; p < s.parts; p++) {

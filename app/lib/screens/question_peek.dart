@@ -22,7 +22,7 @@ Future<Question?> findQuestion(ContentRepo repo, {required String exam, required
     if (q != null) return q;
   }
   final s = m.subject(subject);
-  return s == null ? null : pick(await repo.subjectQuestions(exam, s));
+  return s == null ? null : pick(await repo.subjectQuestions(exam, s)) ?? (await repo.lentQuestions(exam, s.id, {id})).firstOrNull;
 }
 
 /// एक प्रश्न, सही उत्तर, व्याख्या, जुड़े तथ्य; ⭐, अपना नोट और AI टीचर यहीं

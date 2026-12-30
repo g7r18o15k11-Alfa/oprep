@@ -4,6 +4,7 @@
 स्रोत: content/fixes/mock_topics.json
   mocks:   {मॉक-id: [[प्रश्न-id, टॉपिक], ...]} पूरे मॉक का क्रम। करंट अफेयर्स: [id, घटना, क्षेत्र]; गणित-तर्क: [id]
   new:     नए प्रश्नों के पूरे रिकॉर्ड;  options: जिन प्रश्नों के हिंदी विकल्प छूटे थे
+  swap:    {मॉक-id: {पुराना प्रश्न: अभ्यास-बैंक का नया प्रश्न}} जिस मॉक में एक ही खेल/विषय ज़्यादा था (सिपाही A1007: 12 में 5 क्रिकेट)
   untagged: 30 दिसंबर 2026 से पहले के मॉक जिन पर टॉपिक नहीं लिखे। इसमें नया नाम न जोड़ें: नए मॉक के टॉपिक ऊपर लिखें।
 नियम: करंट अफेयर्स में एक घटना से एक ही प्रश्न; दरोगा मुख्य (BDM) में क्षेत्रों का कोटा QUOTA; बाकी विषयों में एक
 संकीर्ण टॉपिक से अधिकतम 2। असली पेपर (pyq_paper) पर नियम नहीं, वे जैसे हुए वैसे ही रहते हैं।
@@ -47,6 +48,14 @@ def apply(src):
         idx = read(index)
         next(m for m in idx if m['id'] == mid).update(meta)
         write(index, idx)
+    for mid, kind, p, index in paths():
+        swap = src['swap'].get(mid, {})
+        d = read(p) if swap else {'questions': []}
+        if any(q['id'] in swap for q in d['questions']):
+            bank = {q['id']: q for f in glob.glob(f"{PACK}/{p[len(PACK) + 1:].split('/')[0]}/q/*/*.json.gz") for q in read(f)}
+            keys = ('id', 's', 'q', 'o', 'a', 'x', 'or', 'df', 'qe', 'xe', 'oe')
+            d['questions'] = [{k: {**bank[swap[q['id']]], 's': q['s']}[k] for k in keys} if q['id'] in swap else q for q in d['questions']]
+            write(p, d)
     for p in glob.glob(f'{PACK}/daroga/q/*/*.json.gz') + glob.glob(f'{PACK}/daroga/mocks/*.json.gz'):
         d = read(p)
         if p.endswith('index.json.gz'):
@@ -67,6 +76,9 @@ def problems(src):
         if kind == 'pyq_paper':
             continue
         rows = src['mocks'].get(mid)
+        if mid in src['swap']:
+            have = collections.Counter(q['id'] for q in read(p)['questions'])
+            bad += [f'{mid}: {a} की जगह {b} नहीं लगा' for a, b in src['swap'][mid].items() if have[a] or have[b] != 1]
         if rows is None:
             if mid not in src['untagged']:
                 bad.append(f'{mid}: नए मॉक के प्रश्नों पर टॉपिक नहीं लिखे (content/fixes/mock_topics.json)')
