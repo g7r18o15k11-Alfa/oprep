@@ -1,0 +1,55 @@
+# stamp.py से बदले manifest वाली APK असली Android पर पुराने संस्करण के ऊपर लगती और खुलती है या नहीं।
+# सब सार्वजनिक खोल से, runner की अस्थायी चाबी से; कोई निजी पन्ना, चाबी या सेटिंग नहीं।
+name: Version stamp check
+on:
+  push:
+    paths: ['tools/app_about/**', '.github/workflows/version-stamp.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { api: ['30', '34'] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'tools/app_about' }
+      - uses: actions/checkout@v4
+        with: { path: s1, ref: dee1782818778712e759683ae78cbf7f8f487bdd, sparse-checkout: leads_app }
+      - uses: actions/checkout@v4
+        with: { path: s2, ref: b2d7f5e56baabca1ddca2e99fcd973045bd06986, sparse-checkout: igstudio }
+      - uses: actions/checkout@v4
+        with: { path: s3, ref: dc2e64dcee6f16ac5ebc1b88f759cac7a810972a, sparse-checkout: unlocker_app }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: खोल, नया संस्करण, अस्थायी चाबी
+        run: |
+          set -e; BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); mkdir apk
+          keytool -genkeypair -keystore t.jks -storepass testtest -keypass testtest -alias t -keyalg RSA -dname CN=test -validity 30
+          for x in s1/leads_app:leads s2/igstudio:studio s3/unlocker_app:unlocker; do d=${x%%:*}; n=${x##*:}
+            (cd $d/android && for i in 1 2 3; do gradle --no-daemon assembleRelease && break; sleep 30; done)
+            cp $d/android/app/build/outputs/apk/release/app-release-unsigned.apk $n.u.apk
+            python3 tools/app_about/stamp.py tools/app_about/test/namuna.json --shell $n.u.apk --out $n.s.apk
+            for k in u s; do $BT/zipalign -p -f 4 $n.$k.apk $n.$k.al.apk; $BT/apksigner sign --ks t.jks --ks-pass pass:testtest --out apk/$n.$k.apk $n.$k.al.apk; done
+            $BT/aapt2 dump badging apk/$n.s.apk > $n.txt; head -1 $n.txt; grep -q "versionCode='987' versionName='9.8.7'" $n.txt
+            diff <($BT/aapt2 dump xmltree --file AndroidManifest.xml apk/$n.u.apk | grep -v 'versionCode\|versionName') <($BT/aapt2 dump xmltree --file AndroidManifest.xml apk/$n.s.apk | grep -v 'versionCode\|versionName')
+          done
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: पुराने के ऊपर नया
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/app_about/test/install.sh
