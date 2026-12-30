@@ -17,6 +17,18 @@ const N = (() => {
   return { ask, run, get, put, keys, bad, info: (() => { try { return JSON.parse(run('info') || '{}'); } catch (e) { return {}; } })(), online: () => AN ? !!run('isOnline') : navigator.onLine };
 })();
 
+/* ---------- मालिक का ताला ----------
+ * लीड्स, QR की हाल की सूची, "मेरे ऐप" और "Work with Claude" केवल निदेशक के अपने Google खाते पर। निजी config में ईमेल नहीं, उसका SHA-256 (CFG.owner: एक या कई)।
+ * निशान न हो, खाता मेल न खाए या कोच रूप हो: न पन्ना बनता है, न शीट पढ़ी जाती है। असली ताला Google की अनुमति है; यह उसके ऊपर दूसरा है */
+const SHA = (() => {
+  const K = [], H0 = []; for (let n = 2; K.length < 64; n++) { let p = 1; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = 0; break; } if (p) { const f = x => ((x - Math.floor(x)) * 4294967296) | 0; if (H0.length < 8) H0.push(f(Math.sqrt(n))); K.push(f(Math.cbrt(n))); } }
+  return t => { const b = Array.from(new TextEncoder().encode(t)), L8 = b.length * 8, H = H0.slice(), r = (x, n) => x >>> n | x << 32 - n; b.push(128); while (b.length % 64 !== 56) b.push(0); for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : L8 >>> i * 8 & 255);
+    for (let o = 0; o < b.length; o += 64) { const w = []; for (let i = 0; i < 64; i++) { if (i < 16) w[i] = b[o + i * 4] << 24 | b[o + i * 4 + 1] << 16 | b[o + i * 4 + 2] << 8 | b[o + i * 4 + 3]; else { const x = w[i - 15], y = w[i - 2]; w[i] = w[i - 16] + (r(x, 7) ^ r(x, 18) ^ x >>> 3) + w[i - 7] + (r(y, 17) ^ r(y, 19) ^ y >>> 10) | 0; } }
+      let [a, c, d, e, f, g, h, k] = H; for (let i = 0; i < 64; i++) { const t1 = k + (r(f, 6) ^ r(f, 11) ^ r(f, 25)) + (f & g ^ ~f & h) + K[i] + w[i] | 0, t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + (a & c ^ a & d ^ c & d) | 0; k = h; h = g; g = f; f = e + t1 | 0; e = d; d = c; c = a; a = t1 + t2 | 0; } [a, c, d, e, f, g, h, k].forEach((v, i) => { H[i] = H[i] + v | 0; }); }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join(''); };
+})();
+const OWN = (() => { let was = null, ok = false; const G = () => { const e = String(Y.st.email || '').trim().toLowerCase(); if (e !== was) { was = e; ok = !!e && [].concat(CFG.owner || []).includes(SHA(e)); } return ok; }; return G; })(), OWNER = () => !S.coach && OWN();
+
 /* ---------- फ़ोटो: फ़ोन में एन्क्रिप्टेड, पर्दे पर छोटा पता (blob) ---------- */
 const PH = (() => {
   const m = new Map(), blob = src => { const [h, b] = src.split(','), s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: (/data:([^;]+)/.exec(h) || [])[1] || 'image/jpeg' })); };

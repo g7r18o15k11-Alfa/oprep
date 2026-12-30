@@ -104,3 +104,43 @@ main>.pad,.full>.sb>.pad{padding:8px 8px 0}.nt{border-left:5px solid var(--gd);b
 .cbd{width:100%;text-align:left}.cbv{flex:none;text-align:right;line-height:1.2;margin-left:10px}.cbv small{display:block;font-size:11.5px;color:var(--mut)}.cbv b{font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums}
 .wd nav{background:none;box-shadow:none}.wd nav button{font-size:14.5px}
 .cbl b .lg{font-style:normal;font-size:10.5px;letter-spacing:-.2px}
+/* लीड्स (leads.js): सूची में गर्मी की पट्टी, लेवल के बटन, अगला फ़ोन, WhatsApp जैसी बातचीत, सार की तालिका */
+.ldn{display:flex;justify-content:space-between;align-items:baseline;padding:5px 12px 1px;font-size:13px}.ldn b{font-weight:800;color:var(--hd)}.ldn span{color:var(--mut);font-size:12.5px;margin-left:8px;text-align:right}.ldn .r{color:var(--badi)}
+.ldf{padding-bottom:0}.ldr{min-height:44px;padding-left:12px;box-shadow:inset 4px 0 0 var(--ln)}.ldr.h1{box-shadow:inset 4px 0 0 var(--eg)}.ldr.h2{box-shadow:inset 4px 0 0 var(--gd)}.ldr.h3{box-shadow:inset 4px 0 0 var(--rf)}
+.ldh{padding:5px 11px 6px}.ldh span{display:flex;align-items:center;flex-wrap:wrap;font-size:14.5px;line-height:22px}.ldh b{font-weight:700;color:var(--hd)}.ldh small{display:block;font-size:12.5px;line-height:17px;color:var(--mut)}
+.ht{font:800 12px/19px var(--ff);padding:0 9px;margin-right:6px;background:var(--se);color:var(--hd);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}.ht.h2{background:var(--gd);color:var(--on)}.ht.h3{background:var(--rf);color:#fff}
+.lvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px 8px 7px}.lvg button{text-align:center;min-height:32px;padding:1px 9px;font-size:13px;line-height:1.25;font-weight:700;color:var(--hd);background:var(--se);clip-path:var(--s6)}.lvg .x{background:var(--sf2);color:var(--mut)}.lvg .j{background:var(--ok);color:var(--oki)}
+.lvg .on{background:linear-gradient(0deg,var(--gdE) 2px,transparent 2px),linear-gradient(180deg,var(--gd2),var(--gd));color:var(--on);font-weight:800}.lvg .on.j{background:linear-gradient(0deg,#08432a 2px,transparent 2px),linear-gradient(180deg,#178354,#0f6b41);color:#fff}.lvg .on.x{background:linear-gradient(0deg,var(--nvE) 2px,transparent 2px),linear-gradient(180deg,var(--nv0),var(--nv2));color:#fff}
+.nxg{padding:5px 8px 7px}.nxg .chip{padding:0 3px 1px;font-size:13px;white-space:nowrap}
+.cw{padding:6px 9px 8px;background:var(--sf2)}.cw.full{background:none}.cd{text-align:center;margin:5px 0 4px}.cd span{display:inline-block;padding:0 12px;font:700 11.5px/19px var(--ff);background:var(--se);color:var(--hd);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.cm{position:relative;width:fit-content;max-width:87%;margin:0 0 5px auto;padding:4px 9px 3px;border-radius:9px 9px 2px 9px;background:var(--ok);color:var(--ink);box-shadow:0 1px 1px var(--ln)}.cm.s{margin:0 auto 5px 0;border-radius:9px 9px 9px 2px;background:var(--sf);border:1px solid var(--ln)}
+.cm p{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.cm u{color:var(--ac)}.cm small{font-weight:800;font-size:11.5px;line-height:15px;color:var(--oki);margin-right:6px}.cm i{display:block;text-align:right;font-style:normal;font-size:11px;line-height:13px;color:var(--mut)}
+.ldnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;padding:5px 8px 7px}.ldi{margin:0;border:0;box-shadow:none;border-radius:0}.ldi>button{display:grid;grid-template-columns:1fr 1fr;width:100%;text-align:left}.ldi>button>div{padding:3px 11px 4px;border-bottom:1px solid var(--ln);min-width:0}.ldi>button>div:nth-child(odd):not(.w){border-right:1px solid var(--ln)}.ldi .w{grid-column:1/-1}.ldi span{display:block;font-size:12px;line-height:16px;color:var(--mut)}.ldi b{display:block;font-weight:700;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.ldi .no{font-weight:500;color:var(--mut)}
+.ldt{display:block;width:calc(100% - 16px);padding:6px 11px 7px;text-align:left;border-left:5px solid var(--gd)}.ldt .nm{font-weight:800;color:var(--hd)}.ldt .gn{color:var(--oki)}.tpv{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.5;color:var(--mut);white-space:pre-line}
+.sut{margin:4px 8px 8px}.sut>div{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,1fr);align-items:center;min-height:32px;padding:0 6px 0 11px;border-bottom:1px solid var(--ln);font-variant-numeric:tabular-nums}.sut span{font-weight:600;font-size:14px;line-height:1.3}.sut button,.sut b{text-align:center;font-size:14px}.sut button{min-height:32px;font-weight:800;color:var(--ac)}.sut b{font-weight:600;color:var(--mut)}.sut .hd{min-height:24px;background:linear-gradient(180deg,var(--nv1),var(--nv2))}.sut .hd b{color:#fff;font-size:12px;font-weight:700}
+/* QR और "मेरे ऐप" (qr.js) */
+.qrv{padding:5px 12px 6px;border-bottom:1px solid var(--ln)}.qrv span{display:block;font-size:12.5px;line-height:17px;color:var(--mut)}.qrv b{display:block;font-weight:700;font-size:15px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--hd)}
+.qrp{margin:8px;padding:12px;min-height:190px;display:grid;place-items:center;text-align:center;background:var(--sf);border:1px solid var(--ln);border-top:3px solid var(--gd);border-radius:4px;color:var(--mut);font-size:14px}.qrp canvas{width:min(78%,270px);height:auto;border-radius:4px}
+.tkr{min-height:34px;font-size:14.5px;font-weight:600;text-align:left}.tkr .k{margin-right:9px}
+@media(max-width:340px){.q2 .chip{padding:0 2px 1px;font-size:13px;white-space:nowrap}.q2 .chip svg{width:14px;height:14px}.nxg{padding:5px 6px 7px;gap:3px}.nxg .chip{font-size:12.5px;letter-spacing:-.1px}.sf .g3>.chip{padding-left:4px;padding-right:4px;font-size:14px}}
+
+/* ---------- निखार (1.1.0): पूरे ऐप में एक ही गोलाई (6), एक ही गहराई, हर बटन तिरछा और दबने पर दबता हुआ; नाप और ढाँचा वही ---------- */
+:root{--up:0 1px 2px var(--ln),0 2px 6px rgba(10,31,75,.06)}
+.card,.t6>*,.mn,.nt,.fi,#ph>div>.find,.bigamt,.qrp,.pl button,.cbs,.cbk{border-radius:6px}.card,.t6>*,.mn{box-shadow:var(--up)}
+button,label.chip{transition:filter .1s,transform .1s}.chip:active,.dd:active,.tb button:active,.lvg button:active,.t6>button:active,.pl button:active,header.top .plus:active{filter:brightness(.93);transform:translateY(1px)}button.row:active,.pb:active,.kv:active{background:var(--se)}
+/* अंकों के डिब्बे: रंग से पहचान (हरा = आया, लाल = बाकी), ऊपर हल्की आभा */
+.t6>*{border-color:var(--ln);border-top-color:var(--gd);background:linear-gradient(180deg,var(--se),var(--sf) 62%)}.t6>:has(b.r){background:linear-gradient(180deg,var(--bad),var(--sf) 62%)}.t6>:has(b.gn){background:linear-gradient(180deg,var(--ok),var(--sf) 62%)}.t6 b.nil{font-weight:600;color:var(--mut)}
+/* पंक्ति का निशान: छोटे तिरछे डिब्बे में, ताकि हर सूची एक कतार में दिखे */
+.row>.ac:first-child,.cbd>.ac:first-child{flex:none;width:28px;height:24px;display:grid;place-items:center;background:var(--se);color:var(--hd);clip-path:var(--s6)}.row>.ac:first-child svg,.cbd>.ac:first-child svg{width:16px;height:16px;stroke-width:2.3}
+/* टैब: न चुना हुआ भी बटन जैसा दिखे */
+.tb button{background:var(--se)}.tb .on{background:linear-gradient(0deg,var(--gd) 3px,transparent 3px),linear-gradient(180deg,var(--nv1),var(--nv2))}
+/* छात्र की पट्टी के कॉल और WhatsApp बटन बाकी बटनों जैसे */
+.sh .chip{clip-path:var(--s6);border-radius:0;min-width:38px;box-shadow:none}
+/* "नया जोड़ें" के डिब्बे */
+.pl button{background:linear-gradient(180deg,var(--se),var(--sf) 60%);border:1px solid var(--ln);border-top:3px solid var(--gd);color:var(--hd);font-weight:700}.pl svg{color:var(--ac)}
+/* नीचे की पट्टी: खुला पन्ना सुनहरी आभा में */
+nav .on{background:linear-gradient(180deg,color-mix(in srgb,var(--gd) 22%,transparent),transparent 70%)}
+/* काट-रेखा वाले बटन (मद जोड़ें, अपनी मद) और छोटे चुनाव-बटन बाकी से मेल में */
+.ivadd,.afp button{border-radius:5px}.nt{box-shadow:var(--up)}
+.apps .chip{font-size:13.5px;line-height:1.2;padding-left:10px;padding-right:10px}.apps .chip svg{flex:none}
+.ct .cv{paint-order:stroke;stroke:var(--sf);stroke-width:5px;stroke-linejoin:round}
