@@ -11,7 +11,9 @@ def srv(**k): return json.load(urllib.request.urlopen("http://127.0.0.1:8793/set
 def rx(**k): r = sh(f"am broadcast -n {PKG}/.TestRx " + " ".join(f"--es {a} '{b}'" for a, b in k.items())); m = re.search(r'data="(.*)"', r, re.S); return m[1] if m else r
 def check(n, ok, extra=""):
     global fails; fails += not ok; say("PASS" if ok else "FAIL", n, extra if not ok else "")
-    if not ok: shot(f"FAIL_{fails}")
+    if not ok:
+        shot(f"FAIL_{fails}"); w = sh("dumpsys window windows")
+        say("   ·", re.findall(r"mWakefulness=\w+", sh("dumpsys power"))[:1], re.findall(r"mCurrentFocus=.*", sh("dumpsys window displays"))[:2], [re.sub(r"\s+", " ", x) for x in re.findall(r"Window #\d+ Window\{\S+ u0 InputMethod\}[\s\S]*?Frames: ([^\n]*)", w)][:1], [x[:1] + x[2:] for x in ime_nodes()][:3])
     return ok
 def ime_nodes():
     r = []
@@ -54,7 +56,7 @@ def scroll_to(s):
     return False
 
 API = int(sh("getprop ro.build.version.sdk")); W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]); OLD = now(); srv(); say("Android", sh("getprop ro.build.version.release"), W, HH, OLD)
-sh("settings put secure show_ime_with_hard_keyboard 1")
+sh("settings put secure show_ime_with_hard_keyboard 1; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard")
 # 1 पहली बार: अनुमति, कीबोर्ड, चाबी (Android 10 के सवाल में भी Allow शब्द है, इसलिए बटन पूरा मिलाकर)
 main(); check("शुरू में माइक की अनुमति माँगता है", app("1. माइक की अनुमति दें", 20)); rx(base="http://10.0.2.2:8793/models/")
 sh(f"ime enable {IME}"); other(); bolo(); check("अनुमति बिना साफ़ संदेश", find("माइक की अनुमति नहीं")); shot("01_anumati")

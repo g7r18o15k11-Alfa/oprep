@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 
 /** बोलने वाला कीबोर्ड: आया → सुना → साफ़ पाठ बॉक्स में → पिछला कीबोर्ड वापस। पैनल छिपते ही माइक बंद। */
@@ -132,6 +133,16 @@ public class BoloIme extends InputMethodService {
         if (c == null || put.isEmpty() || !put.contentEquals(String.valueOf(c.getTextBeforeCursor(put.length(), 0)))) return false;
         c.deleteSurroundingText(put.length(), 0); put = ""; return true;
     }
-    void back() { if (!switchToPreviousInputMethod()) getSystemService(InputMethodManager.class).showInputMethodPicker(); }
+    /** पिछला कीबोर्ड; Android को वह याद न हो तो चालू कीबोर्डों में से Gboard या पहला लिखने वाला; वह भी न हो तभी सूची */
+    void back() {
+        if (switchToPreviousInputMethod()) return;
+        InputMethodManager m = getSystemService(InputMethodManager.class); String id = null;
+        for (InputMethodInfo i : m.getEnabledInputMethodList()) {
+            boolean types = i.getSubtypeCount() == 0;
+            for (int k = 0; k < i.getSubtypeCount(); k++) types |= "keyboard".equals(i.getSubtypeAt(k).getMode());
+            if (types && !i.getPackageName().equals(getPackageName()) && (id == null || i.getPackageName().equals("com.google.android.inputmethod.latin"))) id = i.getId();
+        }
+        if (id == null) m.showInputMethodPicker(); else switchInputMethod(id);
+    }
     void app() { requestHideSelf(0); startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
 }
