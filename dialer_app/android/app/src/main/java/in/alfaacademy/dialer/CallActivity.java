@@ -217,8 +217,9 @@ public class CallActivity extends Activity implements Calls.Watch {
     }
 
     // ---------- चालू कॉल ----------
-    private View ctl(String icon, String t, boolean on, View.OnClickListener go) {
-        View v = Ui.tile(this, icon, t, on ? 0xffffffff : Ui.full2, on ? Ui.hii : 0xffffffff, 0xffffffff, dph() < 700 ? 48 : 60, 14, true, go);
+    /** हर काम का अपना रंग; चालू हो तो सफ़ेद पर वही रंग */
+    private View ctl(int color, String icon, String t, boolean on, View.OnClickListener go) {
+        View v = Ui.tile(this, icon, t, on ? 0xffffffff : color, on ? color : 0xffffffff, 0xffffffff, dph() < 700 ? 48 : 60, 14, true, go);
         v.setSelected(on);
         return v;
     }
@@ -305,12 +306,12 @@ public class CallActivity extends Activity implements Calls.Watch {
         } else {
             boolean hold = Calls.st(c) == Call.STATE_HOLDING;
             Ui.add(p, Ui.grid(this, 3, 10,
-                    ctl(Ui.P_MIC, L.t("आवाज़ बंद", "Mute"), Calls.muted(), v -> { if (s != null) s.mute(!Calls.muted()); }),
-                    ctl(Ui.P_SPK, audioName(), Calls.audio != null && Calls.audio.getRoute() != CallAudioState.ROUTE_EARPIECE && Calls.audio.getRoute() != CallAudioState.ROUTE_WIRED_HEADSET, v -> audio()),
-                    ctl(Ui.P_PAD, L.t("कीपैड", "Keypad"), false, v -> pad(true)),
-                    ctl(hold ? Ui.P_PLAY : Ui.P_HOLD, hold ? L.t("फिर चालू करें", "Resume") : L.t("रोकें", "Hold"), hold, v -> { if (hold) c.unhold(); else c.hold(); }),
-                    ctl(Ui.P_ADD, L.t("कॉल जोड़ें", "Add call"), false, v -> Tel.start(this, Ui.main(this, "pad", ""))),
-                    ctl(Ui.P_CAM, L.t("वीडियो", "Video"), false, v -> Tel.start(this, Ui.main(this, "vid", w.num)))), 8);
+                    ctl(Ui.VIO, Ui.P_MIC, L.t("आवाज़ बंद", "Mute"), Calls.muted(), v -> { if (s != null) s.mute(!Calls.muted()); }),
+                    ctl(Ui.TG, Ui.P_SPK, audioName(), Calls.audio != null && Calls.audio.getRoute() != CallAudioState.ROUTE_EARPIECE && Calls.audio.getRoute() != CallAudioState.ROUTE_WIRED_HEADSET, v -> audio()),
+                    ctl(Ui.SLATE, Ui.P_PAD, L.t("कीपैड", "Keypad"), false, v -> pad(true)),
+                    ctl(Ui.GOLD, hold ? Ui.P_PLAY : Ui.P_HOLD, hold ? L.t("फिर चालू करें", "Resume") : L.t("रोकें", "Hold"), hold, v -> { if (hold) c.unhold(); else c.hold(); }),
+                    ctl(Ui.TEAL, Ui.P_ADD, L.t("कॉल जोड़ें", "Add call"), false, v -> Tel.start(this, Ui.main(this, "pad", ""))),
+                    ctl(0xff2350a8, Ui.P_CAM, L.t("वीडियो", "Video"), false, v -> Tel.start(this, Ui.main(this, "vid", w.num)))), 8);
         }
         Ui.add(p, Ui.big(this, Ui.F_CALL, 135, L.t("कॉल काटें", "End call"), Ui.RED, 21, 60, v -> Calls.end(c)), 12);
         root.addView(p, new FrameLayout.LayoutParams(-1, -1));

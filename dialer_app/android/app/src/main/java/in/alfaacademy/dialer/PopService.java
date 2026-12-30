@@ -179,17 +179,21 @@ public class PopService extends Service {
             if (!first.isEmpty()) nm.addView(Ui.line(c, L.t("पिछला नोट", "Last note"), 14, Ui.mut, false));
         } else {
             nm.addView(Ui.line(c, w.title(), mini ? 18 : 20, Ui.ink, true));
-            View tag = Ui.tag(c, w, 14, Ui.ac);
-            if (mini && !first.isEmpty()) nm.addView(Ui.line(c, first, 14, Ui.mut, false)); else if (tag != null) nm.addView(tag);
+            View tag = mini ? null : Ui.tag(c, w, 14, Ui.ac);
+            if (tag != null) nm.addView(tag);
         }
         head.addView(nm, Ui.lp(0, -2, 1));
         if (!(mini && onCall)) {
-            TextView ck = Ui.line(c, "", 16, live ? Ui.oki : Ui.mut, true);
+            TextView ck = Ui.line(c, "", mini ? 14 : 16, live ? Ui.oki : Ui.mut, true);
             ck.setTag("clock");
             time(ck);
             q = Ui.lp(-2, -2, 0);
-            q.leftMargin = Ui.dp(c, 8);
-            head.addView(ck, q);
+            if (mini) {                                                        // पट्टी में नाम को पूरी जगह; घड़ी और नोट की झलक उसके नीचे
+                LinearLayout r = Ui.row(c);
+                r.addView(ck, q);
+                if (!first.isEmpty()) { q = Ui.lp(0, -2, 1); q.leftMargin = Ui.dp(c, 8); r.addView(Ui.line(c, first, 14, Ui.mut, false), q); }
+                nm.addView(r);
+            } else { q.leftMargin = Ui.dp(c, 8); head.addView(ck, q); }
         }
         Runnable flip = () -> { mini = !mini; auto = false; redraw.run(); Calls.changed(); };
         View tg = Ui.btn(c, mini ? Ui.P_DN : Ui.P_UPV, mini ? L.t("खोलें", "Open") : L.t("छोटा करें", "Shrink"), mini ? Ui.ac : Ui.soft(Ui.VIO), mini ? Ui.aci : Ui.softInk(Ui.VIO), 15, 40, v -> flip.run());
