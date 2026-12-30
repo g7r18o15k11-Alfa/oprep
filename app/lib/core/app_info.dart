@@ -7,6 +7,12 @@ typedef Duet = (String, String);
 
 /// (संस्करण, build, तारीख़ YYYY-MM-DD, नया क्या) — सबसे नया ऊपर
 const appLog = <(String, int, String, List<Duet>)>[
+  ('0.6.7', 40, '2026-12-30', [
+    ('11 नई परीक्षाएँ: NDA, CDS, UPSC प्रारंभिक, SSC मैट्रिक, SSC स्टेनो और बिहार की 6', '11 new exams: NDA, CDS, UPSC Prelims, SSC Matric, SSC Steno and 6 Bihar exams'),
+    ('249 और टॉपिक के नोट्स, वन-लाइनर और MCQ', 'Notes, one-liners and MCQs for 249 more topics'),
+    ('मॉक में करंट अफ़ेयर्स का बँटवारा असली पेपर जैसा', 'Current affairs in mocks spread across areas, as in real papers'),
+    ('साइड पैनल में "ऐप के बारे में"', '"About this app" in the side panel'),
+  ]),
   ('0.6.6', 39, '2026-12-28', [
     ('आज का मिशन: रोज़ के 6 और हफ़्ते के 3 काम', "Today's mission: 6 daily and 3 weekly tasks"),
     ('वन-लाइनर एक लगातार सूची में, अगली बार वहीं से शुरू', 'One-liners in one continuous list that resumes where you stopped'),
