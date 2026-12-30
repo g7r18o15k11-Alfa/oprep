@@ -92,7 +92,7 @@ sh("dumpsys battery unplug"); sh("settings put global low_power 1"); main(); sh(
 def bacha(): return [x for x in sh("dumpsys activity recents").split("\n") if "Recent #" in x and PKG in x and "aiw.other" not in x]
 for i in range(5):  # emulator पर स्वाइप कभी-कभी कार्ड नहीं पकड़ता, इसलिए Recent खोलकर फिर; नतीजे की शर्त वही
     if i: sh("input keyevent 3"); time.sleep(1); sh("input keyevent KEYCODE_APP_SWITCH"); time.sleep(2.5)
-    for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 {(180, 120, 250)[i % 3]}"); time.sleep(1.2)
+    for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 {(180, 700, 1200, 400, 900)[i]}"); time.sleep(1.5)
     if not bacha(): break
 t = bacha(); say("  Recent से हटाने की कोशिश", i + 1); check("Recent से ऐप हट गया", not t, t); shot("09_recent_khali")
 sh("am start -a android.settings.SETTINGS"); time.sleep(2); other(); tap("PLAIN"); check("Recent से हटाने और बैटरी सेवर पर भी पैनल", panel()); shot("10_recent_baad")
