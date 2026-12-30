@@ -77,9 +77,13 @@ final class Core {
 
     /** साफ़ पाठ में ऐसे शब्द बहुत हैं जो सुने ही नहीं गए (AI ने जवाब लिख दिया या अपनी तरफ़ से जोड़ा), या आधे से ज़्यादा ग़ायब है? तब सुना हुआ पाठ ही लगेगा। */
     private static double roman(java.util.List<String> l) { int n = 0; for (String x : l) if (x.matches("[a-z]+")) n++; return l.isEmpty() ? 0 : n / (double) l.size(); }
+    private static final java.util.Set<String> FIX = new java.util.HashSet<>(java.util.Arrays.asList("नहीं", "नही", "ना", "मतलब", "बल्कि", "माफ", "माफी", "सॉरी", "sorry", "no", "nahi", "nahin", "matlab", "mean"));
     static boolean invented(String heard, String t) {
         java.util.List<String> h = words(heard), w = words(t); int bad = 0;
-        if (w.size() > h.size() * 1.4 + 4 || h.size() > 8 && w.size() < h.size() * .45) return true;
+        if (w.size() > h.size() * 1.4 + 4) return true;
+        java.util.Set<String> a = new java.util.HashSet<>(h), b = new java.util.HashSet<>(w); a.remove("00"); b.remove("00");      // दोहराव हटना कटौती नहीं है
+        boolean fix = a.size() <= 25 && h.stream().anyMatch(x -> FIX.contains(x));                                               // "चार बजे, नहीं, पाँच बजे": आधी बात का हटना ठीक है
+        if (a.size() > 8 && b.size() < a.size() * (fix ? .3 : .45)) return true;
         if (roman(h) > .4 && roman(w) < roman(h) - .2) return false;      // सुना हुआ रोमन में, पाठ देवनागरी में: शब्द नहीं मिलाए जा सकते
         for (String x : w) { boolean ok = x.matches(".*\\d.*"); for (String y : h) if (ok || (ok = near(x, y))) break; if (!ok) bad++; }
         return bad > 1 + w.size() * .25;

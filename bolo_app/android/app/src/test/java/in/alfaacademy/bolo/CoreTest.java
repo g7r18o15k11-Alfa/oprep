@@ -55,4 +55,10 @@ public class CoreTest {
         assertEquals(s, Core.all(new java.io.ByteArrayInputStream(s.getBytes("UTF-8"))));
         assertEquals("", Core.all(new java.io.ByteArrayInputStream(new byte[0])));
     }
+    @Test public void sudhari_baat_kati_nahi_mani_jati() throws Exception {
+        assertEquals("मीटिंग 5 बजे रखो।", Core.cleaned(pen("मीटिंग 5 बजे रखो।"), "मीटिंग 4:00 बजे रखो, नहीं नहीं 5:00 बजे रखो"));
+        assertEquals("परसों शाम को मैदान आना।", Core.cleaned(pen("परसों शाम को मैदान आना।"), "कल सुबह सात बजे सबको मैदान बुला लो, नहीं नहीं रुको, परसों शाम को मैदान आना"));
+        assertEquals("मैं कल आऊँगा।", Core.cleaned(pen("मैं कल आऊँगा।"), "मैं मैं मैं क कल कल मैं कल आऊँगा आऊँगा"));
+        assertNull(Core.cleaned(pen("सब लोग मैदान आएँ।"), "कल सुबह सात बजे सब लोग मैदान आएँ और अपने जूते, पानी की बोतल, आधार कार्ड, दो फ़ोटो और फ़ीस की रसीद साथ लेकर आएँ, देर न करें"));
+    }
 }

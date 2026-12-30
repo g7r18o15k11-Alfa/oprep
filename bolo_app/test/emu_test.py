@@ -37,7 +37,8 @@ def find(s, t=8, src=ime_nodes):
 def tap(s, t=8, src=ime_nodes):
     n = find(s, t, src)
     if not n: say("  (नहीं मिला:", s, ")"); return False
-    a, b, c, d = n[0][2]; sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(.7); return True
+    a, b, c, d = sorted(n, key=lambda x: x[0] != s and x[1] != s)[0][2];      # संदेश में वही शब्द हों तो भी बटन ही
+    sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(.7); return True
 def app(s, t=8): return find(s, t, nodes)
 def shot(n): subprocess.run(f"adb exec-out screencap -p > {OUT}/{n}.png", shell=True, timeout=60)
 def val(d): n = app(d, 4); return n[0][0] if n else None

@@ -26,7 +26,7 @@ final class Pad extends LinearLayout {
         LinearLayout head = Ui.row(i);
         key = Ui.text(i, "", 13.5f, Ui.WHITE, true);
         key.setGravity(Gravity.CENTER_VERTICAL); key.setMinHeight(Ui.dp(i, 40)); key.setPadding(Ui.dp(i, 12), 0, Ui.dp(i, 12), 0);
-        key.setOnClickListener(v -> { if (ime.at == BoloIme.At.REC || ime.at == BoloIme.At.WAIT) return; ime.which = ime.which.equals(P.OWN) ? P.FREE : P.OWN; draw(); });
+        key.setOnClickListener(v -> { if (ime.at == BoloIme.At.REC || ime.at == BoloIme.At.WAIT) return; ime.which = ime.which.equals(P.OWN) ? P.FREE : P.OWN; if (ime.at == BoloIme.At.FAIL && ime.clip != null) ime.err = "other"; draw(); });
         head.addView(key); head.addView(new View(i), Ui.lp(0, 1, 1));
         TextView b = Ui.button(i, "⌨ वापस", false, ime::back); b.setContentDescription("पिछले कीबोर्ड पर वापस");
         head.addView(b, Ui.lp(-2, Ui.dp(i, 44), 0));
@@ -81,6 +81,10 @@ final class Pad extends LinearLayout {
                     case "nothing" -> say(l, "आवाज़ में कोई बात समझ नहीं आई, इसलिए कुछ नहीं लिखा।", drop, act("फिर बोलें", true, ime::start));
                     case "micbusy" -> say(l, "माइक अभी किसी और ऐप या कॉल के पास है।", drop, act("फिर बोलें", true, ime::start));
                     case "cap", "isfree", "badkey", "nokey", "money" -> say(l, Gem.say(ime.err), drop, act("ऐप खोलें", false, ime::app), act("फिर भेजें", true, ime::send));
+                    case "other" -> {                                     // चाबी बदली: पुराना संदेश अब इस चाबी का नहीं
+                        if (P.key(ime, ime.which).isEmpty()) say(l, (own ? "निजी" : "मुफ़्त") + " चाबी अभी नहीं डली है। आपकी आवाज़ बची हुई है।", drop, act("चाबी डालें", true, ime::app));
+                        else say(l, "चाबी बदल गई। आपकी वही आवाज़ अब " + (own ? "निजी" : "मुफ़्त") + " चाबी से लिखवाएँ?", drop, act("अब लिखो", true, ime::send));
+                    }
                     default -> say(l, Gem.say(ime.err), drop, act("फिर भेजें", true, ime::send));
                 }
             }
