@@ -94,7 +94,7 @@ final class Api {
     static String left(JSONObject m) {
         if (m == null) return "";
         if ("over".equals(m.optString("pool"))) return "मुफ़्त समय पूरा";
-        return "आज " + m.optInt("left") + "/" + m.optInt("limit") + " बाकी";
+        return "आज " + Math.max(0, m.optInt("left")) + "/" + m.optInt("limit") + " बाकी";
     }
     static JSONArray plans(JSONObject m) { return m == null ? null : m.optJSONArray("plans"); }
     private Api() {}
