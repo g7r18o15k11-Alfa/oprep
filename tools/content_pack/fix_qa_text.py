@@ -24,12 +24,11 @@ def main():
             continue
         d, hit = read(p), 0
         for q in d['questions'] if isinstance(d, dict) else d:
-            r = fix.get(q.get('q'))
-            if not r:
-                continue
+            r = fix.get(q.get('q')) or {}
             was = json.dumps(q, ensure_ascii=False)
-            q['q'] = r.get('new', q['q'])
-            if q.get('o'):
+            if r.get('new'):
+                q['q'] = r['new']
+            if q.get('o') and r.get('o'):
                 swap = dict(map(tuple, r.get('o', [])))
                 q['o'] = [swap.get(o, o) for o in q['o']]
                 assert len(set(q['o'])) == len(q['o']), (q['id'], q['o'])

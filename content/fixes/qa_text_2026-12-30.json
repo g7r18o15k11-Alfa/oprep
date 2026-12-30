@@ -1065,5 +1065,12 @@
    },
    "qe": "A rectangular lawn, whose length is twice its width, is extended with four semicircular parts on the sides. If the shorter side of the rectangle is 12 metres, then find the total area of the lawn (in metres²). (Take π = 3.14)"
   }
+ },
+ {
+  "q": "किसी संख्या के 35% का 40% = 84 है। वह संख्या क्या है?",
+  "set": {
+   "x": "संख्या × 0.35 × 0.40 = 84 → संख्या = 84 ÷ 0.14 = 600",
+   "xe": "Number × 0.35 × 0.40 = 84 → Number = 84 ÷ 0.14 = 600"
+  }
  }
 ]
