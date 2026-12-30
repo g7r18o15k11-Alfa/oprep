@@ -42,17 +42,21 @@ public class MainActivity extends Activity {
         page.setPadding(p, Ui.dp(this, 12), p, Ui.dp(this, 24));
         page.setFocusableInTouchMode(true);   // पन्ना खुलते ही बॉक्स अपने-आप चुना न जाए
         scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Ui.BG); scroll.addView(page);
-        scroll.setOnApplyWindowInsetsListener((v, i) -> {
+        scroll.addView(page);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);   // किनारे की जगह इस पर, ताकि कीबोर्ड खुलने पर scroll सच में छोटा हो
+        root.setBackgroundColor(Ui.BG); root.addView(scroll, -1, -1);
+        scroll.addOnLayoutChangeListener((v, l, t, r, b1, ol, ot, or, ob) -> {
+            if (b1 - t < ob - ot) v.post(() -> { View f = getCurrentFocus(); if (f instanceof EditText) f.requestRectangleOnScreen(new android.graphics.Rect(0, -Ui.dp(this, 28), f.getWidth(), f.getHeight() + Ui.dp(this, 12)), true); });   // पूरा बॉक्स दिखे, आधा नहीं
+        });
+        root.setOnApplyWindowInsetsListener((v, i) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
                 v.setPadding(s.left, s.top, s.right, s.bottom);
             } else v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom());
-            v.post(() -> { View f = getCurrentFocus(); if (f instanceof EditText) f.requestRectangleOnScreen(new android.graphics.Rect(0, -Ui.dp(this, 28), f.getWidth(), f.getHeight() + Ui.dp(this, 12))); });   // कीबोर्ड खुलने पर पूरा बॉक्स दिखे, आधा नहीं
             return i;
         });
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        setContentView(scroll);
+        setContentView(root);
         if (P.agreed(this)) home(); else agree();
     }
 

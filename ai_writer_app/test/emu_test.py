@@ -112,7 +112,9 @@ urllib.request.urlopen("http://127.0.0.1:8792/pay").read(); main(); check("ल�
 check("रसीद की पंक्ति", scroll_to("pay_FAKE")); scroll_to("WhatsApp"); shot("16_madad")
 # पन्ने के चित्र: असली स्क्रीन, नमूने का पाठ
 srv(demo=1, pool="free", left=5, paid=0); sh("input keyevent 3"); sh("am force-stop com.android.chrome"); stop(); main(); time.sleep(3); shot("d_home")
-tap("आज़माने का बॉक्स"); sh("input text 'sir%sghar%sme%sshadi%shai%s2%sdin%ski%schutti%schahiye'"); time.sleep(2); shot("d_panel"); tap("लिखो"); seen("लगाएँ"); time.sleep(1); shot("d_jawab")
+def uncha(): n = [x for x in nodes() if x[1] == "आज़माने का बॉक्स" and "EditText" in x[3].get("class", "")]; return n[0][2][3] - n[0][2][1] if n else 0
+h0 = uncha(); tap("आज़माने का बॉक्स"); time.sleep(1); h1 = uncha(); check("कीबोर्ड खुलने पर भी पूरा बॉक्स दिखता है", h0 > 0 and h1 >= h0, (h0, h1))
+sh("input text 'sir%sghar%sme%sshadi%shai%s2%sdin%ski%schutti%schahiye'"); time.sleep(2); shot("d_panel"); tap("लिखो"); seen("लगाएँ"); time.sleep(1); shot("d_jawab")
 sh("input keyevent 4"); main("--ez pay true"); time.sleep(3); shot("d_pro")
 stop(); sh(f"am start -n {PKG}/.TestActivity --es pick 'sir ghar me shadi hai 2 din nahi aa paunga'"); time.sleep(3); tap("औपचारिक"); seen("लगाएँ"); time.sleep(1); shot("d_chuna"); sh(f"ime set {IME}"); srv(demo=0)
 # 10b आड़ा फ़ोन
