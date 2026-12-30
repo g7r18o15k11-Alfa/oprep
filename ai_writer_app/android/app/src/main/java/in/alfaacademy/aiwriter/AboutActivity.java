@@ -5,8 +5,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -24,6 +23,7 @@ public class AboutActivity extends Activity {
         {"जवाब आने पर", "एक बटन से बॉक्स में लगाना, या कॉपी", "फिर से लिखवाना, और \"पहले जैसा\" से पुराना पाठ वापस"},
         {"और रास्ते", "पाठ चुनकर छोटे मेन्यू से, कीबोर्ड बदले बिना", "किसी ऐप से पाठ \"शेयर\" करके"},
         {"आपकी जानकारी", "बिना बटन दबाए आपका लिखा कहीं नहीं भेजा जाता", "पासवर्ड वाले बॉक्स में कुछ नहीं पढ़ता", "\"मेरी जानकारी\" फ़ोन में रहती है; \"लिखो\", \"जवाब दो\" और \"औपचारिक\" में साथ जाती है"}};
+    private static final int[] ICON = {R.drawable.i_write, R.drawable.i_hi, R.drawable.i_copy, R.drawable.i_open, R.drawable.i_shield};   // FEAT के क्रम में
 
     static PackageInfo apk(Context c) { try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0); } catch (Exception e) { return new PackageInfo(); } }
     static String version(Context c) { String v = apk(c).versionName; return v == null ? "" : v; }
@@ -34,44 +34,45 @@ public class AboutActivity extends Activity {
         super.onCreate(b);
         String v = version(this);
         boolean same = v.equals(V);
-        LinearLayout page = Ui.page(this);
-        LinearLayout bar = Ui.row(this);
-        TextView back = Ui.button(this, "‹", false, this::finish);
-        back.setTextSize(22); back.setContentDescription("वापस");
-        bar.addView(back, Ui.lp(Ui.dp(this, 48), Ui.dp(this, 48), 0));
+        LinearLayout page = Ui.page(this), bar = Ui.row(this);
+        bar.addView(new Btn(this, R.drawable.i_back, "", Btn.SOFT, this::finish).say("वापस"), Ui.lp(Ui.dp(this, 48), Ui.dp(this, 48), 0));
         TextView h = Ui.text(this, "ऐप के बारे में", 20, Ui.INK, true);
         h.setPadding(Ui.dp(this, 12), 0, 0, 0);
         bar.addView(h, Ui.lp(0, -2, 1));
         page.addView(bar);
 
         LinearLayout top = Ui.row(this), name = Ui.col(this);
-        name.addView(Ui.text(this, "AI Writer", 20, Ui.INK, true));
-        name.addView(Ui.text(this, "ALFA ACADEMY\nबिल्ड " + build(this) + (same ? "  •  " + DAY : ""), 13.5f, Ui.SOFT, false));
+        int p = Ui.dp(this, 16);
+        top.setPadding(p, p, p, p); top.setBackground(Ui.glow(this, 18));
+        top.addView(Ui.badge(this, R.drawable.i_rewrite, Ui.WHITE, 0x33FFFFFF, 48));
+        name.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 8), 0);
+        name.addView(Ui.text(this, "AI Writer", 19, Ui.WHITE, true));
+        name.addView(Ui.text(this, "ALFA ACADEMY\nबिल्ड " + build(this) + (same ? "  •  " + DAY : ""), 12.5f, 0xFFE9E4FF, false));
         top.addView(name, Ui.lp(0, -2, 1));
-        TextView n = Ui.text(this, v, 32, Ui.MAIN, true);
-        n.setGravity(Gravity.END); n.setContentDescription("संस्करण " + v);
+        TextView n = Ui.text(this, v, 26, Ui.WHITE, true);
+        n.setContentDescription("संस्करण " + v);
         top.addView(n);
         page.addView(top, Ui.fill(this, 14));
-        View line = new View(this); line.setBackgroundColor(Ui.MAIN);
-        LinearLayout.LayoutParams lp = Ui.fill(this, 10); lp.height = Ui.dp(this, 2);
-        page.addView(line, lp);
 
-        if (same) { head(page, "इस संस्करण में नया"); for (String s : NEW) item(page, s); }
-        head(page, "इस ऐप में क्या-क्या है");
-        for (String[] f : FEAT) {
-            page.addView(Ui.text(this, f[0], 15, Ui.INK, true), Ui.fill(this, 8));
-            for (int i = 1; i < f.length; i++) item(page, f[i]);
+        if (same) { LinearLayout l = Ui.card(page, R.drawable.i_spark, "इस संस्करण में नया"); for (String s : NEW) item(l, R.drawable.i_ok, s); }
+        LinearLayout l = Ui.card(page, R.drawable.i_text, "इस ऐप में क्या-क्या है");
+        for (int k = 0; k < FEAT.length; k++) {
+            LinearLayout r = Ui.row(this);
+            r.addView(Ui.badge(this, ICON[k], Ui.MAIN, Ui.PALE, 28));
+            TextView t = Ui.text(this, FEAT[k][0], 15, Ui.INK, true); t.setPadding(Ui.dp(this, 10), 0, 0, 0);
+            r.addView(t, Ui.lp(0, -2, 1));
+            l.addView(r, Ui.fill(this, 14));
+            for (int i = 1; i < FEAT[k].length; i++) item(l, R.drawable.i_ok, FEAT[k][i]);
         }
     }
-    private void head(LinearLayout l, String s) {
-        TextView t = Ui.text(this, s, 17, Ui.MAIN, true);
-        if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
-        l.addView(t, Ui.fill(this, 16));
-    }
-    private void item(LinearLayout l, String s) {
+    private void item(LinearLayout l, int icon, String s) {
         LinearLayout r = new LinearLayout(this);
-        r.addView(Ui.text(this, "•", 15, Ui.MAIN, true), Ui.lp(Ui.dp(this, 16), -2, 0));
-        r.addView(Ui.text(this, s, 15, Ui.INK, false), Ui.lp(0, -2, 1));
-        l.addView(r, Ui.fill(this, 3));
+        ImageView m = new ImageView(this);
+        m.setImageResource(icon); m.setColorFilter(Ui.GREEN);
+        LinearLayout.LayoutParams lp = Ui.lp(Ui.dp(this, 14), Ui.dp(this, 14), 0);
+        lp.topMargin = Ui.dp(this, 5); lp.setMarginStart(Ui.dp(this, 7)); lp.setMarginEnd(Ui.dp(this, 17));
+        r.addView(m, lp);
+        r.addView(Ui.text(this, s, 14.5f, Ui.INK, false), Ui.lp(0, -2, 1));
+        l.addView(r, Ui.fill(this, 6));
     }
 }
