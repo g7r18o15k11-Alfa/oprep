@@ -34,7 +34,8 @@ class PracticeExhausted implements Exception {
 String? mockRuleNote(String exam, S s) => switch (exam) {
   'agniveer' || 'bssc' => s.t('mk_unsure'),
   'bpsc' || 'bpsc_ldc' || 'bpsc_aedo' => s.t('mk_opt_e'),
-  'ssc_cpo' => s.t('mk_timer15'),
+  'ssc_cpo' || 'ssc_matric' => s.t('mk_timer15'),
+  'nda' || 'cds' || 'upsc_prelims' || 'ssc_steno' || 'patna_high_court' => s.t('mk_$exam'),
   _ => noCutSubjects.containsKey(exam) ? s.t('mk_session') : null,
 };
 
@@ -110,7 +111,7 @@ class PracticeMocks {
         'key': exam, 'name': exam, 'short': exam, 'n': j['n'], 'mark': j['mark'], 'time': j['min'], 'neg': j['neg'],
         // सिपाही/दरोगा में कथन-मिलान का न्यूनतम हिस्सा (जनरेटर के exams.json से)
         'stmtMin': const {'sipahi': .10, 'daroga': .15}[exam] ?? 0,
-        'langs': ['hi', 'en'], 'subjects': sections, 'subw': subw, 'areas': areas,
+        'langs': ['hi', 'en'], 'subjects': sections, 'subw': subw, 'areas': areas, 'fill': true,
       });
       return PgData(exams: [ex], tax: tax, subjects: {for (final s in sections.keys) s: s})..q.addAll(q);
     }

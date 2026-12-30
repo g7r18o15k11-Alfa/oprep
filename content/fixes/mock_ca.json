@@ -376,5 +376,186 @@
   "n": 0,
   "avg": 0.33,
   "source": "नवंबर 2026 की 9 असली पालियों में कुल 3 प्रश्न"
+ },
+ "nda": {
+  "n": 8,
+  "avg": 8.0,
+  "source": "2025–26 के 4 असली पेपर, 32 प्रश्न",
+  "areas": {
+   "mb-ca-awd-01": 5.0,
+   "mb-ca-day-01": 1.5,
+   "mb-ca-def-01": 17.2,
+   "mb-ca-int-01": 14.2,
+   "mb-ca-nat-01": 7.3,
+   "mb-ca-nat-02": 0.4,
+   "mb-ca-nat-03": 20.7,
+   "mb-ca-nat-04": 9.6,
+   "mb-ca-nat-05": 0.4,
+   "mb-ca-sci-01": 13.4,
+   "mb-ca-spt-01": 10.3
+  }
+ },
+ "cds": {
+  "n": 14,
+  "avg": 14.25,
+  "source": "2025–26 के 4 असली पेपर, 57 प्रश्न",
+  "areas": {
+   "mb-ca-awd-01": 6.7,
+   "mb-ca-day-01": 3.1,
+   "mb-ca-def-01": 15.2,
+   "mb-ca-int-01": 11.7,
+   "mb-ca-nat-01": 7.7,
+   "mb-ca-nat-03": 43.4,
+   "mb-ca-nat-04": 4.6,
+   "mb-ca-sci-01": 2.0,
+   "mb-ca-spt-01": 5.7
+  }
+ },
+ "upsc_prelims": {
+  "n": 7,
+  "avg": 6.75,
+  "source": "2023–26 के 4 असली पेपर, 27 प्रश्न",
+  "areas": {
+   "mb-ca-awd-01": 6.3,
+   "mb-ca-def-01": 8.5,
+   "mb-ca-int-01": 42.3,
+   "mb-ca-nat-03": 38.6,
+   "mb-ca-sci-01": 3.5,
+   "mb-ca-spt-01": 0.7
+  }
+ },
+ "vidhan_parishad": {
+  "n": 7,
+  "avg": 7.0,
+  "source": "2026 के 1 असली पेपर, 7 प्रश्न; क्षेत्र के भार में बिहार की परीक्षाओं का सहारा",
+  "areas": {
+   "mb-ca-awd-01": 11.8,
+   "mb-ca-bhr-01": 3.5,
+   "mb-ca-day-01": 1.6,
+   "mb-ca-def-01": 2.3,
+   "mb-ca-int-01": 28.3,
+   "mb-ca-nat-01": 4.2,
+   "mb-ca-nat-02": 3.1,
+   "mb-ca-nat-03": 7.3,
+   "mb-ca-nat-04": 14.1,
+   "mb-ca-nat-05": 1.9,
+   "mb-ca-sci-01": 11.9,
+   "mb-ca-spt-01": 9.9
+  }
+ },
+ "patna_high_court": {
+  "n": 2,
+  "avg": 2.0,
+  "source": "2023–25 के 2 असली पेपर, 4 प्रश्न; क्षेत्र के भार में बिहार की परीक्षाओं का सहारा",
+  "areas": {
+   "mb-ca-awd-01": 9.1,
+   "mb-ca-bhr-01": 3.9,
+   "mb-ca-day-01": 1.8,
+   "mb-ca-def-01": 2.6,
+   "mb-ca-int-01": 15.2,
+   "mb-ca-nat-01": 4.8,
+   "mb-ca-nat-02": 20.2,
+   "mb-ca-nat-03": 8.2,
+   "mb-ca-nat-04": 11.8,
+   "mb-ca-nat-05": 2.2,
+   "mb-ca-sci-01": 13.4,
+   "mb-ca-spt-01": 6.9
+  }
+ },
+ "bihar_fireman_homeguard": {
+  "n": 0,
+  "avg": 0.0,
+  "source": "2013–22 के 3 असली पेपर, 0 प्रश्न"
+ },
+ "bssc_office_attendant": {
+  "n": 6,
+  "avg": 6.33,
+  "source": "2024–25 के 3 असली पेपर, 19 प्रश्न; क्षेत्र के भार में बिहार की परीक्षाओं का सहारा",
+  "areas": {
+   "mb-ca-awd-01": 5.6,
+   "mb-ca-bhr-01": 5.0,
+   "mb-ca-day-01": 3.6,
+   "mb-ca-def-01": 1.6,
+   "mb-ca-int-01": 17.0,
+   "mb-ca-nat-01": 5.5,
+   "mb-ca-nat-02": 17.5,
+   "mb-ca-nat-03": 5.1,
+   "mb-ca-nat-04": 7.2,
+   "mb-ca-nat-05": 1.3,
+   "mb-ca-sci-01": 8.3,
+   "mb-ca-spt-01": 22.2
+  }
+ },
+ "bssc_field_assistant": {
+  "n": 14,
+  "avg": 14.0,
+  "source": "2025 के 1 असली पेपर, 14 प्रश्न; क्षेत्र के भार में बिहार की परीक्षाओं का सहारा",
+  "areas": {
+   "mb-ca-awd-01": 9.4,
+   "mb-ca-bhr-01": 8.6,
+   "mb-ca-day-01": 1.2,
+   "mb-ca-def-01": 4.8,
+   "mb-ca-int-01": 22.5,
+   "mb-ca-nat-01": 6.3,
+   "mb-ca-nat-02": 5.4,
+   "mb-ca-nat-03": 5.8,
+   "mb-ca-nat-04": 8.3,
+   "mb-ca-nat-05": 1.5,
+   "mb-ca-sci-01": 9.5,
+   "mb-ca-spt-01": 16.6
+  }
+ },
+ "bssc_ldc_welfare": {
+  "n": 2,
+  "avg": 2.0,
+  "source": "2025 के 1 असली पेपर, 2 प्रश्न; क्षेत्र के भार में बिहार की परीक्षाओं का सहारा",
+  "areas": {
+   "mb-ca-awd-01": 14.5,
+   "mb-ca-bhr-01": 4.3,
+   "mb-ca-day-01": 1.9,
+   "mb-ca-def-01": 2.8,
+   "mb-ca-int-01": 16.5,
+   "mb-ca-nat-01": 5.2,
+   "mb-ca-nat-02": 3.8,
+   "mb-ca-nat-03": 13.5,
+   "mb-ca-nat-04": 12.8,
+   "mb-ca-nat-05": 2.4,
+   "mb-ca-sci-01": 14.6,
+   "mb-ca-spt-01": 7.5
+  }
+ },
+ "ssc_matric": {
+  "n": 5,
+  "avg": 4.65,
+  "source": "2022–23 के 23 असली पेपर, 107 प्रश्न",
+  "areas": {
+   "mb-ca-awd-01": 12.1,
+   "mb-ca-day-01": 1.9,
+   "mb-ca-def-01": 1.9,
+   "mb-ca-int-01": 3.7,
+   "mb-ca-nat-01": 7.5,
+   "mb-ca-nat-02": 8.4,
+   "mb-ca-nat-03": 15.9,
+   "mb-ca-nat-04": 7.5,
+   "mb-ca-nat-05": 1.9,
+   "mb-ca-sci-01": 2.8,
+   "mb-ca-spt-01": 36.4
+  }
+ },
+ "ssc_steno": {
+  "n": 5,
+  "avg": 4.5,
+  "source": "2024 के 6 असली पेपर, 27 प्रश्न",
+  "areas": {
+   "mb-ca-awd-01": 3.7,
+   "mb-ca-day-01": 0.5,
+   "mb-ca-int-01": 0.5,
+   "mb-ca-nat-01": 8.5,
+   "mb-ca-nat-02": 25.5,
+   "mb-ca-nat-03": 16.5,
+   "mb-ca-nat-05": 1.1,
+   "mb-ca-sci-01": 0.5,
+   "mb-ca-spt-01": 43.1
+  }
  }
 }

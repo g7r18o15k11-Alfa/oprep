@@ -34,7 +34,7 @@ void main() {
         final man = await st.repo.manifest(e);
         expect(mocks.any((m) => m.isSample), sampleExams.contains(e), reason: '$e नमूना पेपर');
         if (!mocks.any((m) => m.isPyq)) none.add(e);
-        expect(manifestPyq(man), greaterThan(100), reason: '$e PYQ');
+        expect(manifestPyq(man), greaterThan(e == 'bssc_ldc_welfare' ? 40 : 100), reason: '$e PYQ');
         for (final m in mocks.where((m) => m.isSample)) {
           // 50 से कम प्रश्न हों तो पेपर पर साफ़ लिखा हो कि कौन-सा प्रश्न क्यों नहीं है
           expect(m.n, greaterThanOrEqualTo(49), reason: m.hi);

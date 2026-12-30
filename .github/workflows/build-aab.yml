@@ -68,6 +68,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
+          python3 ../tools/ci/slim_mocks.py  # असली पेपर के प्रश्नों की दूसरी प्रति नहीं (≈15 MB); केवल इस बिल्ड की प्रति में
           # PRO की पर्ची जाँचने वाली सार्वजनिक चाबी (पे-रिले v7 के /pay/health का "pub")। ख़ाली हो तो ताले ही न लगें, इसलिए बिल्ड रुके।
           if [ "${{ inputs.flavor }}" != "constable" ] && ! grep -qE "^const kProRelayKey = '[0-9a-f]{64}';" lib/core/pro_keys.dart; then
             echo "::error::lib/core/pro_keys.dart में kProRelayKey ख़ाली है: पहले VM पर पे-रिले v7 लगे"; exit 1

@@ -1,0 +1,76 @@
+{
+ "exam": "upsc_prelims",
+ "name_hi": "UPSC सिविल सेवा (प्रारंभिक परीक्षा)",
+ "name_en": "UPSC Civil Services (Prelims)",
+ "checked": "2026-12-30",
+ "basis": "2024 की दोनों परीक्षण पुस्तिकाओं के निर्देश-पन्ने। असली पेपर: 2015 से 2026 तक के सभी 24 (सामान्य अध्ययन और CSAT)।",
+ "source": "https://upsc.gov.in/examinations/previous-question-papers",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "किसी भी विषय में स्नातक। अंतिम वर्ष के छात्र भी आवेदन कर सकते हैं।",
+    "source_url": "https://answerwriting.com/upsc-eligibility-criteria",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "21 से 32 वर्ष (1 अगस्त 2026 को)। OBC 35 वर्ष तक, SC/ST 37 वर्ष तक। अवसर: सामान्य और EWS 6, OBC 9, SC/ST पर सीमा नहीं।",
+    "source_url": "https://answerwriting.com/upsc-eligibility-criteria",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "सिविल सेवा",
+      "stage": "पेपर 1: सामान्य अध्ययन, मेरिट इसी से",
+      "questions": 100,
+      "marks": 200,
+      "duration_min": 120,
+      "negative": "ग़लत उत्तर पर उस प्रश्न के एक-तिहाई अंक कटते हैं",
+      "source_url": "https://upsc.gov.in/examinations/previous-question-papers"
+     },
+     {
+      "post": "सिविल सेवा",
+      "stage": "पेपर 2: CSAT, केवल पास करना है",
+      "questions": 80,
+      "marks": 200,
+      "duration_min": 120,
+      "negative": "ग़लत उत्तर पर उस प्रश्न के एक-तिहाई अंक कटते हैं",
+      "source_url": "https://upsc.gov.in/examinations/previous-question-papers"
+     }
+    ],
+    "source_url": "https://upsc.gov.in/examinations/previous-question-papers"
+   },
+   "csat": {
+    "value": "CSAT में हर प्रश्न 2.5 अंक का है और ग़लत उत्तर पर 0.83 अंक कटते हैं। इसमें 33% अंक चाहिए; ये अंक मेरिट में नहीं जुड़ते।",
+    "source_url": "https://www.clearias.com/upsc-cse-2026-notification/"
+   }
+  },
+  "official_website": {
+   "value": "https://upsc.gov.in",
+   "source_url": "https://upsc.gov.in"
+  }
+ },
+ "conflicts": [
+  "उत्तर: 2020 से 2024 UPSC की अंतिम कुंजी से, 2026 अस्थायी कुंजी से; बाकी वर्षों के ALFA ने हल किए।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 2,
+   "duration_min": 120,
+   "negative": 0.6666666666666666,
+   "stage_hi": "सामान्य अध्ययन (पेपर 1)",
+   "stage_en": "General Studies (Paper 1)",
+   "negative_note_hi": "हर ग़लत उत्तर पर 0.67 अंक कटेगा (प्रश्न के अंक का एक-तिहाई)",
+   "negative_note_en": "0.67 mark deducted per wrong answer (one-third of the marks of the question)",
+   "source_url": "https://upsc.gov.in/examinations/previous-question-papers",
+   "negative_source_url": "https://upsc.gov.in/examinations/previous-question-papers",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

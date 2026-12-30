@@ -370,14 +370,17 @@ class Marking {
 
 class MockMeta {
   MockMeta(this.id, this.kind, this.hi, this.en, this.year, this.date, this.n, this.totalQ, this.dropped, this.durationMin,
-      this.marking, this.complete, [this.noteHi, this.noteEn, int? origDurationMin]) : origDurationMin = origDurationMin ?? durationMin;
+      this.marking, this.complete, [this.noteHi, this.noteEn, int? origDurationMin, this.ownTotal = false]) : origDurationMin = origDurationMin ?? durationMin;
 
   /// स्रोत-फ़ाइल से पहले का पूरा समय (कटौती से पहले)
   final int origDurationMin;
 
   /// असली परीक्षा का पूरा पेपर कितने प्रश्नों का है: स्रोत का total_q या परीक्षा का blueprint (जो बड़ा हो)।
   /// स्रोत में अधूरा पेपर (जैसे CSBC 09-12-2012 — केवल 14 प्रश्न मिले) total_q=14 बताता है, जबकि असली पेपर 100 का था।
-  int fullQ(int? examTotalQ) => examTotalQ != null && examTotalQ > totalQ ? examTotalQ : totalQ;
+  int fullQ(int? examTotalQ) => !ownTotal && examTotalQ != null && examTotalQ > totalQ ? examTotalQ : totalQ;
+
+  /// परीक्षा के अलग-अलग आकार के पर्चे (NDA गणित 120 और GAT 150, UPSC CSAT 80, SSC का एक खंड): total_q ही उस पर्चे का पूरा आकार है
+  final bool ownTotal;
 
   /// "पूरा पेपर" कहलाने लायक़: असली पेपर के कम-से-कम 80% प्रश्न बचे हों (समीक्षा 08)
   static const minUsableShare = 0.8;
@@ -420,6 +423,7 @@ class MockMeta {
         _s(j['note_hi']),
         _s(j['note_en']),
         (j['orig_duration_min'] as num?)?.toInt(),
+        j['own_total'] == true,
       );
 }
 

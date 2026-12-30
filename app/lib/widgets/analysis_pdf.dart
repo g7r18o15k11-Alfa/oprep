@@ -19,7 +19,7 @@ class AnalysisPdfs {
   /// जिस टॉपिक का मास्टर-कोड नहीं (दरोगा, सिपाही), उसका विषय
   static const _subject = {
     'history': 'HIS', 'geography': 'GEO', 'polity': 'POL', 'economy': 'ECO', 'physics': 'PHY', 'chemistry': 'CHE', 'bio': 'BIO', 'general_science': 'STC', //
-    'bihar_gk': 'BHR', 'current_affairs': 'CA', 'maths': 'MAT', 'reasoning': 'REA', 'hindi': 'HIN', 'english': 'ENG', 'misc': 'SGK',
+    'bihar_gk': 'BHR', 'current_affairs': 'CA', 'maths': 'MAT', 'reasoning': 'REA', 'hindi': 'HIN', 'english': 'ENG', 'misc': 'SGK', 'comprehension': 'CMP',
   };
 
   /// इनकी अलग PDF न हो तो ये स्थैतिक GK वाली में हैं

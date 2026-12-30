@@ -63,7 +63,7 @@ void main() {
         for (final x in [...d.subs.map((x) => x.en), ...d.never.map((x) => x.en)]) {
           expect(x.contains(RegExp('[ऀ-ॿ]')), isFalse, reason: '$why $x');
         }
-        expect(d.what?.contains(RegExp('पढ़ाएँ|MQ-|(?<!द)वाएँ|शिक्षक|परत|[▲▼★●]')) ?? false, isFalse, reason: '$why ${d.what}');
+        expect(d.what?.contains(RegExp('पढ़ाएँ|MQ-|(?<!द)(?<!जी)वाएँ|शिक्षक(?! को जोड़ने)|परत|[▲▼★●]')) ?? false, isFalse, reason: '$why ${d.what}');
       }
     }
     await teardown(t);

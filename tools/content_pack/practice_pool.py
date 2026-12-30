@@ -20,11 +20,18 @@ DOUBT = os.path.join(ROOT, 'content', 'fixes', 'doubt_keys.json')
 CA = json.load(open(os.path.join(ROOT, 'content', 'fixes', 'mock_ca.json'), encoding='utf-8'))
 WHOLE = {'ntpc': 'general_awareness', 'sscgd': 'general_awareness', 'agniveer': 'GK'}  # यहाँ GK एक ही खंड है: करंट अफेयर्स उसी में से अलग गिना जाता है
 # अपना ताज़ा बैंक छोटा: उसी स्तर की परीक्षा के जाँचे प्रश्न भी (RRB की दोनों परीक्षाएँ NTPC के 2025–26 के असली प्रश्नों से)
-BORROW = {'sscgd': ('ssc_mts', 'current_affairs'), 'daroga': ('bssc', 'current_affairs'), 'rrb_groupd': ('ntpc', 'general_awareness'), 'ntpc_cbt2': ('ntpc', 'general_awareness')}
+BORROW = {'sscgd': ('ssc_mts', 'current_affairs'), 'daroga': ('bssc', 'current_affairs'), 'rrb_groupd': ('ntpc', 'general_awareness'), 'ntpc_cbt2': ('ntpc', 'general_awareness'),
+          # नई परीक्षाएँ: उसी आयोग की या उसी स्तर की परीक्षा से (दूसरी परीक्षा का नाम बदले तो repo.dart का lentQuestions भी)
+          **{e: ('capf', 'current_affairs') for e in ('nda', 'cds', 'upsc_prelims')},
+          **{e: ('bssc', 'current_affairs') for e in ('vidhan_parishad', 'patna_high_court', 'bssc_office_attendant', 'bssc_field_assistant', 'bssc_ldc_welfare')},
+          'ssc_matric': ('ssc_mts', 'current_affairs'), 'ssc_steno': ('ssc_chsl', 'current_affairs')}
+SCIENCE = {'physics', 'chemistry', 'bio', 'general_science'}
+FIXED = {'rrb_groupd': SCIENCE, 'vidhan_parishad': SCIENCE, 'patna_high_court': {'general_science'}}  # इनका खंड आयोग ने अलग से बाँधा है: करंट अफेयर्स इनमें से नहीं घटता
 AGN = {'GK': ('history', 'geography', 'polity', 'misc', 'art_culture', 'environment', 'current_affairs'),
        'SCI': ('physics', 'chemistry', 'bio'), 'MAT': ('maths',), 'REA': ('reasoning',)}
 DEV = re.compile('[\u0900-\u097f]')
 LANG = {'hindi', 'english'}
+ENGLISH_FROM = {'sscgd': 'sipahi', 'ssc_matric': 'ssc_mts', 'ssc_steno': 'ssc_chsl'}  # अपने अंग्रेज़ी प्रश्न कम हैं: बाकी उसी स्तर की परीक्षा से
 STMT = {'statement', 'match', 'assertion', 'sequence'}
 FIGURE = re.compile(r'(दिए गए|दी गई|दिये गये|निम्न(?:लिखित|ांकित)?|नीचे(?: दिए गए| दी गई)?|उपरोक्त|इस) (?:चित्र|आकृति|आरेख|ग्राफ|रेखाचित्र|मानचित्र|प्रश्न आकृति)|(?:चित्र|आकृति) में (?:दिखाए|दिखाई|दिया|दी)|'
                     r'(?:the|given|following) (?:figure|diagram|graph|picture|image|map)\b', re.I)
@@ -45,6 +52,8 @@ def stale(q, news):
     if news:
         if asked:
             return max(asked) < 2025
+        if y < 2025 and '-ca-' not in q['id'] and (NOW.search(f"{q.get('q')} {q.get('qe')}") or OFFICE.search(f"{q.get('q')} {q.get('qe')}")):
+            return True  # बिना साल का "वर्तमान": व्याख्या में नया नाम हो तब भी उत्तर पुराना; जाँची तथ्य-सूची (-ca-) ताज़ा है
         return max([y, *years(*(q.get('o') or ()), q.get('x'))]) < 2025
     text = f"{q.get('q')} {q.get('qe')}"
     if NOW.search(text) or OFFICE.search(text):
@@ -103,7 +112,8 @@ def with_ca(exam, sec):
         return {a: b for k, v in sec.items() for a, b in (((k, v - n), ('current_affairs', n)) if k == WHOLE[exam] else ((k, v),))}
     if sec.get('current_affairs', 0) == n:
         return sec
-    keep = {'maths', 'reasoning', 'hindi', 'english', 'current_affairs'} | ({'physics', 'chemistry', 'bio', 'general_science'} if exam == 'rrb_groupd' else set())
+    sec = {'current_affairs': 0, **sec}
+    keep = {'maths', 'reasoning', 'hindi', 'english', 'current_affairs'} | FIXED.get(exam, set())
     gk = {k: v for k, v in sec.items() if k not in keep}
     new = share(gk, sum(gk.values()) + sec['current_affairs'] - n)
     return {k: n if k == 'current_affairs' else v if k in keep else new[k] for k, v in sec.items() if k in keep or k in new}
@@ -123,8 +133,9 @@ def make(exam, doubt):
             for q in read(os.path.join(PACK, exam, 'mocks', m['id'] + '.json.gz'))['questions']:
                 built |= {q['id'], canon(q.get('q') or q.get('qe')) + '|' + canon((q.get('o') or q.get('oe'))[q['a']])}
     src = [(exam, s['id'], s['parts']) for s in man['subjects'] if s['id'] in section]
-    if exam == 'sscgd':  # अपने 20 ही अंग्रेज़ी प्रश्न हैं: बाकी सिपाही की अंग्रेज़ी से (वही स्तर: 10वीं/12वीं)
-        src += [('sipahi', 'english', next(s['parts'] for s in read(os.path.join(PACK, 'sipahi', 'manifest.json.gz'))['subjects'] if s['id'] == 'english'))]
+    if exam in ENGLISH_FROM:
+        home = ENGLISH_FROM[exam]
+        src += [(home, 'english', next(s['parts'] for s in read(os.path.join(PACK, home, 'manifest.json.gz'))['subjects'] if s['id'] == 'english'))]
     if exam in BORROW:
         home, sub = BORROW[exam]
         src += [(home, sub, next(s['parts'] for s in read(os.path.join(PACK, home, 'manifest.json.gz'))['subjects'] if s['id'] == sub))]
@@ -220,6 +231,7 @@ def make(exam, doubt):
 
 
 if __name__ == '__main__':
+    from new_exams import NEW  # add_exam → fill_mcq → यही फ़ाइल: ऊपर हो तो चक्कर
     doubt = set(json.load(open(DOUBT, encoding='utf-8')))
-    for e in ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court'):
+    for e in ('sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court', *NEW):
         make(e, doubt)

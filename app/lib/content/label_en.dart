@@ -6,6 +6,18 @@ final _dev = RegExp(r'[\u0900-\u097F]');
 
 const _exam = <(String, String)>[
   // लंबे वाक्यांश पहले
+  // 30 दिसं 2026 की 11 परीक्षाएँ
+  ('BSSC LDC और कल्याण व्यवस्थापक, 2025 का पेपर', 'BSSC LDC and Welfare Organiser, 2025'),
+  ('बिहार विधान परिषद', 'Bihar Vidhan Parishad'),
+  ('पटना उच्च न्यायालय', 'Patna High Court'),
+  ('कार्यालय परिचारी', 'Office Attendant'),
+  ('क्षेत्र सहायक', 'Field Assistant'),
+  ('(आठवीं स्तर)', '(Class 8 level)'),
+  ('(दसवीं स्तर)', '(Class 10 level)'),
+  ('स्टेनोग्राफ़र', 'Stenographer'),
+  ('फ़ायरमैन', 'Fireman'),
+  ('मज़दूर', 'Mazdoor'),
+  ('फेज़', 'Phase'),
   ('बिहार सिविल कोर्ट लिपिक प्रारंभिक', 'Bihar Civil Court Clerk Prelims'),
   ('बिहार सिविल कोर्ट लिपिक मुख्य', 'Bihar Civil Court Clerk Mains'),
   ('बिहार सिविल कोर्ट लिपिक', 'Bihar Civil Court Clerk'),
@@ -101,6 +113,30 @@ const _exam = <(String, String)>[
   ('परीक्षा', 'Exam'),
   ('प्रश्न', 'question'),
   ('पाली', 'Shift'),
+  ('सहायक', 'Assistant'),
+  ('बिहार', 'Bihar'),
+  ('होमगार्ड', 'Home Guard'),
+  ..._months,
+];
+
+const _months = [
+  ('जनवरी', 'January'),
+  ('फ़रवरी', 'February'),
+  ('फरवरी', 'February'),
+  ('मार्च', 'March'),
+  ('अप्रैल', 'April'),
+  ('मई', 'May'),
+  ('जून', 'June'),
+  ('जुलाई', 'July'),
+  ('अगस्त', 'August'),
+  ('सितंबर', 'September'),
+  ('सितम्बर', 'September'),
+  ('अक्टूबर', 'October'),
+  ('अक्तूबर', 'October'),
+  ('नवंबर', 'November'),
+  ('नवम्बर', 'November'),
+  ('दिसंबर', 'December'),
+  ('दिसम्बर', 'December'),
 ];
 
 String _swap(String s, List<(String, String)> pairs) {
@@ -133,23 +169,7 @@ String paperTagEn(String tag) => _swap(tag, const [
 /// PRAHAR अंक: "अंक 11 · 16–22 नवंबर 2026" → "Issue 11 · 16–22 November 2026"
 String caIssueLabel(String label, String lang) => lang != 'en' ? label : _swap(label, const [
       ('अंक', 'Issue'),
-      ('जनवरी', 'January'),
-      ('फ़रवरी', 'February'),
-      ('फरवरी', 'February'),
-      ('मार्च', 'March'),
-      ('अप्रैल', 'April'),
-      ('मई', 'May'),
-      ('जून', 'June'),
-      ('जुलाई', 'July'),
-      ('अगस्त', 'August'),
-      ('सितंबर', 'September'),
-      ('सितम्बर', 'September'),
-      ('अक्टूबर', 'October'),
-      ('अक्तूबर', 'October'),
-      ('नवंबर', 'November'),
-      ('नवम्बर', 'November'),
-      ('दिसंबर', 'December'),
-      ('दिसम्बर', 'December'),
+      ..._months,
     ]);
 
 /// करंट अफ़ेयर्स का विषय: "बिहार" → "Bihar"

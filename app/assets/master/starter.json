@@ -52,6 +52,13 @@
   "exams/ntpc_cbt2.json.gz",
   "exams/bpsc_ldc.json.gz",
   "exams/bihar_civil_court.json.gz",
-  "exams/bpsc_aedo.json.gz"
+  "exams/bpsc_aedo.json.gz",
+  "exams/bihar_fireman_homeguard.json.gz",
+  "exams/bssc_field_assistant.json.gz",
+  "exams/bssc_ldc_welfare.json.gz",
+  "exams/bssc_office_attendant.json.gz",
+  "exams/patna_high_court.json.gz",
+  "exams/upsc_prelims.json.gz",
+  "exams/vidhan_parishad.json.gz"
  ]
 }

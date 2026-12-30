@@ -13,7 +13,7 @@ import 'package:oprep/screens/question_peek.dart' show findQuestion;
 import '../screens_test.dart' show seeded;
 
 /// नए छात्र के लिए कम-से-कम इतने नए मॉक (25 दिसं 2026 की सामग्री पर गिने हुए से थोड़ा कम)
-const least = {'sipahi': 1, 'daroga': 1, 'ntpc': 1, 'sscgd': 1, 'agniveer': 1, 'bssc': 1, 'ssc_chsl': 1, 'ssc_cgl': 1, 'capf': 1, 'rpf': 1, 'alp': 1, 'rrb_groupd': 1, 'ntpc_cbt2': 1, 'ssc_mts': 1, 'ssc_cpo': 1, 'bpsc': 1, 'bpsc_ldc': 1, 'bpsc_aedo': 1, 'bihar_civil_court': 1};
+const least = {'sipahi': 1, 'daroga': 1, 'ntpc': 1, 'sscgd': 1, 'agniveer': 1, 'bssc': 1, 'ssc_chsl': 1, 'ssc_cgl': 1, 'capf': 1, 'rpf': 1, 'alp': 1, 'rrb_groupd': 1, 'ntpc_cbt2': 1, 'ssc_mts': 1, 'ssc_cpo': 1, 'bpsc': 1, 'bpsc_ldc': 1, 'bpsc_aedo': 1, 'bihar_civil_court': 1, 'nda': 1, 'cds': 1, 'upsc_prelims': 1, 'vidhan_parishad': 1, 'patna_high_court': 1, 'bihar_fireman_homeguard': 1, 'bssc_office_attendant': 1, 'bssc_field_assistant': 1, 'bssc_ldc_welfare': 1, 'ssc_matric': 1, 'ssc_steno': 1};
 
 /// हर परीक्षा के असली पेपरों से करंट अफेयर्स की गिनती (n) और क्षेत्रों का भार
 final real = jsonDecode(File('../content/fixes/mock_ca.json').readAsStringSync()) as Map;

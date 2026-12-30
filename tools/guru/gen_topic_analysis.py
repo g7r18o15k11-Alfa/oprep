@@ -15,7 +15,7 @@ import collections, glob, gzip, io, json, os, re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_exam_analysis import CFG, MNT, ROOT, X5, cgl, load, mean, own, post, second, trend, x5  # noqa: E402
+from gen_exam_analysis import CFG, MNT, NEW30, ROOT, X5, cgl, load, mean, own, post, sec30, second, trend, x5  # noqa: E402
 from forms import form  # noqa: E402  (exam_packs/exam_analysis/tools)
 from load import TAX  # noqa: E402
 
@@ -37,6 +37,8 @@ def gz(p):
 
 def sec_of(code, ex):
     s = code.split('-')[0]
+    if ex in NEW30:
+        return sec30(ex, s)
     return 'ALL' if ex in ('sipahi', 'daroga', 'agniveer', 'capf', 'alp', 'bpsc', 'bpsc_ldc') else s if s in ('MAT', 'REA', 'ENG', 'HIN') else 'GK'
 
 
@@ -53,7 +55,7 @@ def rows_master(ex):
     if ex == 'ssc_cgl':
         return [(sec, q['code'][:10], q.get('sid') or '', q['paper'], q['year'] == 2023, q['year'], form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q['eo'] or q['o_raw'], 's': q['s']})) for q, sec in cgl()]
     if ex in X5:
-        return [(sec, q['code'][:10], q.get('sid') or '', q['paper'], new, int(q['year']), form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q.get('eo') or q.get('o_raw'), 's': q['s']})) for q, sec, new in x5(ex)]
+        return [(sec, q['code'][:10], q.get('sid') or '', q['paper'], new, int(q['year']), form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q.get('eo') or q.get('o_raw'), 's': q['s']}) if q['hq'] or ex not in NEW30 else None, q.get('sure', True)) for q, sec, new in x5(ex)]
     if ex in ('rpf', 'alp'):
         return [(sec, code, q.get('sid') if code and (q.get('sid') or '')[:10] == code and len(q['sid']) > 10 else '', p, new, y, form({'T': q['hq'] or q['eq'], 'O': q['ho'] or q['eo'] or q['o_raw'], 's': q['s']})) for sec, _, code, p, new, y, q in own(ex.upper())]
     k, out, skip = CFG[AB[ex]], [], second() if ex == 'bssc' else ()
@@ -124,7 +126,7 @@ def books(ex):
     return out
 
 
-BOX = {'bpsc': 'bpsc_analysis', 'bpsc_ldc': 'bpsc_ldc_aso_analysis', 'bpsc_aedo': 'bpsc_aedo_analysis', 'bihar_civil_court': 'bihar_civil_court_analysis'}
+BOX = {'bpsc': 'bpsc_analysis', 'bpsc_ldc': 'bpsc_ldc_aso_analysis', 'bpsc_aedo': 'bpsc_aedo_analysis', 'bihar_civil_court': 'bihar_civil_court_analysis', **{e: f'{e}_analysis' for e in NEW30}}
 
 
 def bpsc_book(box):
@@ -158,6 +160,9 @@ def pair(code):
 def build(ex):
     man = gz(f'{ROOT}/app/assets/content/{ex}/manifest.json.gz')
     bank = ex in ('sipahi', 'daroga')
+    if not bank:  # मास्टर-पेड़ में न होने वाले कोड (NDA/CDS के अपने) manifest में 'mt' नहीं रखते; कोड id में है
+        for _, t in topics(man):
+            t.setdefault('mt', t['id'][3:].upper())
     rows = rows_bank(ex, man) if bank else rows_master(ex)
     papers, den, win = collections.defaultdict(set), collections.Counter(), {}
     pp = collections.defaultdict(collections.Counter)
@@ -174,6 +179,8 @@ def build(ex):
             ys = [r[5] for r in rows if r[0] == sec and r[4] == new] or [min(r[5] for r in rows if r[0] == sec)]  # AEDO: पहले का कोई पेपर नहीं
             w.append([min(ys), max(ys), len(papers[sec, new])])
         win[sec] = w
+    for k in NEW30.get(ex, (0, 0, {}))[2]:  # पैटर्न से तय खंड; असली पेपर नहीं
+        win[k] = [[0, 0, 0], [0, 0, 0]]
     if ex == 'ssc_cpo':  # तर्क के असली पेपर नहीं: ऐप "गिनती अभी नहीं" दिखाता है
         win['REA'] = [[0, 0, 0], [0, 0, 0]]
     note, out, weight = books(ex), {}, {}
@@ -192,8 +199,10 @@ def build(ex):
         if rs:
             da, db = den[sec, False], den[sec, True]
             d['y'] = {str(y): n for y, n in sorted(collections.Counter(r[5] for r in rs).items())}
-            d['p'] = len({r[3] for r in rs})
-            d['t'] = trend(100 * a / da if da else 0, 100 * b / db if db else 0, a, b, da, db, *([pp[key][p] for p in papers[sec, n]] for n in (False, True)))
+            sure = all(r[7] for r in rs if len(r) > 7)  # पेपर पक्का न हो तो "कितने पेपरों में" नहीं
+            if sure:
+                d['p'] = len({r[3] for r in rs})
+            d['t'] = trend(100 * a / da if da else 0, 100 * b / db if db else 0, a, b, da, db, *([pp[key][p] for p in papers[sec, n]] if sure else [] for n in (False, True)))
             f = collections.Counter(r[6] for r in rs if r[6])
             d['f'] = {str(FORMS.index(k)): n for k, n in f.most_common()}
             c = collections.defaultdict(lambda: [0, 0])
@@ -213,7 +222,7 @@ def build(ex):
                 da, db = (100 * mean(pp[key], papers[sec, n], post) / {'GK': 50}.get(sec, 35) for n in (False, True))
                 d['t'] = trend(da, db, a, b, den[sec, False], den[sec, True], *([pp[key][p] for p in papers[sec, n]] for n in (False, True)))
             else:
-                weight[t['id']] = (a + b) / (old + new) if min(old, new) < 3 and ex in ('bpsc_aedo', 'bihar_civil_court') or new < 3 or ex in X5 and ex not in BOX else (a / old + b / new) / 2
+                weight[t['id']] = (a + b) / (old + new) if min(old, new) < 3 and ex in ('bpsc_aedo', 'bihar_civil_court', *NEW30) or new < 3 or ex in X5 and ex not in BOX else (a / old + b / new) / 2
         # पूरा मास्टर टॉपिक हो तभी "अब तक नहीं पूछा" कहना सही है; अग्निवीर के प्रश्नों पर उप-टॉपिक दर्ज नहीं
         if t['id'] == 'mb-' + (t.get('mt') or '').lower() and (not rs or d['sub']) and rs:
             d['no'] = [pair(k) for k in sorted(TAX) if k.startswith(t['mt'] + '-') and k not in ({r[2] for r in rs} | {x for x, v in extra.get(key, ({},))[0].items() if sum(v)})]
@@ -244,5 +253,5 @@ def build(ex):
 
 
 if __name__ == '__main__':
-    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', *X5]:
+    for x in sys.argv[1:] or ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', *(e for e in X5 if e not in NEW30)]:
         build(x)

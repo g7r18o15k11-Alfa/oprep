@@ -57,6 +57,7 @@ class PgExam {
 
   /// विषय → उप-टॉपिक कोड → क्षेत्र: इन विषयों में क्षेत्र-वार गिनती पक्की (OPrep का जोड़; जनरेटर के डेटा में नहीं)
   Map<String, Map<String, String>> get areas => (raw['areas'] as Map<String, Map<String, String>>?) ?? const {};
+  bool get fill => raw['fill'] == true;
 }
 
 /// 32-bit गुणा (Math.imul)
@@ -296,7 +297,8 @@ class PgEngine {
       final wmap = <String, double>{
         for (final c in codes) c: (sw[c] ?? 0) != 0 ? sw[c]! : (wsKnown.isNotEmpty ? minW * 0.12 : math.sqrt(bySub[c]!.length)),
       };
-      final cap = math.max(2, (k / 6).ceil());
+      // OPrep के मॉक में ([PgExam.fill]) विषय के टॉपिक ही गिने-चुने हों तो सीमा उतनी ढीली कि पेपर पूरा बन सके
+      final cap = math.max(math.max(2, (k / 6).ceil()), exam.fill && wmap.isNotEmpty ? (k / wmap.length).ceil() : 0);
       final cnt = <String, int>{};
       // करंट अफेयर्स ([PgExam.areas]): हर क्षेत्र और टॉपिक से उसके भार जितने ही, और एक घटना (r[12]) से एक ही प्रश्न।
       // पूल कम पड़े तो पहले क्षेत्र की सीमा ढीली होती है, घटना वाली रोक आख़िरी बारी तक रहती है।
