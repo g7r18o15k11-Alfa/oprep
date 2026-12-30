@@ -21,7 +21,9 @@ with zipfile.ZipFile(shell) as zi, zipfile.ZipFile(tmp, "w") as zo:
             zo.write(p, arc, compress_type=ct); cnt += 1
     zo.write(cfg, "assets/www/config.js", compress_type=zipfile.ZIP_DEFLATED); cnt += 1
 env = dict(os.environ, LD_LIBRARY_PATH=os.path.join(sd, "lib64"))
-subprocess.run([os.path.join(sd, "zipalign"), "-p", "-f", "4", tmp, al], check=True, env=env)
+za = os.path.join(sd, "zipalign")   # .so हों तो 16 KB पेज पर; पुराना औज़ार -P न जाने तो 4 KB
+p16 = "-P <" in (lambda r: r.stdout + r.stderr)(subprocess.run([za], capture_output=True, text=True, env=env))
+subprocess.run([za, *(["-P", "16"] if p16 else ["-p"]), "-f", "4", tmp, al], check=True, env=env)
 pw = open(os.path.join(sd, "pass.txt")).read().strip()
 subprocess.run(["java", "-jar", os.path.join(sd, "lib", "apksigner.jar"), "sign", "--ks", os.path.join(sd, "alfa-leads.jks"),
                 "--ks-key-alias", "alfa", "--ks-pass", "pass:" + pw, "--key-pass", "pass:" + pw, "--out", out, al], check=True)

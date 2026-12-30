@@ -144,3 +144,6 @@ nav .on{background:linear-gradient(180deg,color-mix(in srgb,var(--gd) 22%,transp
 .ivadd,.afp button{border-radius:5px}.nt{box-shadow:var(--up)}
 .apps .chip{font-size:13.5px;line-height:1.2;padding-left:10px;padding-right:10px}.apps .chip svg{flex:none}
 .ct .cv{paint-order:stroke;stroke:var(--sf);stroke-width:5px;stroke-linejoin:round}
+
+/* ऐप के बारे में */
+.ab .ab-bar{background:linear-gradient(180deg,var(--nv1),var(--bar));color:#fff;border-bottom:3px solid var(--gd)}.ab .ab-in h3{margin:16px -16px 6px;padding:3px 16px;background:var(--sf2)}
