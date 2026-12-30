@@ -19,10 +19,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { form: direct, api: '34', target: google_apis, parts: 'check,mocks' }
-          - { form: direct, api: '35', target: google_apis, parts: 'exams' }
-          - { form: direct, api: '35', target: google_apis, parts: 'exams2' }
-          # - { form: play, api: '35', target: google_apis_playstore, parts: 'release,tour' }
+          # - { form: direct, api: '34', target: google_apis, parts: 'check,mocks' }
+          # - { form: direct, api: '35', target: google_apis, parts: 'exams' }
+          # - { form: direct, api: '35', target: google_apis, parts: 'exams2' }
+          - { form: play, api: '35', target: google_apis_playstore, parts: 'release,tour' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }

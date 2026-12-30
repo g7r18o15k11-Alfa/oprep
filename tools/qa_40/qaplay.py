@@ -1,6 +1,6 @@
 """Play रूप: असली release का पहला खुलना (नेट बंद, फिर चालू) और परख-रूप का दौरा। qaplay.py <out> <release.apk> <profile.apk|-> <release,tour>"""
 import sys
-src = open("/tmp/qa/qa64.py", encoding="utf-8").read().split('\nsay("api"')[0].replace("in.alfaacademy.oprep.direct", "in.oprep.app")
+src = open("/tmp/qa/qa40.py", encoding="utf-8").read().split('\nsay("api"')[0].replace("in.alfaacademy.oprep.direct", "in.oprep.app")
 exec(src)
 say("api", adb("shell", "getprop", "ro.build.version.sdk"), "page", adb("shell", "getconf", "PAGE_SIZE"))
 adb("root"); time.sleep(3); adb("wait-for-device")
