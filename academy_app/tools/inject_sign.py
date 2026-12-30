@@ -10,6 +10,7 @@ with zipfile.ZipFile(shell) as zi, zipfile.ZipFile(tmp, "w") as zo:
     for it in zi.infolist():
         n = it.filename
         if n.startswith("assets/www/"): continue
+        if n.startswith("lib/x86"): continue   # असली फ़ोन arm के हैं; अधूरे x86 हिस्से से ग़लत लाइब्रेरी चुनी जाती
         if n.startswith("META-INF/") and n.rsplit(".", 1)[-1] in ("SF", "RSA", "DSA", "EC", "MF"): continue
         zo.writestr(it, zi.read(n), compress_type=it.compress_type)
     cnt = 0
