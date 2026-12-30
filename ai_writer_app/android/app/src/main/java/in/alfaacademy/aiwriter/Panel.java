@@ -29,6 +29,7 @@ final class Panel extends LinearLayout {
         {"formal", "औपचारिक", R.drawable.i_formal, TONE}, {"polite", "विनम्र", R.drawable.i_polite, TONE}, {"friendly", "दोस्ताना", R.drawable.i_friendly, TONE},
         {"reply", "जवाब दो", R.drawable.i_reply, PEN}, {"short", "छोटा करो", R.drawable.i_short, SIZE}, {"long", "बड़ा करो", R.drawable.i_long, SIZE},
         {"tr_hi", "हिंदी में", R.drawable.i_hi, LANGS}, {"tr_en", "English में", R.drawable.i_en, LANGS}, {"tags", "हैशटैग", R.drawable.i_tags, PEN}};
+    private static final java.util.List<String> ABOUT = java.util.Arrays.asList("write", "reply", "formal");   // "मेरी जानकारी" केवल इन्हीं में भेजी जाती है
     private static final String[][] LANG = {{"auto", "अपने आप"}, {"hi", "हिंदी"}, {"en", "English"}, {"hing", "Hinglish"}};
     private final Host host;
     private final TextView left;
@@ -159,7 +160,7 @@ final class Panel extends LinearLayout {
         l.addView(new Btn(c, R.drawable.i_close, "रद्द करें", Btn.LINE, () -> { turn++; idle(null, false); }), lp);
         show(l);
         JSONObject b = new JSONObject();
-        try { b.put("task", task).put("lang", lang()).put("text", t.trim()).put("about", P.get(c, "about")).put("rid", rid); } catch (Exception ignored) {}
+        try { b.put("task", task).put("lang", lang()).put("text", t.trim()).put("about", ABOUT.contains(task) ? P.get(c, "about") : "").put("rid", rid); } catch (Exception ignored) {}
         Api.call(c, "/write", b, j -> {
             if (mine != turn) return;
             left.setText(Api.left(Api.me(c)));

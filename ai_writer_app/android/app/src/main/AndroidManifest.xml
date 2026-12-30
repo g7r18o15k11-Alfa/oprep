@@ -11,6 +11,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".AboutActivity" android:exported="false" android:label="ऐप के बारे में" />
         <activity android:name=".TextActivity" android:exported="true" android:theme="@style/Sheet" android:label="AI Writer" android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />

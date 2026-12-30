@@ -1,15 +1,23 @@
 package in.alfaacademy.aiwriter;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** एक जैसी दिखने वाली छोटी चीज़ें */
@@ -62,6 +70,46 @@ final class Ui {
         ImageView v = new ImageView(c);
         v.setImageResource(R.mipmap.ic_launcher); v.setLayoutParams(lp(dp(c, size), dp(c, size), 0));
         return v;
+    }
+    /** पूरे पन्ने का ढाँचा (scroll + status/nav bar और कीबोर्ड की जगह); लौटा खाना ScrollView के अंदर है। */
+    static LinearLayout page(Activity a) {
+        LinearLayout page = col(a);
+        int p = dp(a, 16);
+        page.setPadding(p, dp(a, 12), p, dp(a, 24));
+        page.setFocusableInTouchMode(true);   // पन्ना खुलते ही बॉक्स अपने-आप चुना न जाए
+        ScrollView scroll = new ScrollView(a);
+        scroll.addView(page);
+        FrameLayout root = new FrameLayout(a);   // किनारे की जगह इस पर, ताकि कीबोर्ड खुलने पर scroll सच में छोटा हो
+        root.setBackgroundColor(BG); root.addView(scroll, -1, -1);
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t < ob - ot) v.post(() -> {   // पूरा बॉक्स दिखे, आधा नहीं
+                View f = a.getCurrentFocus();
+                if (f instanceof EditText) f.requestRectangleOnScreen(new Rect(0, -dp(a, 28), f.getWidth(), f.getHeight() + dp(a, 12)), true);
+            });
+        });
+        root.setOnApplyWindowInsetsListener((v, i) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
+                v.setPadding(s.left, s.top, s.right, s.bottom);
+            } else v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom());
+            return i;
+        });
+        a.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        a.setContentView(root);
+        return page;
+    }
+    /** पन्ने का सफ़ेद खाना: ऊपर निशान और शीर्षक */
+    static LinearLayout card(LinearLayout page, int icon, String head) {
+        Context c = page.getContext();
+        LinearLayout l = col(c), h = row(c);
+        int p = dp(c, 16);
+        l.setPadding(p, p, p, p); l.setBackground(box(c, WHITE, LINE, 18));
+        h.addView(badge(c, icon, MAIN, PALE, 34));
+        TextView t = text(c, head, 17, INK, true); t.setPadding(dp(c, 10), 0, 0, 0);
+        if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
+        h.addView(t, lp(0, -2, 1));
+        l.addView(h); page.addView(l, fill(c, 12));
+        return l;
     }
     static LinearLayout col(Context c) { LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); return l; }
     static LinearLayout row(Context c) { LinearLayout l = new LinearLayout(c); l.setGravity(Gravity.CENTER_VERTICAL); return l; }

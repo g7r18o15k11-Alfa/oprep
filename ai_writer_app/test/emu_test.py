@@ -57,10 +57,15 @@ API = int(sh("getprop ro.build.version.sdk"))
 W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
 sh(f"am broadcast -n {PKG}/.TestRx --es base http://10.0.2.2:8792/w/v1"); sh("settings put secure show_ime_with_hard_keyboard 1")
 say("Android", sh("getprop ro.build.version.release"), W, HH)
+# emulator का अपना Launcher अटके तो उसकी चेतावनी हमारे पन्ने को ढक देती है; वह छिपाएँ। हमारा ऐप अटके तो अंत की जाँच पकड़ती है।
+sh("settings put global hide_error_dialogs 1"); sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
 # 1 शर्तें
 main(); g = seen("शुरू करें", 20); time.sleep(1); shot("01_shart")
 check("शर्त माने बिना बटन बंद", g and [x for x in g if x[0] == "शुरू करें"][0][3].get("enabled") == "false")
 tap("मेरी उम्र 18"); tap("शुरू करें", last=True); check("मुख्य पन्ना और मुफ़्त गिनती", seen("5/5 बाकी")); shot("02_mukhya")
+tap(", ऐप के बारे में"); ab = nodes(); pv = re.search(r"versionCode=(\d+)[\s\S]*?versionName=(\S+)", sh(f"dumpsys package {PKG}"))
+check("ऐप के बारे में: संस्करण और build असली", any(x[0] == pv[2] for x in ab) and any(f"बिल्ड {pv[1]}" in x[0] and "2026" in x[0] for x in ab) and any("इस संस्करण में नया" in x[0] for x in ab), pv.groups()); shot("02a_baare")
+check("फीचर की सूची अंत तक", scroll_to("पासवर्ड वाले बॉक्स")); shot("02b_baare_ant"); sh("input keyevent 4"); check("Back पर मुख्य पन्ना", seen("5/5 बाकी"))
 check("चालू करने का बटन", seen("कीबोर्ड चालू करें"))
 sh(f"ime enable {IME}"); sh(f"ime set {IME}"); main(); check("चालू होने पर निशान", seen("कीबोर्ड चालू है"))
 # 1b लिखने का बॉक्स: सहेजें तभी जागे जब कुछ बदला हो; "साफ़ करें" ग़लती से दबे तो पाठ लौटे
@@ -75,6 +80,8 @@ tap("सुधारो"); check("जवाब दिखा", seen("[fix] ठी
 check("बॉक्स में लग गया", val("PLAIN") == "[fix] ठीक किया: me kal nahi aunga", val("PLAIN")); check("गिनती घटी", seen("4/5"))
 tap("पहले जैसा"); check("पुराना पाठ वापस", val("PLAIN") == "me kal nahi aunga", val("PLAIN"))
 tap("Hinglish"); tap("बेहतर करो"); check("भाषा गई", srv()["last"][1].get("lang") == "hing"); seen("[rewrite]"); tap("पीछे")
+tap("औपचारिक"); seen("[formal]"); a1 = srv()["last"][1].get("about"); tap("पीछे"); tap("बेहतर करो"); seen("[rewrite]"); a2 = srv()["last"][1].get("about"); tap("पीछे")
+check("मेरी जानकारी केवल तीन कामों में जाती है", "Ravi" in (a1 or "") and not a2, (a1, a2))
 # 3 चुना हुआ हिस्सा ही
 sh("input keyevent --longpress 59"); sh("input keycombination 113 29"); time.sleep(1)
 # 4 रद्द, सर्वर बंद, सीमा
@@ -91,7 +98,7 @@ sh("dumpsys battery unplug"); sh("settings put global low_power 1"); main(); sh(
 def bacha(): return [x for x in sh("dumpsys activity recents").split("\n") if "Recent #" in x and PKG in x and "aiw.other" not in x]
 for i in range(5):  # emulator पर स्वाइप कभी-कभी कार्ड नहीं पकड़ता, इसलिए Recent खोलकर फिर; नतीजे की शर्त वही
     if i: sh("input keyevent 3"); time.sleep(1); sh("input keyevent KEYCODE_APP_SWITCH"); time.sleep(2.5)
-    for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 {(180, 120, 250)[i % 3]}"); time.sleep(1.2)
+    for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 {(180, 700, 1200, 400, 900)[i]}"); time.sleep(1.5)
     if not bacha(): break
 t = bacha(); say("  Recent से हटाने की कोशिश", i + 1); check("Recent से ऐप हट गया", not t, t); shot("09_recent_khali")
 sh("am start -a android.settings.SETTINGS"); time.sleep(2); other(); tap("PLAIN"); check("Recent से हटाने और बैटरी सेवर पर भी पैनल", panel()); shot("10_recent_baad")
@@ -120,7 +127,8 @@ stop(); sh(f"am start -n {PKG}/.TestActivity --es pick 'sir ghar me shadi hai 2 
 # 10b आड़ा फ़ोन
 sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); stop(); other(); tap("PLAIN"); check("आड़े फ़ोन पर पैनल", panel() and seen("वापस")); check("आड़े फ़ोन पर सारे काम दिखते हैं", seen("हैशटैग", 3)); shot("16b_aada"); sh("input text 'aada'"); tap("सुधारो"); check("आड़े फ़ोन पर लगाएँ दिखता है", seen("लगाएँ")); shot("16c_aada_jawab"); sh("settings put system user_rotation 0"); time.sleep(3)
 # 11 छोटा फ़ोन, बड़े अक्षर
-sh("wm size 720x1280"); sh("wm density 320"); sh("settings put system font_scale 1.3"); time.sleep(4); W, HH = 720, 1280; stop(); main(); shot("17_chhota")
+sh("wm size 720x1280"); sh("wm density 320"); sh("settings put system font_scale 1.3"); time.sleep(4); W, HH = 720, 1280; stop(); main(); shot("17_chhota"); tap(", ऐप के बारे में"); check("छोटे फ़ोन पर ऐप के बारे में", seen("ऐप में क्या-क्या", 5) or scroll_to("ऐप में क्या-क्या")); shot("17b_chhota_baare"); sh("input keyevent 4")
 other(); tap("PLAIN"); check("छोटे फ़ोन पर पैनल", panel()); shot("18_chhota_panel"); sh("input text 'chhota'"); tap("सुधारो"); check("छोटे फ़ोन पर लगाएँ दिखता है", seen("लगाएँ")); shot("19_chhota_jawab")
 c = adb("logcat", "-d", "-b", "crash"); check("अपने-आप कोई crash नहीं", len(re.findall(rf"Process: {PKG}", c)) <= 1, c[-1500:])
+a = [x for x in adb("logcat", "-d", "-s", "ActivityManager:E").split("\n") if f"ANR in {PKG}" in x]; check("ऐप कहीं अटका नहीं", not a, a)
 say("कुल FAIL:", fails)
