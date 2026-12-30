@@ -126,8 +126,8 @@ final class People {
 
     private static List<Raw> raws(Context c, long cid) {
         List<Raw> l = new ArrayList<>();
-        try (Cursor q = c.getContentResolver().query(RawContacts.CONTENT_URI, new String[]{RawContacts._ID, RawContacts.ACCOUNT_TYPE, RawContacts.ACCOUNT_NAME, RawContacts.RAW_CONTACT_IS_READ_ONLY}, RawContacts.CONTACT_ID + "=? AND " + RawContacts.DELETED + "=0", new String[]{"" + cid}, RawContacts._ID)) {
-            while (q != null && q.moveToNext()) { Raw r = new Raw(); r.id = q.getLong(0); r.type = q.getString(1); r.name = q.getString(2); r.ed = q.getInt(3) == 0 && editable(r.type); l.add(r); }
+        try (Cursor q = c.getContentResolver().query(RawContacts.CONTENT_URI, new String[]{RawContacts._ID, RawContacts.ACCOUNT_TYPE, RawContacts.ACCOUNT_NAME}, RawContacts.CONTACT_ID + "=? AND " + RawContacts.DELETED + "=0", new String[]{"" + cid}, RawContacts._ID)) {
+            while (q != null && q.moveToNext()) { Raw r = new Raw(); r.id = q.getLong(0); r.type = q.getString(1); r.name = q.getString(2); r.ed = editable(r.type); l.add(r); }
         }
         return l;
     }

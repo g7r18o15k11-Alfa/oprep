@@ -240,11 +240,17 @@ def rows(where):
     """कॉन्टैक्ट की हर पंक्ति, हर खाना: {_id: पूरी पंक्ति}"""
     c = ':'.join(['_id', 'raw_contact_id', 'mimetype'] + [f'data{i}' for i in range(1, 15)])
     x = sh(f'content query --uri {CP}/data --projection {c} --where "{where}"')
-    return {m[1]: m[2] for m in re.finditer(r'(?m)^Row: \d+ _id=(\d+), (.*)$', x)}
+    return {m[1]: m[2] for m in re.finditer(r'(?ms)^Row: \d+ _id=(\d+), (.*?)(?=^Row: \d+ _id=|\Z)', x)}
 
 
 def ins(raw, mime, **v): sh(f"content insert --uri {CP}/data --bind raw_contact_id:i:{raw} --bind mimetype:s:{mime} " + ' '.join(f"--bind '{k}:{'i' if isinstance(x, int) else 's'}:{x}'" for k, x in v.items()))
 def rawid(acc): return (re.findall(r'_id=(\d+)', sh(f"content query --uri {CP}/raw_contacts --projection _id --where \"account_name='{acc}' AND deleted=0\"")) or ['0'])[-1]
+def finger(w):
+    """बटन पर असली उँगली"""
+    q = js("JSON.stringify((()=>{const e=[...document.querySelectorAll('.sheet button')].find(b=>/%s/.test(b.innerText)).getBoundingClientRect(),d=devicePixelRatio;return [(e.x+e.width/2)*d,(e.y+e.height/2)*d]})())" % w)
+    m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); x, y = json.loads(q); sh(f'input tap {int(x)} {int(y) + (int(m[2]) if m else 0)}')
+
+
 def one(uri, col, where=''): return (re.findall(col + r'=(.*)', sh(f"content query --uri {uri} --projection {col}" + (f' --where "{where}"' if where else ''))) or [''])[0]
 def edit(num, change):
     """असली पन्ने से: एडिट खोलो, खाने बदलो, सहेजें का बटन दबाओ"""
@@ -302,6 +308,15 @@ def people():
     js(f"nb('contactDel','{n}').then(()=>1)"); time.sleep(1); check('कॉन्टैक्ट हटा, दूसरा बचा', not one(CP + '/phone_lookup/' + F_, '_id') and one(CP + '/phone_lookup/' + E_, '_id') != '')
 
 
+def simonly():
+    """केवल SIM में रखा नाम: उसमें लिख नहीं सकते, इसलिए अपनी जुड़ी हुई पंक्ति बने, SIM वाली न छुए, नाम दो न दिखें"""
+    G_ = '9000000006'; P = 'vnd.android.cursor.item/'
+    sh(f'content insert --uri {CP}/raw_contacts --bind account_type:s:com.android.sim --bind account_name:s:SIM1'); r = rawid('SIM1'); ins(r, P + 'name', data2='सिम', data3='वाला'); ins(r, P + 'phone_v2', data1=G_, data2=2); time.sleep(2); a = rows(f'raw_contact_id={r}')
+    js("(Android.kvSet('acc',JSON.stringify('|')),1)"); res = edit(G_, "t.R.email.push({k:'email',ids:[],v:'sim@example.com',t:1,l:''})"); time.sleep(1)
+    c = one(CP + '/raw_contacts', 'contact_id', f'_id={r}'); n = json.loads(js("nb('contacts').then(r=>JSON.stringify(r.v.filter(c=>c.nums.some(n=>n.endsWith('%s')))))" % G_))
+    check('केवल SIM वाला कॉन्टैक्ट: जुड़ी नई पंक्ति, SIM वाली वैसी ही, नाम एक ही', 'सहेजा' in res and rows(f'raw_contact_id={r}') == a and any('sim@example.com' in x for x in rows(f'contact_id={c}').values()) and len(n) == 1 and n[0]['name'] == 'सिम वाला', res + str(n))
+
+
 def logdel():
     """कॉल-लॉग से हटाना: एक, फिर एक नंबर की सारी; नोट, शेड्यूल, कॉन्टैक्ट बचें"""
     L = 'content://call_log/calls'; cnt = lambda w='': len(re.findall('Row:', sh(f'content query --uri {L} --projection _id' + (f' --where "{w}"' if w else ''))))
@@ -312,8 +327,8 @@ def logdel():
     q = js(f"JSON.stringify((()=>{{const e=[...document.querySelectorAll('.sw')].find(e=>e._a.num.endsWith('{E_}')),r=e.getBoundingClientRect(),d=devicePixelRatio;return [(r.x+r.width/2)*d,(r.y+r.height/2)*d]}})())"); m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); x, y = json.loads(q); y += int(m[2]) if m else 63
     sh(f'input swipe {int(x)} {int(y)} {int(x)} {int(y)} 800'); time.sleep(1.2); shot('64_hold'); check('असली उँगली से दबाकर रखा: सूची में हटाना है', js("ALFA.S.st.map(z=>z.n).join()") == 'hm' and 'कॉल-लॉग से हटाएँ' in str(js("document.querySelector('.sheet').innerText")).replace('\n', ' '))
     i = json.loads(js(f"JSON.stringify(ALFA.G.calls.filter(c=>c.n.endsWith('{E_}')).map(c=>c.i))"))
-    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[{i[0]}]),1)"); time.sleep(1); shot('65_del'); js("([...document.querySelectorAll('.sheet button')].find(b=>/यह एक कॉल/.test(b.innerText)).click(),1)"); time.sleep(2.5); check('एक कॉल हटी, बाकी वही', cnt() == t0 - 1 and cnt(f'_id={i[0]}') == 0, f'{t0} {cnt()}')
-    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[]),1)"); time.sleep(1); js("([...document.querySelectorAll('.sheet button')].find(b=>/सारी कॉल/.test(b.innerText)).click(),1)"); time.sleep(2.5); check('उस नंबर की सारी हटीं (200 दिन पुरानी और +91 वाली भी), बाकी नंबर वही', cnt(f"number LIKE '%{E_}'") == 0 and cnt() == t0 - e0, f'{t0} {e0} {cnt()}')
+    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[{i[0]}]),1)"); time.sleep(1); shot('65_del'); finger('यह एक कॉल'); time.sleep(2.5); check('एक कॉल हटी, बाकी वही', cnt() == t0 - 1 and cnt(f'_id={i[0]}') == 0, f'{t0} {cnt()}')
+    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[]),1)"); time.sleep(1); finger('सारी कॉल'); time.sleep(2.5); check('उस नंबर की सारी हटीं (200 दिन पुरानी और +91 वाली भी), बाकी नंबर वही', cnt(f"number LIKE '%{E_}'") == 0 and cnt() == t0 - e0, f'{t0} {e0} {cnt()}')
     d = json.loads(js('Android.db()')); check('नोट, शेड्यूल और कॉन्टैक्ट बचे', any(r['txt'] == 'बचने वाला नोट' for r in d['note']) and any(r['num'] == E_ for r in d['sch']) and one(CP + '/phone_lookup/' + E_, '_id') != ''); js(f"(Android.noteSet('{E_}',''),Android.schDel('{E_}'),ALFA.set({{st:[]}}),1)")
 
 
@@ -343,6 +358,12 @@ def main():
     c = js("nb('contacts').then(JSON.stringify)")
     check('कॉन्टैक्ट बदला', 'जाँच कुमार' in str(c) and D in str(c), str(c)[:200])
 
+    if sys.argv[2:] == ['contact']:          # केवल कॉन्टैक्ट का एडिट, तस्वीर और कॉल-लॉग से हटाना (dialer-contact.yml)
+        js("(ALFA.set({setup:0,st:[]}),1)")
+        for f in (people, simonly, logdel):
+            try: f()
+            except Exception: import traceback; say('FAIL', f.__name__, 'रुका', traceback.format_exc()[-900:]); shot('69_' + f.__name__)
+        x = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); check('कहीं नहीं गिरा', PKG not in x, x[-600:]); return
     # 1) आती कॉल, फ़ोन खुला; नंबर शीट वाला अभिभावक है, बच्चा कॉम्बो + हॉस्टल
     js(f"nb('idxPut',JSON.stringify([{{num:'{A}',name:'जाँच कुमार',kind:'अभिभावक',info:'अभिभावक, नमूना',info_en:'Guardian of Namuna',card:'[]',card_en:'[]',photo:'',dob:'',batch:'कॉम्बो',batch_en:'Combo',hostel:'1'}}])).then(JSON.stringify)")
     sh('input keyevent HOME')
@@ -478,13 +499,6 @@ def main():
 
     # 9) कॉल-सूची
     say('कॉल-सूची', str(js("nb('calls',30,'0').then(JSON.stringify)"))[:600])
-
-    # 9क) कॉन्टैक्ट का पूरा एडिट, तस्वीर, कॉल-लॉग से हटाना
-    web(); js("(ALFA.set({setup:0,st:[]}),1)")
-    for f in (people, logdel):
-        try: f()
-        except Exception as x: import traceback; say('FAIL', f.__name__, 'रुका', traceback.format_exc()[-900:]); shot('69_' + f.__name__)
-    js("(ALFA.set({st:[]}),1)")
 
     # 9ख) असली पन्ना, असली कॉन्टैक्ट और कॉल-सूची के साथ
     web(); js("Promise.all([ALFA.D.reload('phone','calls','blocked','db')]).then(()=>1)")
