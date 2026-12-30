@@ -254,7 +254,7 @@ final class People {
         ArrayList<ContentProviderOperation> op = new ArrayList<>();
         JSONObject ac = o.optJSONObject("acc");
         String at = ac == null || ac.optString("t").isEmpty() ? null : ac.optString("t"), an = at == null ? null : ac.optString("n");
-        boolean neu = raw <= 0;
+        boolean neu = raw <= 0, renamed = false;
         if (neu) {
             ContentProviderOperation.Builder b = ContentProviderOperation.newInsert(RawContacts.CONTENT_URI).withValue(RawContacts.ACCOUNT_TYPE, at).withValue(RawContacts.ACCOUNT_NAME, an);
             if (cid <= 0) { b.withValue(RawContacts.STARRED, o.optInt("star")); String r = o.optString("ring", "def"); if (!r.equals("def")) b.withValue(RawContacts.CUSTOM_RINGTONE, r.equals("sil") ? "" : r); }
@@ -284,6 +284,7 @@ final class People {
                 vals(b, a, x);
                 if (a[0].equals("name") && j == 0 && all.size() > 1) b.withValue(Data.IS_SUPER_PRIMARY, 1);       // WhatsApp वाली पंक्ति का पुराना नाम ऊपर न आए
                 op.add(b.build());
+                renamed |= a[0].equals("name");
             }
         }
         JSONArray g = o.optJSONArray("gDel");
@@ -304,7 +305,12 @@ final class People {
             op.add(b.build());
         }
         // केवल SIM या दूसरे ऐप वाला कॉन्टैक्ट: अपनी नई पंक्ति उसी से जुड़ी रहे, दो अलग नाम न बनें
-        if (neu) for (Raw r : all) op.add(ContentProviderOperation.newUpdate(AggregationExceptions.CONTENT_URI).withValue(AggregationExceptions.TYPE, AggregationExceptions.TYPE_KEEP_TOGETHER).withValueBackReference(AggregationExceptions.RAW_CONTACT_ID1, 0).withValue(AggregationExceptions.RAW_CONTACT_ID2, r.id).build());
+        // नाम बदलने पर भी यही: वरना Android WhatsApp वाली पंक्ति को पुराने नाम से अलग कॉन्टैक्ट बना देता है
+        if (neu || renamed) for (Raw r : all) {
+            if (!neu && r.id == raw) continue;
+            ContentProviderOperation.Builder b = ContentProviderOperation.newUpdate(AggregationExceptions.CONTENT_URI).withValue(AggregationExceptions.TYPE, AggregationExceptions.TYPE_KEEP_TOGETHER).withValue(AggregationExceptions.RAW_CONTACT_ID2, r.id);
+            op.add((neu ? b.withValueBackReference(AggregationExceptions.RAW_CONTACT_ID1, 0) : b.withValue(AggregationExceptions.RAW_CONTACT_ID1, raw)).build());
+        }
         if (op.isEmpty()) return cid;
         ContentProviderResult[] res;
         try { res = cr.applyBatch(ContactsContract.AUTHORITY, op); } catch (OperationApplicationException e) { throw new Exception(moved()); }

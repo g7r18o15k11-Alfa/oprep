@@ -2,6 +2,7 @@ package in.alfaacademy.dialer;
 
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -23,6 +24,7 @@ public class TestRx extends BroadcastReceiver {
             case "sch": Db.schSet(c, i.getStringExtra("num"), i.getStringExtra("name"), System.currentTimeMillis() + 1000L * i.getIntExtra("sec", 10)); RemReceiver.plan(c); break;
             case "note": Db.noteSet(c, i.getStringExtra("num"), i.getStringExtra("txt")); break;
             case "kv": Db.kvSet(c, i.getStringExtra("k"), i.getStringExtra("v")); break;
+            case "log": { ContentValues v = new ContentValues(); v.put("number", i.getStringExtra("num")); v.put("type", i.getIntExtra("type", 1)); v.put("date", System.currentTimeMillis() - 1000L * i.getIntExtra("ago", 0)); v.put("duration", 5); v.put("presentation", 1); v.put("new", 0); c.getContentResolver().insert(Uri.parse("content://call_log/calls"), v); break; }
             case "place": Tel.place(c, i.getStringExtra("num"), i.getIntExtra("sim", 0)); break;
             default:
         }

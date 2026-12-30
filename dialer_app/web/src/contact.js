@@ -39,7 +39,7 @@ export function diff(t) {
     if (r.ro) continue; const ids = neu ? [] : r.ids || [], e = r.del || blank(k, r); if (e && !ids.length) continue; if (e) { o.set.push({ k, ids, del: 1 }); continue; } if (ids.length && snap(k, r) === r.o) continue;
     const x = { k, ids }; FL[k].forEach(f => { x[f] = r[f] === undefined ? '' : r[f]; }); if (DT[k] && !x.t && !String(x.l).trim()) { x.t = DT[k]; x.l = ''; } o.set.push(x);
   }
-  o.gAdd = t.gr.filter(i => neu || !t.gr0.includes(i)); o.gDel = neu ? [] : t.gr0.filter(i => !t.gr.includes(i)); o.gNew = t.gNew.slice();
+  o.gAdd = t.gr.filter(i => neu || !t.gr0.includes(i)); o.gDel = neu ? [] : t.gr0.filter(i => !t.gr.includes(i) && t.G.some(g => g.id === i)); o.gNew = t.gNew.slice();
   if (neu && !t.cid || t.star !== t.star0) o.star = t.star ? 1 : 0; if (neu && !t.cid || t.ring !== t.ring0) o.ring = t.ring; if (t.np !== undefined) o.photo = t.np;
   o.same = !(o.set.length || o.gAdd.length || o.gDel.length || o.gNew.length || o.star !== undefined || o.ring !== undefined || o.photo !== undefined);
   return o;

@@ -251,6 +251,7 @@ def finger(w):
     m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); x, y = json.loads(q); sh(f'input tap {int(x)} {int(y) + (int(m[2]) if m else 0)}')
 
 
+def cidof(num): return one(CP + '/data', 'contact_id', f"data1='{num}'")
 def one(uri, col, where=''): return (re.findall(col + r'=(.*)', sh(f"content query --uri {uri} --projection {col}" + (f' --where "{where}"' if where else ''))) or [''])[0]
 def edit(num, change):
     """असली पन्ने से: एडिट खोलो, खाने बदलो, सहेजें का बटन दबाओ"""
@@ -271,11 +272,11 @@ def people():
     ins(g, P + 'postal-address_v2', data2=1, data4='स्टेशन रोड', data5='PO 12', data6='लाइन मोहल्ला', data7='किशनगंज', data8='बिहार', data9='855107', data10='India')
     ins(g, P + 'organization', data1='नमूना स्टोर', data2=1, data4='मालिक', data6='पुराना काम', data9='दुकान 7')
     ins(g, P + 'contact_event', data1='--05-03', data2=3); ins(g, P + 'im', data1='saleem.im', data2=3, data5=3); ins(g, P + 'sip_address', data1='saleem@sip.example.com', data2=3)
-    ins(g, P + 'website', data1='https://example.com', data2=5); ins(g, P + 'relation', data1='नमूना बेगम', data2=14); ins(g, P + 'note', data1='पुराना नोट'); ins(g, P + 'nickname', data1='सलीम भाई', data2=1)
+    ins(g, P + 'website', data1='example.com/dukan', data2=5); ins(g, P + 'relation', data1='नमूना बेगम', data2=14); ins(g, P + 'note', data1='पुराना नोट'); ins(g, P + 'nickname', data1='सलीम भाई', data2=1)
     ins(g, P + 'group_membership', data1=int(gid['दुकानदार'] or 0)); ins(g, P + 'group_membership', data1=int(gid['My Contacts'] or 0)); ins(g, P + 'vnd.example.custom', data1='दूसरे ऐप की पंक्ति', data3='xyz')
     ins(w, P + 'name', data2='सलीम', data3='अंसारी', data4='श्री', data5='नमूना'); ins(w, P + 'phone_v2', data1=E_, data2=2); ins(w, P + 'vnd.com.whatsapp.profile', data1=E_ + '@s.whatsapp.net', data3='Message')
     time.sleep(3); cid = one(CP + '/raw_contacts', 'contact_id', f'_id={g}'); W = f'raw_contact_id IN ({g},{w})'; a = rows(W); say('  पंक्तियाँ', len(a), 'जुड़े', cid == one(CP + '/raw_contacts', 'contact_id', f'_id={w}'))
-    check('नकली कॉन्टैक्ट बना: 19 पंक्तियाँ, दो खाते', len(a) >= 19 and cid, json.dumps(a, ensure_ascii=False)[:300])
+    check('नकली कॉन्टैक्ट बना: 20 पंक्तियाँ, दो खाते', len(a) == 20 and cid, json.dumps(a, ensure_ascii=False)[:300])
     r = json.loads(js(f"nb('contactGet','{cid}').then(r=>JSON.stringify(Object.assign({{}},r.v||r,{{photo:''}})))")); say('  पढ़ा', json.dumps(r, ensure_ascii=False)[:1800])
     check('पूरा पढ़ा गया', r.get('raw') == int(g) and [len(r[k]) for k in ('name', 'phone', 'email', 'addr', 'org', 'date', 'web', 'rel', 'note', 'nick')] == [1, 3, 1, 1, 1, 1, 1, 1, 1, 1] and [x['n'] for x in r['G']] == ['दुकानदार'], str(r)[:200])
 
@@ -285,7 +286,7 @@ def people():
         return check(name, 'सहेजा' in res and not bad and ch and len(more) == new, f'{res} बदलीं {len(ch)} नई {len(more)} {bad} {more}'[:900])
     res = edit(E_, "t.dirty=1"); b = rows(W); check('बिना बदले सहेजें: एक भी खाना नहीं बदला', a == b, res + str([k for k in a if a.get(k) != b.get(k)]))
     res = edit(E_, "t.R.email[0].v='naya@example.com'"); b = rows(W); only('ईमेल बदला, बाकी सब वही', res, b, 'email_v2'); check('ईमेल के साथ वाला नाम भी बचा', any('naya@example.com' in x and 'Saleem Office' in x for x in b.values())); a = b
-    res = edit(E_, "t.full='श्री सलीम नमूना खान'"); b = rows(W); only('नाम बदला, बाकी सब वही', res, b, r'item/name'); n = one(CP + '/contacts', 'display_name', f'_id={cid}'); check('फ़ोन में नया नाम ऊपर, WhatsApp वाला नहीं', 'खान' in n, n); check('उच्चारण वाला खाना बचा', any('saleem,' in x and 'खान' in x for x in b.values())); a = b
+    res = edit(E_, "t.full='श्री सलीम नमूना खान'"); b = rows(W); only('नाम बदला, बाकी सब वही', res, b, r'item/name'); n = one(CP + '/contacts', 'display_name', f'_id={cid}'); check('फ़ोन में नया नाम ऊपर, WhatsApp वाला नहीं', 'खान' in n, n); k2 = [one(CP + '/raw_contacts', 'contact_id', f'_id={z}') for z in (g, w)]; check('नाम बदलने पर कॉन्टैक्ट दो में नहीं टूटा', k2 == [cid, cid], str(k2) + cid); check('उच्चारण वाला खाना बचा', any('saleem,' in x and 'खान' in x for x in b.values())); a = b
     res = edit(E_, "t.R.addr[0].city='पूर्णिया';t.R.org[0].title='मैनेजर'"); b = rows(W); only('पता और पद बदले, बाकी सब वही', res, b, 'postal|organization')
     check('पते का देश, डाकघर, मोहल्ला और दुकान नंबर बचे', any(all(z in x for z in ('PO 12', 'लाइन मोहल्ला', 'India', 'पूर्णिया', '855107')) for x in b.values()) and any(all(z in x for z in ('पुराना काम', 'दुकान 7', 'मैनेजर')) for x in b.values()), str([x for x in b.values() if 'postal' in x or 'organ' in x])[:500]); a = b
     res = edit(E_, "t.R.date[0].y='1990';t.R.phone.push({k:'phone',ids:[],v:'9000000118',t:3,l:''});t.gr=[];t.gNew=['नया ग्रुप'];t.star=1;t.ring='sil'"); b = rows(W); only('साल, नया नंबर, ग्रुप, पसंदीदा, रिंगटोन', res, b, 'contact_event|group_membership', 2)
@@ -299,13 +300,13 @@ def people():
     js(f"ALFA.K.edit(ALFA.D.who('{E_}')).then(()=>1)"); time.sleep(1.5); shot('62_edit'); js("(document.querySelector('.ed').scrollTop=99999,1)"); time.sleep(1); shot('63_edit2')
     res = edit(E_, "t.np=''"); b2 = rows(W); check('तस्वीर हटी, बाकी वही', not any('item/photo' in x for x in b2.values()) and all(b2.get(k) == a[k] for k in a), res)
     # बीच में कहीं और से बदला: आधा-अधूरा न लिखे
-    js(f"ALFA.K.edit(ALFA.D.who('{E_}')).then(()=>1)"); eid = [k for k, x in b2.items() if 'email_v2' in x][0]; sh(f'content delete --uri {CP}/data --where "_id={eid}"'); c0 = rows(W)
+    js(f"(ALFA.set({{st:[]}}),ALFA.K.edit(ALFA.D.who('{E_}')).then(()=>1))"); eid = [k for k, x in b2.items() if 'email_v2' in x][0]; sh(f'content delete --uri {CP}/data --where "_id={eid}"'); c0 = rows(W)
     m = str(js("(async()=>{const t=ALFA.S.st[0];t.R.email[0].v='z@example.com';t.R.note[0].v='आधा';t.dirty=1;ALFA.set({});await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('.sheet button')].pop().click();await new Promise(r=>setTimeout(r,2500));return ALFA.S.toast+'|'+ALFA.S.st.map(z=>z.n)})()")); check('बीच में बदला कॉन्टैक्ट: कुछ भी आधा नहीं लिखा', 'इसी बीच' in m and rows(W) == c0, m); js("(ALFA.set({st:[]}),1)")
     # नया कॉन्टैक्ट सारे खानों के साथ, फिर हटाना
     js("(ALFA.G.info,Android.kvSet('acc',JSON.stringify('|')),1)")
     res = edit(F_, "t.full='नया नमूना';t.R.email.push({k:'email',ids:[],v:'n@example.com',t:1,l:''});t.R.date.push({k:'date',ids:[],v:'',d:9,m:12,y:'',t:3,l:''});t.R.addr.push({k:'addr',ids:[],v:'गांधी चौक',city:'अररिया',st:'बिहार',pin:'854311',t:1,l:''})")
-    n = one(CP + '/phone_lookup/' + F_, '_id'); b = rows(f'contact_id={n or 0}'); check('नया कॉन्टैक्ट, सारे खाने', 'सहेजा' in res and any('--12-09' in x for x in b.values()) and any('854311' in x for x in b.values()) and any('n@example.com' in x for x in b.values()) and any('नया नमूना' in x for x in b.values()), res + str(b)[:500])
-    js(f"nb('contactDel','{n}').then(()=>1)"); time.sleep(1); check('कॉन्टैक्ट हटा, दूसरा बचा', not one(CP + '/phone_lookup/' + F_, '_id') and one(CP + '/phone_lookup/' + E_, '_id') != '')
+    n = cidof(F_); b = rows(f'contact_id={n or 0}'); check('नया कॉन्टैक्ट, सारे खाने', 'सहेजा' in res and any('--12-09' in x for x in b.values()) and any('854311' in x for x in b.values()) and any('n@example.com' in x for x in b.values()) and any('नया नमूना' in x for x in b.values()), res + str(b)[:500])
+    js(f"nb('contactDel','{n}').then(()=>1)"); time.sleep(1); check('कॉन्टैक्ट हटा, दूसरा बचा', not cidof(F_) and cidof(E_) == cid)
 
 
 def simonly():
@@ -319,17 +320,19 @@ def simonly():
 
 def logdel():
     """कॉल-लॉग से हटाना: एक, फिर एक नंबर की सारी; नोट, शेड्यूल, कॉन्टैक्ट बचें"""
-    L = 'content://call_log/calls'; cnt = lambda w='': len(re.findall('Row:', sh(f'content query --uri {L} --projection _id' + (f' --where "{w}"' if w else ''))))
-    for i in range(3): sh(f'content insert --uri {L} --bind number:s:{E_} --bind type:i:{i + 1} --bind date:l:{int(time.time() - 60 * i - 5) * 1000} --bind duration:i:{i * 7} --bind presentation:i:1 --bind new:i:0')
-    sh(f'content insert --uri {L} --bind number:s:+91{E_} --bind type:i:1 --bind date:l:{int(time.time() - 200 * 864e2) * 1000} --bind duration:i:5 --bind presentation:i:1 --bind new:i:0'); time.sleep(1.5)
-    js(f"(Android.noteSet('{E_}','बचने वाला नोट'),Android.schSet('{E_}','x',String(Date.now()+9e8)),1)"); js("ALFA.D.reload('phone','calls','db').then(()=>1)"); t0, e0 = cnt(), cnt(f"number LIKE '%{E_}'")
+    # ऐप की अपनी नज़र से गिनो (Android 11 पर shell को कॉल-लॉग नहीं दिखता)
+    def log(): return {c['i']: c['n'] for c in json.loads(js("nb('calls',5000,'0').then(r=>JSON.stringify(r.v))"))}
+    mine = lambda x: [k for k, n in x.items() if n.endswith(E_)]
+    for i in range(3): rx('log', f'--es num {E_} --ei type {i + 1} --ei ago {60 * i + 5}')
+    rx('log', f'--es num +91{E_} --ei ago 17280000'); rx('log', '--es num 9000000033 --ei ago 400'); time.sleep(2)
+    js(f"(Android.noteSet('{E_}','बचने वाला नोट'),Android.schSet('{E_}','x',String(Date.now()+9e8)),1)"); js("ALFA.D.reload('phone','calls','db').then(()=>1)"); l0 = log()
     js("(ALFA.set({st:[],setup:0,tab:'r',toast:''}),1)"); time.sleep(1)
     q = js(f"JSON.stringify((()=>{{const e=[...document.querySelectorAll('.sw')].find(e=>e._a.num.endsWith('{E_}')),r=e.getBoundingClientRect(),d=devicePixelRatio;return [(r.x+r.width/2)*d,(r.y+r.height/2)*d]}})())"); m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); x, y = json.loads(q); y += int(m[2]) if m else 63
     sh(f'input swipe {int(x)} {int(y)} {int(x)} {int(y)} 800'); time.sleep(1.2); shot('64_hold'); check('असली उँगली से दबाकर रखा: सूची में हटाना है', js("ALFA.S.st.map(z=>z.n).join()") == 'hm' and 'कॉल-लॉग से हटाएँ' in str(js("document.querySelector('.sheet').innerText")).replace('\n', ' '))
     i = json.loads(js(f"JSON.stringify(ALFA.G.calls.filter(c=>c.n.endsWith('{E_}')).map(c=>c.i))"))
-    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[{i[0]}]),1)"); time.sleep(1); shot('65_del'); finger('यह एक कॉल'); time.sleep(2.5); check('एक कॉल हटी, बाकी वही', cnt() == t0 - 1 and cnt(f'_id={i[0]}') == 0, f'{t0} {cnt()}')
-    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[]),1)"); time.sleep(1); finger('सारी कॉल'); time.sleep(2.5); check('उस नंबर की सारी हटीं (200 दिन पुरानी और +91 वाली भी), बाकी नंबर वही', cnt(f"number LIKE '%{E_}'") == 0 and cnt() == t0 - e0, f'{t0} {e0} {cnt()}')
-    d = json.loads(js('Android.db()')); check('नोट, शेड्यूल और कॉन्टैक्ट बचे', any(r['txt'] == 'बचने वाला नोट' for r in d['note']) and any(r['num'] == E_ for r in d['sch']) and one(CP + '/phone_lookup/' + E_, '_id') != ''); js(f"(Android.noteSet('{E_}',''),Android.schDel('{E_}'),ALFA.set({{st:[]}}),1)")
+    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[{i[0]}]),1)"); time.sleep(1); shot('65_del'); finger('यह एक कॉल'); time.sleep(2.5); l1 = log(); check('एक कॉल हटी, बाकी वही', len(mine(l0)) >= 4 and l1 == {k: v for k, v in l0.items() if k != i[0]}, f'{len(l0)} {len(l1)}')
+    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[]),1)"); time.sleep(1); finger('सारी कॉल'); time.sleep(2.5); check('उस नंबर की सारी हटीं (200 दिन पुरानी और +91 वाली भी), बाकी नंबर वही', (l2 := log()) == {k: v for k, v in l1.items() if k not in mine(l1)} and l2, f'{len(l1)} {len(mine(l1))} {len(l2)}')
+    d = json.loads(js('Android.db()')); check('नोट, शेड्यूल और कॉन्टैक्ट बचे', any(r['txt'] == 'बचने वाला नोट' for r in d['note']) and any(r['num'] == E_ for r in d['sch']) and cidof(E_)); js(f"(Android.noteSet('{E_}',''),Android.schDel('{E_}'),ALFA.set({{st:[]}}),1)")
 
 
 def main():
