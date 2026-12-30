@@ -9,12 +9,16 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.HapticFeedbackConstants;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.FrameLayout;
 
 /** बोलने वाला कीबोर्ड: आया → सुना → साफ़ पाठ बॉक्स में → पिछला कीबोर्ड वापस। पैनल छिपते ही माइक बंद। */
 public class BoloIme extends InputMethodService {
@@ -36,7 +40,26 @@ public class BoloIme extends InputMethodService {
             v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom + b);
             return i;
         });
-        return pad;
+        FrameLayout all = new FrameLayout(this); all.addView(pad, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        return all;
+    }
+    /** खिड़की पूरी ऊँचाई की, पैनल उसके नीचे (Gboard भी ऐसा ही है)। छोटी खिड़की पर Android 15, Gboard से आते समय, पैनल को कभी-कभी स्क्रीन के ऊपर बना देता था और बटन दबते नहीं थे। */
+    private void tall() {
+        Window w = getWindow() == null ? null : getWindow().getWindow(); if (w == null) return;
+        if (w.getAttributes().height != -1) w.setLayout(-1, -1);
+        View a = w.findViewById(android.R.id.inputArea); if (a == null || pad == null || pad.getParent() == null) return;
+        ViewGroup.LayoutParams p = a.getLayoutParams(), q = ((View) pad.getParent()).getLayoutParams();
+        if (p != null && p.height != -1) { p.height = -1; a.setLayoutParams(p); }
+        if (q != null && q.height != -1) { q.height = -1; ((View) pad.getParent()).setLayoutParams(q); }
+    }
+    @Override public void setInputView(View v) { super.setInputView(v); tall(); }
+    @Override public void updateFullscreenMode() { super.updateFullscreenMode(); tall(); }
+    @Override public void onComputeInsets(Insets o) {
+        super.onComputeInsets(o);
+        if (pad == null || !pad.isShown() || pad.getHeight() == 0) return;
+        int[] at = new int[2]; pad.getLocationInWindow(at);
+        o.contentTopInsets = o.visibleTopInsets = at[1];                       // ऊपर की ख़ाली जगह ऐप की ही रहे: दिखे भी, छुए भी
+        o.touchableInsets = Insets.TOUCHABLE_INSETS_REGION; o.touchableRegion.set(0, at[1], pad.getWidth(), at[1] + pad.getHeight());
     }
     @Override public boolean onEvaluateFullscreenMode() { return false; }
 

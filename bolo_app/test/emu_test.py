@@ -57,6 +57,12 @@ def scroll_to(s):
 
 API = int(sh("getprop ro.build.version.sdk")); W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]); OLD = now(); srv(); say("Android", sh("getprop ro.build.version.release"), W, HH, OLD)
 sh("settings put secure show_ime_with_hard_keyboard 1; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard")
+# 0 emulator को जमने दो: अपना launcher अटका हो तो उसका संदेश हटाओ
+for _ in range(12):
+    sh("input keyevent 3"); time.sleep(5); f = sh("dumpsys window displays | grep mCurrentFocus")
+    if "Not Responding" in f: tap("Wait", 2, nodes)
+    elif "auncher" in f: calm = locals().get("calm", 0) + 1
+    if locals().get("calm", 0) >= 3: break
 # 1 पहली बार: अनुमति, कीबोर्ड, चाबी (Android 10 के सवाल में भी Allow शब्द है, इसलिए बटन पूरा मिलाकर)
 main(); check("शुरू में माइक की अनुमति माँगता है", app("1. माइक की अनुमति दें", 20)); rx(base="http://10.0.2.2:8793/models/")
 sh(f"ime enable {IME}"); other(); bolo(); check("अनुमति बिना साफ़ संदेश", find("माइक की अनुमति नहीं")); shot("01_anumati")
