@@ -232,6 +232,91 @@ def left(name):
 def state(): return max([int(x) for x in re.findall(r'mCallState=(\d)', sh('dumpsys telephony.registry'))] or [0])    # फ़ोन की नज़र से: 0 ख़ाली, 1 घंटी, 2 चालू
 
 
+E_, F_ = '9000000007', '9000000008'
+CP = 'content://com.android.contacts'
+
+
+def rows(where):
+    """कॉन्टैक्ट की हर पंक्ति, हर खाना: {_id: पूरी पंक्ति}"""
+    c = ':'.join(['_id', 'raw_contact_id', 'mimetype'] + [f'data{i}' for i in range(1, 15)])
+    x = sh(f'content query --uri {CP}/data --projection {c} --where "{where}"')
+    return {m[1]: m[2] for m in re.finditer(r'(?m)^Row: \d+ _id=(\d+), (.*)$', x)}
+
+
+def ins(raw, mime, **v): sh(f"content insert --uri {CP}/data --bind raw_contact_id:i:{raw} --bind mimetype:s:{mime} " + ' '.join(f"--bind '{k}:{'i' if isinstance(x, int) else 's'}:{x}'" for k, x in v.items()))
+def rawid(acc): return (re.findall(r'_id=(\d+)', sh(f"content query --uri {CP}/raw_contacts --projection _id --where \"account_name='{acc}' AND deleted=0\"")) or ['0'])[-1]
+def one(uri, col, where=''): return (re.findall(col + r'=(.*)', sh(f"content query --uri {uri} --projection {col}" + (f' --where "{where}"' if where else ''))) or [''])[0]
+def edit(num, change):
+    """असली पन्ने से: एडिट खोलो, खाने बदलो, सहेजें का बटन दबाओ"""
+    r = js("(async()=>{ALFA.set({st:[],setup:0,toast:''});await ALFA.D.reload('phone');await ALFA.K.edit(ALFA.D.who('%s'));const t=ALFA.S.st[0];%s;ALFA.set({});await new Promise(r=>setTimeout(r,500));[...document.querySelectorAll('.sheet button')].filter(b=>/सहेजें$/.test(b.innerText.trim())).pop().click();for(let i=0;i<60&&ALFA.S.st[0]&&ALFA.S.st[0].n==='edit';i++)await new Promise(r=>setTimeout(r,150));return ALFA.S.toast+'|'+ALFA.S.st.map(z=>z.n)})()" % (num, change))
+    time.sleep(1.5); return str(r)
+
+
+def people():
+    """सबसे बड़ा जोखिम: सहेजने पर वे खाने न मिटें जो ऐप नहीं दिखाता। दो खातों वाला नकली कॉन्टैक्ट, हर तरह की पंक्ति"""
+    P = 'vnd.android.cursor.item/'
+    for t, n in (('com.google', 'parakh@example.com'), ('com.whatsapp', 'parakhwa')): sh(f"content insert --uri {CP}/raw_contacts --bind account_type:s:{t} --bind account_name:s:{n}")
+    g, w = rawid('parakh@example.com'), rawid('parakhwa')
+    for t, a in (('दुकानदार', 0), ('My Contacts', 1)): sh(f"content insert --uri {CP}/groups --bind 'title:s:{t}' --bind account_type:s:com.google --bind account_name:s:parakh@example.com --bind auto_add:i:{a} --bind group_visible:i:1")
+    gid = {t: one(CP + '/groups', '_id', f"title='{t}' AND account_name='parakh@example.com'") for t in ('दुकानदार', 'My Contacts')}
+    ins(g, P + 'name', data2='सलीम', data3='अंसारी', data4='श्री', data5='नमूना', data7='saleem')
+    ins(g, P + 'phone_v2', data1=E_, data2=2); ins(g, P + 'phone_v2', data1='06456222333', data2=4); ins(g, P + 'phone_v2', data1='9000000117', data2=0, data3='गोदाम')
+    ins(g, P + 'email_v2', data1='saleem@example.com', data2=2, data4='Saleem Office')
+    ins(g, P + 'postal-address_v2', data2=1, data4='स्टेशन रोड', data5='PO 12', data6='लाइन मोहल्ला', data7='किशनगंज', data8='बिहार', data9='855107', data10='India')
+    ins(g, P + 'organization', data1='नमूना स्टोर', data2=1, data4='मालिक', data6='पुराना काम', data9='दुकान 7')
+    ins(g, P + 'contact_event', data1='--05-03', data2=3); ins(g, P + 'im', data1='saleem.im', data2=3, data5=3); ins(g, P + 'sip_address', data1='saleem@sip.example.com', data2=3)
+    ins(g, P + 'website', data1='https://example.com', data2=5); ins(g, P + 'relation', data1='नमूना बेगम', data2=14); ins(g, P + 'note', data1='पुराना नोट'); ins(g, P + 'nickname', data1='सलीम भाई', data2=1)
+    ins(g, P + 'group_membership', data1=int(gid['दुकानदार'] or 0)); ins(g, P + 'group_membership', data1=int(gid['My Contacts'] or 0)); ins(g, P + 'vnd.example.custom', data1='दूसरे ऐप की पंक्ति', data3='xyz')
+    ins(w, P + 'name', data2='सलीम', data3='अंसारी', data4='श्री', data5='नमूना'); ins(w, P + 'phone_v2', data1=E_, data2=2); ins(w, P + 'vnd.com.whatsapp.profile', data1=E_ + '@s.whatsapp.net', data3='Message')
+    time.sleep(3); cid = one(CP + '/raw_contacts', 'contact_id', f'_id={g}'); W = f'raw_contact_id IN ({g},{w})'; a = rows(W); say('  पंक्तियाँ', len(a), 'जुड़े', cid == one(CP + '/raw_contacts', 'contact_id', f'_id={w}'))
+    check('नकली कॉन्टैक्ट बना: 19 पंक्तियाँ, दो खाते', len(a) >= 19 and cid, json.dumps(a, ensure_ascii=False)[:300])
+    r = json.loads(js(f"nb('contactGet','{cid}').then(r=>JSON.stringify(Object.assign({{}},r.v||r,{{photo:''}})))")); say('  पढ़ा', json.dumps(r, ensure_ascii=False)[:1800])
+    check('पूरा पढ़ा गया', r.get('raw') == int(g) and [len(r[k]) for k in ('name', 'phone', 'email', 'addr', 'org', 'date', 'web', 'rel', 'note', 'nick')] == [1, 3, 1, 1, 1, 1, 1, 1, 1, 1] and [x['n'] for x in r['G']] == ['दुकानदार'], str(r)[:200])
+
+    def only(name, res, b, want, new=0):
+        """केवल want वाली mimetype बदलें; बाकी हर पंक्ति, हर खाना वही"""
+        ch = [k for k in a if b.get(k) != a[k]]; bad = [a[k][:160] + ' >> ' + str(b.get(k))[:160] for k in ch if not re.search(want, a[k])]; more = [b[k] for k in b if k not in a]
+        return check(name, 'सहेजा' in res and not bad and ch and len(more) == new, f'{res} बदलीं {len(ch)} नई {len(more)} {bad} {more}'[:900])
+    res = edit(E_, "t.dirty=1"); b = rows(W); check('बिना बदले सहेजें: एक भी खाना नहीं बदला', a == b, res + str([k for k in a if a.get(k) != b.get(k)]))
+    res = edit(E_, "t.R.email[0].v='naya@example.com'"); b = rows(W); only('ईमेल बदला, बाकी सब वही', res, b, 'email_v2'); check('ईमेल के साथ वाला नाम भी बचा', any('naya@example.com' in x and 'Saleem Office' in x for x in b.values())); a = b
+    res = edit(E_, "t.full='श्री सलीम नमूना खान'"); b = rows(W); only('नाम बदला, बाकी सब वही', res, b, r'item/name'); n = one(CP + '/contacts', 'display_name', f'_id={cid}'); check('फ़ोन में नया नाम ऊपर, WhatsApp वाला नहीं', 'खान' in n, n); check('उच्चारण वाला खाना बचा', any('saleem,' in x and 'खान' in x for x in b.values())); a = b
+    res = edit(E_, "t.R.addr[0].city='पूर्णिया';t.R.org[0].title='मैनेजर'"); b = rows(W); only('पता और पद बदले, बाकी सब वही', res, b, 'postal|organization')
+    check('पते का देश, डाकघर, मोहल्ला और दुकान नंबर बचे', any(all(z in x for z in ('PO 12', 'लाइन मोहल्ला', 'India', 'पूर्णिया', '855107')) for x in b.values()) and any(all(z in x for z in ('पुराना काम', 'दुकान 7', 'मैनेजर')) for x in b.values()), str([x for x in b.values() if 'postal' in x or 'organ' in x])[:500]); a = b
+    res = edit(E_, "t.R.date[0].y='1990';t.R.phone.push({k:'phone',ids:[],v:'9000000118',t:3,l:''});t.gr=[];t.gNew=['नया ग्रुप'];t.star=1;t.ring='sil'"); b = rows(W); only('साल, नया नंबर, ग्रुप, पसंदीदा, रिंगटोन', res, b, 'contact_event|group_membership', 2)
+    check('"My Contacts" वाली सदस्यता बची', any('group_membership' in x and f"data1={gid['My Contacts']}," in x for x in b.values())); check('पसंदीदा और रिंगटोन फ़ोन में', one(CP + '/contacts', 'starred', f'_id={cid}') == '1' and one(CP + '/contacts', 'custom_ringtone', f'_id={cid}') == ''); a = b
+    # तस्वीर
+    pic = "(()=>{const c=document.createElement('canvas');c.width=c.height=720;const g=c.getContext('2d');g.fillStyle='#e07a2f';g.fillRect(0,0,720,720);g.fillStyle='#fff';g.beginPath();g.arc(360,290,140,0,7);g.fill();g.beginPath();g.arc(360,720,250,0,7);g.fill();return c.toDataURL('image/jpeg',.86)})()"
+    res = edit(E_, f"t.np={pic}"); b = rows(W); ch = [k for k in a if b.get(k) != a[k]]; check('तस्वीर लगी, बाकी एक भी खाना नहीं बदला', not ch and sum('item/photo' in x for x in b.values()) == 1, res + str(ch))
+    js("ALFA.D.reload('phone').then(()=>1)"); time.sleep(2); js(f"(ALFA.go('s',{{p:ALFA.D.who('{E_}'),num:'{E_}'}}),1)"); time.sleep(2); shot('60_photo'); ph = str(js(f"nb('photoBig','{cid}').then(r=>new Promise(k=>{{const i=new Image();i.onload=()=>k(i.width+'x'+i.height);i.onerror=()=>k('x');i.src=r.v}}))")); check('तस्वीर साफ़ (480) वापस पढ़ी, पन्ने पर दिखी', ph == '480x480' and js("!!document.querySelector('.sheet .av img')") is True, ph)
+    sh('input keyevent HOME'); emu('gsm', 'call', E_); wait(lambda: 'inbound' in gsm()); time.sleep(1); screen(); time.sleep(1.5); shot('61_call_photo'); check('कॉल के पर्दे पर नया नाम', 'खान' in texts(), texts()[:200]); emu('gsm', 'cancel', E_); time.sleep(3)
+    web(); js("ALFA.D.reload('phone','calls','db').then(()=>1)")
+    js(f"ALFA.K.edit(ALFA.D.who('{E_}')).then(()=>1)"); time.sleep(1.5); shot('62_edit'); js("(document.querySelector('.ed').scrollTop=99999,1)"); time.sleep(1); shot('63_edit2')
+    res = edit(E_, "t.np=''"); b2 = rows(W); check('तस्वीर हटी, बाकी वही', not any('item/photo' in x for x in b2.values()) and all(b2.get(k) == a[k] for k in a), res)
+    # बीच में कहीं और से बदला: आधा-अधूरा न लिखे
+    js(f"ALFA.K.edit(ALFA.D.who('{E_}')).then(()=>1)"); eid = [k for k, x in b2.items() if 'email_v2' in x][0]; sh(f'content delete --uri {CP}/data --where "_id={eid}"'); c0 = rows(W)
+    m = str(js("(async()=>{const t=ALFA.S.st[0];t.R.email[0].v='z@example.com';t.R.note[0].v='आधा';t.dirty=1;ALFA.set({});await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('.sheet button')].pop().click();await new Promise(r=>setTimeout(r,2500));return ALFA.S.toast+'|'+ALFA.S.st.map(z=>z.n)})()")); check('बीच में बदला कॉन्टैक्ट: कुछ भी आधा नहीं लिखा', 'इसी बीच' in m and rows(W) == c0, m); js("(ALFA.set({st:[]}),1)")
+    # नया कॉन्टैक्ट सारे खानों के साथ, फिर हटाना
+    js("(ALFA.G.info,Android.kvSet('acc',JSON.stringify('|')),1)")
+    res = edit(F_, "t.full='नया नमूना';t.R.email.push({k:'email',ids:[],v:'n@example.com',t:1,l:''});t.R.date.push({k:'date',ids:[],v:'',d:9,m:12,y:'',t:3,l:''});t.R.addr.push({k:'addr',ids:[],v:'गांधी चौक',city:'अररिया',st:'बिहार',pin:'854311',t:1,l:''})")
+    n = one(CP + '/phone_lookup/' + F_, '_id'); b = rows(f'contact_id={n or 0}'); check('नया कॉन्टैक्ट, सारे खाने', 'सहेजा' in res and any('--12-09' in x for x in b.values()) and any('854311' in x for x in b.values()) and any('n@example.com' in x for x in b.values()) and any('नया नमूना' in x for x in b.values()), res + str(b)[:500])
+    js(f"nb('contactDel','{n}').then(()=>1)"); time.sleep(1); check('कॉन्टैक्ट हटा, दूसरा बचा', not one(CP + '/phone_lookup/' + F_, '_id') and one(CP + '/phone_lookup/' + E_, '_id') != '')
+
+
+def logdel():
+    """कॉल-लॉग से हटाना: एक, फिर एक नंबर की सारी; नोट, शेड्यूल, कॉन्टैक्ट बचें"""
+    L = 'content://call_log/calls'; cnt = lambda w='': len(re.findall('Row:', sh(f'content query --uri {L} --projection _id' + (f' --where "{w}"' if w else ''))))
+    for i in range(3): sh(f'content insert --uri {L} --bind number:s:{E_} --bind type:i:{i + 1} --bind date:l:{int(time.time() - 60 * i - 5) * 1000} --bind duration:i:{i * 7} --bind presentation:i:1 --bind new:i:0')
+    sh(f'content insert --uri {L} --bind number:s:+91{E_} --bind type:i:1 --bind date:l:{int(time.time() - 200 * 864e2) * 1000} --bind duration:i:5 --bind presentation:i:1 --bind new:i:0'); time.sleep(1.5)
+    js(f"(Android.noteSet('{E_}','बचने वाला नोट'),Android.schSet('{E_}','x',String(Date.now()+9e8)),1)"); js("ALFA.D.reload('phone','calls','db').then(()=>1)"); t0, e0 = cnt(), cnt(f"number LIKE '%{E_}'")
+    js("(ALFA.set({st:[],setup:0,tab:'r',toast:''}),1)"); time.sleep(1)
+    q = js(f"JSON.stringify((()=>{{const e=[...document.querySelectorAll('.sw')].find(e=>e._a.num.endsWith('{E_}')),r=e.getBoundingClientRect(),d=devicePixelRatio;return [(r.x+r.width/2)*d,(r.y+r.height/2)*d]}})())"); m = re.search(r'class="android.webkit.WebView"[^>]*?bounds="\[(\d+),(\d+)\]', ui()); x, y = json.loads(q); y += int(m[2]) if m else 63
+    sh(f'input swipe {int(x)} {int(y)} {int(x)} {int(y)} 800'); time.sleep(1.2); shot('64_hold'); check('असली उँगली से दबाकर रखा: सूची में हटाना है', js("ALFA.S.st.map(z=>z.n).join()") == 'hm' and 'कॉल-लॉग से हटाएँ' in str(js("document.querySelector('.sheet').innerText")).replace('\n', ' '))
+    i = json.loads(js(f"JSON.stringify(ALFA.G.calls.filter(c=>c.n.endsWith('{E_}')).map(c=>c.i))"))
+    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[{i[0]}]),1)"); time.sleep(1); shot('65_del'); js("([...document.querySelectorAll('.sheet button')].find(b=>/यह एक कॉल/.test(b.innerText)).click(),1)"); time.sleep(2.5); check('एक कॉल हटी, बाकी वही', cnt() == t0 - 1 and cnt(f'_id={i[0]}') == 0, f'{t0} {cnt()}')
+    js(f"(ALFA.K.delOpen(ALFA.D.who('{E_}'),'{E_}',[]),1)"); time.sleep(1); js("([...document.querySelectorAll('.sheet button')].find(b=>/सारी कॉल/.test(b.innerText)).click(),1)"); time.sleep(2.5); check('उस नंबर की सारी हटीं (200 दिन पुरानी और +91 वाली भी), बाकी नंबर वही', cnt(f"number LIKE '%{E_}'") == 0 and cnt() == t0 - e0, f'{t0} {e0} {cnt()}')
+    d = json.loads(js('Android.db()')); check('नोट, शेड्यूल और कॉन्टैक्ट बचे', any(r['txt'] == 'बचने वाला नोट' for r in d['note']) and any(r['num'] == E_ for r in d['sch']) and one(CP + '/phone_lookup/' + E_, '_id') != ''); js(f"(Android.noteSet('{E_}',''),Android.schDel('{E_}'),ALFA.set({{st:[]}}),1)")
+
+
 def main():
     say('sdk', sh('getprop ro.build.version.sdk'), 'पुराना डायलर', sh('cmd role get-role-holders android.app.role.DIALER'))
     sh('settings put system screen_off_timeout 1800000')
@@ -254,7 +339,7 @@ def main():
     c = js("nb('contacts').then(JSON.stringify)")
     check('कॉन्टैक्ट सहेजा और पढ़ा', 'जाँच सिंह' in str(c), str(c)[:200])
     cid = json.loads(c)['v'][0]['id'] if 'जाँच सिंह' in str(c) else 0
-    js(f"nb('updateContact','{cid}','जाँच कुमार',JSON.stringify(['{A}','{D}'])).then(JSON.stringify)")
+    js(f"nb('contactGet','{cid}').then(r=>nb('contactPut',JSON.stringify({{cid:r.v.cid,raw:r.v.raw,acc:r.v.acc,set:[{{k:'name',ids:r.v.name[0].ids,giv:'जाँच कुमार',fam:'',mid:'',pre:'',suf:''}},{{k:'phone',ids:[],v:'{D}',t:2,l:''}}]}}))).then(JSON.stringify)")
     c = js("nb('contacts').then(JSON.stringify)")
     check('कॉन्टैक्ट बदला', 'जाँच कुमार' in str(c) and D in str(c), str(c)[:200])
 
@@ -393,6 +478,13 @@ def main():
 
     # 9) कॉल-सूची
     say('कॉल-सूची', str(js("nb('calls',30,'0').then(JSON.stringify)"))[:600])
+
+    # 9क) कॉन्टैक्ट का पूरा एडिट, तस्वीर, कॉल-लॉग से हटाना
+    web(); js("(ALFA.set({setup:0,st:[]}),1)")
+    for f in (people, logdel):
+        try: f()
+        except Exception as x: import traceback; say('FAIL', f.__name__, 'रुका', traceback.format_exc()[-900:]); shot('69_' + f.__name__)
+    js("(ALFA.set({st:[]}),1)")
 
     # 9ख) असली पन्ना, असली कॉन्टैक्ट और कॉल-सूची के साथ
     web(); js("Promise.all([ALFA.D.reload('phone','calls','blocked','db')]).then(()=>1)")

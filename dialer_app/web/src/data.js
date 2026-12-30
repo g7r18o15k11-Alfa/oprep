@@ -6,7 +6,7 @@ export { ts, heat, petT, sesT } from './more.js';
 const CFG = window.ALFA_CFG || {}, API = 'https://sheets.googleapis.com/v4/spreadsheets/', DRV = 'https://www.googleapis.com/drive/v3/files', UPL = 'https://www.googleapis.com/upload/drive/v3/files';
 export const G = {                                                       // पूरी स्थिति, एक जगह
   phone: [], calls: [], blocked: [], leads: [], fees: {}, info: {}, db: { note: {}, meta: {}, sch: {}, done: {} },
-  people: [], by: new Map(), ph: {}, thumbs: {}, loaded: 0, leadErr: '', leadAt: 0, back: kv('back', { on: 1, at: 0, err: '' }), redraw() { },
+  people: [], by: new Map(), ph: {}, thumbs: {}, big: {}, loaded: 0, leadErr: '', leadAt: 0, back: kv('back', { on: 1, at: 0, err: '' }), redraw() { },
 };
 export let Y = null;
 const U10 = s => dig(s).length;
@@ -136,7 +136,7 @@ export function build() {
   }
   for (const l of leadList()) if (!by.has(l.num)) {
     const c = G.phone.find(p => p.nums.some(n => key(n) === l.num)), nm = l.name || (c && c.name) || (G.db.meta[l.num] || {}).name || pretty(l.num);
-    add({ name: nm, kind: 'नया छात्र', info: T('नई पूछताछ', 'New enquiry') + (l.exam ? ', ' + val(l.exam) : ''), lead: l, cid: c && c.id }, [l.num]);
+    add({ name: nm, kind: 'नया छात्र', info: T('नई पूछताछ', 'New enquiry') + (l.exam ? ', ' + val(l.exam) : ''), lead: l, cid: c && c.id, ph: c && c.ph }, [l.num]);
     const cd = en => JSON.stringify([[en ? 'New enquiry' : 'नई पूछताछ', val(l.exam, en) || '—'], [en ? 'Source' : 'कहाँ से', l.src || (en ? 'Phone' : 'फ़ोन')]].concat(l.first ? [[en ? 'First contact' : 'पहली बात', dhi(iso(new Date(l.first)))]] : []));
     idx.push({ num: l.num, name: nm, kind: 'नया छात्र', info: 'नई पूछताछ' + (l.exam ? ', ' + l.exam : ''), info_en: 'New enquiry' + (l.exam ? ', ' + val(l.exam, true) : ''), card: cd(false), card_en: cd(true), photo: '', dob: '' });
   }
@@ -189,7 +189,10 @@ const IDB = {
 };
 export async function photoPut(k, src, up, more) { await IDB.put(k, Object.assign({ src, up, at: Date.now() }, more)); A.photoPut(k, src.split(',')[1]); G.ph[k] = Date.now(); if (up) soon(2500); build(); G.redraw(); }
 export const photoUrl = x => x && G.ph[x.key] ? 'https://appassets.androidplatform.net/photo/' + x.key + '.jpg?v=' + G.ph[x.key] : '';
-export async function thumb(p) { if (!p.ph || !p.cid || p.cid in G.thumbs) return; G.thumbs[p.cid] = ''; const r = await nb('thumb', String(p.cid)); if (r.ok && r.v) { G.thumbs[p.cid] = r.v; G.redraw(); } }
+export const phK = p => p.cid + ':' + p.ph;
+export async function thumb(p, big) { if (!p.ph || !p.cid) return; const m = big ? G.big : G.thumbs, k = phK(p); if (k in m) return; m[k] = ''; const r = await nb(big ? 'photoBig' : 'thumb', String(p.cid)); if (r.ok && r.v) { m[k] = r.v; G.redraw(); } }
+/** तस्वीर बदली: पुरानी प्रति भूलें */
+export const thumbDrop = (...c) => { for (const m of [G.thumbs, G.big]) for (const k in m) if (c.some(i => k.startsWith(i + ':'))) delete m[k]; };
 
 // ================= Google =================
 const TOK = { t: '', at: 0 };

@@ -112,3 +112,13 @@ svg{display:block;flex:none}
 .ln{padding:8px 0 6px;font-size:16px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.ln+.ln{border-top:1px solid var(--ln)}.ln small{display:block;font-size:13.5px}
 .pill.hi{background:var(--hi);color:var(--hii)}
 .nar .thb{font-size:11px!important}.nar.sho .mini{min-height:52px;line-height:1.15}.nar.sho .kd{min-height:44px}
+/* कॉन्टैक्ट बदलने का पन्ना */
+.ed{margin:4px -14px 0;padding:4px 14px 14px}.ep{display:flex;align-items:center;gap:14px}.ep .av{overflow:hidden;box-shadow:var(--v1)}
+.es{margin-top:9px}.eh{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:4px}.eh b{flex:1;min-width:0;font-size:15.5px;font-weight:600}.eh .chip{min-height:44px;padding:2px 13px;gap:4px}.eh>i{flex:none;width:28px;height:28px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%,rgba(0,0,0,.12)),var(--c)}
+.er{display:flex;align-items:center;gap:6px;min-width:0}.er+.er,.erb+.erb{margin-top:6px}.er .fi{min-width:0;flex:1}.er .ty{flex:none;width:104px;padding:6px 4px 6px 9px;font-weight:600;font-size:15px}.er .xx{flex:none;width:40px;min-width:40px;height:48px;margin-right:-6px;color:var(--mut)}.er .ro{display:flex;align-items:center;color:var(--mut)}
+.er.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.er.g3{display:grid;grid-template-columns:1.2fr 1fr 1fr}.erb+.erb{padding-top:6px;border-top:1px dashed var(--ln)}
+.nar .er .ty{width:88px;font-size:14px}
+.avb{position:relative;flex:none;border-radius:20px}.avb>i{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--gr);color:var(--aci);box-shadow:0 0 0 2px var(--sh)}
+.sw.hid{touch-action:pan-y}
+.ep .chip{padding:2px 8px;gap:6px;min-width:0}.nar .ep .chip{font-size:14px;gap:4px;padding:2px 5px}.nar .op{gap:10px;padding:4px 9px}
+.nar .op{font-size:15.5px;gap:8px}.nar.sho .tile>span:first-child{height:48px}.nar.sho .mini{min-height:49px}

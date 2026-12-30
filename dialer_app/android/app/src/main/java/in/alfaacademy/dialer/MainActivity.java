@@ -16,6 +16,7 @@ import android.content.pm.ResolveInfo;
 import android.database.ContentObserver;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -69,12 +70,13 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int RC_AUTH = 21, RC_PICK = 22, RC_FILE = 23, RC_SPEAK = 24, RC_ROLE = 25, RC_SET = 26, RP = 11;
+    private static final int RC_AUTH = 21, RC_PICK = 22, RC_FILE = 23, RC_SPEAK = 24, RC_ROLE = 25, RC_SET = 26, RC_TONE = 27, RP = 11, RP_LOG = 12;
 
     private WebView web;
     private final ExecutorService io = Executors.newSingleThreadExecutor(), net = Executors.newSingleThreadExecutor();
     private final Handler h = new Handler(Looper.getMainLooper());
-    private String authCb, authEmail, pickCb, speakCb;
+    private String authCb, authEmail, pickCb, speakCb, toneCb;
+    private Runnable logGo;                // कॉल-सूची बदलने की अनुमति मिलते ही यह काम
     private ValueCallback<Uri[]> files;
     private File cam;
     private boolean ready;
@@ -240,16 +242,22 @@ public class MainActivity extends Activity {
         } else if (rc == RC_SPEAK) {
             ArrayList<String> l = d == null ? null : d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (l == null || l.isEmpty()) cb(speakCb, err("CANCELLED", "")); else try { JSONObject o = ok(); o.put("v", l.get(0)); cb(speakCb, o); } catch (Exception ignored) {}
+        } else if (rc == RC_TONE) {
+            String c = toneCb;
+            toneCb = null;
+            if (res != RESULT_OK || d == null) { cb(c, err("CANCELLED", "")); return; }
+            Uri u = d.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+            try { JSONObject o = ok(); o.put("v", u == null ? "sil" : RingtoneManager.isDefault(u) ? "def" : u.toString()); o.put("name", u == null || RingtoneManager.isDefault(u) ? "" : People.tone(this, u.toString())); cb(c, o); } catch (Exception ignored) {}
         } else if (rc == RC_ROLE || rc == RC_SET) { App.unsafe(this); evt("setup"); }
     }
 
-    @Override public void onRequestPermissionsResult(int rc, String[] p, int[] r) { super.onRequestPermissionsResult(rc, p, r); watch(); evt("setup"); }
+    @Override public void onRequestPermissionsResult(int rc, String[] p, int[] r) { super.onRequestPermissionsResult(rc, p, r); if (rc == RP_LOG) { Runnable g = logGo; logGo = null; if (g != null) g.run(); return; } watch(); evt("setup"); }
 
     // ---------- फ़ोन के कॉन्टैक्ट ----------
     private JSONArray contacts() throws Exception {
         Map<Long, JSONObject> m = new LinkedHashMap<>();
         if (!has(Manifest.permission.READ_CONTACTS)) return new JSONArray();
-        try (Cursor q = getContentResolver().query(Phone.CONTENT_URI, new String[]{Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED, Phone.PHOTO_THUMBNAIL_URI}, null, null, null)) {
+        try (Cursor q = getContentResolver().query(Phone.CONTENT_URI, new String[]{Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED, Phone.PHOTO_THUMBNAIL_URI, Phone.PHOTO_ID, Phone.PHOTO_FILE_ID}, null, null, null)) {
             while (q != null && q.moveToNext()) {
                 JSONObject o = m.get(q.getLong(0));
                 if (o == null) {
@@ -258,7 +266,7 @@ public class MainActivity extends Activity {
                     o.put("name", q.getString(1) == null ? "" : q.getString(1));
                     o.put("nums", new JSONArray());
                     o.put("star", q.getInt(3));
-                    o.put("ph", q.getString(4) != null);
+                    o.put("ph", q.getString(4) == null ? "" : q.getLong(5) + "." + q.getLong(6));     // तस्वीर बदले तो यह भी बदले
                     m.put(q.getLong(0), o);
                 }
                 JSONArray n = o.getJSONArray("nums");
@@ -302,46 +310,16 @@ public class MainActivity extends Activity {
         return n;
     }
 
-    /** नाम और नंबर बदलना: नाम की पंक्ति बदले; केवल वही नंबर हटे या जुड़े जो सचमुच बदले, ताकि बाकी जानकारी बची रहे */
-    private void update(long id, String name, List<String> nums) throws Exception {
-        ContentResolver cr = getContentResolver();
-        ArrayList<ContentProviderOperation> op = new ArrayList<>();
-        long raw = -1, nameId = -1;
-        Map<Long, String> old = new LinkedHashMap<>();
-        try (Cursor q = cr.query(ContactsContract.Data.CONTENT_URI, new String[]{ContactsContract.Data._ID, ContactsContract.Data.RAW_CONTACT_ID, ContactsContract.Data.MIMETYPE, ContactsContract.Data.DATA1, ContactsContract.RawContacts.ACCOUNT_TYPE},
-                ContactsContract.Data.CONTACT_ID + "=? AND " + ContactsContract.Data.MIMETYPE + " IN (?,?)", new String[]{"" + id, StructuredName.CONTENT_ITEM_TYPE, Phone.CONTENT_ITEM_TYPE}, null)) {
-            while (q != null && q.moveToNext()) {
-                String acc = q.getString(4);
-                if (acc != null && !acc.equals("com.google") && !acc.contains("local") && !acc.contains("phone")) continue;      // WhatsApp जैसे ऐप की पंक्तियाँ न छूना
-                if (raw < 0) raw = q.getLong(1);
-                if (StructuredName.CONTENT_ITEM_TYPE.equals(q.getString(2))) { if (nameId < 0) { nameId = q.getLong(0); raw = q.getLong(1); } }
-                else old.put(q.getLong(0), q.getString(3));
-            }
-        }
-        if (raw < 0) throw new Exception(L.t("यह कॉन्टैक्ट यहाँ से नहीं बदल सकता", "This contact cannot be edited here"));
-        if (nameId >= 0) op.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI).withSelection("_id=?", new String[]{"" + nameId})
-                .withValue(StructuredName.DISPLAY_NAME, name).withValue(StructuredName.GIVEN_NAME, name).withValue(StructuredName.MIDDLE_NAME, null).withValue(StructuredName.FAMILY_NAME, null).withValue(StructuredName.PREFIX, null).withValue(StructuredName.SUFFIX, null).build());
-        else op.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValue(ContactsContract.Data.RAW_CONTACT_ID, raw).withValue(ContactsContract.Data.MIMETYPE, StructuredName.CONTENT_ITEM_TYPE).withValue(StructuredName.DISPLAY_NAME, name).build());
-        List<String> add = new ArrayList<>(nums), keep = new ArrayList<>();
-        for (String n : nums) keep.add(Db.key(n));
-        for (Map.Entry<Long, String> e : old.entrySet()) {
-            String k = Db.key(e.getValue());
-            if (!keep.contains(k)) op.add(ContentProviderOperation.newDelete(ContactsContract.Data.CONTENT_URI).withSelection("_id=?", new String[]{"" + e.getKey()}).build());
-            add.removeIf(n -> Db.key(n).equals(k));
-        }
-        for (String n : add) op.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValue(ContactsContract.Data.RAW_CONTACT_ID, raw).withValue(ContactsContract.Data.MIMETYPE, Phone.CONTENT_ITEM_TYPE).withValue(Phone.NUMBER, n).withValue(Phone.TYPE, Phone.TYPE_MOBILE).build());
-        cr.applyBatch(ContactsContract.AUTHORITY, op);
-    }
-
     // ---------- कॉल-सूची ----------
     private JSONArray calls(int max, long since) throws Exception {
         JSONArray out = new JSONArray();
         if (!has(Manifest.permission.READ_CALL_LOG)) return out;
         List<PhoneAccountHandle> sims = Tel.sims(this);
-        try (Cursor q = getContentResolver().query(CallLog.Calls.CONTENT_URI, new String[]{CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.CACHED_NAME, CallLog.Calls.PHONE_ACCOUNT_ID, CallLog.Calls.NUMBER_PRESENTATION}, CallLog.Calls.DATE + ">?", new String[]{"" + since}, CallLog.Calls.DATE + " DESC")) {
+        try (Cursor q = getContentResolver().query(CallLog.Calls.CONTENT_URI, new String[]{CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.CACHED_NAME, CallLog.Calls.PHONE_ACCOUNT_ID, CallLog.Calls.NUMBER_PRESENTATION, CallLog.Calls._ID}, CallLog.Calls.DATE + ">?", new String[]{"" + since}, CallLog.Calls.DATE + " DESC")) {
             while (q != null && q.moveToNext() && out.length() < max) {
                 JSONObject o = new JSONObject();
                 o.put("n", q.getInt(6) == CallLog.Calls.PRESENTATION_ALLOWED && q.getString(0) != null ? q.getString(0) : "");
+                o.put("i", q.getLong(7));
                 o.put("t", q.getInt(1));
                 o.put("at", q.getLong(2));
                 o.put("d", q.getLong(3));
@@ -351,6 +329,19 @@ public class MainActivity extends Activity {
             }
         }
         return out;
+    }
+
+    /** कॉल-सूची से हटाना: num भरा हो तो उस नंबर की सारी (पुरानी भी), वरना केवल ids। नोट, लीड और कॉन्टैक्ट को यह नहीं छूता */
+    private int callsDel(JSONArray ids, String num) throws Exception {
+        List<Long> l = new ArrayList<>();
+        for (int i = 0; i < ids.length(); i++) l.add(ids.getLong(i));
+        String k = Db.key(num);
+        if (!k.isEmpty()) try (Cursor q = getContentResolver().query(CallLog.Calls.CONTENT_URI, new String[]{CallLog.Calls._ID, CallLog.Calls.NUMBER}, CallLog.Calls.NUMBER_PRESENTATION + "=" + CallLog.Calls.PRESENTATION_ALLOWED, null, null)) {
+            while (q != null && q.moveToNext()) if (k.equals(Db.key(q.getString(1))) && !l.contains(q.getLong(0))) l.add(q.getLong(0));
+        }
+        int n = 0;
+        for (int i = 0; i < l.size(); i += 200) n += getContentResolver().delete(CallLog.Calls.CONTENT_URI, CallLog.Calls._ID + " IN (" + android.text.TextUtils.join(",", l.subList(i, Math.min(l.size(), i + 200))) + ")", null);
+        return n;
     }
 
     // ---------- WhatsApp वीडियो (कॉन्टैक्ट में WhatsApp की अपनी पंक्ति से) ----------
@@ -466,7 +457,29 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void thumb(String id, String cid) { bg(id, () -> MainActivity.this.thumb(Long.parseLong(cid))); }
         @JavascriptInterface public void calls(String id, int max, String since) { bg(id, () -> MainActivity.this.calls(max, Long.parseLong(since))); }
         @JavascriptInterface public void saveContacts(String id, String json, String email) { bg(id, () -> save(new JSONArray(json), email)); }
-        @JavascriptInterface public void updateContact(String id, String cid, String name, String nums) { bg(id, () -> { update(Long.parseLong(cid), name, strs(new JSONArray(nums))); return 1; }); }
+        @JavascriptInterface public void contactGet(String id, String cid) { bg(id, () -> People.get(MainActivity.this, Long.parseLong(cid))); }
+        @JavascriptInterface public void contactPut(String id, String json) { bg(id, () -> People.put(MainActivity.this, new JSONObject(json))); }
+        @JavascriptInterface public void contactDel(String id, String cid) { bg(id, () -> People.del(MainActivity.this, Long.parseLong(cid))); }
+        @JavascriptInterface public void contactStar(String id, String cid, boolean on) { bg(id, () -> { People.star(MainActivity.this, Long.parseLong(cid), on); return 1; }); }
+        @JavascriptInterface public boolean contactShare(String cid, String text) { Intent i = "0".equals(cid) ? null : People.share(MainActivity.this, Long.parseLong(cid)); return Tel.start(MainActivity.this, i != null ? i : Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), L.t("नंबर भेजें", "Share number"))); }
+        @JavascriptInterface public void accounts(String id) { bg(id, () -> People.accounts(MainActivity.this)); }
+        @JavascriptInterface public void groups(String id, String type, String name) { bg(id, () -> People.groups(MainActivity.this, type, name)); }
+        @JavascriptInterface public void photoBig(String id, String cid) { bg(id, () -> People.photo(MainActivity.this, Long.parseLong(cid), 480)); }
+        @JavascriptInterface public void pickTone(String id, String cur) {
+            runOnUiThread(() -> {
+                try {
+                    toneCb = id;
+                    Uri def = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                    startActivityForResult(new Intent(RingtoneManager.ACTION_RINGTONE_PICKER).putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE).putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true).putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, def).putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, cur.equals("sil") ? null : cur.equals("def") ? def : Uri.parse(cur)), RC_TONE);
+                } catch (Exception e) { toneCb = null; cb(id, err("NONE", "")); }
+            });
+        }
+        /** WRITE_CALL_LOG उसी समूह की है जिसकी अनुमति पहले से है, इसलिए फ़ोन आम तौर पर बिना पूछे दे देता है */
+        @JavascriptInterface public void callsDel(String id, String ids, String num) {
+            Runnable go = () -> { if (!has(Manifest.permission.WRITE_CALL_LOG)) cb(id, err("PERM", "")); else bg(id, () -> MainActivity.this.callsDel(new JSONArray(ids), num)); };
+            runOnUiThread(() -> { if (has(Manifest.permission.WRITE_CALL_LOG)) go.run(); else { logGo = go; requestPermissions(new String[]{Manifest.permission.WRITE_CALL_LOG}, RP_LOG); } });
+        }
         @JavascriptInterface public void place(String num, int sim) { runOnUiThread(() -> { if (!Tel.place(MainActivity.this, num, sim)) Toast.makeText(MainActivity.this, L.t("कॉल नहीं लग सकी", "Could not place call"), Toast.LENGTH_LONG).show(); }); }
         @JavascriptInterface public boolean emergency(String n) { return Tel.emergency(MainActivity.this, n); }
         /** छूटी कॉलें "देखी हुई": Telecom ख़ुद कॉल-सूची में निशान लगाता है, इसलिए WRITE_CALL_LOG नहीं चाहिए */
