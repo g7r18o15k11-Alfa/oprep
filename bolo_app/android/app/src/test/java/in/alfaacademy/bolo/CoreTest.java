@@ -50,4 +50,9 @@ public class CoreTest {
         assertEquals("free", "isfree", Gem.fail(429, "generate_content_free_tier_requests limit", true)); assertEquals("day", Gem.fail(429, "free_tier requests per day", false)); assertEquals("badkey", Gem.fail(400, "API key not valid", true));
     }
     @Test public void adts() { byte[] b = Core.adts(100); int n = (b[3] & 3) << 11 | (b[4] & 255) << 3 | (b[5] & 255) >> 5; assertEquals(107, n); assertEquals(8, b[2] >> 2 & 15); }
+    @Test public void bade_jawab_poore_padhe_jate_hain() throws Exception {
+        String s = "दरोगा अ".repeat(5000);
+        assertEquals(s, Core.all(new java.io.ByteArrayInputStream(s.getBytes("UTF-8"))));
+        assertEquals("", Core.all(new java.io.ByteArrayInputStream(new byte[0])));
+    }
 }

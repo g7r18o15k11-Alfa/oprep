@@ -47,7 +47,7 @@ final class Rec {
             while (go && ear.sec() < Core.MAX_SEC) {
                 int n = 0;
                 if (f != null) {                                         // असली समय की चाल से; फ़ाइल ख़त्म हो तो चुप्पी
-                    byte[] b = new byte[a.length * 2]; int g = f.readNBytes(b, 0, b.length);
+                    byte[] b = new byte[a.length * 2]; int g = 0; for (int q; g < b.length && (q = f.read(b, g, b.length - g)) > 0; ) g += q;
                     for (n = 0; n < a.length; n++) a[n] = n * 2 + 1 < g ? (short) (b[n * 2] & 255 | b[n * 2 + 1] << 8) : 0;
                     Thread.sleep(80);
                 } else while (n < a.length && go) { int r = mic.read(a, n, a.length - n); if (r <= 0) throw new IllegalStateException("mic"); n += r; }

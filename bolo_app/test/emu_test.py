@@ -102,7 +102,8 @@ sh("settings put system accelerometer_rotation 0; settings put system user_rotat
 tap("PLAIN", src=nodes); tap("⌨ वापस"); time.sleep(1.5); check("वापस बटन", now() == OLD, now())
 # 12 छोटा फ़ोन, बड़े अक्षर, डार्क
 sh("wm size 720x1280; wm density 320; settings put system font_scale 1.3; cmd uimode night yes"); time.sleep(4); W, HH = 720, 1280; other(); bolo(); check("छोटे फ़ोन पर पूरा पैनल", (lambda n: n and n[0][2][3] <= HH)(find("हो गया, लिखो"))); shot("20_chhota"); time.sleep(2); srv(ear_err=503); tap("हो गया, लिखो"); find("व्यस्त"); shot("21_chhota_gadbad"); check("छोटे फ़ोन पर गड़बड़ के बटन दिखते हैं", (lambda n: n and n[0][2][3] <= HH)(find("फिर भेजें")))
-srv(ear_err=0); main(); check("बड़े अक्षरों में ढंग तक पहुँच", scroll_to("ढाई सेकंड")); tap("वापस", 1)
+srv(ear_err=0); main(); tap("ऐप के बारे में", src=nodes); check("ऐप के बारे में: संस्करण और ब्योरा", app("इस संस्करण में नया") and app("परख का भाग") and app("संस्करण 0.1.0")); shot("22_baare"); tap("वापस", src=nodes)
+check("बड़े अक्षरों में ढंग तक पहुँच", scroll_to("ढाई सेकंड")); tap("वापस", 1)
 f = sh(f"run-as {PKG} find . -type f"); check("आवाज़ की कोई फ़ाइल नहीं बनी", not re.search(r"\.(aac|wav|m4a|mp3|3gp|pcm)", f), f); check("log में चाबी नहीं", "AIzaTEST" not in re.sub(r".*(TestRx|Broadcast|input|adbd|shell).*", "", adb("logcat", "-d")))
 c = adb("logcat", "-d", "-b", "crash"); check("कोई crash नहीं", PKG not in c, c[-1500:])
 say("कुल FAIL:", fails)

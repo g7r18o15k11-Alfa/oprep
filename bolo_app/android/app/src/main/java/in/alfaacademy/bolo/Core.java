@@ -6,6 +6,12 @@ import org.json.JSONObject;
 
 /** बिना Android वाला तर्क (JVM पर जाँचा जाता है): AI को क्या कहना है, जवाब पढ़ना, ख़र्च, बोली है या केवल शोर। */
 final class Core {
+    /** पूरा जवाब पढ़ना (InputStream.readAllBytes Android 13 से पहले नहीं है) */
+    static String all(java.io.InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192];
+        for (int n; (n = in.read(b)) >= 0; ) o.write(b, 0, n);
+        return o.toString("UTF-8");
+    }
     /** {मॉडल, पाठ $/10 लाख, आवाज़ $, जवाब $}: क्रम = पहले कौन; न चले तो अगला। दाम दिसंबर 2026।
      *  EAR केवल सुनता है (चुप्पी पर ख़ाली लौटता है, आवाज़ में कही बात का हुक्म नहीं मानता); PEN केवल सुने हुए पाठ को साफ़ करता है। */
     static final Object[][] EAR = {{"gemini-transcribe-1", 1.25, 1.25, 7.50}, {"gemini-3.5-transcribe", 2.0, 2.0, 12.0}};

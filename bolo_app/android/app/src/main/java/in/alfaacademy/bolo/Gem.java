@@ -95,7 +95,7 @@ final class Gem {
             }
             int code = h.getResponseCode();
             InputStream in = code < 400 ? h.getInputStream() : h.getErrorStream();
-            String s = in == null ? "" : new String(in.readAllBytes(), "UTF-8");
+            String s = in == null ? "" : Core.all(in);
             return new Object[]{code, s};
         } catch (Exception e) { return new Object[]{sent ? -2 : -1, ""}; }
         finally { if (h != null) h.disconnect(); }

@@ -11,7 +11,7 @@ android {
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    lint { checkReleaseBuilds false }
+    lint { checkOnly 'NewApi'; fatal 'NewApi' }      // Android 10 पर न मिलने वाला कोई भी method हो तो APK बने ही नहीं
     testOptions { unitTests.returnDefaultValues = true }
 }
 dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.json:json:20240303' }

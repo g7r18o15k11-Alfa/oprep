@@ -12,7 +12,7 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** "ऐप के बारे में": संस्करण और build असली APK से; ब्योरा assets/about.json से, जो निजी है और APK पर चाबी लगाते समय जुड़ता है (repo सार्वजनिक है)। */
+/** "ऐप के बारे में": संस्करण और build असली APK से; ब्योरा assets/www/about.json से, जो निजी है और APK पर चाबी लगाते समय जुड़ता है (repo सार्वजनिक है)। */
 public class AboutActivity extends Activity {
     static PackageInfo apk(Context c) { try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0); } catch (Exception e) { return new PackageInfo(); } }
     static String version(Context c) { String v = apk(c).versionName; return v == null ? "" : v; }
@@ -23,7 +23,7 @@ public class AboutActivity extends Activity {
         super.onCreate(b);
         String v = version(this);
         JSONObject j;
-        try (java.io.InputStream in = getAssets().open("about.json")) { j = new JSONObject(new String(in.readAllBytes(), "UTF-8")); } catch (Exception e) { j = new JSONObject(); }
+        try (java.io.InputStream in = getAssets().open("www/about.json")) { j = new JSONObject(Core.all(in)); } catch (Exception e) { j = new JSONObject(); }
         boolean same = v.equals(j.optString("v"));                       // दूसरे संस्करण का ब्योरा हो तो "नया" नहीं दिखता
         LinearLayout page = Ui.page(this);
         LinearLayout bar = Ui.row(this);
