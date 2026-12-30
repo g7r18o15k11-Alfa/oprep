@@ -61,6 +61,9 @@ say("Android", sh("getprop ro.build.version.release"), W, HH)
 main(); g = seen("शुरू करें", 20); time.sleep(1); shot("01_shart")
 check("शर्त माने बिना बटन बंद", g and [x for x in g if x[0] == "शुरू करें"][0][3].get("enabled") == "false")
 tap("मेरी उम्र 18"); tap("शुरू करें", last=True); check("मुख्य पन्ना और मुफ़्त गिनती", seen("5/5 बाकी")); shot("02_mukhya")
+tap(", ऐप के बारे में"); ab = nodes(); pv = re.search(r"versionCode=(\d+)[\s\S]*?versionName=(\S+)", sh(f"dumpsys package {PKG}"))
+check("ऐप के बारे में: संस्करण और build असली", any(x[0] == pv[2] for x in ab) and any(f"बिल्ड {pv[1]}" in x[0] and "2026" in x[0] for x in ab) and any("इस संस्करण में नया" in x[0] for x in ab), pv.groups()); shot("02a_baare")
+check("फीचर की सूची अंत तक", scroll_to("पासवर्ड वाले बॉक्स")); shot("02b_baare_ant"); sh("input keyevent 4"); check("Back पर मुख्य पन्ना", seen("5/5 बाकी"))
 check("चालू करने का बटन", seen("कीबोर्ड चालू करें"))
 sh(f"ime enable {IME}"); sh(f"ime set {IME}"); main(); check("चालू होने पर निशान", seen("कीबोर्ड चालू है"))
 # 2 दूसरे ऐप के बॉक्स में
@@ -69,6 +72,10 @@ tap("✓ सुधारो"); check("जवाब दिखा", seen("[fix] �
 check("बॉक्स में लग गया", val("PLAIN") == "[fix] ठीक किया: me kal nahi aunga", val("PLAIN")); check("गिनती घटी", seen("4/5"))
 tap("पहले जैसा"); check("पुराना पाठ वापस", val("PLAIN") == "me kal nahi aunga", val("PLAIN"))
 tap("Hinglish"); tap("बेहतर करो"); check("भाषा गई", srv()["last"][1].get("lang") == "hing"); seen("[rewrite]"); tap("पीछे")
+main(); scroll_to("सहेजें"); tap("मेरी जानकारी", last=True); sh("input text 'naam%sRavi'"); time.sleep(1)
+if not seen("सहेजें", 2): sh("input keyevent 4"); scroll_to("सहेजें")
+tap("सहेजें"); other(); tap("PLAIN"); tap("औपचारिक"); seen("[formal]"); a1 = srv()["last"][1].get("about"); tap("पीछे"); tap("बेहतर करो"); seen("[rewrite]"); a2 = srv()["last"][1].get("about"); tap("पीछे")
+check("मेरी जानकारी केवल तीन कामों में जाती है", "Ravi" in (a1 or "") and not a2, (a1, a2))
 # 3 चुना हुआ हिस्सा ही
 sh("input keyevent --longpress 59"); sh("input keycombination 113 29"); time.sleep(1)
 # 4 रद्द, सर्वर बंद, सीमा
@@ -110,7 +117,7 @@ tap("आज़माने का बॉक्स"); sh("input text 'sir%sghar%s
 sh("input keyevent 4"); main("--ez pay true"); time.sleep(3); shot("d_pro")
 stop(); sh(f"am start -n {PKG}/.TestActivity --es pick 'sir ghar me shadi hai 2 din nahi aa paunga'"); time.sleep(3); tap("औपचारिक"); seen("✓ लगाएँ"); time.sleep(1); shot("d_chuna"); sh(f"ime set {IME}"); srv(demo=0)
 # 11 छोटा फ़ोन, बड़े अक्षर
-sh("wm size 720x1280"); sh("wm density 320"); sh("settings put system font_scale 1.3"); time.sleep(4); W, HH = 720, 1280; stop(); main(); shot("17_chhota")
+sh("wm size 720x1280"); sh("wm density 320"); sh("settings put system font_scale 1.3"); time.sleep(4); W, HH = 720, 1280; stop(); main(); shot("17_chhota"); tap(", ऐप के बारे में"); check("छोटे फ़ोन पर ऐप के बारे में", seen("ऐप में क्या-क्या", 5) or scroll_to("ऐप में क्या-क्या")); shot("17b_chhota_baare"); sh("input keyevent 4")
 other(); tap("PLAIN"); check("छोटे फ़ोन पर पैनल", panel()); shot("18_chhota_panel"); sh("input text 'chhota'"); tap("✓ सुधारो"); check("छोटे फ़ोन पर लगाएँ दिखता है", seen("✓ लगाएँ")); shot("19_chhota_jawab")
 c = adb("logcat", "-d", "-b", "crash"); check("अपने-आप कोई crash नहीं", len(re.findall(rf"Process: {PKG}", c)) <= 1, c[-1500:])
 say("कुल FAIL:", fails)

@@ -1,5 +1,6 @@
 package in.alfaacademy.aiwriter;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -7,10 +8,13 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** एक जैसी दिखने वाली छोटी चीज़ें */
@@ -40,6 +44,24 @@ final class Ui {
         });
         t.setOnClickListener(v -> r.run());
         return t;
+    }
+    /** पूरे पन्ने का ढाँचा (scroll + status/nav bar की जगह); लौटा खाना ScrollView के अंदर है। */
+    static LinearLayout page(Activity a) {
+        LinearLayout page = col(a);
+        int p = dp(a, 16);
+        page.setPadding(p, dp(a, 12), p, dp(a, 24));
+        ScrollView scroll = new ScrollView(a);
+        scroll.setBackgroundColor(BG); scroll.addView(page);
+        scroll.setOnApplyWindowInsetsListener((v, i) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
+                v.setPadding(s.left, s.top, s.right, s.bottom);
+            } else v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom());
+            return i;
+        });
+        a.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        a.setContentView(scroll);
+        return page;
     }
     static LinearLayout col(Context c) { LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); return l; }
     static LinearLayout row(Context c) { LinearLayout l = new LinearLayout(c); l.setGravity(Gravity.CENTER_VERTICAL); return l; }

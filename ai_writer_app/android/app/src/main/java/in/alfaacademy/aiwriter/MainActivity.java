@@ -3,14 +3,12 @@ package in.alfaacademy.aiwriter;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowInsets;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.CheckBox;
@@ -36,20 +34,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        page = Ui.col(this);
-        int p = Ui.dp(this, 16);
-        page.setPadding(p, Ui.dp(this, 12), p, Ui.dp(this, 24));
-        scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Ui.BG); scroll.addView(page);
-        scroll.setOnApplyWindowInsetsListener((v, i) -> {
-            if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
-                v.setPadding(s.left, s.top, s.right, s.bottom);
-            } else v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom());
-            return i;
-        });
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        setContentView(scroll);
+        page = Ui.page(this);
+        scroll = (ScrollView) page.getParent();
         if (P.agreed(this)) home(); else agree();
     }
 
@@ -66,11 +52,17 @@ public class MainActivity extends Activity {
     private void web(String u) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { toast("फ़ोन में ब्राउज़र नहीं मिला।"); } }
     private void title() {
         LinearLayout r = Ui.row(this);
-        r.addView(Ui.text(this, "✨ AI Writer", 24, Ui.INK, true), Ui.lp(0, -2, 1));
-        r.addView(Ui.text(this, "ALFA ACADEMY\nसंस्करण " + version(), 11.5f, Ui.SOFT, false));
+        LinearLayout n = Ui.col(this);
+        n.addView(Ui.text(this, "✨ AI Writer", 24, Ui.INK, true)); n.addView(Ui.text(this, "ALFA ACADEMY", 11.5f, Ui.SOFT, false));
+        r.addView(n, Ui.lp(0, -2, 1));
+        TextView v = Ui.text(this, "संस्करण " + version() + "  ›", 13, Ui.MAIN, true);
+        v.setGravity(Gravity.CENTER); v.setMinHeight(Ui.dp(this, 48)); v.setPadding(Ui.dp(this, 12), 0, 0, 0);
+        v.setContentDescription("संस्करण " + version() + ", ऐप के बारे में");
+        v.setOnClickListener(x -> startActivity(new Intent(this, AboutActivity.class)));
+        r.addView(v);
         page.addView(r);
     }
-    private String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
+    private String version() { return AboutActivity.version(this); }
     private LinearLayout card(String head) {
         LinearLayout l = Ui.col(this);
         int p = Ui.dp(this, 14);
@@ -84,7 +76,7 @@ public class MainActivity extends Activity {
     private void agree() {
         page.removeAllViews(); title();
         LinearLayout l = card("शुरू करने से पहले");
-        l.addView(Ui.text(this, "• आप जिस पाठ पर बटन दबाते हैं, केवल वही पाठ हमारे सर्वर से होकर Google के AI (Gemini) तक जाता है और जवाब लौटता है।\n"
+        l.addView(Ui.text(this, "• आप जिस पाठ पर बटन दबाते हैं, केवल वही पाठ हमारे सर्वर से होकर Google के AI (Gemini) तक जाता है और जवाब लौटता है। \"मेरी जानकारी\" भरी हो तो वह केवल \"लिखो\", \"जवाब दो\" और \"औपचारिक\" में साथ जाती है।\n"
             + "• बिना बटन दबाए कुछ नहीं भेजा जाता। पासवर्ड वाले बॉक्स में ऐप कुछ नहीं पढ़ता।\n"
             + "• आपका पाठ हम सहेजते नहीं। रोज़ की गिनती और भुगतान के लिए केवल फ़ोन की एक बदली हुई पहचान रखते हैं।\n"
             + "• AI से ग़लती हो सकती है। भेजने से पहले एक बार पढ़ लें।", 14.5f, Ui.INK, false), Ui.fill(this, 8));
@@ -130,7 +122,7 @@ public class MainActivity extends Activity {
         pays = Ui.col(this); q.addView(pays, Ui.fill(this, 4));
 
         LinearLayout m = card("मेरी जानकारी");
-        m.addView(Ui.text(this, "नाम, पता, कक्षा जैसी बातें एक बार लिख दें। \"लिखो\", \"जवाब दो\" और \"औपचारिक\" में AI इन्हें अपने-आप लगाएगा। यह केवल आपके फ़ोन में रहती है।", 13.5f, Ui.SOFT, false), Ui.fill(this, 6));
+        m.addView(Ui.text(this, "नाम, पता, कक्षा जैसी बातें एक बार लिख दें। \"लिखो\", \"जवाब दो\" और \"औपचारिक\" में AI इन्हें अपने-आप लगाएगा। यह आपके फ़ोन में रहती है और केवल इन्हीं तीन कामों में आपके पाठ के साथ भेजी जाती है।", 13.5f, Ui.SOFT, false), Ui.fill(this, 6));
         EditText me = box("नाम: …\nपता: …", 3, 1000);
         me.setContentDescription("मेरी जानकारी"); me.setText(P.get(this, "about"));
         m.addView(me, Ui.fill(this, 8));

@@ -25,6 +25,7 @@ final class Panel extends LinearLayout {
     private static final String[][] DO = {
         {"write", "✍ लिखो"}, {"fix", "✓ सुधारो"}, {"rewrite", "↻ बेहतर करो"}, {"formal", "औपचारिक"}, {"polite", "विनम्र"}, {"friendly", "दोस्ताना"},
         {"reply", "↩ जवाब दो"}, {"short", "छोटा करो"}, {"long", "बड़ा करो"}, {"tr_hi", "→ हिंदी में"}, {"tr_en", "→ English में"}, {"tags", "# हैशटैग"}};
+    private static final java.util.List<String> ABOUT = java.util.Arrays.asList("write", "reply", "formal");   // "मेरी जानकारी" केवल इन्हीं में भेजी जाती है
     private static final String[][] LANG = {{"auto", "अपने आप"}, {"hi", "हिंदी"}, {"en", "English"}, {"hing", "Hinglish"}};
     private final Host host;
     private final TextView left;
@@ -133,7 +134,7 @@ final class Panel extends LinearLayout {
         l.addView(Ui.button(c, "रद्द करें", false, () -> { turn++; idle(null); }), lp);
         show(l);
         JSONObject b = new JSONObject();
-        try { b.put("task", task).put("lang", lang()).put("text", t.trim()).put("about", P.get(c, "about")).put("rid", rid); } catch (Exception ignored) {}
+        try { b.put("task", task).put("lang", lang()).put("text", t.trim()).put("about", ABOUT.contains(task) ? P.get(c, "about") : "").put("rid", rid); } catch (Exception ignored) {}
         Api.call(c, "/write", b, j -> {
             if (mine != turn) return;
             left.setText(Api.left(Api.me(c)));
