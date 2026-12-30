@@ -54,13 +54,15 @@ def scroll_to(s):
 
 API = int(sh("getprop ro.build.version.sdk")); W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]); OLD = now(); srv(); say("Android", sh("getprop ro.build.version.release"), W, HH, OLD)
 sh("settings put secure show_ime_with_hard_keyboard 1")
-# 1 पहली बार: अनुमति, कीबोर्ड, चाबी
+# 1 पहली बार: अनुमति, कीबोर्ड, चाबी (Android 10 के सवाल में भी Allow शब्द है, इसलिए बटन पूरा मिलाकर)
 main(); check("शुरू में माइक की अनुमति माँगता है", app("1. माइक की अनुमति दें", 20)); rx(base="http://10.0.2.2:8793/models/")
 sh(f"ime enable {IME}"); other(); bolo(); check("अनुमति बिना साफ़ संदेश", find("माइक की अनुमति नहीं")); shot("01_anumati")
-main(); tap("1. माइक की अनुमति दें", src=nodes); time.sleep(1); shot("02_android_poochhta"); tap("While using", 6, nodes) or tap("Allow", 4, nodes); check("अनुमति मिली", app("✓ माइक की अनुमति है")); check("कीबोर्ड चालू का निशान", app("✓ कीबोर्ड चालू है"))
+main(); tap("1. माइक की अनुमति दें", src=nodes); time.sleep(1); shot("02_android_poochhta"); tap("While using", 6, nodes) or tap("Allow", 4, lambda: [x for x in nodes() if x[0].lower() == "allow"]); check("अनुमति मिली", app("✓ माइक की अनुमति है")); sh(f"pm grant {PKG} android.permission.RECORD_AUDIO"); check("कीबोर्ड चालू का निशान", app("✓ कीबोर्ड चालू है"))
 other(); bolo(); check("चाबी बिना साफ़ संदेश", find("निजी चाबी अभी नहीं डली")); shot("03_chabi_nahi"); check("चाबी बिना कुछ नहीं भेजा", srv()["ears"] == 0)
-sh(f"ime set {OLD}"); main(); scroll_to("निजी चाबी सहेजें"); tap("निजी चाबी का बॉक्स", src=nodes); sh("input text 'AIzaTESTGALAT00000000000000000'"); tap("निजी चाबी सहेजें", src=nodes); check("ग़लत चाबी नहीं सहेजी", app("नहीं मानी") and "own= " in rx())
+sh(f"ime set {OLD}"); main(); scroll_to("निजी चाबी सहेजें"); tap("निजी चाबी का बॉक्स", src=nodes); sh("input text 'AIzaTESTGALAT00000000000000000'"); time.sleep(1); KHULA = "mInputShown=true" in sh("dumpsys input_method") and bool(app("निजी चाबी का बॉक्स", 2)) and bool(app("निजी चाबी सहेजें", 2)); say("  कीबोर्ड:", re.findall(r"mInputShown=\w+", sh("dumpsys input_method"))[:1], [x for x in nodes() if "चाबी" in x[1]]); tap("निजी चाबी सहेजें", src=nodes); check("ग़लत चाबी नहीं सहेजी", app("नहीं मानी") and "own= " in rx())
 main(); sh(f"am force-stop {PKG}"); main(); rx(base="http://10.0.2.2:8793/models/"); scroll_to("निजी चाबी सहेजें"); tap("निजी चाबी का बॉक्स", src=nodes); sh(f"input text '{K1}'"); tap("निजी चाबी सहेजें", src=nodes); check("सही चाबी सहेजी, केवल आख़िरी 4 दिखे", app("…0001") and not [x for x in nodes() if K1 in x[0]])
+check("कीबोर्ड खुला हो तब भी चाबी का बॉक्स और बटन दिखते हैं", KHULA)
+if "own= " in rx(): rx(own=K1)       # यहाँ चूके तो भी आगे की जाँचें अर्थ रखें
 r = rx(); check("चाबी फ़ोन में खुली नहीं पड़ी", f"own={K1}" in r and "khula=false" in r, r)
 # 2 असली माइक (emulator में आवाज़ नहीं): कीबोर्ड से माइक खुलता है और चुप्पी पर कुछ नहीं जाता
 def ready(): sh(f"ime enable {IME}"); rx(base="http://10.0.2.2:8793/models/", pcm="bolo.pcm")

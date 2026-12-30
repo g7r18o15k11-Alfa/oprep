@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD); e.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         LinearLayout a = Ui.row(this); a.addView(e, Ui.lp(0, -2, 1));
         TextView s = Ui.button(this, "सहेजें", true, () -> save(i, which, e)); s.setContentDescription(which.equals(P.OWN) ? "निजी चाबी सहेजें" : "मुफ़्त चाबी सहेजें");
+        e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE); e.setOnEditorActionListener((v, q, x) -> { if (q == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) save(i, which, e); return false; });
         LinearLayout.LayoutParams lp = Ui.lp(Ui.dp(this, 84), -2, 0); lp.leftMargin = Ui.dp(this, 8); a.addView(s, lp); l.addView(a, Ui.fill(this, 6));
     }
     private void save(int i, String which, EditText e) {

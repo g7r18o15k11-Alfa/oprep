@@ -51,8 +51,10 @@ final class Ui {
         int p = dp(a, 16);
         page.setPadding(p, dp(a, 12), p, dp(a, 24));
         ScrollView scroll = new ScrollView(a);
-        scroll.setBackgroundColor(BG); scroll.addView(page);
-        scroll.setOnApplyWindowInsetsListener((v, i) -> {
+        scroll.addView(page);
+        android.widget.FrameLayout all = new android.widget.FrameLayout(a);     // किनारे बाहर वाले पर, ताकि कीबोर्ड खुलने पर scroll सच में छोटा हो और लिखने का बॉक्स ऊपर आए
+        all.setBackgroundColor(BG); all.addView(scroll);
+        all.setOnApplyWindowInsetsListener((v, i) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
                 v.setPadding(s.left, s.top, s.right, s.bottom);
@@ -60,7 +62,7 @@ final class Ui {
             return i;
         });
         a.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        a.setContentView(scroll);
+        a.setContentView(all);
         return page;
     }
     static LinearLayout col(Context c) { LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); return l; }
