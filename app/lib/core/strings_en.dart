@@ -4099,4 +4099,7 @@ const Map<String, String> stringsEn = {
   'ff_cancel_ok': 'Withdraw',
   'ff_h1': 'Find friends by name, username or district. Friendship is set when both agree.',
   'ff_none_t2': 'Tap "Add friend" below and type your friend\'s name.',
+  'ai_t': 'About this app',
+  'ai_new': 'New in this version',
+  'ai_old': 'Earlier versions',
 };
