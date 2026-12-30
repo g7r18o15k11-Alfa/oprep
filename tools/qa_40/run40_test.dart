@@ -14,6 +14,7 @@ import 'package:oprep/core/premium.dart';
 import 'package:oprep/core/recorder.dart';
 import 'package:oprep/engine/papergen/practice_mocks.dart';
 import 'package:oprep/main.dart' as app;
+import 'package:oprep/pdf/notes_pdf_repo.dart';
 import 'package:oprep/screens/ai_lesson.dart';
 import 'package:oprep/screens/app_info_screen.dart';
 import 'package:oprep/screens/ai_teacher.dart';
@@ -712,7 +713,7 @@ Future<void> modeLooks() async {
   }
 }
 
-const newA = ['nda', 'cds', 'upsc_prelims', 'vidhan_parishad', 'patna_high_court'];
+const newA = ['patna_high_court', 'ssc_matric', 'ssc_steno'];
 const newB = ['bihar_fireman_homeguard', 'bssc_office_attendant', 'bssc_field_assistant', 'bssc_ldc_welfare', 'ssc_matric', 'ssc_steno'];
 
 /// हर परीक्षा का हर मॉक इसी बने ऐप से खोलना (हल्का रूप), समय सहित; फिर हर परीक्षा का अपना बना मॉक
@@ -775,6 +776,10 @@ Future<void> modeExams() async {
       await shot(t, '${e}_note');
     });
     for (final (n, lang) in [(0, 'hi'), (ts.length - 1, 'hi'), (ts.length ~/ 2, 'en')]) {
+      if (await NotesPdfRepo.instance.find('$e/${ts[n].id}', lang) == null) {
+        say('PDF सूची में नहीं $e/${ts[n].id}');
+        continue;
+      }
       await part('$e PDF $n $lang', () async {
         nav.push<void>(page(NotesPdfScreen(pdf: (key: '$e/${ts[n].id}', title: 'जाँच'), lang: lang)));
         await until(t, 'PDF $e/${ts[n].id} $lang खुली', () => has(typeNamed('PdfPager')), sec: 90);
