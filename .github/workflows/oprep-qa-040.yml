@@ -1,0 +1,100 @@
+# OPrep 0.6.7 (40) की स्वतंत्र जाँच, नक़ली फ़ोन पर। APK/AAB इसी runner पर बनती और मिटती है; बाहर केवल चित्र और लॉग (draft release)।
+name: OPrep QA 40
+on:
+  push:
+    branches: ['claude/project-thread-7b7ts4']
+    paths: ['tools/qa_40/**', '.github/workflows/oprep-qa-040.yml']
+permissions:
+  contents: write # नतीजे draft release में रखना
+env:
+  OLD_SHA: 5594be49
+  NEW_SHA: da28d3a1
+  PLAY: --dart-define=OPREP_PLAY_PAY=true --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-30 --dart-define=RAZORPAY_KEY_ID=
+  DIRECT: --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=RAZORPAY_KEY_ID=
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # - { form: direct, api: '34', target: google_apis, parts: 'check,mocks' }
+          - { form: direct, api: '35', target: google_apis, parts: 'exams' }
+          # - { form: direct, api: '35', target: google_apis, parts: 'exams2' }
+          # - { form: play, api: '35', target: google_apis_playstore, parts: 'release,tour' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+      - name: परख-रूप (केवल इस runner पर)
+        run: |
+          cp -r tools/qa_40 /tmp/qa; mkdir -p "$GITHUB_WORKSPACE/out"; O="$GITHUB_WORKSPACE/out"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          prep() { # commit
+            git checkout -q -f "$1"
+            cd app
+            sed -i "s#^const aitBaseUrl = .*#const aitBaseUrl = 'https://qa.invalid/ait';#" lib/core/ai_teacher_api.dart
+            sed -i "s#^const kPayUrlFile = .*#const kPayUrlFile = 'https://qa.invalid/pay';#" lib/core/payment.dart
+            if [ -f ../tools/ci/slim_mocks.py ]; then python3 ../tools/ci/slim_mocks.py; fi
+            mkdir -p "android/app/src/$2" integration_test
+          }
+          login_off() { sed -i 's/requireLogin: true/requireLogin: false/' lib/main.dart; cp /tmp/qa/qa_common.dart "/tmp/qa/$1" integration_test/; flutter pub add 'dev:integration_test:{"sdk":"flutter"}' > /dev/null; }
+          fb() { flutter build "$@" > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }; }
+          if [ "${{ matrix.form }}" = direct ]; then
+            one() { prep "$1" direct; cp /tmp/qa/fake_firebase.json android/app/src/direct/google-services.json; login_off "$2"
+              sed -i '/lib\/x86_64\/\*\*/d' android/app/build.gradle.kts
+              fb apk --profile --flavor direct --target-platform android-x64 $DIRECT -t "integration_test/$2"
+              mv build/app/outputs/flutter-apk/app-direct-profile.apk "/tmp/$3.apk"; rm -rf build; cd ..; git clean -fdq; }
+            one "$OLD_SHA" seed40_test.dart old
+            one "$NEW_SHA" run40_test.dart new
+            keytool -genkeypair -keystore /tmp/t.jks -storepass qatest1 -keypass qatest1 -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=qa 2>/dev/null
+            for f in old new; do "$BT/apksigner" sign --v4-signing-enabled false --ks /tmp/t.jks --ks-pass pass:qatest1 --min-sdk-version 24 /tmp/$f.apk; done
+          else
+            prep "$NEW_SHA" oprep; sed 's/in.alfaacademy.oprep.direct/in.oprep.app/' /tmp/qa/fake_firebase.json > android/app/src/oprep/google-services.json
+            fb appbundle --release --flavor oprep $PLAY
+            A=$(ls build/app/outputs/bundle/oprepRelease/*.aab); ls -l "$A" | awk '{print "aab",$5}' > "$O/size.txt"
+            curl -sSL -o /tmp/bt.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+            java -jar /tmp/bt.jar build-apks --bundle="$A" --output=/tmp/s.apks > /dev/null 2>&1 && java -jar /tmp/bt.jar get-size total --apks=/tmp/s.apks --dimensions=ABI,SDK >> "$O/size.txt" 2>&1
+            unzip -lv "$A" | awk '{split($8,a,"/"); k=a[1]"/"a[2]; if(a[2]=="lib")k=k"/"a[3]; s[k]+=$3} END{for(k in s)print s[k],k}' | sort -rn | head -14 >> "$O/size.txt"
+            cat "$O/size.txt"; rm -f /tmp/s.apks
+            fb apk --release --flavor oprep $PLAY; mv build/app/outputs/flutter-apk/app-oprep-release.apk /tmp/old.apk
+            "$BT/aapt2" dump badging /tmp/old.apk > "$O/badging.txt"
+            mkdir /tmp/x; (cd /tmp/x && unzip -q /tmp/old.apk && for w in com/razorpay rzp_test_ rzp_live_ upi://pay checkout.razorpay '@axl' '2026-12-30' '2026-12-26'; do echo "$w dex=$(cat classes*.dex | grep -aoiF "$w" | wc -l) libapp=$(grep -aoiF "$w" lib/arm64-v8a/libapp.so | wc -l)"; done > "$O/words.txt"); rm -rf /tmp/x
+            login_off play_test.dart
+            fb apk --profile --flavor oprep $PLAY --target-platform android-x64 -t integration_test/play_test.dart
+            mv build/app/outputs/flutter-apk/app-oprep-profile.apk /tmp/new.apk; rm -rf build; cd ..
+          fi
+          (cd app/android && ./gradlew --stop) > /dev/null 2>&1 || true
+          mkdir -p "$O"; ls -la /tmp/*.apk; df -h / | tail -1
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 75
+        continue-on-error: true
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disk-size: 8G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front emulated
+          script: |
+            timeout -k 10 4200 python3 /tmp/qa/${{ matrix.form == 'play' && 'qaplay.py' || 'qa40.py' }} out /tmp/old.apk /tmp/new.apk ${{ matrix.parts }} || true
+      - name: नतीजे (चित्र और लॉग; APK नहीं)
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          rm -f /tmp/*.apk
+          ls out || exit 0
+          tar czf out.tar.gz out
+          N="oprep-qa40-${{ matrix.form }}-${{ strategy.job-index }}-${{ github.run_number }}"
+          gh release create "$N" out.tar.gz --repo "$GITHUB_REPOSITORY" --draft --title "$N" --notes "जाँच के नतीजे"

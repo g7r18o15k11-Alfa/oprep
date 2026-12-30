@@ -1,0 +1,92 @@
+# OPrep 0.6.4 की स्वतंत्र जाँच, नक़ली फ़ोन पर। APK इसी runner पर बनती और मिटती है; बाहर केवल चित्र और लॉग (draft release)।
+name: OPrep QA 0.6.4
+on:
+  push:
+    branches: ['claude/project-thread-7b7ts4']
+    paths: ['tools/qa_emu/**', '.github/workflows/oprep-qa-064.yml']
+permissions:
+  contents: write # नतीजे draft release में रखना
+env:
+  NEW_SHA: db0c04ed
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: '34', old: '0c142195', parts: 'check,events,fresh' }
+          - { api: '35', old: '0c142195', parts: 'check,rec' }
+          - { api: '35', old: '0c142195', parts: 'small' }
+          - { api: '34', old: '0c142195', parts: 'looks' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+      - name: दोनों परख-रूप (केवल इस runner पर)
+        run: |
+          cp -r tools/qa_emu /tmp/qa
+          sudo apt-get install -y -qq imagemagick xxd > /dev/null 2>&1 || true
+          convert -size 1200x1600 gradient:skyblue-green -fill white -draw 'rectangle 300,500 900,1100' /tmp/qa/kood.jpg || python3 -c "import base64"; ls -la /tmp/qa/kood.jpg
+          build() { # commit, test फ़ाइल, नतीजे का नाम
+            git checkout -q -f "$1"
+            cd app
+            # login असली Google खाते से होता है, जो यहाँ नहीं; AI और भुगतान के असली पते भी हटाए, ताकि असली सर्वर पर कुछ न जाए
+            sed -i 's/requireLogin: true/requireLogin: false/' lib/main.dart
+            sed -i '/lib\/x86_64\/\*\*/d' android/app/build.gradle.kts
+            [ -f lib/core/ai_teacher_api.dart ] && sed -i "s#^const aitBaseUrl = .*#const aitBaseUrl = 'https://qa.invalid/ait';#" lib/core/ai_teacher_api.dart
+            [ -f lib/core/payment.dart ] && sed -i "s#^const kPayUrlFile = .*#const kPayUrlFile = 'https://qa.invalid/pay';#" lib/core/payment.dart
+            # पे-रिले की असली चाबी अभी नहीं बनी: ताले चालू करने को यहीं बनी, फेंकी जाने वाली सार्वजनिक चाबी (repo में नहीं)
+            [ -f lib/core/pro_keys.dart ] && sed -i "s#^const kProRelayKey = '';#const kProRelayKey = '$(openssl genpkey -algorithm ed25519 | openssl pkey -pubout -outform DER | tail -c 32 | xxd -p -c 64)';#" lib/core/pro_keys.dart
+            git diff --stat
+            mkdir -p android/app/src/direct integration_test
+            cp /tmp/qa/fake_firebase.json android/app/src/direct/google-services.json
+            cp /tmp/qa/qa_common.dart "/tmp/qa/$2" integration_test/
+            flutter pub add 'dev:integration_test:{"sdk":"flutter"}' > /dev/null
+            flutter build apk --profile --flavor direct --target-platform android-x64 --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=OPREP_UNLOCK_SECRET=qa-only -t "integration_test/$2" > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
+            mv build/app/outputs/flutter-apk/app-direct-profile.apk "/tmp/$3.apk"
+            rm -rf build
+            cd ..
+            git clean -fdq
+          }
+          build "${{ matrix.old }}" seed_test.dart old
+          build "$NEW_SHA" run64_test.dart new
+          (cd app/android && ./gradlew --stop) > /dev/null 2>&1 || true
+          # दोनों पर एक ही अस्थायी हस्ताक्षर (असली key यहाँ नहीं आती), वरना ऊपर से अपडेट नहीं होता
+          keytool -genkeypair -keystore /tmp/t.jks -storepass qatest1 -keypass qatest1 -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=qa 2>/dev/null
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          for f in old new; do "$BT/apksigner" sign --v4-signing-enabled false --ks /tmp/t.jks --ks-pass pass:qatest1 --min-sdk-version 24 /tmp/$f.apk; done
+          ls -la /tmp/*.apk; df -h / | tail -1
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 75
+        continue-on-error: true
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disk-size: 6G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front emulated
+          # Impeller में मुख्य पन्ना बनते ही पूरा emulator (GPU की नक़ल) गिर जाता है, इसलिए qa64.py Skia चुनता है
+          script: |
+            mkdir -p out && timeout -k 10 4200 python3 /tmp/qa/qa64.py out /tmp/old.apk /tmp/new.apk ${{ matrix.parts }} || true
+      - name: नतीजे (चित्र और लॉग; APK नहीं)
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          rm -f /tmp/*.apk
+          ls out || exit 0
+          tar czf out.tar.gz out
+          N="oprep-qa64-${{ matrix.api }}-${{ matrix.old }}-${{ strategy.job-index }}-${{ github.run_number }}"
+          gh release create "$N" out.tar.gz --repo "$GITHUB_REPOSITORY" --draft --title "$N" --notes "जाँच के नतीजे"
