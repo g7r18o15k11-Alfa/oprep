@@ -45,6 +45,7 @@ public class BoloIme extends InputMethodService {
     @Override public void onStartInputView(EditorInfo e, boolean again) {
         super.onStartInputView(e, again);
         shown = true; pad.requestApplyInsets();
+        ui.removeCallbacks(hidden); if (at == At.REC && secret()) hidden.run();
         if (clip != null && !clip.fresh()) { clip = null; if (at == At.FAIL) at = At.IDLE; }
         if (at == At.DONE && !homing) at = At.IDLE;                               // homing: ऐप ने बॉक्स दोबारा जोड़ा हो तब भी लौटना बाकी है
         boolean now = first && SystemClock.elapsedRealtime() - born < 4000;      // अभी-अभी चुना गया कीबोर्ड; फ़ोन चालू होने के बाद का पहला बॉक्स नहीं
@@ -54,10 +55,11 @@ public class BoloIme extends InputMethodService {
     @Override public void onFinishInputView(boolean done) {
         super.onFinishInputView(done);
         shown = false;
-        if (at == At.REC) { err = "hidden"; at = At.FAIL; rec.stop(); }          // आवाज़ बची रहती है, भेजी नहीं जाती
+        if (at == At.REC) ui.postDelayed(hidden, 600);                          // कीबोर्ड चुनते समय Android पैनल को पल भर हटाकर लौटाता है; सच में हटा हो तभी रुके
         which = P.get(this, "which", P.OWN);
     }
-    @Override public void onDestroy() { turn++; if (rec != null) rec.cancel(); clip = null; super.onDestroy(); }
+    private final Runnable hidden = () -> { if (at == At.REC) { err = "hidden"; at = At.FAIL; rec.stop(); draw(); } };      // आवाज़ बची रहती है, भेजी नहीं जाती
+    @Override public void onDestroy() { ui.removeCallbacks(hidden); turn++; if (rec != null) rec.cancel(); clip = null; super.onDestroy(); }
 
     boolean secret() {
         EditorInfo e = getCurrentInputEditorInfo();

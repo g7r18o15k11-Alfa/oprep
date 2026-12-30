@@ -69,8 +69,8 @@ final class Core {
     /** सुना हुआ; "" = कुछ बोला नहीं गया; null = जवाब अधूरा */
     static String heard(JSONObject j) { try { return parts(j); } catch (Exception e) { return null; } }
     /** साफ़ पाठ, या null अगर वह सुने हुए से मेल नहीं खाता (तब सुना हुआ ही लगे) */
-    static String cleaned(JSONObject j, String heard) {
-        try { String t = new JSONObject(parts(j)).getString("text").trim(); return t.isEmpty() || invented(heard, t) ? null : t; } catch (Exception e) { return null; }
+    static String cleaned(JSONObject j, String heard, String list) {
+        try { String t = new JSONObject(parts(j)).getString("text").trim(); return t.isEmpty() || invented(heard, t, list) ? null : t; } catch (Exception e) { return null; }
     }
     /** दो-तीन शब्द ("ठीक है।") में साफ़ करने को कुछ नहीं: दूसरी बार AI नहीं */
     static boolean tiny(String heard) { return words(heard).size() <= 3; }
@@ -78,15 +78,26 @@ final class Core {
     /** साफ़ पाठ में ऐसे शब्द बहुत हैं जो सुने ही नहीं गए (AI ने जवाब लिख दिया या अपनी तरफ़ से जोड़ा), या आधे से ज़्यादा ग़ायब है? तब सुना हुआ पाठ ही लगेगा। */
     private static double roman(java.util.List<String> l) { int n = 0; for (String x : l) if (x.matches("[a-z]+")) n++; return l.isEmpty() ? 0 : n / (double) l.size(); }
     private static final java.util.Set<String> FIX = new java.util.HashSet<>(java.util.Arrays.asList("नहीं", "नही", "ना", "मतलब", "बल्कि", "माफ", "माफी", "सॉरी", "sorry", "no", "nahi", "nahin", "matlab", "mean"));
-    static boolean invented(String heard, String t) {
-        java.util.List<String> h = words(heard), w = words(t); int bad = 0;
+    private static final java.util.regex.Pattern ASK = java.util.regex.Pattern.compile("क्या|कौन|किस|किन|कितन|कब|कहां|कहाँ|किधर|कैस|क्यों|क्यूं|what|who|whom|whose|when|where|why|how|which", java.util.regex.Pattern.CASE_INSENSITIVE),
+        NUM = java.util.regex.Pattern.compile("(?<![\\p{L}\\p{M}])(शून्य|जीरो|एक|दो|तीन|चार|पांच|पाँच|छह|छः|छे|छ|सात|आठ|नौ|दस|ग्यारह|बारह|तेरह|चौदह|पंद्रह|पन्द्रह|सोलह|सत्रह|अठारह|उन्नीस|बीस|इक्कीस|बाईस|तेईस|चौबीस|पच्चीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे|सौ|हजार|लाख|करोड|अरब|आधा|आधे|डेढ|ढाई|सवा|साढे|पौने|पहल.|दूसर.|तीसर.|चौथ.|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|million|first|second|third|half|\\p{L}*(तालीस|पन|सठ|हत्तर|असी|नवे|बीस|तीस|ईस))(?![\\p{L}\\p{M}])", java.util.regex.Pattern.CASE_INSENSITIVE),
+        ENG = java.util.regex.Pattern.compile("\\b(the|is|are|was|and|of|for|please|you|your|will|this|that|with|have|can)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+    /** list = "मेरे शब्द": उनमें का शब्द आना सुधार है, गढ़ना नहीं */
+    static boolean invented(String heard, String t, String list) {
+        java.util.List<String> h = words(heard), w = words(t), own = words(list); int bad = 0;
         if (w.size() > h.size() * 1.4 + 4) return true;
         java.util.Set<String> a = new java.util.HashSet<>(h), b = new java.util.HashSet<>(w); a.remove("00"); b.remove("00");      // दोहराव हटना कटौती नहीं है
         boolean fix = a.size() <= 25 && h.stream().anyMatch(x -> FIX.contains(x));                                               // "चार बजे, नहीं, पाँच बजे": आधी बात का हटना ठीक है
         if (a.size() > 8 && b.size() < a.size() * (fix ? .3 : .45)) return true;
-        if (roman(h) > .4 && roman(w) < roman(h) - .2) return false;      // सुना हुआ रोमन में, पाठ देवनागरी में: शब्द नहीं मिलाए जा सकते
-        for (String x : w) { boolean ok = x.matches(".*\\d.*"); for (String y : h) if (ok || (ok = near(x, y))) break; if (!ok) bad++; }
-        return bad > 1 + w.size() * .25;
+        String plain = heard.replace("\u093C", "");
+        if (t.matches("(?s).*\\d.*") && !heard.matches("(?s).*\\d.*")) {                                                            // अंक तभी, जब कोई संख्या बोली गई हो
+            java.util.Set<String> n = new java.util.HashSet<>(); java.util.regex.Matcher m = NUM.matcher(plain); while (m.find()) n.add(m.group(1).toLowerCase(java.util.Locale.ROOT));
+            n.removeAll(java.util.Arrays.asList("एक", "दो", "one"));                                                              // "कर दो", "एक बात": इनसे केवल 1 या 2 बन सकता है
+            if (n.isEmpty() && java.util.regex.Pattern.compile("\\d+").matcher(t).results().anyMatch(x -> !(x.group().equals("1") && plain.matches("(?s).*(एक|one).*") || x.group().equals("2") && plain.contains("दो")))) return true;
+        }
+        if (roman(h) > .4 && roman(w) < roman(h) - .2) return ENG.matcher(heard).find();                                          // रोमन में सुनी हिंदी का देवनागरी बनना ठीक है, English का अनुवाद नहीं
+        if (ASK.matcher(plain).find() && !ASK.matcher(t).find()) return true;                                                     // सवाल था, सवाल नहीं रहा: AI ने जवाब दे दिया
+        for (String x : w) { boolean ok = x.matches(".*\\d.*") || own.contains(x); for (String y : h) if (ok || (ok = near(x, y))) break; if (!ok) bad++; }
+        return bad > (w.size() <= 8 ? 1 : 1 + w.size() * .25);
     }
     private static java.util.List<String> words(String s) {
         java.util.List<String> l = new java.util.ArrayList<>();

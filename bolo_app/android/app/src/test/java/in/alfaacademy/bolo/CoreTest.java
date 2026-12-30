@@ -15,17 +15,17 @@ public class CoreTest {
         assertNull(Core.heard(new JSONObject("{\"promptFeedback\":{\"blockReason\":\"OTHER\"}}")));
     }
     @Test public void fixesPass() throws Exception {
-        assertEquals("मीटिंग 5 बजे रखो और सबको WhatsApp पर बता दो।", Core.cleaned(pen("मीटिंग 5 बजे रखो और सबको WhatsApp पर बता दो।"), "मीटिंग 4:00 बजे रखो, नहीं नहीं 5:00 बजे रखो और सबको WhatsApp पर बता दो।"));
+        assertEquals("मीटिंग 5 बजे रखो और सबको WhatsApp पर बता दो।", Core.cleaned(pen("मीटिंग 5 बजे रखो और सबको WhatsApp पर बता दो।"), "मीटिंग 4:00 बजे रखो, नहीं नहीं 5:00 बजे रखो और सबको WhatsApp पर बता दो।", Core.WORDS));
         String h = "अल्फा कहने वाला में दुर्गा की क्लास सुबह होगी और बच्चे आएंगे", t = "ALFA Academy में दरोगा की क्लास सुबह होगी और बच्चे आएँगे।";
-        assertEquals(t, Core.cleaned(pen(t), h));
-        assertEquals("कल सुबह दौड़ है।", Core.cleaned(pen("कल सुबह दौड़ है।"), "kal subah daud hai"));
-        t = "ALFA Academy में एडमिशन चालू है और OPrep ऐप Play Store से डाउनलोड कर लीजिए।"; assertEquals(t, Core.cleaned(pen(t), "ALFA Academy mein admission chalu hai aur OPrep app Play Store से download kar lijiye."));
+        assertEquals(t, Core.cleaned(pen(t), h, Core.WORDS));
+        assertEquals("कल सुबह दौड़ है।", Core.cleaned(pen("कल सुबह दौड़ है।"), "kal subah daud hai", Core.WORDS));
+        t = "ALFA Academy में एडमिशन चालू है और OPrep ऐप Play Store से डाउनलोड कर लीजिए।"; assertEquals(t, Core.cleaned(pen(t), "ALFA Academy mein admission chalu hai aur OPrep app Play Store से download kar lijiye.", Core.WORDS));
     }
     @Test public void inventedStopped() throws Exception {
-        assertNull(Core.cleaned(pen("बिहार की राजधानी पटना है। इसका पुराना नाम पाटलिपुत्र था, जो मौर्य साम्राज्य की राजधानी रहा।"), "बिहार की राजधानी क्या है और उसका पुराना नाम क्या था?"));
-        assertNull(Core.cleaned(pen("Dear Sir, I request you to kindly grant me leave for two days."), "please write a leave application"));
-        assertNull(Core.cleaned(pen("ठीक है।"), "सरकारी नौकरी की तैयारी करने वाले छात्र अक्सर एक ही गलती करते हैं"));
-        assertNull(Core.cleaned(ans("not json"), "कुछ भी"));
+        assertNull(Core.cleaned(pen("बिहार की राजधानी पटना है। इसका पुराना नाम पाटलिपुत्र था, जो मौर्य साम्राज्य की राजधानी रहा।"), "बिहार की राजधानी क्या है और उसका पुराना नाम क्या था?", Core.WORDS));
+        assertNull(Core.cleaned(pen("Dear Sir, I request you to kindly grant me leave for two days."), "please write a leave application", Core.WORDS));
+        assertNull(Core.cleaned(pen("ठीक है।"), "सरकारी नौकरी की तैयारी करने वाले छात्र अक्सर एक ही गलती करते हैं", Core.WORDS));
+        assertNull(Core.cleaned(ans("not json"), "कुछ भी", Core.WORDS));
     }
     @Test public void money() throws Exception {
         JSONObject u = new JSONObject("{\"promptTokenCount\":371,\"candidatesTokenCount\":31,\"promptTokensDetails\":[{\"modality\":\"AUDIO\",\"tokenCount\":371}]}");
@@ -56,9 +56,17 @@ public class CoreTest {
         assertEquals("", Core.all(new java.io.ByteArrayInputStream(new byte[0])));
     }
     @Test public void sudhari_baat_kati_nahi_mani_jati() throws Exception {
-        assertEquals("मीटिंग 5 बजे रखो।", Core.cleaned(pen("मीटिंग 5 बजे रखो।"), "मीटिंग 4:00 बजे रखो, नहीं नहीं 5:00 बजे रखो"));
-        assertEquals("परसों शाम को मैदान आना।", Core.cleaned(pen("परसों शाम को मैदान आना।"), "कल सुबह सात बजे सबको मैदान बुला लो, नहीं नहीं रुको, परसों शाम को मैदान आना"));
-        assertEquals("मैं कल आऊँगा।", Core.cleaned(pen("मैं कल आऊँगा।"), "मैं मैं मैं क कल कल मैं कल आऊँगा आऊँगा"));
-        assertNull(Core.cleaned(pen("सब लोग मैदान आएँ।"), "कल सुबह सात बजे सब लोग मैदान आएँ और अपने जूते, पानी की बोतल, आधार कार्ड, दो फ़ोटो और फ़ीस की रसीद साथ लेकर आएँ, देर न करें"));
+        assertEquals("मीटिंग 5 बजे रखो।", Core.cleaned(pen("मीटिंग 5 बजे रखो।"), "मीटिंग 4:00 बजे रखो, नहीं नहीं 5:00 बजे रखो", Core.WORDS));
+        assertEquals("परसों शाम को मैदान आना।", Core.cleaned(pen("परसों शाम को मैदान आना।"), "कल सुबह सात बजे सबको मैदान बुला लो, नहीं नहीं रुको, परसों शाम को मैदान आना", Core.WORDS));
+        assertEquals("मैं कल आऊँगा।", Core.cleaned(pen("मैं कल आऊँगा।"), "मैं मैं मैं क कल कल मैं कल आऊँगा आऊँगा", Core.WORDS));
+        assertNull(Core.cleaned(pen("सब लोग मैदान आएँ।"), "कल सुबह सात बजे सब लोग मैदान आएँ और अपने जूते, पानी की बोतल, आधार कार्ड, दो फ़ोटो और फ़ीस की रसीद साथ लेकर आएँ, देर न करें", Core.WORDS));
+    }
+    @Test public void chhote_sawaal_ka_jawab_nahi_lagta() throws Exception {
+        String[][] bura = {{"भारत की राजधानी क्या है", "भारत की राजधानी नई दिल्ली है।"}, {"दिल्ली की आबादी कितनी है", "दिल्ली की आबादी दो करोड़ है।"}, {"यह क्या है", "यह एक सेब है।"},
+            {"फ़ीस जमा कर दो भाई", "₹1500 फ़ीस जमा कर दो भाई।"}, {"please send the report tomorrow morning", "कृपया कल सुबह रिपोर्ट भेज दें।"}, {"मुझे एक कहानी सुनाओ", "एक समय की बात है, एक राजा था।"}};
+        for (String[] x : bura) assertNull(x[0], Core.cleaned(pen(x[1]), x[0], Core.WORDS));
+        String[][] theek = {{"भारत की राजधानी क्या है", "भारत की राजधानी क्या है?"}, {"दुर्गा भर्ती की तैयारी के लिए अल्फा कहने वाला में एडमिशन ले लो", "दरोगा भर्ती की तैयारी के लिए ALFA Academy में एडमिशन ले लो।"},
+            {"फीस पंद्रह सौ रुपये जमा कर दो", "फीस ₹1,500 जमा कर दो।"}, {"उ मतलब कल सुबह साढ़े पाँच बजे आना", "कल सुबह 5:30 बजे आना।"}, {"mai kal subah nahi aaunga", "मैं कल सुबह नहीं आऊँगा।"}, {"दो बजे आ जाना भाई", "2 बजे आ जाना भाई।"}, {"पच्चीस बच्चे आए थे", "25 बच्चे आए थे।"}, {"please send the report tomorrow morning", "Please send the report tomorrow morning."}};
+        for (String[] x : theek) assertEquals(x[1], Core.cleaned(pen(x[1]), x[0], Core.WORDS));
     }
 }

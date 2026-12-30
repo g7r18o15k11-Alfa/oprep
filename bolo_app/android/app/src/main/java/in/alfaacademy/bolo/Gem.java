@@ -60,7 +60,7 @@ final class Gem {
             if ((int) r[0] == 200) {
                 JSONObject j = new JSONObject((String) r[1]);
                 P.add(c, which, Core.rs(m, j.optJSONObject("usageMetadata")));
-                String t = Core.cleaned(j, heard);
+                String t = Core.cleaned(j, heard, words);
                 return new Object[]{t == null ? heard : t, t == null, null};
             }
             if ((int) r[0] == -2) P.add(c, which, .03);

@@ -71,7 +71,7 @@ r = rx(); check("चाबी फ़ोन में खुली नहीं �
 def ready(): sh(f"ime enable {IME}"); rx(base="http://10.0.2.2:8793/models/", pcm="bolo.pcm")
 rx(pcm="mic"); other(); bolo(); check("कीबोर्ड चुनते ही सुनना शुरू", find("हो गया, लिखो")); time.sleep(5); shot("04_sun_raha"); tap("हो गया, लिखो"); check("चुप्पी: कुछ नहीं भेजा, माइक चला", find("साफ़ आवाज़ नहीं आई") and srv()["ears"] == 0, [x[0] for x in ime_nodes()]); shot("05_chuppi")
 # 3 पूरा रास्ता: बोली → साफ़ पाठ → पिछला कीबोर्ड
-ready(); tap("फिर बोलें"); check("बोली पर लकीरें और समय", find("0:03", 8)); shot("06_bolte_hue"); time.sleep(2); t0 = time.time(); tap("हो गया, लिखो"); time.sleep(2.5); s = srv()
+ready(); tap("फिर बोलें"); check("बोली पर लकीरें और समय", [1 for _ in range(12) if re.search(r"\b0:0[2-9]", " ".join(x[0] for x in ime_nodes())) or time.sleep(.4)]); shot("06_bolte_hue"); time.sleep(2); t0 = time.time(); tap("हो गया, लिखो"); time.sleep(2.5); s = srv()
 check("साफ़ पाठ बॉक्स में लगा", val("PLAIN") == "मीटिंग 5 बजे रखो।", val("PLAIN")); check("पिछला कीबोर्ड अपने-आप लौटा", now() == OLD, now()); shot("07_lag_gaya")
 check("आवाज़ AAC, चाबी केवल header में", s["mime"] == "audio/aac" and s["bytes"] > 8000 and s["key"] == K1 and not s["url_key"], s); check("मेरे शब्द साथ गए", "OPrep" in s["words"] and "दरोगा" in s["words"] and "=" not in s["words"], s["words"])
 r = rx(); check("ख़र्च जुड़ा", 0.2 < float(re.search(r"rs=([\d.]+)", r)[1]) < .3 and "n=1" in r, r)
