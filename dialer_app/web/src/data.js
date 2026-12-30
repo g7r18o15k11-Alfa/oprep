@@ -264,15 +264,16 @@ async function fees() {
 /* पढ़ना-लिखना अकादमी ऐप वाली ही leads_core.js करती है (हूबहू वही फ़ाइल): केवल App_Actions में और केवल बदले खाने; बिना इंटरनेट कतार; दो फ़ोन की टक्कर सुलझी हुई।
    यहाँ केवल उसके औज़ार दिए जाते हैं। निजी नंबर कभी नहीं जाता। */
 let LD = null, clkAt = 0, un = 0; const LS = { leads: [] }, p2 = n => String(n).padStart(2, '0');
-const lStore = { get: (k, d) => jget(k, d), put: (k, v) => A.storePut(k, JSON.stringify(v)) };
+const lStore = { run: () => '', get: (k, d) => jget(k, d), put: (k, v) => A.storePut(k, JSON.stringify(v)) };
 const addD = (d, n) => { const t = new Date(String(d) + 'T00:00'); t.setDate(t.getDate() + n); return iso(t); };
 /** शीट से पहले आधार की कड़ी छलनी; तारीख़-समय और नोट की [तारीख़] नहीं छूती */
 const lWash = v => { v = String(v == null ? '' : v); if (/^\d\d\/\d\d\/\d{4}( \d\d:\d\d(:\d\d)?)?$/.test(v)) return v; const m = /^(\[[\d\/ :]+\] )?([\s\S]*)$/.exec(v); return (m[1] || '') + window.ALFASync.no12(m[2]); };
 function leadsInit() {
-  LD = window.ALFALeads(lStore, CFG, {}, T, Y, { addD }, { toString: () => iso() }, LS, JSON.stringify, p => p + Date.now().toString(36) + (++un).toString(36) + Math.floor(Math.random() * 46656).toString(36), lWash, () => window.ALFASync.ist(clkAt || Date.now()), p2, window.ALFASync, () => soon(1500));
+  LD = window.ALFALeads(lStore, CFG, {}, T, Y, () => true, () => true, { addD }, { toString: () => iso() }, LS, JSON.stringify, p => p + Date.now().toString(36) + (++un).toString(36) + Math.floor(Math.random() * 46656).toString(36), lWash, () => window.ALFASync.ist(clkAt || Date.now()), p2, window.ALFASync, () => soon(1500));
   LS.leads = LD.mix([]).filter(l => l.ws);
 }
 const lNum = l => tel(l.num) || key(l.num), lAt = l => l.day ? +new Date(l.day + 'T' + (l.at || '00:00')) || 0 : 0;
+export const stepOf = k => LD.step(k);
 export const leadSts = () => LD.sts().map(([k]) => [k, LD.stT(k)]), leadStT = k => LD.stT(k), leadWait = () => LD.n;
 /** जिन्हें कॉल के बाद "नया छात्र" चुना और जो अभी शीट में नहीं हैं */
 function ownLeads(has, nums) {

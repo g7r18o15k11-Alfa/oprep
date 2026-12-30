@@ -42,9 +42,9 @@ public class PopService extends Service {
     static boolean overlay(Context c) { return Settings.canDrawOverlays(c); }
     static String mode() { return dismissed + "" + mini; }
 
-    /** कॉल शुरू: पॉपअप ऊपर */
+    /** कॉल शुरू: छोटी पट्टी ऊपर */
     static void drop(Context c) { dismissed = true; mini = auto = false; poke(c); Calls.changed(); }     // हर नोट लिखते ही भंडार में सहेजा जा चुका होता है
-    static void call(Context c) { dismissed = false; mini = auto = false; keep(c); }
+    static void call(Context c) { dismissed = auto = false; mini = true; keep(c); }          // हमेशा छोटी पट्टी; पूरा केवल छूने पर (निदेशक, 30 दिसं)
     static void poke(Context c) { if (win != null) win.render(); }
     static void rem(Context c, String num, String name, long at) { remNum = num; remName = name; remAt = at; remMini = false; keep(c); }
 
@@ -119,7 +119,7 @@ public class PopService extends Service {
                 if (show) {
                     boolean live = live();
                     Ui.Slide w = new Ui.Slide(c, mini, () -> { PopService.drop(c); if (live) Toast.makeText(c, L.t("नोट सहेजा है। कॉल के पर्दे से वापस खुलेगा।", "Note is saved. Reopen it from the call screen."), Toast.LENGTH_SHORT).show(); });
-                    w.addView(box(c, true, () -> { callSig = null; render(); }));
+                    w.addView(box(c, false, () -> { callSig = null; render(); }));
                     callV = w; clock = callV.findViewWithTag("clock"); wm.addView(callV, lp(Gravity.TOP, -2, false));
                     time(clock);
                 }
@@ -156,39 +156,63 @@ public class PopService extends Service {
     }
 
     // ================= कॉल का पॉपअप =================
-    static View box(Context c, boolean top, Runnable redraw) {
+    /** onCall: कॉल का अपना पर्दा, जहाँ नाम और घड़ी नीचे बड़े दिखते हैं, इसलिए पट्टी में नहीं दोहराते */
+    static View box(Context c, boolean onCall, Runnable redraw) {
         Who w = Calls.last;
         boolean live = live();
         FrameLayout f = new FrameLayout(c);
-        f.setPadding(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 12));
+        f.setPadding(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, mini ? 10 : 12));
         LinearLayout p = Ui.col(c);
-        p.setBackground(Ui.round(Ui.sf, Ui.dp(c, mini && top ? 28 : 24)));
+        p.setBackground(Ui.round(Ui.sf, Ui.dp(c, mini ? 22 : 24)));
         p.setElevation(Ui.dp(c, 8));
-        p.setPadding(Ui.dp(c, 12), Ui.dp(c, mini ? 4 : 7), Ui.dp(c, 12), Ui.dp(c, mini ? 4 : 11));
+        p.setPadding(Ui.dp(c, mini ? 8 : 12), Ui.dp(c, mini ? 5 : 7), Ui.dp(c, mini ? 8 : 12), Ui.dp(c, mini ? 5 : 11));
         LinearLayout head = Ui.row(c);
         head.setMinimumHeight(Ui.dp(c, 46));
-        if (w.photo != null) { Ui.Hex x = new Ui.Hex(c, false); x.set(w, true); LinearLayout.LayoutParams q = Ui.lp(Ui.dp(c, mini ? 36 : 44), Ui.dp(c, mini ? 36 : 44), 0); q.rightMargin = Ui.dp(c, 8); head.addView(x, q); }
+        String nt = Db.note(c, w.num).trim(), first = nt.isEmpty() ? "" : nt.split("\\s*\\n")[0];
+        LinearLayout.LayoutParams q = Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40), 0);
+        q.rightMargin = Ui.dp(c, 10);
+        if (w.photo != null && !(mini && onCall)) { Ui.Hex x = new Ui.Hex(c, false); x.set(w, true); head.addView(x, q); }
+        else if (mini) { View i = new View(c); i.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new Ui.Up(c, Ui.GOLD, 13), new Ui.Pic(c, Ui.P_NOTE, 20, 0xffffffff, 0)})); head.addView(i, q); }
         LinearLayout nm = Ui.col(c);
-        nm.addView(Ui.line(c, w.title(), 20, Ui.ink, true));
-        View tag = Ui.tag(c, w, 14, Ui.ac);
-        if (tag != null) nm.addView(tag);
+        if (mini && onCall) {
+            nm.addView(Ui.line(c, first.isEmpty() ? L.t("नोट और संदेश", "Notes and messages") : first, 17, Ui.ink, true));
+            if (!first.isEmpty()) nm.addView(Ui.line(c, L.t("पिछला नोट", "Last note"), 14, Ui.mut, false));
+        } else {
+            nm.addView(Ui.line(c, w.title(), mini ? 18 : 20, Ui.ink, true));
+            View tag = Ui.tag(c, w, 14, Ui.ac);
+            if (mini && !first.isEmpty()) nm.addView(Ui.line(c, first, 14, Ui.mut, false)); else if (tag != null) nm.addView(tag);
+        }
         head.addView(nm, Ui.lp(0, -2, 1));
-        TextView ck = Ui.line(c, "", 17, live ? Ui.oki : Ui.mut, true);
-        ck.setTag("clock");
-        time(ck);
-        LinearLayout.LayoutParams q = Ui.lp(-2, -2, 0);
-        q.leftMargin = q.rightMargin = Ui.dp(c, 8);
-        head.addView(ck, q);
-        TextView tg = Ui.line(c, mini ? L.t("खोलें", "Open") : L.t("छोटा करें", "Shrink"), 15, Ui.ac, true);
-        tg.setPaintFlags(tg.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
-        if (top) head.addView(tg);
-        Ui.press(head, v -> { if (top) { mini = !mini; auto = false; redraw.run(); Calls.changed(); } });
+        if (!(mini && onCall)) {
+            TextView ck = Ui.line(c, "", 16, live ? Ui.oki : Ui.mut, true);
+            ck.setTag("clock");
+            time(ck);
+            q = Ui.lp(-2, -2, 0);
+            q.leftMargin = Ui.dp(c, 8);
+            head.addView(ck, q);
+        }
+        Runnable flip = () -> { mini = !mini; auto = false; redraw.run(); Calls.changed(); };
+        View tg = Ui.btn(c, mini ? Ui.P_DN : Ui.P_UPV, mini ? L.t("खोलें", "Open") : L.t("छोटा करें", "Shrink"), mini ? Ui.ac : Ui.soft(Ui.VIO), mini ? Ui.aci : Ui.softInk(Ui.VIO), 15, 40, v -> flip.run());
+        q = Ui.lp(-2, -2, 0);
+        q.leftMargin = Ui.dp(c, 8);
+        head.addView(tg, q);
+        Runnable off = () -> { dismissed = true; redraw.run(); poke(c); };
+        if (mini && !live) {                                                   // कॉल के बाद पट्टी को खोले बिना भी हटा सकें
+            View x = new View(c);
+            x.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new Ui.Up(c, Ui.SLATE, 14), new Ui.Pic(c, Ui.P_X, 18, 0xffffffff, 0)}));
+            x.setContentDescription(L.t("हटाएँ", "Dismiss"));
+            Ui.press(x, v -> off.run());
+            q = Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40), 0);
+            q.leftMargin = Ui.dp(c, 6);
+            head.addView(x, q);
+        }
+        Ui.press(head, v -> flip.run());
         p.addView(head, Ui.lp(-1, -2, 0));
         f.addView(p, Ui.fl(-1, -2, Gravity.TOP));
-        if (mini && top) return f;
-        Runnable small = () -> { if (top) { auto |= !mini; mini = true; redraw.run(); } };
+        if (mini) return f;
+        Runnable small = () -> { auto |= !mini; mini = true; redraw.run(); };
         float dph = c.getResources().getDisplayMetrics().heightPixels / (c.getResources().getDisplayMetrics().density * Ui.z);
-        Ui.add(p, Ui.note(c, Db.note(c, w.num), dph < 620 ? 70 : 112, () -> { small.run(); NoteActivity.open(c, w.num, w.title()); }), 0);
+        Ui.add(p, Ui.note(c, nt, dph < 620 ? 70 : 112, () -> { small.run(); NoteActivity.open(c, w.num, w.title()); }), 0);
         String[] ic = {Ui.F_WA, Ui.F_SMS, Ui.F_TG, Ui.P_GIFT, Ui.P_RS, Ui.P_MAP, Ui.P_BELL, Ui.P_NOTE};
         String[][] t = {{"WhatsApp", "", "w"}, {"SMS", "", "s"}, {"Telegram", "", "t"}, {L.t("बधाई भेजें", "Greeting"), Db.kv(c, "tpl_bday", BDAY), "w"}, {L.t("फ़ीस भेजें", "Fees"), Db.kv(c, "tpl_fee", FEE), "w"}, {L.t("पता भेजें", "Address"), Db.kv(c, "tpl_addr", ADDR), "w"}, {L.t("शेड्यूल", "Schedule"), "", "r"}, {L.t("नोट लिखें", "Write note"), "", "n"}};
         int[] bg = {Ui.WA, Ui.SMS, Ui.TG, 0xff7a1f5c, Ui.BLUE, Ui.BLUE, Ui.GOLD, Ui.GOLD};
@@ -210,14 +234,19 @@ public class PopService extends Service {
             if (!w.kind.equals("छात्र")) {
                 Ui.add(p, Ui.text(c, L.t("यह कौन है", "Who is this"), 15, Ui.ac, true), 7);
                 List<View> k = new ArrayList<>();
-                for (String n : new String[]{"नया छात्र", "अभिभावक", "सप्लायर", "निजी"}) {
+                String[] nn = {"नया छात्र", "अभिभावक", "सप्लायर", "निजी"}, ki = {Ui.P_CAP, Ui.P_DUO, Ui.P_VAN, Ui.P_LOCK};
+                int[] kc = {0xff0f6b45, Ui.TEAL, 0xff8a4b08, Ui.BLUE};
+                for (int i = 0; i < 4; i++) {
+                    String n = nn[i];
                     boolean on = n.equals(w.kind);
-                    k.add(Ui.chip(c, Who.kindT(n), on ? Ui.ac : Ui.sf2, on ? Ui.aci : Ui.ink, 15, 46, v -> { w.kind = n; Db.meta(c, w.num, "kind", n); redraw.run(); }));
+                    View v = Ui.pad(c, on ? Ui.P_OK : ki[i], Who.kindT(n), on ? kc[i] : Ui.soft(kc[i]), on ? 0xffffffff : Ui.softInk(kc[i]), fs, 52, x -> { w.kind = n; Db.meta(c, w.num, "kind", n); redraw.run(); });
+                    v.setSelected(on);
+                    k.add(v);
                 }
                 Ui.add(p, Ui.grid(c, 4, 6, k.toArray(new View[0])), 2);
             }
-            if (!w.known && !w.key.isEmpty()) Ui.add(p, Ui.chip(c, L.t("नाम सहेजें", "Save name"), Ui.sf2, Ui.ink, 16, 46, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }), 7);
-            Ui.add(p, Ui.chip(c, L.t("हटाएँ", "Dismiss"), Ui.ink, Ui.sf, 18, 50, v -> { dismissed = true; redraw.run(); poke(c); }), 9);
+            if (!w.known && !w.key.isEmpty()) Ui.add(p, Ui.btn(c, Ui.P_USER, L.t("नाम सहेजें", "Save name"), Ui.TEAL, 0xffffffff, 16, 48, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }), 7);
+            Ui.add(p, Ui.btn(c, Ui.P_X, L.t("हटाएँ", "Dismiss"), Ui.SLATE, 0xffffffff, 18, 50, v -> off.run()), 9);
         }
         return f;
     }
@@ -260,13 +289,13 @@ public class PopService extends Service {
         Runnable small = () -> { remMini = true; redraw.run(); };
         Ui.add(in, Ui.note(c, Db.note(c, num), 136, () -> { small.run(); NoteActivity.open(c, num, w.title()); }), 9);
         Ui.add(in, Ui.grid(c, 3, 7,
-                Ui.chip(c, L.t("कॉल", "Call"), Ui.GREEN, 0xffffffff, 19, 60, v -> { finish(c, num, true); redraw.run(); Tel.place(c, num, sim(c)); }),
-                Ui.chip(c, "SMS", Ui.SMS, 0xffffffff, 19, 60, v -> { small.run(); miss(c, Tel.sms(c, num, "")); }),
-                Ui.chip(c, "WhatsApp", Ui.WA, 0xffffffff, 16, 60, v -> { small.run(); miss(c, Tel.whatsapp(c, num, "")); })), 10);
+                Ui.pad(c, Ui.F_CALL, L.t("कॉल", "Call"), Ui.GREEN, 0xffffffff, 16, 62, v -> { finish(c, num, true); redraw.run(); Tel.place(c, num, sim(c)); }),
+                Ui.pad(c, Ui.F_SMS, "SMS", Ui.SMS, 0xffffffff, 16, 62, v -> { small.run(); miss(c, Tel.sms(c, num, "")); }),
+                Ui.pad(c, Ui.F_WA, "WhatsApp", Ui.WA, 0xffffffff, 16, 62, v -> { small.run(); miss(c, Tel.whatsapp(c, num, "")); })), 10);
         Ui.add(in, Ui.grid(c, 3, 7,
-                Ui.chip(c, L.t("10 मिनट बाद", "In 10 min"), Ui.sf2, Ui.ink, 15, 46, v -> { later(c, num, w.title()); redraw.run(); }),
-                Ui.chip(c, L.t("समय बदलें", "Change time"), Ui.sf2, Ui.ink, 15, 46, v -> { Db.schSet(c, num, w.title(), System.currentTimeMillis() + 600_000L); finish(c, num, false); redraw.run(); Tel.start(c, Ui.main(c, "rem", num)); }),
-                Ui.chip(c, L.t("हो गया", "Done"), Ui.ink, Ui.sf, 15, 46, v -> { finish(c, num, true); redraw.run(); })), 7);
+                Ui.pad(c, Ui.P_BELL, L.t("10 मिनट बाद", "In 10 min"), Ui.soft(Ui.GOLD), Ui.softInk(Ui.GOLD), 15, 54, v -> { later(c, num, w.title()); redraw.run(); }),
+                Ui.pad(c, Ui.P_PEN, L.t("समय बदलें", "Change time"), Ui.soft(Ui.TEAL), Ui.softInk(Ui.TEAL), 15, 54, v -> { Db.schSet(c, num, w.title(), System.currentTimeMillis() + 600_000L); finish(c, num, false); redraw.run(); Tel.start(c, Ui.main(c, "rem", num)); }),
+                Ui.pad(c, Ui.P_OK, L.t("हो गया", "Done"), Ui.VIO, 0xffffffff, 15, 54, v -> { finish(c, num, true); redraw.run(); })), 7);
         sc.addView(p);
         f.addView(sc, Ui.fl(Math.min(c.getResources().getDisplayMetrics().widthPixels - Ui.dp(c, 20), Ui.dp(c, 400)), -2, Gravity.CENTER));
         return f;
@@ -287,10 +316,11 @@ public class PopService extends Service {
         r.setBackground(Ui.round(Ui.sf, Ui.dp(c, 26)));
         r.setElevation(Ui.dp(c, 8));
         r.setMinimumHeight(Ui.dp(c, 48));
-        r.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
+        r.setPadding(Ui.dp(c, 14), Ui.dp(c, 5), Ui.dp(c, 8), Ui.dp(c, 5));
         r.addView(Ui.line(c, L.t("शेड्यूल: ", "Scheduled: ") + remName, 17, Ui.ink, true), Ui.lp(0, -2, 1));
-        r.addView(Ui.line(c, L.t("खोलें", "Open"), 15, Ui.ac, true));
-        Ui.press(r, v -> { remMini = false; redraw.run(); });
+        View.OnClickListener open = v -> { remMini = false; redraw.run(); };
+        r.addView(Ui.btn(c, Ui.P_DN, L.t("खोलें", "Open"), Ui.ac, Ui.aci, 15, 40, open));
+        Ui.press(r, open);
         f.addView(r, Ui.fl(-1, -2, Gravity.TOP));
         Ui.Slide w = new Ui.Slide(c, true, () -> { later(c, num, name); redraw.run(); });
         w.addView(f);

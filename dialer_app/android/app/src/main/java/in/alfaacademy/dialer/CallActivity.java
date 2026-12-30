@@ -64,10 +64,10 @@ public class CallActivity extends Activity implements Calls.Watch {
     private void intent(Intent i) {
         if (i == null) return;
         if ("answer".equals(i.getAction())) { i.setAction(null); Calls.answer(Calls.ringing()); }
-        if ("open".equals(i.getAction())) {                                    // सूचना छूने पर कॉल का सामान्य पूरा पर्दा: कीपैड बंद, नोट का बॉक्स खुला
+        if ("open".equals(i.getAction())) {                                    // सूचना छूने पर कॉल का सामान्य पूरा पर्दा: कीपैड बंद; नोट वैसा ही जैसा निदेशक ने छोड़ा (शुरू में छोटा)
             i.setAction(null);
+            if (shrunk || PopService.auto) PopService.mini = PopService.auto = false;
             pad = shrunk = false;
-            PopService.mini = PopService.auto = false;
         }
     }
 
@@ -109,7 +109,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         Call r = Calls.ringing(), m = Calls.main();
         near(r == null && m != null && Calls.audio != null && Calls.audio.getRoute() == CallAudioState.ROUTE_EARPIECE && !pad);
         if (r == null && m == null) {
-            if (shrunk) { shrunk = false; PopService.mini = false; PopService.poke(this); }      // कीपैड खुला था और कॉल कट गई: पॉपअप पूरा लौटे
+            if (shrunk) { shrunk = false; PopService.mini = false; PopService.poke(this); }      // कीपैड खुला था और कॉल कट गई: पॉपअप जैसा खोला था वैसा लौटे
             if (!PopService.overlay(this) && Calls.last != null && !PopService.dismissed && !Ui.locked(this)) { after(); return; }
             finishAndRemoveTask();
             return;
@@ -188,7 +188,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         }
         sc.addView(mid, new FrameLayout.LayoutParams(-1, -1));
         p.addView(sc, Ui.lp(-1, 0, 1));
-        if (!w.key.isEmpty()) Ui.add(p, Ui.chip(this, L.t("काटें और संदेश भेजें", "Decline and message"), Ui.full2, 0xffffffff, 16, 46, v -> { String num = w.num; Calls.end(c); Tel.start(this, Ui.main(this, "reply", num)); }), 10);
+        if (!w.key.isEmpty()) Ui.add(p, Ui.btn(this, Ui.F_SMS, L.t("काटें और संदेश भेजें", "Decline and message"), Ui.SMS, 0xffffffff, 16, 48, v -> { String num = w.num; Calls.end(c); Tel.start(this, Ui.main(this, "reply", num)); }), 10);
         View no = Ui.big(this, Ui.F_CALL, 135, L.t("काटें", "Decline"), Ui.RED, 21, 68, v -> Calls.end(c)), yes = Ui.big(this, Ui.F_CALL, 0, busy == null ? L.t("उठाएँ", "Answer") : L.t("रोककर उठाएँ", "Hold and answer"), Ui.GREEN, busy == null ? 21 : 17, 68, v -> Calls.answer(c));
         Ui.add(p, Ui.grid(this, 2, 12, no, yes), 12);
         root.addView(p, new FrameLayout.LayoutParams(-1, -1));
@@ -231,7 +231,7 @@ public class CallActivity extends Activity implements Calls.Watch {
         LinearLayout mid = Ui.col(this);
         mid.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         boolean conf = c.getDetails().hasProperty(Call.Details.PROPERTY_CONFERENCE);
-        boolean lock = Ui.locked(this), in = !lock && !PopService.dismissed && Calls.last != null && Calls.last.key.equals(w.key);
+        boolean lock = Ui.locked(this), in = !lock && !PopService.dismissed && Calls.last != null && Calls.last.key.equals(w.key), strip = in && PopService.mini;
         if (in) {                                                              // नोट और संदेश का बॉक्स पर्दे के अंदर ही: किसी अनुमति पर टिका नहीं
             View b = PopService.box(this, true, () -> { sig = ""; onCalls(); });
             b.setPadding(0, 0, 0, Ui.dp(this, 8));
@@ -240,14 +240,14 @@ public class CallActivity extends Activity implements Calls.Watch {
             if (!pad) allow(mid);
             mid.addView(new View(this), Ui.lp(1, 0, 1));
         }
-        if (!in && !pad) {                                                     // बॉक्स न हो तो नाम यहीं
+        if ((!in || strip) && !pad) {                                          // बॉक्स छोटा हो या न हो तो चेहरा और नाम यहीं, बड़ा
             hex = new Ui.Hex(this, false);
             hex.set(w, !lock);
-            LinearLayout.LayoutParams q = Ui.lp(Ui.dp(this, 96), Ui.dp(this, 96), 0);
+            LinearLayout.LayoutParams q = Ui.lp(Ui.dp(this, dph() < 700 ? 96 : 128), Ui.dp(this, dph() < 700 ? 96 : 128), 0);
             q.gravity = Gravity.CENTER_HORIZONTAL;
             if (!conf) mid.addView(hex, q);
         }
-        if (!in || pad) {
+        if (!in || strip || pad) {
             TextView n = Ui.line(this, conf ? L.t("कॉन्फ़्रेंस कॉल", "Conference call") : w.title(), 28, 0xffffffff, true);
             n.setGravity(Gravity.CENTER);
             mid.addView(n, Ui.lp(-1, -2, 0));
@@ -258,13 +258,13 @@ public class CallActivity extends Activity implements Calls.Watch {
         clock = Ui.line(this, "", 26, 0xffffffff, true);
         clock.setGravity(Gravity.CENTER);
         mid.addView(clock, Ui.lp(-1, -2, 0));
+        if (strip && !pad) mid.addView(new View(this), Ui.lp(1, 0, 1));         // नाम, नंबर और घड़ी खाली जगह के बीच में
         if (lock && !pad && !conf && !w.key.isEmpty()) {
-            View b = Ui.chip(this, L.t("नोट लिखें (फ़ोन का लॉक खोलकर)", "Write note (unlock first)"), Ui.GOLD, 0xffffffff, 16, 48, v -> getSystemService(KeyguardManager.class).requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { sig = ""; onCalls(); } }));
+            View b = Ui.btn(this, Ui.P_NOTE, L.t("नोट लिखें (फ़ोन का लॉक खोलकर)", "Write note (unlock first)"), Ui.GOLD, 0xffffffff, 16, 48, v -> getSystemService(KeyguardManager.class).requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { sig = ""; onCalls(); } }));
             Ui.add(mid, b, 10);
         }
         if (!lock && !pad && !conf && !in && PopService.dismissed && Calls.last != null) {      // खिसकाकर हटाया हुआ नोट यहीं से लौटे
-            TextView b = Ui.chip(this, L.t("नोट और संदेश", "Notes and messages"), Ui.full2, 0xffffffff, 16, 46, v -> { PopService.call(this); sig = ""; onCalls(); });
-            b.setPadding(Ui.dp(this, 20), Ui.dp(this, 2), Ui.dp(this, 20), Ui.dp(this, 2));
+            View b = Ui.btn(this, Ui.P_NOTE, L.t("नोट और संदेश", "Notes and messages"), Ui.GOLD, 0xffffffff, 16, 46, v -> { PopService.call(this); PopService.mini = false; PopService.poke(this); sig = ""; onCalls(); });
             LinearLayout.LayoutParams q = Ui.lp(-2, -2, 0);
             q.gravity = Gravity.CENTER_HORIZONTAL;
             q.topMargin = Ui.dp(this, 10);
@@ -301,7 +301,7 @@ public class CallActivity extends Activity implements Calls.Watch {
                 k.add(v);
             }
             Ui.add(p, Ui.grid(this, 3, 8, k.toArray(new View[0])), 8);
-            Ui.add(p, Ui.chip(this, L.t("कीपैड छिपाएँ", "Hide keypad"), Ui.hi, Ui.hii, 16, 46, v -> pad(false)), 10);
+            Ui.add(p, Ui.btn(this, Ui.P_DN, L.t("कीपैड छिपाएँ", "Hide keypad"), Ui.hi, Ui.hii, 16, 46, v -> pad(false)), 10);
         } else {
             boolean hold = Calls.st(c) == Call.STATE_HOLDING;
             Ui.add(p, Ui.grid(this, 3, 10,

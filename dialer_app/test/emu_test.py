@@ -152,12 +152,12 @@ def popup():
     """नोट का बॉक्स उँगली से हटे, नोट बचे, कॉल के पर्दे से लौटे; चलती कॉल की सूचना टिकी रहे और उसके बटन चलें"""
     emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(1)
     sh('input keyevent HOME'); check('खिसकाने से पहले बॉक्स ऊपर', wait(ov)); time.sleep(1)
-    slide('जाँच कुमार', 120); check('थोड़ा खिसकाने पर बॉक्स वहीं', ov() and 'नोट लिखें' in texts())
+    slide('जाँच कुमार', 120); check('थोड़ा खिसकाने पर बॉक्स वहीं', ov() and 'खोलें' in texts() and 'नोट लिखें' not in texts())
     slide('जाँच कुमार', 700); shot('50_swiped'); check('दाएँ खिसकाने पर बॉक्स गया', not ov(), texts()[:200])
     n = nt(); check('चलती कॉल की सूचना टिकी, सरकने वाली नहीं', '#1 stay' in n and '#2 ' not in n, n); check('सूचना में स्पीकर और म्यूट', 'स्पीकर' in n and 'म्यूट' in n, n)
     if SDK >= 31: check('कॉल वाला ढंग (CallStyle)', 'CallStyle' in n, n)
-    screen(); t = texts(); shot('51_restore'); check('कॉल के पर्दे पर "नोट और संदेश"', 'नोट और संदेश' in t and 'नोट लिखें' not in t, t[:300])
-    tap('रोकें'); wait(lambda: 'held' in gsm()); tap('फिर चालू करें'); wait(lambda: 'active' in gsm()); time.sleep(1); check('होल्ड से लौटने पर हटाया बॉक्स ख़ुद न लौटे', 'नोट लिखें' not in texts())
+    screen(); t = texts(); shot('51_restore'); check('कॉल के पर्दे पर "नोट और संदेश"', 'नोट और संदेश' in t and 'नोट लिखें' not in t and 'खोलें' not in t, t[:300])
+    tap('रोकें'); wait(lambda: 'held' in gsm()); tap('फिर चालू करें'); wait(lambda: 'active' in gsm()); time.sleep(1); check('होल्ड से लौटने पर हटाया बॉक्स ख़ुद न लौटे', 'नोट लिखें' not in texts() and 'खोलें' not in texts())
     tap('नोट और संदेश'); time.sleep(1); t = texts(); shot('52_back'); check('बॉक्स लौटा, नोट बचा', 'नोट लिखें' in t and 'पहली पंक्ति' in t, t[:300])
     sh('input keyevent HOME'); wait(ov); time.sleep(1); tap('छोटा करें'); shot('53_pill'); check('छोटी पट्टी', 'खोलें' in texts() and 'नोट लिखें' not in texts())
     # सूचना के बटन, पर्दा खोले बिना
@@ -171,9 +171,9 @@ def popup():
     if q: sh(f'input tap {(q[-1][0] + q[-1][2]) // 2} {(q[-1][1] + q[-1][3]) // 2}'); time.sleep(3)
     else: sh('input tap 340 680' if SDK >= 34 else 'input tap 200 1090'); time.sleep(3)
     say('  सूचना छूकर' if 'CallActivity' in top() else '  सूचना का असली रास्ता'); 'CallActivity' in top() or nt(9); sh('cmd statusbar collapse'); time.sleep(2); t = texts(); shot('56_opened')
-    check('सूचना छूने पर पूरा कॉल का पर्दा, बॉक्स खुला', 'CallActivity' in top() and all(x in t for x in ['कॉल काटें', 'आवाज़ बंद', 'नोट लिखें', 'पहली पंक्ति']), top() + t[:300]); check('म्यूट वैसा ही रहा', muted())
-    tap('कीपैड'); sh('input keyevent HOME'); time.sleep(7); nt(9); time.sleep(2); t = texts(); check('कीपैड खुला छोड़ा था: सूचना से सामान्य पर्दा', 'कीपैड छिपाएँ' not in t and 'नोट लिखें' in t, t[:300]); tap('आवाज़ बंद')
-    sh('input keyevent HOME'); wait(ov); time.sleep(1); tap('छोटा करें'); slide('जाँच कुमार', 0, -200); shot('57_pill_up'); check('छोटी पट्टी ऊपर खिसकाने पर गई', not ov())
+    check('सूचना छूने पर पूरा कॉल का पर्दा, नोट छोटी पट्टी में', 'CallActivity' in top() and 'नोट लिखें' not in t and all(x in t for x in ['कॉल काटें', 'आवाज़ बंद', 'खोलें', 'पहली पंक्ति']), top() + t[:300]); check('म्यूट वैसा ही रहा', muted())
+    tap('कीपैड'); sh('input keyevent HOME'); time.sleep(7); nt(9); time.sleep(2); t = texts(); check('कीपैड खुला छोड़ा था: सूचना से सामान्य पर्दा', 'कीपैड छिपाएँ' not in t and 'खोलें' in t, t[:300]); tap('आवाज़ बंद')
+    sh('input keyevent HOME'); wait(ov); time.sleep(1); slide('जाँच कुमार', 0, -200); shot('57_pill_up'); check('छोटी पट्टी ऊपर खिसकाने पर गई', not ov())
     sh('cmd statusbar expand-notifications'); time.sleep(2); w = press('काटें', 'Hang up', 'End call', i=0); check('सूचना से कॉल कटी', wait(idle), w + gsm()); sh('cmd statusbar collapse'); time.sleep(1); check('कटने के बाद हटाया बॉक्स नहीं लौटा, सूचना गई', not ov() and '#1' not in nt(), nt())
     # कॉल के बाद का बॉक्स भी खिसके; और उसकी सूचना से भी हटे
     for how in ['खिसकाकर', 'सूचना से']:
@@ -183,7 +183,8 @@ def popup():
         check('कॉल के बाद बॉक्स गया: ' + how, wait(lambda: not ov())); time.sleep(1); check('बॉक्स की सूचना भी गई: ' + how, '#2 ' not in nt(), nt())
     # English में वही पर्दा और सूचना
     js("Android.kvSet('lang','en')"); sh('input keyevent HOME'); emu('gsm', 'call', A); wait(lambda: 'Answer' in texts()); time.sleep(1); shot('58_en_ring'); t = texts(); check('English: घंटी', 'Decline and message' in t, t[-200:]); screen(); tap('Answer'); wait(lambda: 'active' in gsm()); time.sleep(1); shot('59_en_call'); t = ' | '.join(a or b for a, b, _ in ns()); n = nt()
-    check('English: चालू कॉल और सूचना', all(x in t for x in ['Mute', 'Speaker', 'Keypad', 'Hold', 'Add call', 'Video', 'End call', 'Write note', 'Shrink']) and 'Mute' in n and 'Speaker' in n, t[:300] + n); check('English पर्दे पर हिंदी नहीं', not re.search('[\u0900-\u097f]', re.sub('जाँच कुमार|कॉम्बो|[^|]*पंक्ति[^|]*', '', t)), t[:400])
+    check('English: चालू कॉल और सूचना', all(x in t for x in ['Mute', 'Speaker', 'Keypad', 'Hold', 'Add call', 'Video', 'End call', 'Open']) and 'Mute' in n and 'Speaker' in n, t[:300] + n); check('English पर्दे पर हिंदी नहीं', not re.search('[\u0900-\u097f]', re.sub('जाँच कुमार|कॉम्बो|[^|]*पंक्ति[^|]*', '', t)), t[:400])
+    tap('Open'); shot('59b_en_open'); t = texts(); check('English: खुला नोट', all(x in t for x in ['Write note', 'Shrink', 'Greeting', 'Fees', 'Address', 'Schedule']), t[:300])
     tap('End call'); wait(idle); time.sleep(1); shot('60_en_after'); tap('Dismiss'); js("Android.kvSet('lang','hi')")
     check('अकादमी ऐप न हो तो फ़ीस का बटन 0 लौटाए', js("Android.openFee('kx')") == 0); sh('input keyevent HOME')
 
@@ -270,9 +271,13 @@ def main():
     check('कॉल उठी', wait(lambda: 'active' in gsm()), gsm())
     time.sleep(2); shot('02_active')
     t = texts()
+    check('कॉल उठते ही नोट छोटी पट्टी में, पिछले नोट की झलक', 'खोलें' in t and 'पहली पंक्ति' in t and 'नोट लिखें' not in t and 'छोटा करें' not in t, t[:400])
+    check('नाम, बैच और हॉस्टल बीच में बड़े', 'जाँच कुमार' in t and 'कॉम्बो' in t and 'हॉस्टल' in t, t[:300])
+    sh('input keyevent HOME'); time.sleep(2); shot('02b_strip_home'); t = texts(); check('दूसरे ऐप के ऊपर भी छोटी पट्टी: नाम, झलक, खोलें', 'जाँच कुमार' in t and 'खोलें' in t and 'पहली पंक्ति' in t and 'नोट लिखें' not in t, t[:300]); screen()
+    tap('खोलें'); time.sleep(3); shot('02c_open'); t = texts()
     check('चालू कॉल: बटन और पॉपअप', all(x in t for x in ['आवाज़ बंद', 'स्पीकर', 'कॉल काटें', 'WhatsApp', 'नोट लिखें', 'छोटा करें']), t[:500])
     check('पॉपअप में नोट', 'पहली पंक्ति' in t)
-    check('नाम के साथ बैच और हॉस्टल', 'कॉम्बो' in t and 'हॉस्टल' in t, t[:300])
+    check('खुले बॉक्स में नाम के साथ बैच और हॉस्टल', 'कॉम्बो' in t and 'हॉस्टल' in t, t[:300])
     # बटन पॉपअप से ढके तो नहीं
     n = {t or d: b for t, d, b in ns()}
     if 'नोट लिखें' in n and 'आवाज़ बंद' in n: check('कॉल के बटन पॉपअप से नहीं ढके', n['नोट लिखें'][3] <= n['आवाज़ बंद'][1], f"{n['नोट लिखें']} {n['आवाज़ बंद']}")
@@ -296,7 +301,7 @@ def main():
     # दूसरी कॉल बीच में
     second()
     ok = wait(lambda: 'रोककर उठाएँ' in texts()); time.sleep(2); shot('09_second')
-    t = texts(); check('बीच में दूसरी कॉल', ok, t[:300]); check('घंटी पर पॉपअप छिपा', 'नोट लिखें' not in t)
+    t = texts(); check('बीच में दूसरी कॉल', ok, t[:300]); check('घंटी पर पॉपअप छिपा', 'नोट लिखें' not in t and 'खोलें' not in t)
     if 'CallActivity' not in top(): screen()
     tap('रोककर उठाएँ'); time.sleep(3); shot('10_two'); say(gsm())
     check('दोनों कॉलें चालू/होल्ड', 'active' in gsm() and 'held' in gsm(), gsm())
@@ -305,29 +310,32 @@ def main():
     if not idle(): screen(); tap('कॉल काटें')
     check('काटने पर कॉलें कटीं', wait(idle), gsm())
     time.sleep(2); shot('12_after'); t = texts()
+    check('दूसरी कॉल का नोट भी छोटी पट्टी में, कॉल के बाद भी; हटाने का बटन पट्टी पर', 'खोलें' in t and 'हटाएँ' in t and 'यह कौन है' not in t, t[:400]); tap('खोलें'); shot('12b_after_open'); t = texts()
     check('कॉल के बाद पॉपअप: हटाएँ, यह कौन है', 'हटाएँ' in t and 'यह कौन है' in t, t[:400])
     tap('अभिभावक'); tap('हटाएँ'); time.sleep(1)
-    check('हटाएँ से पॉपअप गया', 'नोट लिखें' not in texts()); shot('13_dismissed')
+    check('हटाएँ से पॉपअप गया', 'नोट लिखें' not in texts() and 'खोलें' not in texts()); shot('13_dismissed')
 
     # 1ख) दो कॉल, और होल्ड वाला सामने से काट दे: पॉपअप चालू कॉल का ही रहे
     emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); second(); wait(lambda: 'inbound' in gsm()); screen(); tap('रोककर उठाएँ'); time.sleep(3)
     say('  दो', gsm()); emu('gsm', 'cancel', A); time.sleep(3); shot('13b_held_gone'); left('होल्ड वाला सामने से कटा')
     screen(); tap('कॉल काटें'); wait(idle); hang(); tap('हटाएँ')
     # 1ग) कीपैड खुला हो और सामने वाला काट दे: कॉल के बाद पॉपअप पूरा लौटे
-    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); tap('कीपैड'); check('कीपैड पर छोटा', 'नोट लिखें' not in texts()); emu('gsm', 'cancel', A); wait(idle); time.sleep(2); shot('13c_pad_end'); check('कीपैड खुला और कॉल कटी: पॉपअप पूरा', 'नोट लिखें' in texts(), texts()[:200]); tap('हटाएँ')
+    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); tap('खोलें'); tap('कीपैड'); check('कीपैड पर छोटा', 'नोट लिखें' not in texts()); emu('gsm', 'cancel', A); wait(idle); time.sleep(2); shot('13c_pad_end'); check('कीपैड खुला और कॉल कटी: पॉपअप पूरा', 'नोट लिखें' in texts(), texts()[:200]); tap('हटाएँ')
 
     # 1घ) "दूसरे ऐप के ऊपर" की अनुमति न हो: नोट कॉल के पर्दे पर ही, अनुमति का बटन, और छोटे पर्दे पर भी कॉल काटें दिखे
     ov = lambda: 'ALFA-call' in sh('dumpsys window windows')
-    sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW deny'); emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(2); shot('13d_noperm'); t = texts()
+    sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW deny'); emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(2); shot('13d0_noperm_strip'); check('अनुमति बिना भी नोट छोटी पट्टी में', 'खोलें' in texts() and 'नोट लिखें' not in texts()); tap('खोलें'); time.sleep(1); shot('13d_noperm'); t = texts()
     check('अनुमति बिना: कॉल के पर्दे पर नोट, बटन और अनुमति की पंक्ति', all(x in t for x in ['नोट लिखें', 'पहली पंक्ति', 'WhatsApp', 'चालू करें', 'कॉल काटें']) and not ov(), t[:500])
     tap('नोट लिखें'); time.sleep(2); sh('input text NOPERM'); shot('13e_noperm_note'); tap('सहेजें'); time.sleep(2); shot('13f_noperm_back'); t = texts(); check('अनुमति बिना: नोट सहेजा, लौटने पर बॉक्स खुला', 'NOPERM' in t and 'नोट लिखें' in t and 'कॉल काटें' in t, t[:400])
     sh('wm size 720x1280'); sh('wm density 320'); time.sleep(4); screen(); shot('13g_small'); n = [b for t, d, b in ns() if t == 'कॉल काटें']; check('छोटे पर्दे (360x640) पर कॉल काटें पूरा दिखा', n and n[-1][3] <= 1280 and n[-1][3] > n[-1][1], n)
     sh('wm size reset'); sh('wm density reset'); time.sleep(4); screen(); tap('चालू करें'); time.sleep(3); shot('13h_perm_page'); check('बटन से अनुमति का पन्ना', 'settings' in top().lower(), top())
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); screen(); t = texts(); shot('13i_perm_given'); check('अनुमति मिलते ही पंक्ति गई, नोट वहीं', 'चालू करें' not in t and 'नोट लिखें' in t and not ov(), t[:300])
     sh('input keyevent HOME'); check('अनुमति मिली: होम पर पॉपअप', wait(ov)); screen(); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW deny'); screen(); tap('कॉल काटें'); wait(idle); time.sleep(2); shot('13j_noperm_after'); t = texts(); check('अनुमति बिना: कॉल के बाद भी नोट और हटाएँ', 'हटाएँ' in t and 'नोट लिखें' in t, t[:300]); tap('हटाएँ')
+    emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); tap('कॉल काटें'); wait(idle); time.sleep(2); shot('13j2_noperm_small'); t = texts(); check('अनुमति बिना, कॉल के बाद: छोटी पट्टी', 'खोलें' in t and 'हटाएँ' in t and 'नोट लिखें' not in t, t[:300])
+    tap('खोलें'); check('अनुमति बिना, कॉल के बाद: छूने पर खुला', 'नोट लिखें' in texts()); tap('हटाएँ'); time.sleep(1); check('अनुमति बिना: हटाते ही पर्दा बंद', 'CallActivity' not in top(), top())
     # 1ङ) Android service शुरू न करने दे: बॉक्स तब भी ऊपर
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh(f'am broadcast -n {PKG}/.TestSt --es do nofg'); emu('gsm', 'call', A); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); sh('input keyevent HOME'); time.sleep(2); shot('13k_nofg'); t = texts()
-    check('service बिना भी पॉपअप टिका', ov() and 'नोट लिखें' in t and 'PopService' not in sh(f'dumpsys activity services {PKG}'), t[:300]); screen(); tap('कॉल काटें'); wait(idle); time.sleep(2); check('service बिना: कॉल के बाद पॉपअप', 'हटाएँ' in texts()); tap('हटाएँ'); time.sleep(1); check('service बिना: हटाएँ से गया', not ov()); sh(f'am broadcast -n {PKG}/.TestSt --es do fg')
+    check('service बिना भी पॉपअप टिका', ov() and 'खोलें' in t and 'PopService' not in sh(f'dumpsys activity services {PKG}'), t[:300]); screen(); tap('कॉल काटें'); wait(idle); time.sleep(2); check('service बिना: कॉल के बाद पॉपअप', 'हटाएँ' in texts()); tap('हटाएँ'); time.sleep(1); check('service बिना: हटाएँ से गया', not ov()); sh(f'am broadcast -n {PKG}/.TestSt --es do fg')
 
     # 1च) नोट का बॉक्स और चलती कॉल की सूचना
     popup()
@@ -336,7 +344,7 @@ def main():
     emu('gsm', 'call', B); wait(lambda: 'काटें' in texts()); time.sleep(1)
     if 'CallActivity' not in top(): screen()
     shot('14_unknown'); tap('काटें'); check('आती कॉल काटी', wait(idle), gsm()); time.sleep(1)
-    check('काटी कॉल पर पॉपअप नहीं', 'नोट लिखें' not in texts())
+    check('काटी कॉल पर पॉपअप नहीं', 'खोलें' not in texts() and 'नोट लिखें' not in texts())
 
     locked()
 
@@ -348,7 +356,7 @@ def main():
     check('शेड्यूल का बॉक्स दूसरे ऐप के ऊपर', all(x in t for x in ['कॉल', 'SMS', 'WhatsApp', '10 मिनट बाद', 'समय बदलें', 'हो गया']) and 'पहली पंक्ति' in t, t[:500])
     tap('10 मिनट बाद'); time.sleep(1); check('10 मिनट बाद: बॉक्स गया, फिर तय', 'हो गया' not in texts() and A in js('Android.db()'))
     rx('sch', '--es num', A, '--es name', "'जाँच कुमार'", '--ei sec 5'); time.sleep(8)
-    tap('कॉल'); check('शेड्यूल से कॉल लगी', wait(lambda: 'outbound' in gsm()), gsm()); time.sleep(2); shot('20_from_rem')
+    tap('कॉल'); check('शेड्यूल से कॉल लगी', wait(lambda: 'outbound' in gsm()), gsm()); time.sleep(2); shot('20_from_rem'); t = texts(); check('कॉल लगाते समय भी नोट छोटा', 'खोलें' in t and 'नोट लिखें' not in t and 'कॉल काटें' in t, t[:300])
     emu('gsm', 'accept', A); time.sleep(3); shot('21_out_active'); screen(); tap('कॉल काटें'); check('जाती कॉल कटी', wait(idle), gsm()); tap('हटाएँ')
 
     # 4ख) नेपाल और लैंडलाइन का शेड्यूल: कॉल पूरे नंबर पर

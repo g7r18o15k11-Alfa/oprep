@@ -31,8 +31,8 @@ public class BoxActivity extends Activity {
         TextView t = Ui.text(this, L.t("शेड्यूल की हुई कॉल का समय हुआ", "Time for a scheduled call"), 22, Ui.ink, true);
         t.setGravity(Gravity.CENTER);
         p.addView(t);
-        Ui.add(p, Ui.chip(this, L.t("लॉक खोलकर देखें", "Unlock to see"), Ui.ac, Ui.aci, 18, 56, v -> getSystemService(KeyguardManager.class).requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { draw(); } })), 14);
-        View no = Ui.chip(this, L.t("बाद में", "Later"), Ui.sf2, Ui.ink, 16, 48, v -> finish());
+        Ui.add(p, Ui.btn(this, Ui.P_LOCK, L.t("लॉक खोलकर देखें", "Unlock to see"), Ui.ac, Ui.aci, 18, 56, v -> getSystemService(KeyguardManager.class).requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { draw(); } })), 14);
+        View no = Ui.btn(this, Ui.P_BELL, L.t("बाद में", "Later"), Ui.soft(Ui.GOLD), Ui.softInk(Ui.GOLD), 16, 48, v -> finish());
         Ui.add(p, no, 8);
         FrameLayout.LayoutParams q = Ui.fl(-1, -2, Gravity.CENTER);
         q.leftMargin = q.rightMargin = Ui.dp(this, 20);

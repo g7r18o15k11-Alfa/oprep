@@ -31,7 +31,7 @@ def snap():
 def main():
     sh('settings put system screen_off_timeout 1800000'); sh('wm dismiss-keyguard')
     adb('install', '-r', '-g', OLD); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}')
-    check('पुराना संस्करण लगा, डायलर बना', ver() == '3' and wait(dialer), ver()); check('पुराना पन्ना खुला', web())
+    check('पुराना संस्करण लगा, डायलर बना', ver() == '4' and wait(dialer), ver()); check('पुराना पन्ना खुला', web())
     day = "String(Date.now()+864e5)"
     js(f"Android.noteSet('{A}', '{NOTE}'); Android.noteSet('{B}', 'केवल नोट'); Android.schSet('{A}', 'जाँच कुमार', {day}); Android.schSet('{B}', 'नमूना देवी', String(Date.now()+2*864e5)); "
        f"Android.metaSet('{A}','kind','अभिभावक'); Android.metaSet('{A}','fav','1'); Android.metaSet('{B}','kind','निजी'); Android.metaSet('{B}','name','नमूना देवी'); Android.doneSet('{B}', true); "
@@ -41,11 +41,11 @@ def main():
     a = snap(); say('पहले', json.dumps(a, ensure_ascii=False)); check('पुराने में नमूना भरा', len(a['note']) == 2 and len(a['sch']) == 2 and len(a['meta']) == 2 and 'AAAA' in a['photo'] and a['store'] == 'बिना भेजा फ़ॉर्म')
     p0 = perms(); js(f"Android.schSet('{D}', 'अपडेट याद', String(Date.now()+150e3))"); due = time.time() + 150; sh('input keyevent HOME'); time.sleep(1)
 
-    r = subprocess.run(['adb', 'install', '-r', NEW], capture_output=True, text=True, timeout=180); check('ऊपर से अपडेट लगा', 'Success' in r.stdout + r.stderr and ver() == '4', (r.stdout + r.stderr)[-200:] + ver())
+    r = subprocess.run(['adb', 'install', '-r', NEW], capture_output=True, text=True, timeout=180); check('ऊपर से अपडेट लगा', 'Success' in r.stdout + r.stderr and ver() == '5', (r.stdout + r.stderr)[-200:] + ver())
     time.sleep(5); check('अपडेट के बाद भी डायलर वही', dialer()); check('ज़रूरी अनुमतियाँ बनी रहीं', {f'android.permission.{k}' for k in ('READ_CONTACTS', 'WRITE_CONTACTS', 'READ_CALL_LOG', 'CALL_PHONE')} <= perms(), p0 - perms())
     # ऐप खोले बिना कॉल: पुराना डेटाबेस कॉल वाला हिस्सा ही पहले खोलेगा
     ok = ring(); shot('u1_ring'); t = texts(); check('ऐप खोले बिना कॉल: नाम और पुराना नोट', ok and 'जाँच कुमार' in t and 'पहली पंक्ति' in t, t[:300])
-    tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(1); shot('u2_active'); t = texts(); check('चालू कॉल में नोट का डिब्बा', 'नोट लिखें' in t and 'पहली पंक्ति' in t, t[:300]); tap('कॉल काटें'); wait(idle); time.sleep(1); tap('हटाएँ')
+    tap('उठाएँ'); wait(lambda: 'active' in gsm()); time.sleep(1); shot('u2_active'); t = texts(); check('चालू कॉल में नोट की पट्टी', 'खोलें' in t and 'पहली पंक्ति' in t, t[:300]); tap('कॉल काटें'); wait(idle); time.sleep(1); tap('हटाएँ')
     time.sleep(max(0, due - time.time()) + 6); shot('u3_due'); t = texts(); check('अपडेट से पहले का शेड्यूल समय पर बजा (ऐप खोले बिना)', time.time() > due and 'अपडेट याद' in t, t[:300]); tap('हो गया')
 
     check('नया पन्ना खुला', web()); time.sleep(3); shot('u4_new'); b = snap(); say('बाद में', json.dumps(b, ensure_ascii=False))

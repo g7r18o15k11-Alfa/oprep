@@ -35,7 +35,7 @@ final class Ui {
     static float z = 1;
     static Typeface reg, bold;
     private static final int[][] TH = {{0x5b2bd9, 0xb9a2ff, 0x00d0b4}, {0x0063b0, 0x4fd8ff, 0xff5fa8}, {0xa83600, 0xffa366, 0xffcb1f}, {0x00604f, 0x3fe3ba, 0xc4ee4b}, {0xa81059, 0xff8fc0, 0xa594ff}, {0x7a1f5c, 0xf2a5d8, 0xeeb31b}};
-    static final int GREEN = 0xff0b7a3e, RED = 0xffc5281f, WA = 0xff0f6b5c, SMS = 0xffa34a08, TG = 0xff1b6fa3, BLUE = 0xff3d4a8a, GOLD = 0xff8a5a00;
+    static final int GREEN = 0xff0b7a3e, RED = 0xffc5281f, WA = 0xff0f6b5c, SMS = 0xffa34a08, TG = 0xff1b6fa3, BLUE = 0xff3d4a8a, GOLD = 0xff8a5a00, TEAL = 0xff17586f, VIO = 0xff6a35b8, SLATE = 0xff4b4f63;
 
     private Ui() {}
 
@@ -195,7 +195,8 @@ final class Ui {
         @Override protected void onBoundsChange(android.graphics.Rect b) {
             p.setShader(null);
             p.setColor(color);
-            if (d > 0) p.setShader(new LinearGradient(0, b.top, 0, b.bottom, mix(color, 91, 0xffffff), color, Shader.TileMode.CLAMP));
+            int hi = d > 0 ? mix(color, 92, 0xffffff) : color & 0xffffff | Math.min(255, (color >>> 24) * 3 / 2) << 24, lo = d > 0 ? mix(color, 90, 0) : color & 0xffffff | (color >>> 24) * 3 / 4 << 24;
+            if (color >>> 24 > 0) p.setShader(new LinearGradient(0, b.top, 0, b.bottom, new int[]{hi, color, lo}, new float[]{0, .55f, 1}, Shader.TileMode.CLAMP));      // ऊपर रोशनी, नीचे छाया: पन्ने वाले बटन जैसा
         }
         @Override public void draw(Canvas c) {
             android.graphics.Rect b = getBounds();
@@ -210,7 +211,10 @@ final class Ui {
     }
 
     // ---------- चिह्न: पन्ने वाले ही आकार ----------
-    static final String P_MIC = "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1 -6 0V6a3 3 0 0 1 3 -3zM6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16", P_SPK = "M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11",
+    static final String P_CAP = "M2 9l10 -5l10 5l-10 5zM6 11.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6", P_DUO = "M9 11a3.5 3.5 0 1 0 0 -7a3.5 3.5 0 0 0 0 7zM2.5 20c0 -3.5 2.8 -5.5 6.5 -5.5s6.500 2 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 6.200M18 14.800c2.200 .7 3.500 2.500 3.500 5.200",
+            P_VAN = "M2 6h12v11H2zM14 10h4.500l3.500 3.500V17h-8zM6.500 20a2 2 0 1 0 0 -4a2 2 0 0 0 0 4zM17.500 20a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z", P_LOCK = "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3", P_USER = "M12 12a4 4 0 1 0 0 -8a4 4 0 0 0 0 8zM4 21c0 -4 3.500 -6 8 -6s8 2 8 6",
+            P_PEN = "M4 20l1 -5L16 4l4 4L9 19zM14 6l4 4", P_SAY = "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1 -6 0V6a3 3 0 0 1 3 -3zM6 11a6 6 0 0 0 12 0M12 17v4", P_OK = "M5 13l5 5L20 7", P_X = "M6 6l12 12M18 6L6 18", P_DN = "M6 9l6 6l6 -6", P_UPV = "M6 15l6 -6l6 6",
+            P_MIC = "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1 -6 0V6a3 3 0 0 1 3 -3zM6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16", P_SPK = "M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11",
             P_PAD = "M6 5h.01M12 5h.01M18 5h.01M6 12h.01M12 12h.01M18 12h.01M6 19h.01M12 19h.01M18 19h.01", P_HOLD = "M8 5v14M16 5v14", P_PLAY = "M8 5l11 7l-11 7z", P_ADD = "M12 5v14M5 12h14", P_CAM = "M3 7h12v11H3zM15 11l6 -3v9l-6 -3",
             P_NOTE = "M5 3h14v18l-4 -3H5zM9 8h6M9 12h6", P_BELL = "M12 7v5l3 2M12 21a9 9 0 1 0 0 -18a9 9 0 0 0 0 18z", P_GIFT = "M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-5 0 -5 -5 -2 -4s2 4 2 4s0 -3 2 -4s3 4 -2 4", P_RS = "M7 4h11M7 9h11M7 4c8 0 8 9 0 9l8 8",
             P_MAP = "M12 21s7 -7 7 -12a7 7 0 0 0 -14 0c0 5 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0 -5a2.5 2.5 0 0 0 0 5z",
@@ -267,15 +271,48 @@ final class Ui {
         return l;
     }
 
-    /** चिह्न के साथ लंबा बटन (उठाएँ, काटें, कॉल काटें) */
-    static View big(Context c, String d, float turn, String name, int bg, float size, float h, View.OnClickListener go) {
-        FrameLayout f = new FrameLayout(c);
-        f.setBackground(new Up(c, bg, h / 2));
-        f.setMinimumHeight(dp(c, h));
-        TextView t = text(c, name, size, 0xffffffff, true);
-        t.setGravity(Gravity.CENTER_VERTICAL);
+    /** उसी रंग की खिली हुई हल्की परत (गहरे रूप में गहरी), और उस पर पढ़ने लायक रंग: पन्ने के tn() जैसा */
+    static int soft(int c) {
+        if (aci != 0xffffffff) return mix(c, 48, 0x1a1d28);
+        float[] v = new float[3];
+        android.graphics.Color.colorToHSV(c, v);
+        v[1] = .24f; v[2] = .97f;
+        return android.graphics.Color.HSVToColor(v);
+    }
+    static int softInk(int c) { return aci != 0xffffffff ? mix(c, 18, 0xffffff) : mix(c, 76, 0); }
+
+    /** छोटा बटन: चिह्न ऊपर, नाम नीचे, पूरा रंगा हुआ */
+    static View pad(Context c, String d, String name, int bg, int fg, float fs, float h, View.OnClickListener go) {
+        LinearLayout l = col(c);
+        l.setGravity(Gravity.CENTER);
+        l.setMinimumHeight(dp(c, h));
+        l.setPadding(dp(c, 3), dp(c, 5), dp(c, 3), dp(c, 5));
+        l.setBackground(new Up(c, bg, 16));
+        View i = new View(c);
+        i.setBackground(new Pic(c, d, 19, fg, 0));
+        l.addView(i, lp(dp(c, 20), dp(c, 20), 0));
+        TextView t = text(c, name, fs, fg, true);
+        t.setGravity(Gravity.CENTER);
         t.setMaxLines(2);
-        t.setCompoundDrawablesWithIntrinsicBounds(new Pic(c, d, size * 1.25f, 0xffffffff, turn), null, null, null);
+        t.setLineSpacing(0, .85f);
+        l.addView(t, lp(-1, -2, 0));
+        press(l, go);
+        return l;
+    }
+
+    /** चिह्न के साथ लंबा बटन (उठाएँ, काटें, कॉल काटें) */
+    static View big(Context c, String d, float turn, String name, int bg, float size, float h, View.OnClickListener go) { return btn(c, d, turn, name, bg, 0xffffffff, size, h, h / 2, go); }
+    static View btn(Context c, String d, String name, int bg, int fg, float size, float h, View.OnClickListener go) { return btn(c, d, 0, name, bg, fg, size, h, 16, go); }
+    private static View btn(Context c, String d, float turn, String name, int bg, int fg, float size, float h, float r, View.OnClickListener go) {
+        FrameLayout f = new FrameLayout(c);
+        f.setBackground(new Up(c, bg, r));
+        f.setPadding(dp(c, 12), 0, dp(c, 12), 0);
+        f.setMinimumHeight(dp(c, h));
+        TextView t = text(c, name, size, fg, true);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setLineSpacing(0, .9f);
+        t.setMaxLines(2);
+        t.setCompoundDrawablesWithIntrinsicBounds(new Pic(c, d, size * 1.25f, fg, turn), null, null, null);
         t.setCompoundDrawablePadding(dp(c, 9));
         f.addView(t, fl(-2, -2, Gravity.CENTER));
         press(f, go);
