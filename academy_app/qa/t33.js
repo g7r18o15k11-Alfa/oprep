@@ -21,6 +21,6 @@ const cfg = { sheetId: 'TEST', ver: 'qa' }, time = '2027-01-08T10:30:00+05:30', 
   await a.ev(() => { window.Android.pickAccount = k => setTimeout(() => window.__nb(k, JSON.stringify({ ok: true, email: 'coach@example.com' })), 5); S.stack = []; }); await a.a('signin'); await a.p.waitForTimeout(300); eq('PIN वाला फ़ोन भी दूसरे खाते पर कोच रूप में', await a.ev(() => [!!S.pin, S.coach, OWNER(), GATE[GATE.length - 1]]), [true, 1, false, false]);
   await a.ev(() => { A.coachOff(); S.f.pin = '4321'; }); await a.a('pinOk'); await a.p.waitForTimeout(200); eq('PIN डालने पर भी निजी पन्ने नहीं', await a.ev(() => [OWNER(), MINE.on(), GATE[GATE.length - 1]]), [false, false, false]);
   // ये पन्ने जिस APK में न हों
-  const b = await go({}, false); await b.login(); r = await side(b); t('APK में न हों तो बटन भी नहीं', !/निजी, केवल/.test(r), r); await b.a('mine', '/pm'); eq('और न खुलते हैं', await b.ev(() => OPENED.length), 0);
+  const b = await go({}, false); await b.login(); r = await side(b); t('APK में न हों तो बटन भी नहीं', !/टू-डू|नोटबुक|पासवर्ड/.test(r), r); await b.a('mine', '/pm'); eq('और न खुलते हैं', await b.ev(() => OPENED.length), 0);
   t('पन्ने की ग़लती नहीं', !a.errs.concat(b.errs).length, a.errs.concat(b.errs)); console.log(`t33: ${ok} PASS, ${no} FAIL`); await br.close(); Q.stop(); process.exit(no ? 1 : 0);
 })().catch(e => { console.log(e); process.exit(1); });

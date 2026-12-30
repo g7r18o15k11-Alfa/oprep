@@ -84,7 +84,7 @@ Object.assign(A, {
 const after2 = after; after = async top => { if (top && top.t === 'qrM') qrDraw(); return after2(top); };
 
 /* ---------- मेरे ऐप: निदेशक के बाकी ऐप एक टैप में; जो इस फ़ोन में लगे हों वही ---------- */
-const APPS = [['in.alfaacademy.dialer', 'ALFA फ़ोन', 'ALFA Phone', 'call'], ['in.alfaacademy.papergen', 'स्टडी मटेरियल जनरेटर', 'Material Generator', 'edit'], ['in.alfaacademy.studio', 'ALFA Studio', 'ALFA Studio', 'cam'], ['in.alfaacademy.unlocker', 'ALFA अनलॉकर', 'ALFA Unlocker', 'tick']];
+const APPS = [['in.alfaacademy.dialer', 'ALFA फ़ोन', 'ALFA Phone', 'call'], ['in.alfaacademy.papergen', 'जनरेटर', 'Generator', 'edit'], ['in.alfaacademy.studio', 'ALFA Studio', 'ALFA Studio', 'cam'], ['in.alfaacademy.unlocker', 'ALFA अनलॉकर', 'ALFA Unlocker', 'tick']];
 const myApps = () => { if (!OWNER()) return []; let l = []; try { l = JSON.parse(N.run('myApps') || '[]'); } catch (e) { } return APPS.filter(a => l.includes(a[0])); };
 A.app = p => { if (OWNER() && APPS.some(a => a[0] === p) && N.run('openApp', p) !== true) say(L('यह ऐप नहीं खुला', 'That app did not open')); };
 

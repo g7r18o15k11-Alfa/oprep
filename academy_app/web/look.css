@@ -145,5 +145,7 @@ nav .on{background:linear-gradient(180deg,color-mix(in srgb,var(--gd) 22%,transp
 .apps .chip{font-size:13.5px;line-height:1.2;padding-left:10px;padding-right:10px}.apps .chip svg{flex:none}
 .ct .cv{paint-order:stroke;stroke:var(--sf);stroke-width:5px;stroke-linejoin:round}
 
+/* साइड पैनल के समूह: छूने पर खुलें, बंद हों */
+.grp{width:calc(100% - 12px);min-height:34px;text-align:left}.grp .gc{display:flex;align-items:center;gap:7px;color:var(--gdT)}.grp .gc b{min-width:18px;text-align:right;font-size:13.5px}.grp svg{color:var(--gdT);transform:rotate(90deg);transition:transform .16s}.grp[aria-expanded=true] svg{transform:rotate(-90deg)}.grp[aria-expanded=true]{margin-bottom:0}
 /* ऐप के बारे में */
 .ab .ab-bar{background:linear-gradient(180deg,var(--nv1),var(--bar));color:#fff;border-bottom:3px solid var(--gd)}.ab .ab-in h3{margin:16px -16px 6px;padding:3px 16px;background:var(--sf2)}

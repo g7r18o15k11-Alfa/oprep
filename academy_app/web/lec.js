@@ -1,7 +1,7 @@
 /* मेरे लेक्चर: किस बैच में कौन-सा टॉपिक पढ़ा दिया। केवल निदेशक के रूप में (COACH की सूची में नहीं)।
  * एक लेक्चर = "ऐप_डेटा" की एक पंक्ति (kind lec): b बैच, t टॉपिक (Bio2.4, या अपना लिखा: "Bio_नाम"), d तारीख़ ('' = याद नहीं), s 1 पूरा / 0 अधूरा, n नोट। syl.js के बाद, live.js से पहले */
 'use strict';
-Object.assign(S, { lec: [], lcf: 'all', lcm: null, lcu: null }, (p => ({ lcb: p.b || '', lcw: p.w || [], lcs: p.s || '' }))(N.get('lecp', {})));
+Object.assign(S, { lec: [], lcf: 'all', lcm: null, lcu: null }, (p => ({ lcb: p.b || '', lcw: p.w || [], lcs: p.s || '', lco: p.o || {} }))(N.get('lecp', {})));
 for (const s of SYL) EN[s[1]] = s[2];
 
 const LEC = (() => {
@@ -27,7 +27,7 @@ const LEC = (() => {
   P.J = x => JSON.stringify([x.b, x.t, x.d, x.s, x.n || '']); P.snap = () => new Map(S.lec.map(x => [x.id, P.J(x)]));
   P.load = D0 => { S.lec = []; for (const k in D0) if (k.startsWith('lec|') && D0[k].v) S.lec.push({ id: k.slice(4), ...D0[k].v }); };
   P.commit = (doc, sn) => { for (const x of S.lec) if (sn.get(x.id) !== P.J(x)) doc('lec', x.id, { b: x.b, t: x.t, d: x.d, s: x.s, n: x.n || '' }); for (const id of sn.keys()) if (!S.lec.some(x => x.id === id)) doc('lec', id, 0); };
-  P.keep = () => N.put('lecp', { b: S.lcb, w: S.lcw, s: S.lcs });
+  P.keep = () => N.put('lecp', { b: S.lcb, w: S.lcw, s: S.lcs, o: S.lco });
   return P;
 })();
 
@@ -41,11 +41,14 @@ function lcAll(b, m) {
   const mo = S.lec.filter(x => x.b === b && x.d.startsWith(CUR)), done = [...m.values()].filter(o => o.full).length, half = [...m].filter(([, o]) => !o.full).map(x => x[0]), rec = S.lec.filter(x => x.b === b).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : x.id < y.id ? 1 : -1).slice(0, 5), all = SYL.reduce((a, s) => a + LEC.ids(s[0]).length, 0);
   return `${rec.length ? `<div class="card">${h24(L('हाल में पढ़ाया', 'Recent lectures'), mo.length ? L('इस महीने ' + mo.length, mo.length + ' this month') : '')}${rec.map(x => `<button class="row" ${act1('lecT', x.t)}><span class="tx"><span class="nm">${esc(lcN(x.t))}</span><span class="sub">${X(LEC.sub(LEC.t(x.t).c))}${x.s ? '' : L(', अधूरा', ', half done')}${x.n ? ', ' + esc(x.n) : ''}</span></span><span class="mut" style="flex:none">${lcD(x.d)}</span></button>`).join('') }</div>` : `<p class="nt">${L('इस बैच में अभी कोई लेक्चर नहीं लिखा। विषय चुनिए; जो पहले पढ़ा चुके हैं उन्हें ऊपर "कई भरें" से एक साथ लिखिए।', 'No lecture recorded for this batch yet. Choose a subject; use "Fill many" for topics already taught.')}</p>`}${half.length ? `<div class="card">${h24(L('अधूरे छूटे', 'Left half done'), String(half.length))}${half.map(t => lcRow(t, m, [])).join('')}</div>` : ''}<div class="card">${h24(L('विषय के हिसाब से', 'By subject'), L(`${all} में ${done} टॉपिक`, `${done} of ${all} topics`))}${SYL.map(s => { const l = LEC.ids(s[0]), n = l.filter(t => m.has(t) && m.get(t).full).length, x = LEC.last(s[0], b); return `<button class="row lcs" ${act1('lecS1', s[0])}><span class="tx"><span class="lcq"><b class="nm">${X(s[1])}</b><i>${n}/${l.length}</i></span>${lcBar(n, l.length)}${x ? `<span class="sub">${L('आख़िरी: ', 'Last: ')}${esc(lcN(x.t))}, ${lcD(x.d)}</span>` : ''}</span>${ic('fwd')}</button>`; }).join('')}</div>`;
 }
+/** खुला अध्याय: जो हाथ से खोला या बंद किया वह वैसा ही (याद रहता है); बाकी में केवल वह जिसमें अभी पढ़ा रहे हैं।
+ *  पन्ने पर रहते हुए अध्याय का आख़िरी टॉपिक लिखें तो वह बंद नहीं होता, अगला भी खुल जाता है */
+const lcOpen = (c, b, nx) => { const i = nx ? LEC.ch(c).findIndex(x => x[1].includes(nx)) : -1, k = c + '|' + b; if (!S.lcd || S.lcd.k !== k) S.lcd = { k, l: [] }; if (i >= 0 && !S.lcd.l.includes(i)) S.lcd.l.push(i); const h = S.lco[c] || {}; return i => i in h ? !!h[i] : S.lcd.l.includes(i); };
 function lcSub(b, m, c) {
-  const l = LEC.ids(c), full = t => m.has(t) && m.get(t).full, n = l.filter(full).length, nx = LEC.next(c, m), la = LEC.last(c, b), oth = LEC.bats().filter(x => x !== b).map(x => [x, LEC.st(x)]), f = S.lcf;
+  const l = LEC.ids(c), full = t => m.has(t) && m.get(t).full, n = l.filter(full).length, nx = LEC.next(c, m), la = LEC.last(c, b), oth = LEC.bats().filter(x => x !== b).map(x => [x, LEC.st(x)]), f = S.lcf, isO = lcOpen(c, b, nx);
   const top = S.lcm ? `<p class="nt">${L('जो टॉपिक पहले पढ़ा चुके हैं उन पर निशान लगाइए, फिर नीचे सहेजिए।', 'Tick the topics you have already taught, then save below.')}</p>` : `<div class="card lct1"><div class="lcq"><span>${L('आख़िरी पढ़ाया', 'Last taught')}</span><i>${n}/${l.length}</i></div><b>${la ? esc(lcN(la.t)) + ' <small>' + lcD(la.d) + (la.s ? '' : L(', अधूरा', ', half done')) + '</small>' : L('अभी कुछ नहीं', 'Nothing yet')}</b>${lcBar(n, l.length)}${nx ? `<div class="lcx"><span><small>${m.has(nx) ? L('अधूरा, पहले इसे पूरा करें', 'Half done, finish this first') : L('आगे पढ़ाना है', 'Teach next')}</small><b>${esc(lcN(nx))}</b></span>${btn('lecDo', nx, L('पढ़ा दिया', 'Taught'), 'go')}</div>` : `<div class="lcx"><b class="gn">${L('इस विषय के सब टॉपिक हो गए', 'All topics of this subject are done')}</b></div>`}</div>
 <div class="pad g3">${[['all', L('सब ', 'All ') + l.length], ['left', L('बाकी ', 'Left ') + (l.length - n)], ['done', L('हुए ', 'Done ') + n]].map(([k, t]) => btn('lecF', k, t, f === k ? 'on' : '')).join('')}</div>`;
-  return top + LEC.ch(c).map(([nm0, ts], i) => { const v = S.lcm ? ts : ts.filter(t => f === 'all' || !full(t) === (f === 'left')); return v.length ? `<div class="card">${h24((i < SYL.find(s => s[0] === c)[3].length && nm0 ? `<b class="no1">${i + 1}</b>` : '') + (nm0 || X(LEC.sub(c))), S.lcm ? '' : ts.filter(full).length + '/' + ts.length)}${v.map(t => lcRow(t, m, oth)).join('')}</div>` : ''; }).join('') + (S.lcm ? '' : `<div class="pad">${btn('lecX', '', '+ ' + L('सूची से बाहर का टॉपिक', 'A topic not in the list'), '', 'style="width:100%"')}</div>`);
+  return top + LEC.ch(c).map(([nm0, ts], i) => { const v = S.lcm ? ts : ts.filter(t => f === 'all' || !full(t) === (f === 'left')); if (!v.length) return ''; const o = isO(i), k = S.lcm ? ts.filter(t => S.lcm.includes(t)).length : 0; return `<div class="card">${grpH('lg_' + i, act1('lecG', c + '~' + i), (i < SYL.find(s => s[0] === c)[3].length && nm0 ? `<b class="no1">${i + 1}</b>` : '') + (nm0 || X(LEC.sub(c))), k ? L(k + ' चुने', k + ' picked') : ts.filter(full).length + '/' + ts.length, o)}${o ? v.map(t => lcRow(t, m, oth)).join('') : ''}</div>`; }).join('') + (S.lcm ? '' : `<div class="pad">${btn('lecX', '', '+ ' + L('सूची से बाहर का टॉपिक', 'A topic not in the list'), '', 'style="width:100%"')}</div>`);
 }
 const lcUn = () => S.lcu && !S.lcm ? `<div class="fl1 lcu"><span class="tx">${L('अभी लिखा: ', 'Just saved: ')}<b>${esc(S.lcu.t.length === 1 ? lcN(S.lcu.t[0]) : S.lcu.t.length + L(' टॉपिक', ' topics'))}</b></span>${btn('lecU', '', L('वापस लें', 'Undo'), '', 'style="flex:none"')}</div>` : '';
 
@@ -58,11 +61,12 @@ Object.assign(SH, {
   lecX: () => wrap(L('सूची से बाहर का टॉपिक', 'A topic not in the list'), `<div class="pad">${fld('lt', L('टॉपिक का नाम', 'Topic name'), 'text', { req: 1 })}</div><p class="nt">${X(LEC.sub(S.lcs))}: ${L('यह टॉपिक आज पढ़ाया लिखा जाएगा और आगे हर बैच की सूची में दिखेगा।', 'It is recorded as taught today and appears in the list for every batch.')}</p>`, btn('lecXk', '', L('पढ़ाया, सहेजें', 'Taught, save'), 'pri big', 'style="width:100%"')),
 });
 Object.assign(A, {
-  lec: () => { S.lcm = S.lcu = null; S.lcf = 'all'; open('lec', {}); },
+  lec: () => { S.lcm = S.lcu = S.lcd = null; S.lcf = 'all'; open('lec', {}); },
   lecB: () => menu(LEC.bats().map(b => [b, esc(X(b)), '', b === LEC.b() ? 'on' : '']), v => { S.lcb = v; S.lcu = null; LEC.keep(); }, { w: 56 }),
   lecW: () => menu(() => LEC.bats().filter(b => b !== LEC.b()).map(b => [b, esc(X(b)), '', S.lcw.includes(b) ? 'on' : '']), v => { S.lcw = S.lcw.includes(v) ? S.lcw.filter(b => b !== v) : S.lcw.concat(v); LEC.keep(); }, { w: 56, multi: 1 }),
   lecS: () => { const m = LEC.st(LEC.b()); menu([['', L('सब विषय', 'All subjects'), '', S.lcs ? '' : 'on']].concat(SYL.map(s => { const l = LEC.ids(s[0]); return [s[0], X(s[1]), l.filter(t => m.has(t) && m.get(t).full).length + '/' + l.length, S.lcs === s[0] ? 'on' : '']; })), v => A.lecS1(v), { w: 78 }); },
-  lecS1: c => { S.lcs = c; S.lcf = 'all'; S.lcu = null; LEC.keep(); draw(1); }, lecF: k => { S.lcf = k; draw(); },
+  lecG: k => { const [c, i] = k.split('~'), b = LEC.b(), o = lcOpen(c, b, LEC.next(c, LEC.st(b)))(+i); S.lco = { ...S.lco, [c]: { ...S.lco[c], [i]: o ? 0 : 1 } }; LEC.keep(); draw(); const e = $('#lg_' + i); if (e && !o) e.scrollIntoView({ block: 'nearest' }); },
+  lecS1: c => { S.lcs = c; S.lcd = null; S.lcf = 'all'; S.lcu = null; LEC.keep(); draw(1); }, lecF: k => { S.lcf = k; draw(); },
   lecDo: t => { const u = LEC.put(LEC.bs(), [t], T, 1); say(u ? L('लिखा गया: ', 'Saved: ') + lcN(t) + ', ' + lcBs(LEC.bs()) : L('आज का यह लेक्चर पहले से लिखा है', "Today's lecture is already saved")); draw(); },
   lecU: () => { if (!S.lcu) return; LEC.undo(S.lcu); S.lcu = null; say(L('वापस लिया', 'Undone')); draw(); },
   lecT: t => { S.f = { lv: 1, ld: T, ln: '' }; open('lecT', { k: t }); }, lecV: v => { S.f.lv = +v; draw(); },
@@ -71,5 +75,5 @@ Object.assign(A, {
   lecM: () => { S.lcm = []; S.lcu = null; S.f = { ld: '' }; draw(1); }, lecK: t => { S.lcm = S.lcm.includes(t) ? S.lcm.filter(x => x !== t) : S.lcm.concat(t); draw(); }, lecD0: () => { S.f.ld = ''; draw(); }, lecMx: () => { S.lcm = null; draw(1); },
   lecMk: () => { const d = S.f.ld || ''; if (!S.lcm.length) return; if (d > T) return say(L('आगे की तारीख़ नहीं चलेगी', 'The date cannot be in the future')); const bs = LEC.bs(), u = LEC.put(bs, LEC.ids(S.lcs).filter(t => S.lcm.includes(t)), d, 1); S.lcm = null; say(u ? u.t.length + L(' टॉपिक लिखे गए, ', ' topics saved, ') + lcBs(bs) : L('ये सब पहले से लिखे हैं', 'All of these are already saved')); draw(1); },
   lecX: () => { S.f = { lt: '' }; open('lecX', {}); },
-  lecXk: () => { const n = (S.f.lt || '').replace(/[|_~\s]+/g, ' ').trim().slice(0, 80); if (!n) { S.bad = 1; return say(L('टॉपिक का नाम लिखिए', 'Enter the topic name')); } const k = s => s.replace(/\s/g, '').toLowerCase(), t = LEC.ids(S.lcs).find(x => k(LEC.t(x).n) === k(n)) || S.lcs + '_' + n; LEC.put(LEC.bs(), [t], T, 1); close(); say(L('लेक्चर सहेजा', 'Lecture saved')); },
+  lecXk: () => { const n = (S.f.lt || '').replace(/[|_~\s]+/g, ' ').trim().slice(0, 80); if (!n) { S.bad = 1; return say(L('टॉपिक का नाम लिखिए', 'Enter the topic name')); } const k = s => s.replace(/\s/g, '').toLowerCase(), t = LEC.ids(S.lcs).find(x => k(LEC.t(x).n) === k(n)) || S.lcs + '_' + n; LEC.put(LEC.bs(), [t], T, 1); { const i = LEC.ch(S.lcs).findIndex(x => x[1].includes(t)); S.lco = { ...S.lco, [S.lcs]: { ...S.lco[S.lcs], [i]: 1 } }; LEC.keep(); } close(); say(L('लेक्चर सहेजा', 'Lecture saved')); },
 });
