@@ -94,6 +94,11 @@ public class MainActivity extends Activity {
     /** ALFA फ़ोन (या कोई भी ऐप) यह action भेजे तो केवल उस छात्र का फ़ीस पन्ना खुलता है; पन्ना feeKey() से एक बार पढ़ता है */
     private static final String ACT_FEE = "in.alfaacademy.academy.FEE";
     private volatile String feeKey;
+    /** आइकन वाला "QR स्कैन" और सूचना का टैप: पन्ने को केवल यह शब्द मिलता है ("qr" या "leads"), कोई डेटा नहीं */
+    static final String ACT_QR = "in.alfaacademy.academy.QR", ACT_LEADS = "in.alfaacademy.academy.LEADS";
+    private volatile String goTo;
+    /** "मेरे ऐप": इनके सिवा कोई ऐप यहाँ से नहीं खुलता */
+    private static final String[] MY = {"in.alfaacademy.dialer", "in.alfaacademy.papergen", "in.alfaacademy.studio", "in.alfaacademy.unlocker"};
 
     private FrameLayout root;
     private WebView web, printWeb;
@@ -203,6 +208,9 @@ public class MainActivity extends Activity {
     }
 
     private void takeFee(Intent i) {
+        if (i != null && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            if (ACT_QR.equals(i.getAction())) goTo = "qr"; else if (ACT_LEADS.equals(i.getAction())) goTo = "leads";
+        }
         if (i == null || !ACT_FEE.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         String k = null;
         try { k = i.getStringExtra("key"); } catch (RuntimeException ignored) {}   // दूसरे ऐप का बिगड़ा हुआ Bundle
@@ -210,7 +218,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); takeFee(i); if (feeKey != null) js("window.alfaFee&&window.alfaFee()"); }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); takeFee(i); if (feeKey != null) js("window.alfaFee&&window.alfaFee()"); if (goTo != null) js("window.alfaGo&&window.alfaGo()"); }
 
     @Override
     protected void onResume() { super.onResume(); js("window.alfaResume&&window.alfaResume()"); }
@@ -432,6 +440,49 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public String feeKey() { String k = feeKey; feeKey = null; return k; }
+
+        @JavascriptInterface
+        public String goTo() { String k = goTo; goTo = null; return k; }
+
+        // --- मेरे ऐप, QR ---
+        @JavascriptInterface
+        public String myApps() { JSONArray a = new JSONArray(); for (String p : MY) if (getPackageManager().getLaunchIntentForPackage(p) != null) a.put(p); return a.toString(); }
+
+        @JavascriptInterface
+        public boolean openApp(String pkg) {
+            if (!java.util.Arrays.asList(MY).contains(pkg)) return false;
+            Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return false;
+            try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { return false; }
+        }
+
+        /** QR से पढ़ा लिंक, निदेशक के "खोलें" दबाने पर: केवल http और https */
+        @JavascriptInterface
+        public boolean openWeb(String url) {
+            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return false;
+            return view(url);
+        }
+
+        /** केवल upi://pay; रक़म और नाम UPI ऐप ख़ुद दिखाता है, भुगतान वहीं PIN से */
+        @JavascriptInterface
+        public boolean openUpi(String url) {
+            if (url == null || !url.regionMatches(true, 0, "upi://pay?", 0, 10)) return false;
+            return view("upi://pay?" + url.substring(10));
+        }
+
+        private boolean view(String url) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public void copy(String text) { runOnUiThread(() -> { try { ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ALFA", text)); } catch (Exception ignored) {} }); }
+
+        @JavascriptInterface
+        public void shareText(String text) { runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)); } catch (Exception ignored) {} }); }
+
+        /** {id, email, n}: नई पूछताछ की सूचना चालू; "" = बंद और पता भी मिटे (कोच रूप या दूसरा खाता) */
+        @JavascriptInterface
+        public void watchLeads(String json) { LeadWatch.set(MainActivity.this, json); }
 
         @JavascriptInterface
         public String info() {

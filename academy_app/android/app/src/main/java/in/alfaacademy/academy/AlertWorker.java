@@ -49,6 +49,7 @@ public class AlertWorker extends Worker {
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             if (!nm.areNotificationsEnabled()) return Result.success();
             ensureChannel(c);
+            LeadWatch.check(c, nm);
             JSONArray l = new JSONArray(p.getString("list", "[]"));
             String done = p.getString("done", "");
             long now = System.currentTimeMillis();
@@ -57,7 +58,7 @@ public class AlertWorker extends Worker {
                 String id = a.getString("id");
                 long at = a.getLong("at");
                 if (now < at || now > at + 3 * 3600_000L || done.contains("|" + id + "|")) continue;
-                Intent it = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                Intent it = new Intent(c, MainActivity.class).setAction(id.startsWith("f") ? MainActivity.ACT_LEADS : Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 PendingIntent pi = PendingIntent.getActivity(c, 0, it, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
                 nm.notify(id.hashCode(), new Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.ic_menu_agenda)
                         .setContentTitle(a.optString("title")).setContentText(a.optString("text")).setContentIntent(pi).setAutoCancel(true).build());

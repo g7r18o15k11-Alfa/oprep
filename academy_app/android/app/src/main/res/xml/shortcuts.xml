@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ऐप का आइकन दबाकर रखने पर "QR स्कैन"; खींचकर होम स्क्रीन पर भी रखा जा सकता है -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="qr"
+        android:enabled="true"
+        android:icon="@drawable/sc_qr"
+        android:shortcutShortLabel="@string/sc_qr"
+        android:shortcutLongLabel="@string/sc_qr">
+        <intent
+            android:action="in.alfaacademy.academy.QR"
+            android:targetPackage="in.alfaacademy.academy"
+            android:targetClass="in.alfaacademy.academy.MainActivity" />
+    </shortcut>
+</shortcuts>
