@@ -2,11 +2,13 @@ package in.alfaacademy.academy;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.service.notification.StatusBarNotification;
 
 /**
  * निजी पन्नों (टू-डू, नोटबुक, डायरी, पासवर्ड) का दरवाज़ा। वे एक अलग Activity में हैं, जो कुछ निर्माणों में होती ही नहीं।
@@ -37,7 +39,9 @@ final class Mine {
         for (String p : PARTS) {
             try { c.getPackageManager().setComponentEnabledSetting(new ComponentName(c, p), st, PackageManager.DONT_KILL_APP); } catch (Exception ignored) {}
         }
-        if (!on) closeOpen(c);
+        if (!on) { closeOpen(c); hideReminders(c); }
+        // बंद रहते जिन यादों का समय निकला या फ़ोन दोबारा चला, वे फिर से लगें
+        if (on && !was) c.sendBroadcast(new Intent("android.intent.action.QUICKBOOT_POWERON").setComponent(new ComponentName(c, FLN + "ScheduledNotificationBootReceiver")));
         for (String w : WIDGETS) {
             try {
                 ComponentName n = new ComponentName(c, w);
@@ -49,6 +53,17 @@ final class Mine {
             } catch (Exception ignored) {}
         }
         return true;
+    }
+
+    /** पर्दे पर पहले से दिख रही निजी यादें भी हटें; अकादमी और लीड की सूचनाएँ नहीं */
+    private static void hideReminders(Context c) {
+        try {
+            NotificationManager m = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            for (StatusBarNotification n : m.getActiveNotifications()) {
+                String ch = n.getNotification().getChannelId();
+                if (ch != null && ch.startsWith("diary_reminders")) m.cancel(n.getTag(), n.getId());
+            }
+        } catch (Exception ignored) {}
     }
 
     /** खुला हुआ निजी पन्ना और हाल के ऐप वाली उसकी तस्वीर भी हटे */
