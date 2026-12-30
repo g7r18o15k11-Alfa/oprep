@@ -102,6 +102,19 @@ say("  गिरने के बाद: pid", pid, new, sh(f"pidof {PKG}"), "�
 check("कीबोर्ड वही चुना हुआ", IME in sh("settings get secure default_input_method")); sh("settings put global low_power 0"); sh("dumpsys battery reset")
 # 8 वापस बटन
 time.sleep(3); other(); tap("PLAIN"); tap("⌨ वापस"); time.sleep(2); check("वापस दबाने पर पिछला कीबोर्ड या सूची", IME not in sh("settings get secure default_input_method") or seen("Gboard", 5)); shot("11_wapas"); sh("input keyevent 4"); sh(f"ime set {IME}")
+# 8b Gboard से बार-बार आना: पैनल हर बार नीचे बने, बटन दबे, और ऊपर का ऐप छुआ जा सके
+GB = next((x for x in sh("ime list -s -a").split() if "inputmethod.latin" in x), ""); bura = []
+if check("जाँच के लिए Gboard मिला", GB):
+    sh(f"ime enable {GB}")
+    for i in range(6):
+        sh(f"ime set {GB}"); other(); tap("PLAIN"); time.sleep(1.5); sh(f"ime set {IME}"); time.sleep(1.5)
+        n = seen("✍ लिखो", 8); top = n[0][2][1] if n else -1; L = ("हिंदी", "English")[i % 2]
+        g = [x for x in nodes() if x[0] == L]
+        if g: a, b, c, d = g[0][2]; sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(.6)
+        sh(f"input text 'g{i}'"); tap("✓ सुधारो"); seen("[fix]", 6); s = srv()["last"]; tap("पीछे")
+        if top < HH // 2 or s[1].get("lang") != ("hi", "en")[i % 2] or f"g{i}" not in str(s[1].get("text")): bura.append((i, top, s)); shot(f"g_{i}")
+    check("Gboard से 6 बार आने पर पैनल नीचे और बटन चालू", not bura, bura); shot("11b_gboard")
+    tap("SECRET"); check("पैनल खुला रहते ऊपर का ऐप छुआ गया", seen("पासवर्ड का बॉक्स", 6))
 # 9 चुने पाठ वाला मेन्यू
 sh("input keyevent 3"); sh(f"am force-stop {PKG}"); check("force-stop के बाद भी सूची में चालू", IME in sh("ime list -s")); sh(f"ime set {IME}"); sh(f"am start -n {PKG}/.TestActivity --es pick namaste"); time.sleep(3); tap("→ English में"); check("चुने पाठ पर जवाब", seen("[tr_en] ठीक किया: namaste")); shot("12_chuna"); tap("✓ लगाएँ"); check("चुने पाठ की जगह नया", val("PLAIN") == "[tr_en] ठीक किया: namaste", val("PLAIN"))
 sh(f"am start -n {PKG}/.TextActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT sandesh"); time.sleep(2); tap("↩ जवाब दो"); check("शेयर किए पाठ पर केवल कॉपी", seen("कॉपी करें") and not seen("✓ लगाएँ", 1)); sh("input keyevent 4")

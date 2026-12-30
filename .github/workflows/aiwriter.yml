@@ -18,7 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - working-directory: ai_writer_app/android
-        run: for i in 1 2 3; do gradle --no-daemon assembleRelease && break; sleep 45; done; ls app/build/outputs/apk/release/app-release-unsigned.apk
+        run: for i in 1 2 3; do gradle --no-daemon lintRelease assembleRelease && break; sleep 45; done; ls app/build/outputs/apk/release/app-release-unsigned.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp ai_writer_app/android/app/build/outputs/apk/release/app-release-unsigned.apk aiw-unsigned.apk

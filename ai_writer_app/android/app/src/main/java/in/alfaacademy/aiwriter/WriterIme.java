@@ -5,13 +5,17 @@ import android.content.res.Configuration;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.FrameLayout;
 
 /** कीबोर्ड वाला रूप। Android इसे ख़ुद चलाता है: Recent से ऐप हटाने या बैटरी-सेवर से यह बंद नहीं होता। */
 public class WriterIme extends InputMethodService implements Panel.Host {
@@ -29,7 +33,34 @@ public class WriterIme extends InputMethodService implements Panel.Host {
             return i;
         });
         field = "";
-        return panel;
+        FrameLayout all = new FrameLayout(this);
+        all.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        return all;
+    }
+
+    /** खिड़की पूरी ऊँचाई की, पैनल उसके नीचे (Gboard भी ऐसा ही है)। छोटी खिड़की को Android 15, Gboard से आते समय, कभी-कभी स्क्रीन के ऊपर बना देता है और बटन नहीं दबते ("ALFA बोलो" की जाँच में मिला)। */
+    private void tall() {
+        Window w = getWindow() == null ? null : getWindow().getWindow();
+        if (w == null) return;
+        if (w.getAttributes().height != -1) w.setLayout(-1, -1);
+        View a = w.findViewById(android.R.id.inputArea);
+        if (a == null || panel == null || panel.getParent() == null) return;
+        full(a); full((View) panel.getParent());
+    }
+    private static void full(View v) {
+        ViewGroup.LayoutParams p = v.getLayoutParams();
+        if (p != null && p.height != -1) { p.height = -1; v.setLayoutParams(p); }
+    }
+    @Override public void setInputView(View v) { super.setInputView(v); tall(); }
+    @Override public void updateFullscreenMode() { super.updateFullscreenMode(); tall(); }
+    @Override public void onComputeInsets(Insets o) {
+        super.onComputeInsets(o);
+        if (panel == null || !panel.isShown() || panel.getHeight() == 0) return;
+        int[] at = new int[2];
+        panel.getLocationInWindow(at);
+        o.contentTopInsets = o.visibleTopInsets = at[1];          // ऊपर की ख़ाली जगह ऐप की ही रहे: दिखे भी, छुए भी
+        o.touchableInsets = Insets.TOUCHABLE_INSETS_REGION;
+        o.touchableRegion.set(0, at[1], panel.getWidth(), at[1] + panel.getHeight());
     }
 
     @Override public boolean onEvaluateFullscreenMode() { return false; }
