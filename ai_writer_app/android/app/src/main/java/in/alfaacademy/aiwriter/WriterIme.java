@@ -21,7 +21,7 @@ public class WriterIme extends InputMethodService implements Panel.Host {
 
     @Override public View onCreateInputView() {
         boolean wide = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        panel = new Panel(this, this, wide ? 150 : 270);
+        panel = new Panel(this, this, wide ? 150 : 296);
         int bottom = panel.getPaddingBottom();
         panel.setOnApplyWindowInsetsListener((v, i) -> {
             int b = Build.VERSION.SDK_INT >= 30 ? i.getInsets(WindowInsets.Type.navigationBars()).bottom : i.getSystemWindowInsetBottom();
@@ -89,6 +89,7 @@ public class WriterIme extends InputMethodService implements Panel.Host {
     }
 
     @Override public boolean canPut() { return true; }
+    @Override public boolean typing() { return true; }
 
     @Override public void back() {
         boolean ok = Build.VERSION.SDK_INT >= 28 && switchToPreviousInputMethod();
