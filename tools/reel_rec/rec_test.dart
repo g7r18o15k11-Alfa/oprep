@@ -129,6 +129,6 @@ Future<void> sleepTts(String lang) async {
   } catch (e) {
     say('TTS नहीं $e');
   }
-  await Future<void>.delayed(const Duration(seconds: 4));
+  await Future<void>.delayed(const Duration(seconds: 45));
   await stdout.flush();
 }
