@@ -59,7 +59,11 @@ class ReadyPad extends StatelessWidget {
     this.counting = false,
     this.track = false,
     this.onTrack,
+    this.onPain,
   });
+
+  /// "It hurts", beside the start: a start without it means no pain.
+  final VoidCallback? onPain;
 
   /// Measured track (the runner presses finish) or open road (GPS finishes); no [onTrack] = no choice shown.
   final bool track;
@@ -229,6 +233,12 @@ class ReadyPad extends StatelessWidget {
           child: Stack(children: [
             Positioned.fill(child: WatchView(key: const ValueKey('rd_watch'), look: look, race: race, words: words, now: now, read: false)),
             Positioned(right: 0, bottom: 0, child: _gps()),
+            if (onPain != null && !counting)
+              Positioned(
+                left: 0,
+                bottom: -6,
+                child: PlaceBtn(key: const ValueKey('rd_pain'), icon: Icons.healing_rounded, label: s.t('pk_have'), on: false, onTap: onPain!),
+              ),
           ]),
         ),
       ),

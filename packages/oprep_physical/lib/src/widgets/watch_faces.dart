@@ -323,20 +323,22 @@ void _seg(Canvas c, Offset o, double w, double h, int? d, {Color on = const Colo
 
 /// "5:21.3" in seven segments, as big as the box allows.
 class LcdDigits extends StatelessWidget {
-  const LcdDigits({super.key, required this.ms});
+  const LcdDigits({super.key, required this.ms, this.tenths = true});
   final int ms;
+  final bool tenths;
   @override
-  Widget build(BuildContext context) => Semantics(label: watchDigits(ms / 1000), child: CustomPaint(painter: _LcdDigits(ms), child: const SizedBox.expand()));
+  Widget build(BuildContext context) => Semantics(label: watchDigits(ms / 1000), child: CustomPaint(painter: _LcdDigits(ms, tenths), child: const SizedBox.expand()));
 }
 
 class _LcdDigits extends CustomPainter {
-  const _LcdDigits(this.ms);
+  const _LcdDigits(this.ms, this.tenths);
   final int ms;
+  final bool tenths;
   @override
   void paint(Canvas c, Size size) {
     final x = (ms / 100 - 1e-5).ceil(), m = x ~/ 600, s = (x % 600) ~/ 10, two = m > 9; // tenths upwards, like fmtFinish
     // drawn on a 100-high board, then fitted
-    final wide = two ? 366.0 : 296.0;
+    final wide = (two ? 366.0 : 296.0) - (tenths ? 0 : 66);
     final k = math.min(size.width / wide, size.height / 104);
     c.save();
     c.translate((size.width - wide * k) / 2, (size.height - 100 * k) / 2);
@@ -357,6 +359,7 @@ class _LcdDigits extends CustomPainter {
       at += 22;
       put(s ~/ 10);
       put(s % 10);
+      if (!tenths) continue;
       c.drawRect(Rect.fromCenter(center: Offset(at + 2, 94) + e, width: 11, height: 11), _fill(color));
       at += 14;
       put(x % 10, 42, 70);
@@ -365,7 +368,7 @@ class _LcdDigits extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LcdDigits old) => old.ms != ms;
+  bool shouldRepaint(_LcdDigits old) => old.ms != ms || old.tenths != tenths;
 }
 
 /// B: sports stopwatch with a liquid crystal display.

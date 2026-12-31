@@ -1,4 +1,4 @@
-// Before the day's first run: one touch says "all well", or where it hurts and how. Then: test, easy run or rest.
+// Behind the small "it hurts" button beside the start (a start without it = no pain): where, when, then easy run or rest.
 // Free for everyone: this is about safety. The answers stay on the phone.
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
@@ -8,23 +8,30 @@ import '../theme.dart';
 import '../widgets/emboss.dart';
 import '../widgets/game.dart';
 import '../widgets/watch_ui.dart';
-import 'home_widgets.dart' show PFit;
 
-enum RunPlan { test, easy, rest }
+/// What today allows, by the pain. A test needs a leg that is fully well, so it is never one of the answers here.
+enum RunPlan { tempo, easy, rest, doctor }
 
-/// Shin bone pain as the runner knows it: after the run; at first, gone when warm; all the time.
-enum PainStage { after, warm, always }
+/// The director's own check: press the spot. Not even then; only when pressed; while running; walking or at night too.
+enum PainStage { none, press, running, rest }
+
+RunPlan planFor(PainStage x) => switch (x) { PainStage.none => RunPlan.tempo, PainStage.press => RunPlan.easy, PainStage.running => RunPlan.rest, PainStage.rest => RunPlan.doctor };
+
+const painPlaces = ['shin', 'knee', 'calf', 'ankle', 'heel', 'sole', 'thigh_front', 'thigh_back', 'hip', 'back'];
 
 typedef PainAnswer = ({String place, PainStage stage});
 
 class PainCheckScreen extends StatefulWidget {
-  const PainCheckScreen({super.key, required this.s, required this.plan, required this.onGo, this.start});
+  const PainCheckScreen({super.key, required this.s, required this.onGo, this.text, this.start, this.startPlace});
+
+  /// Skip the first question.
+  final String? startPlace;
   final PStrings s;
 
-  /// What to do today with this pain; the rules are the host's table.
-  final ({RunPlan plan, String text}) Function(PainAnswer a) plan;
+  /// Advice for this very place from the host's table, instead of the general line.
+  final String Function(PainAnswer a)? text;
 
-  /// The runner's way on; the warning does not hold anybody back by force.
+  /// The runner's way on; with pain there is no way to a test.
   final void Function(RunPlan plan, PainAnswer? pain) onGo;
   final PainAnswer? start;
   @override
@@ -32,13 +39,14 @@ class PainCheckScreen extends StatefulWidget {
 }
 
 class _PainCheckScreenState extends State<PainCheckScreen> {
-  late String? _place = widget.start?.place;
+  late String? _place = widget.start?.place ?? widget.startPlace;
   late PainStage? _stage = widget.start?.stage;
   PStrings get s => widget.s;
 
   static const _green = [Color(0xFF4FD68A), Color(0xFF168A48), Color(0xFF08401F)];
   static const _amber = [Color(0xFFFFC95C), Color(0xFFE07A00), Color(0xFF8A3D00)];
   static const _red = [Color(0xFFFF8A8A), Color(0xFFC81E2C), Color(0xFF6E0B14)];
+  static const _deep = [Color(0xFFC05A66), Color(0xFF7A0D16), Color(0xFF3D050A)];
   static const _blue = [Color(0xFF6F92FF), Color(0xFF2647C8), Color(0xFF12226B)];
 
   @override
@@ -51,18 +59,22 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 26, 16, 20), children: switch ((_place, _stage)) {
               (null, _) => [
                   GoldHead(s.t('pk_ask'), size: 25),
-                  const SizedBox(height: 20),
-                  BigChoice(key: const ValueKey('pk_ok'), icon: Icons.thumb_up_rounded, label: s.t('pk_ok'), colors: _green, onTap: () => widget.onGo(RunPlan.test, null)),
-                  const SizedBox(height: 14),
-                  BigChoice(key: const ValueKey('pk_shin'), icon: Icons.airline_seat_legroom_extra_rounded, label: s.t('pk_shin'), colors: _amber, onTap: () => setState(() => _place = 'shin')),
-                  const SizedBox(height: 14),
-                  BigChoice(key: const ValueKey('pk_other'), icon: Icons.accessibility_new_rounded, label: s.t('pk_other'), colors: _blue, onTap: () => setState(() => _place = 'other')),
+                  const SizedBox(height: 18),
+                  for (var i = 0; i < painPlaces.length; i += 2) ...[
+                    Row(children: [
+                      for (final p in painPlaces.skip(i).take(2)) ...[
+                        if (p != painPlaces[i]) const SizedBox(width: 8),
+                        Expanded(child: PlaceBtn(key: ValueKey('pk_$p'), icon: null, label: s.t('pk_at_$p'), on: false, height: 56, onTap: () => setState(() => _place = p))),
+                      ],
+                    ]),
+                    const SizedBox(height: 10),
+                  ],
                 ],
               (_, null) => [
                   GoldHead(s.t('pk_when'), size: 25),
                   const SizedBox(height: 20),
-                  for (final (x, c, i) in [(PainStage.after, _blue, Icons.nightlight_round), (PainStage.warm, _amber, Icons.wb_sunny_rounded), (PainStage.always, _red, Icons.warning_rounded)]) ...[
-                    BigChoice(key: ValueKey('pk_${x.name}'), icon: i, label: s.t('pk_${x.name}'), colors: c, onTap: () => setState(() => _stage = x)),
+                  for (final (x, c, i) in [(PainStage.none, _green, Icons.sentiment_satisfied_alt_rounded), (PainStage.press, _amber, Icons.touch_app_rounded), (PainStage.running, _red, Icons.warning_rounded), (PainStage.rest, _deep, Icons.local_hospital_rounded)]) ...[
+                    BigChoice(key: ValueKey('pk_${x.name}'), icon: i, label: s.t('pk_s_${x.name}'), colors: c, onTap: () => setState(() => _stage = x)),
                     const SizedBox(height: 14),
                   ],
                 ],
@@ -73,35 +85,34 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
       ));
 
   List<Widget> _result(PainAnswer a) {
-    final r = widget.plan(a);
+    final plan = planFor(a.stage), stop = plan == RunPlan.rest || plan == RunPlan.doctor;
+    final (icon, colors) = switch (plan) {
+      RunPlan.tempo => (Icons.directions_run_rounded, _green),
+      RunPlan.easy => (Icons.directions_walk_rounded, _amber),
+      RunPlan.rest => (Icons.bedtime_rounded, _blue),
+      RunPlan.doctor => (Icons.local_hospital_rounded, _red),
+    };
     return [
       Center(
         child: Container(
           width: 104,
           height: 104,
-          decoration: ShapeDecoration(shape: const ChamferShape(cut: 24), gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: r.plan == RunPlan.rest ? _red : _amber), shadows: const [OpGlow(color: Color(0xB3000000), offset: Offset(0, 7), blurRadius: 4)]),
-          child: CustomPaint(painter: const Emboss(ChamferShape(cut: 24), depth: 6, light: .6), child: Icon(r.plan == RunPlan.rest ? Icons.bedtime_rounded : Icons.front_hand_rounded, size: 58, color: const Color(0xFFFFFFFF))),
+          decoration: ShapeDecoration(shape: const ChamferShape(cut: 24), gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors), shadows: const [OpGlow(color: Color(0xB3000000), offset: Offset(0, 7), blurRadius: 4)]),
+          child: CustomPaint(painter: const Emboss(ChamferShape(cut: 24), depth: 6, light: .6), child: Icon(icon, size: 58, color: const Color(0xFFFFFFFF))),
         ),
       ),
       const SizedBox(height: 16),
-      GoldHead(s.t(r.plan == RunPlan.test ? 'pk_go' : 'pk_no'), size: 27),
+      GoldHead(s.t('pk_h_${plan.name}'), size: 27),
       const SizedBox(height: 8),
-      Text(r.text, textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 18, height: 1.4, color: PC.text.pg)),
+      Text(widget.text?.call(a) ?? s.t('pk_t_${plan.name}'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 18, height: 1.4, color: PC.text.pg)),
       const SizedBox(height: 24),
-      if (r.plan != RunPlan.rest) ...[
-        BigChoice(key: const ValueKey('pk_easy'), icon: Icons.directions_walk_rounded, label: s.t('pk_easy'), colors: _green, onTap: () => widget.onGo(RunPlan.easy, a)),
+      BigChoice(key: const ValueKey('pk_go'), icon: icon, label: s.t('pk_b_${plan.name}'), colors: _green, onTap: () => widget.onGo(plan, a)),
+      if (!stop) ...[
         const SizedBox(height: 14),
+        PlaceBtn(key: const ValueKey('pk_rest'), icon: Icons.bedtime_rounded, label: s.t('pk_b_rest'), on: false, height: 50, onTap: () => widget.onGo(RunPlan.rest, a)),
       ],
-      BigChoice(key: const ValueKey('pk_rest'), icon: Icons.bedtime_rounded, label: s.t('pk_rest'), colors: _blue, onTap: () => widget.onGo(RunPlan.rest, a)),
-      SizedBox(
-        height: 52,
-        child: Tap(
-          key: const ValueKey('pk_anyway'),
-          label: s.t('pk_anyway'),
-          onTap: () => widget.onGo(RunPlan.test, a),
-          child: Center(child: PFit(Text(s.t('pk_anyway'), style: wSmall.copyWith(fontSize: 15, color: PC.text.pg, decoration: TextDecoration.underline)), alignment: Alignment.center)),
-        ),
-      ),
+      const SizedBox(height: 20),
+      Text(s.t('pk_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 14, color: PC.text.pg)),
     ];
   }
 }

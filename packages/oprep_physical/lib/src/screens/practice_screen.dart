@@ -21,7 +21,11 @@ const practiceMeters = [100, 400, 800, 1600, 5000, 0];
 String metersName(PStrings s, int m) => m == 0 ? s.t('pc_own') : (m >= 5000 && m % 1000 == 0 ? '${m ~/ 1000} ${s.t('km')}' : '$m ${s.t('rn_m')}');
 
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({super.key, required this.s, required this.exam, required this.rule, required this.target, this.onStart});
+  const PracticeScreen({super.key, required this.s, required this.exam, required this.rule, required this.target, this.onStart, this.onRhythm, this.rhythm = false});
+
+  /// Two laps in a row at one time per lap.
+  final ValueChanged<int>? onRhythm;
+  final bool rhythm;
   final PStrings s;
   final PetExam exam;
   final EventRule? rule;
@@ -32,6 +36,8 @@ class PracticeScreen extends StatefulWidget {
 }
 
 class _PracticeScreenState extends State<PracticeScreen> {
+  late bool _two = widget.rhythm;
+  int _lap = 80;
   int _m = 400, _own = 1000;
   late int _sec = _hint(_m) ?? 80;
   PStrings get s => widget.s;
@@ -46,12 +52,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   void _set(int sec) {
     HapticFeedback.selectionClick();
-    setState(() => _sec = sec.clamp(5, 5 * 3600));
+    setState(() => _two ? _lap = sec.clamp(50, 180) : _sec = sec.clamp(5, 5 * 3600));
   }
 
   @override
   Widget build(BuildContext context) {
-    final hint = _hint(_meters);
+    final hint = _two ? null : _hint(_meters);
     return themed(Scaffold(
       appBar: pAppBar(context, s.t('pc_run')),
       body: PageBack(
@@ -61,13 +67,20 @@ class _PracticeScreenState extends State<PracticeScreen> {
           child: Column(children: [
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), children: [
-                GoldHead(s.t('pc_dist'), size: 22),
+                Row(children: [
+                  for (final (i, r) in const [false, true].indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: PlaceBtn(key: ValueKey(r ? 'pc_rhythm' : 'pc_one'), icon: r ? Icons.repeat_rounded : Icons.directions_run_rounded, label: s.t(r ? 'pc_rhythm' : 'pc_one'), on: _two == r, height: 44, onTap: () => setState(() => _two = r))),
+                  ],
+                ]),
+                const SizedBox(height: 16),
+                GoldHead(s.t(_two ? 'pc_rhythm_head' : 'pc_dist'), size: _two ? 28 : 22),
                 const SizedBox(height: 8),
-                DistanceGrid(s: s, value: _m, onPick: (m) {
+                if (!_two) DistanceGrid(s: s, value: _m, onPick: (m) {
                   setState(() => _m = m);
                   _set(_hint(_meters) ?? (_meters * .2).round());
                 }),
-                if (_m == 0) ...[
+                if (_m == 0 && !_two) ...[
                   const SizedBox(height: 8),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     _step(Icons.remove_rounded, () => setState(() => _own = (_own - 100).clamp(100, 42200))),
@@ -76,12 +89,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ]),
                 ],
                 const SizedBox(height: 18),
-                GoldHead(s.t('pc_time'), size: 22),
+                GoldHead(s.t(_two ? 'pc_lap_time' : 'pc_time'), size: 22),
                 const SizedBox(height: 8),
                 Row(children: [
                   _pair(s.t('pc_min'), 60),
                   const SizedBox(width: 8),
-                  Expanded(child: LcdBox(height: 118, child: LcdDigits(ms: _sec * 1000))),
+                  Expanded(child: LcdBox(height: 118, child: LcdDigits(ms: (_two ? _lap : _sec) * 1000, tenths: false))),
                   const SizedBox(width: 8),
                   _pair(s.t('pc_sec'), 1),
                 ]),
@@ -104,12 +117,23 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     ),
                   ),
                 ],
-                if (_meters <= 100) Padding(padding: const EdgeInsets.only(top: 10), child: Text(s.t('pc_100'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg))),
+                if (_two) ...[
+                  const SizedBox(height: 14),
+                  Row(children: [
+                    for (final (i, x) in const [80, 85, 90].indexed) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      Expanded(child: PlaceBtn(key: ValueKey('pc_lap_$x'), icon: null, label: '$x ${s.t('pc_sec')}', on: _lap == x, height: 44, onTap: () => _set(x))),
+                    ],
+                  ]),
+                  const SizedBox(height: 14),
+                  Text(s.t('pc_rhythm_how'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 16.5, height: 1.35, color: PC.text.pg)),
+                ],
+                if (_meters <= 100 && !_two) Padding(padding: const EdgeInsets.only(top: 10), child: Text(s.t('pc_100'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg))),
               ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-              child: Center(child: SizedBox(width: 230, child: StartBtn(key: const ValueKey('pc_start'), label: s.t('pc_start'), onTap: () => widget.onStart?.call(_meters, _sec)))),
+              child: Center(child: SizedBox(width: 230, child: StartBtn(key: const ValueKey('pc_start'), label: s.t('pc_start'), onTap: () => _two ? widget.onRhythm?.call(_lap) : widget.onStart?.call(_meters, _sec)))),
             ),
           ]),
         ),
@@ -118,9 +142,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Widget _pair(String label, int by) => Column(children: [
-        _step(Icons.add_rounded, () => _set(_sec + by)),
+        _step(Icons.add_rounded, () => _set((_two ? _lap : _sec) + by)),
         SizedBox(width: 50, height: 26, child: PFit(Text(label, style: wSmall.copyWith(fontWeight: FontWeight.w700, color: PC.text.pg)), alignment: Alignment.center)),
-        _step(Icons.remove_rounded, () => _set(_sec - by)),
+        _step(Icons.remove_rounded, () => _set((_two ? _lap : _sec) - by)),
       ]);
 
   Widget _step(IconData icon, VoidCallback onTap) => SquareBtn(icon: icon, label: icon == Icons.add_rounded ? '+' : '-', gold: true, onTap: onTap);

@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/screens/coach_report_screen.dart';
+import 'package:oprep_physical/src/screens/lap_mode_screen.dart';
+import 'package:oprep_physical/src/screens/level_screen.dart';
+import 'package:oprep_physical/src/screens/warmup_screen.dart';
+import 'package:oprep_physical/src/widgets/game.dart' show nextTestGoal;
 import 'package:oprep_physical/src/screens/measure_screen.dart';
 import 'package:oprep_physical/src/screens/pain_check_screen.dart';
 import 'package:oprep_physical/src/screens/practice_screen.dart';
@@ -65,6 +69,7 @@ void main() {
       await t.tapAt(const Offset(10, 10));
       await t.pump(const Duration(milliseconds: 400));
       await t.pump(const Duration(milliseconds: 400));
+      await t.scrollUntilVisible(key('rw_progress'), 80, scrollable: find.byType(Scrollable).first);
       await t.ensureVisible(key('rw_progress'));
       await t.pump();
       await x.tap(key('rw_progress'));
@@ -105,6 +110,25 @@ void main() {
     await x.end();
   });
 
+  test('दर्द में टेस्ट कभी नहीं', () => expect(PainStage.values.map(planFor), [RunPlan.tempo, RunPlan.easy, RunPlan.rest, RunPlan.doctor]));
+
+  test('सेकंड बचाओ: Boss के 80-80-80, और छात्र के बस से तेज़ नहीं', () {
+    expect(bankLaps(limit: 360, lap: 80, ability: 320), (lap: 80, last: 120));
+    expect(bankLaps(limit: 360, lap: 80, ability: 331), (lap: 80, last: 120));
+    expect(bankLaps(limit: 360, lap: 80, ability: 345), (lap: 84, last: 108));
+    expect(bankLaps(limit: 360, lap: 80, ability: 360), (lap: 87, last: 99));
+    expect(bankLaps(limit: 360, lap: 80, ability: 320, mile: true).last, 118);
+  });
+
+  test('अगले टेस्ट का लक्ष्य 5 से 10 सेकंड बेहतर; सीमा उतनी ही पास हो तो वही', () {
+    final r = PetEngine.rules(PetExam.sipahi, PetGender.male).run!;
+    expect(nextTestGoal(r, 309), 299); // 5:00 से कम = 50 अंक
+    expect(nextTestGoal(r, 327.4), 320);
+    for (var x = 240.0; x < 520; x += 1.3) {
+      expect(x.ceil() - nextTestGoal(r, x), inInclusiveRange(5, 10), reason: '$x');
+    }
+  });
+
   testWidgets('अभ्यास-दौड़ और ट्रैक नापना', (t) async {
     for (final (id, w, h, k) in [('', 360.0, 800.0, 1.0), ('small_', 320.0, 640.0, 1.3)]) {
       t.view.physicalSize = Size(w * 3, h * 3);
@@ -126,8 +150,14 @@ void main() {
             advise: (p) => [if (p.contains('tired')) (icon: Icons.favorite_rounded, title: 'एरोबिक बेस बढ़ाइए', text: 'हफ़्ते में छोटी दौड़ के साथ लंबी, आराम वाली दौड़ भी कीजिए।')],
           )
         ),
-        ('pain_1', PainCheckScreen(s: s, plan: (_) => (plan: RunPlan.test, text: ''), onGo: (_, _) {})),
-        ('pain_2', PainCheckScreen(key: const ValueKey(2), s: s, plan: (_) => (plan: RunPlan.easy, text: 'हड्डी चेतावनी दे रही है। आज तेज़ दौड़ने से दर्द बढ़ सकता है।'), onGo: (_, _) {}, start: (place: 'shin', stage: PainStage.warm))),
+        ('pain_1', PainCheckScreen(s: s, onGo: (_, _) {})),
+        ('pain_1b', PainCheckScreen(key: const ValueKey(1), s: s, onGo: (_, _) {}, startPlace: 'shin')),
+        for (final x in PainStage.values) ('pain_${x.name}', PainCheckScreen(key: ValueKey(x), s: s, onGo: (_, _) {}, start: (place: 'shin', stage: x))),
+        ('warmup', WarmupScreen(s: s, onReady: () {})),
+        ('cool', themed(Scaffold(body: CooldownView(s: s, ms: 309600, left: 32, onResult: () {})))),
+        ('rhythm', PracticeScreen(key: const ValueKey(3), s: s, exam: PetExam.sipahi, rule: rule, target: null, rhythm: true)),
+        ('level', LevelScreen(s: s, onDone: (_) {})),
+        ('lapmode', LapModeScreen(s: s, even: const [78, 77, 79, 79], goal: 313, bank: bankLaps(limit: 360, lap: 80, ability: 320, mile: true), limit: 360, advised: LapMode.bank, onDone: (_) {})),
         ('measure_2', MeasureScreen(s: s, accuracy: 4, walked: 1040, onEnd: () {})),
       ]) {
         await t.pumpWidget(MaterialApp(

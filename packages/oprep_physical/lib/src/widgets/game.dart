@@ -9,6 +9,7 @@ import '../format.dart';
 import '../models.dart';
 import 'watch_faces.dart' show LcdDigits;
 import '../pet_engine.dart';
+import '../pet_rules.dart';
 import '../screens/home_widgets.dart' show PFit, verdictText;
 import '../strings.dart';
 import '../theme.dart';
@@ -438,4 +439,48 @@ class _RunGuardState extends State<RunGuard> {
           ),
         );
       });
+}
+
+/// The next test's time: 5 to 10 seconds better, more towards the next band when it is that near.
+int nextTestGoal(EventRule r, double now) {
+  final whole = now.ceil();
+  for (final b in r.bands.reversed) {
+    final edge = b.inclusive ? b.limit.toInt() : b.limit.toInt() - 1, gap = whole - edge;
+    if (gap >= 5 && gap <= 10) return edge;
+  }
+  return whole - (now * .02).round().clamp(5, 10);
+}
+
+class NextGoal extends StatelessWidget {
+  const NextGoal({super.key, required this.s, required this.now, required this.rule});
+  final PStrings s;
+  final double now;
+  final EventRule rule;
+  @override
+  Widget build(BuildContext context) {
+    final goal = nextTestGoal(rule, now);
+    const shape = SlantBorder(slant: 8, side: BorderSide(color: Color(0xFF8FF0B5), width: 1.2));
+    return Container(
+      key: const ValueKey('rw_next_goal'),
+      height: 46,
+      decoration: const ShapeDecoration(shape: shape, gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1FA35A), Color(0xFF0B4F2A)])),
+      child: CustomPaint(
+        foregroundPainter: const Emboss(shape, depth: 3, light: .4, gloss: .08),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: PFit(
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.flag_rounded, size: 22, color: Color(0xFFFFE27A)),
+                const SizedBox(width: 8),
+                Text(s.t('nx_goal'), style: wRow.copyWith(fontSize: 16, color: const Color(0xFFFFFFFF))),
+                const SizedBox(width: 10),
+                Text(fmtClock(goal), style: numStyle(24, color: const Color(0xFFFFE27A))),
+                const SizedBox(width: 10),
+                Text(s.f('nx_gain', {'n': '${now.ceil() - goal}'}), style: wSmall.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+              ]),
+              alignment: Alignment.center),
+        ),
+      ),
+    );
+  }
 }

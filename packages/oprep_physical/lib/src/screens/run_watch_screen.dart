@@ -782,7 +782,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         const SizedBox(height: 2),
         for (final (i, ms) in laps.indexed)
           switch (_target.zone(ms, RunTarget.lapMeters)) {
-            final z => _splitRow(s.f('rw_lap_n', {'n': i + 1}), fmtClock(ms / 1000), s.t(_zoneWord(z)), color: paceZoneColor(z)),
+            final z => _splitRow(s.f('rw_lap_n', {'n': i + 1}), fmtClock(ms / 1000), s.t(_zoneWord(z)), color: z == PaceZone.slower ? WC.title : paceZoneColor(z)),
           },
         if (rest > 20) _splitRow('+${fmtDistance(s, rest)}', fmtClock(t.lapElapsedMs / 1000), ''),
       ]),
@@ -923,6 +923,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             if (sc.tip != null && sc.tip!.kind != TipKind.margin)
               Padding(padding: const EdgeInsets.only(top: 6), child: Text(tipText(s, sc.tip!), textAlign: TextAlign.center, style: wRow.copyWith(color: PC.text.pg))),
           ],
+          if (!_locked) ...[const SizedBox(height: 10), NextGoal(s: s, now: (_byGps ? t.gpsTimeMs! : t.targetTimeMs!) / 1000, rule: r)],
           const SizedBox(height: 12),
           TestBoard(s: s, day: day, onEnter: _enter, locked: _locked, onLocked: widget.pro?.onPro),
           if (widget.onProgress != null)

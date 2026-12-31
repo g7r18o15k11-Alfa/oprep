@@ -35,6 +35,7 @@ import 'settings_sheet.dart';
 import 'side_panel.dart';
 import 'coach_report_screen.dart';
 import 'level_panel.dart';
+import 'pain_check_screen.dart';
 import 'practice_screen.dart';
 import 'measure_screen.dart';
 import 'test_board.dart';
@@ -718,6 +719,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             pro: widget.pro,
             onLast: () => _openProgress(null),
             track: _set.track,
+            onPain: widget.board ? _openPain : null,
             onTrack: widget.board ? (x) => _setSettings(_set.copyWith(track: x)) : null,
           )
         : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -877,6 +879,10 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   // the advice table is still to come; until then the page shows the laps only
   void _openReport() => _push(CoachReportScreen(
       s: s, runs: [for (final r in _runs) if (r.exam == _exam && r.gender == widget.gender && r.reachedTarget && !r.vehicle) r]..sort((a, b) => a.startedAt.compareTo(b.startedAt)), advise: (_) => const []));
+
+  void _openPain() => _push(PainCheckScreen(
+      s: s,
+      onGo: (_, _) => Navigator.of(context).pop()));
 
   Widget _progress() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_log.hasData && _rules.run != null) ...[
