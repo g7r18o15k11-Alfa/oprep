@@ -26,10 +26,10 @@ class PhysicalLog {
     List<RunSession> runs = const [],
   }) : rules = PetEngine.rules(exam, gender, region: region) {
     this.entries = [for (final e in entries) if (e.exam == exam && e.gender == gender && e.region == region) e];
-    // अधूरी दौड़ के अंक नहीं बनते; दूरी की जाँच इसलिए कि SSC GD में क्षेत्र के हिसाब से दूरी अलग है
+    // अधूरी दौड़ के और वाहन की चाल के अंक नहीं बनते; दूरी की जाँच इसलिए कि SSC GD में क्षेत्र के हिसाब से दूरी अलग है
     this.runs = [
       for (final r in runs)
-        if (r.exam == exam && r.gender == gender && r.targetTimeMs != null && r.reachedTarget && sameRunDistance(r.targetMeters, rules.run?.distanceMeters)) r,
+        if (!r.vehicle && r.exam == exam && r.gender == gender && r.targetTimeMs != null && r.reachedTarget && sameRunDistance(r.targetMeters, rules.run?.distanceMeters)) r,
     ];
     for (final r in rules.events) {
       _samples[r.event] = r.event == PetEvent.run ? _runSamples() : _eventSamples(r.event);

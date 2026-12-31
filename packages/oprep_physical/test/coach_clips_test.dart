@@ -114,6 +114,9 @@ Set<String> _everyLine() {
       }
     }
   }
+  // Not in the recorded list on purpose: the phone's own voice reads it. (In the list but not recorded, it would turn the
+  // whole coach to English on a phone without a Hindi voice: CoachClips.missing.)
+  out.remove(_hi.t('v_vehicle'));
   return out;
 }
 
@@ -193,6 +196,7 @@ void main() {
     ]);
     expect(planned.lineOf('कुछ और।'), isNull);
     expect(planned.lineOf('Run started.'), isNull);
+    expect(recorded.lineOf(_hi.t('v_vehicle')), isNull);
     expect(planned.lineOf('5000 मीटर। 200 मीटर 35 सेकंड। पूरी दौड़ 61 मिनट 2 सेकंड, पास।'), isNull);
   });
 

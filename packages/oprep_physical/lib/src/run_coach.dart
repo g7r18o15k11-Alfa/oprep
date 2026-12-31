@@ -164,6 +164,8 @@ class RunCoach {
   int? _pointLevel;
   CheckpointEvent? _point;
   PaceDropEvent? _drop;
+  /// The vehicle line is waiting for the voice; after it the coach is silent for the rest of the run.
+  bool _vehicleDue = false;
   bool _crawling = false, _dropToFail = false, _safetySaid = false;
   final Set<String> _used = {};
   int _cheers = 0;
@@ -186,7 +188,16 @@ class RunCoach {
   int _level(EventScore sc) => !sc.passed ? -1 : (rule.scored ? sc.marks : 1);
 
   void onEvent(RunEvent e) {
+    if (tracker.vehicle && e is! VehicleEvent) {
+      // the finish of a ride has no result; only the vehicle line, if it is still waiting
+      if (e is FinishEvent) _sayVehicle();
+      return;
+    }
     switch (e) {
+      case VehicleEvent():
+        _point = null;
+        _drop = null;
+        _vehicleDue = true;
       case SplitEvent():
         break; // the 200 m line speaks at every kilometre mark
       case PaceDropEvent():
@@ -206,8 +217,18 @@ class RunCoach {
     }
   }
 
+  void _sayVehicle() {
+    if (!_vehicleDue) return;
+    _vehicleDue = false;
+    _say(_s.t('v_vehicle'));
+  }
+
   /// Says the most important waiting line if the voice is free.
   void tick() {
+    if (tracker.vehicle) {
+      if (tracker.state == RunState.running && !_busy) _sayVehicle();
+      return;
+    }
     if (tracker.state != RunState.running || tracker.remainingMeters < quietMeters) {
       _point = null; // old numbers after a pause
       if (tracker.state != RunState.paused) _drop = null;

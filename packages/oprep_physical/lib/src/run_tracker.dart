@@ -89,6 +89,11 @@ class FinishEvent extends RunEvent {
   final int targetTimeMs;
 }
 
+/// The speed was a vehicle's for so long that this run does not count (see [RunTracker.vehicleRules]). Once per run.
+class VehicleEvent extends RunEvent {
+  const VehicleEvent();
+}
+
 /// Pure GPS run logic: filtering, distance, splits, pace, projection, auto-stop.
 class RunTracker extends ChangeNotifier {
   RunTracker({
@@ -125,6 +130,26 @@ class RunTracker extends ChangeNotifier {
     return () => sw.elapsed;
   }
 
+  /// A vehicle: this average speed (m/s) held for this long. One rule that holds is enough.
+  ///
+  /// A false alarm takes a real run away from a student, so both limits lie above what a recruit can do:
+  /// * 7.0 m/s for 45 s = 315 m at a 57 s lap. Full marks in the fastest PET here (1600 m in 5:00) are 5.3 m/s, a strong
+  ///   last 200 m is 6.5–6.8 m/s and over in 30 s, and a 100 m sprint at 9 m/s over in 11 s: 45 s always contain the
+  ///   slower running around them.
+  /// * 6.6 m/s for 2 min = 800 m in 2:01, national class. It catches a scooter at a steady 25 km/h (6.9 m/s), which
+  ///   stays below the first limit.
+  ///
+  /// GPS noise: a path through points one second apart is some percent too long, enough to turn a fast runner into a
+  /// scooter. So this check measures its own path, through points 5 s apart ([_checkVehicle]); test/vehicle_test.dart
+  /// runs it with a 2 m error on every point. A burst of false speed is kept out by [vehicleEvenness]. A bicycle at 20 km/h (5.5 m/s) is as fast as a good runner: speed alone cannot tell them apart.
+  static const vehicleRules = [(ms: 45000, mps: 7.0), (ms: 120000, mps: 6.6)];
+
+  /// Each third of the window must also have this share of the limit: a burst of a few seconds fills only one third.
+  static const vehicleEvenness = .9;
+
+  /// True once a [VehicleEvent] was sent; stays true for the whole run.
+  bool vehicle = false;
+
   RunState state = RunState.idle;
   double distance = 0;
   final List<int> splitsMs = [];
@@ -150,6 +175,10 @@ class RunTracker extends ChangeNotifier {
   int _rejects = 0;
   double? _lat0, _lon0;
   final List<(int, double)> _samples = []; // (elapsedMs, distance)
+
+  /// (elapsedMs, metres moved) for [vehicleRules], and the last point used.
+  final List<(int, double)> _moves = [];
+  RunFix? _moveFix;
   int? _gradeBaseline;
   int _lastDropAnnounceMs = -1 << 30;
   int _lastGoodFixMs = -1 << 30;
@@ -278,7 +307,7 @@ class RunTracker extends ChangeNotifier {
     if (state != RunState.paused) return;
     _pausedTotalMs += _now - _pausedAtMs!;
     _pausedAtMs = null;
-    _anchor = null; // never join a segment across a pause
+    _anchor = _moveFix = null; // never join a segment across a pause
     state = RunState.running;
     notifyListeners();
   }
@@ -307,6 +336,7 @@ class RunTracker extends ChangeNotifier {
       return false;
     }
     final t = _lastGoodFixMs = elapsedMs;
+    _checkVehicle(f, t); // before the finish: the time of a ride must not be announced as a result
     _lat0 ??= f.lat;
     _lon0 ??= f.lon;
     if (_anchor == null) {
@@ -371,12 +401,53 @@ class RunTracker extends ChangeNotifier {
       _finishedElapsedMs = targetTimeMs;
       state = RunState.finished;
       onEvent?.call(FinishEvent(targetTimeMs!));
-    } else {
+    } else if (!vehicle) {
       _checkPace(t); // a pace drop comes before the checkpoint
       _checkCheckpoint(d0);
     }
     notifyListeners();
     return true;
+  }
+
+  void _checkVehicle(RunFix f, int t) {
+    if (vehicle) return;
+    final from = _moveFix;
+    if (from == null) {
+      _moveFix = f;
+      _moves.add((t, _moves.isEmpty ? 0 : _moves.last.$2));
+      return;
+    }
+    final dt = t - _moves.last.$1;
+    if (dt < 5000) return;
+    _moveFix = f;
+    // Movement above [maxSpeedMps] does not count for [distance], but here it does, as [maxSpeedMps]: a fast motorbike
+    // is seen too, and a GPS jump of 300 m is not a ride. After a gap without GPS such a jump says nothing.
+    final step = haversineMeters(from.lat, from.lon, f.lat, f.lon), most = maxSpeedMps * dt / 1000;
+    _moves.add((t, _moves.last.$2 + (step <= most ? step : (dt > 10000 ? 0 : most))));
+    // one point older than the longest window is enough
+    while (_moves.length > 2 && t - _moves[1].$1 >= vehicleRules.last.ms) {
+      _moves.removeAt(0);
+    }
+    for (final (:ms, :mps) in vehicleRules) {
+      if (t - _moves.first.$1 < ms) continue;
+      final at = [for (var i = 0; i <= 3; i++) _movedAt(t - ms + ms * i ~/ 3)], third = ms / 3000;
+      if (at[3] - at[0] < mps * third * 3) continue;
+      if ([for (var i = 0; i < 3; i++) at[i + 1] - at[i]].any((d) => d < mps * third * vehicleEvenness)) continue;
+      vehicle = true;
+      _moves.clear();
+      onEvent?.call(const VehicleEvent());
+      return;
+    }
+  }
+
+  /// Metres moved up to [ms], interpolated between the points of [_moves].
+  double _movedAt(int ms) {
+    for (var i = _moves.length - 1; i > 0; i--) {
+      final (t0, d0) = _moves[i - 1];
+      final (t1, d1) = _moves[i];
+      if (ms >= t0) return t1 <= t0 ? d1 : d0 + (d1 - d0) * math.min(1, (ms - t0) / (t1 - t0));
+    }
+    return _moves.first.$2;
   }
 
   void _checkPace(int t) {
@@ -453,8 +524,9 @@ class RunTracker extends ChangeNotifier {
       routeMeters: simplifyRoute(routeMeters, 600),
       lapsMs: [for (var m = 400.0; m <= marksMs.length * markMeters; m += 400) windowMs(m, at: m)!],
       targetSec: targetSec,
-      marks: marks,
-      passed: passed,
+      marks: vehicle ? null : marks,
+      passed: vehicle ? null : passed,
+      vehicle: vehicle,
     );
   }
 }

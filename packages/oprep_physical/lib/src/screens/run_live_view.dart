@@ -289,13 +289,24 @@ class _RunLiveViewState extends State<RunLiveView> {
   /// The main line: projected finish time and its marks, then the gap to the next band.
   Widget _projection(_Plan p, _Look look, TextScaler ts) {
     final sc = widget.score;
-    final bad = sc != null && !sc.passed;
+    final bad = widget.tracker.vehicle || sc != null && !sc.passed;
     final base = pBody.copyWith(fontSize: 17 * p.size, color: look.cardText, fontWeight: look.sun ? FontWeight.w800 : null);
+    final vehicle = widget.tracker.vehicle;
     final color = bad ? look.cardBad : look.cardGood;
     Widget line(double height, Widget child) =>
         SizedBox(height: ts.scale(height) * p.size, child: PFit(child, alignment: Alignment.center));
     final Widget child;
-    if (sc == null) {
+    if (vehicle) {
+      child = Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: 300,
+            child: Text(s.t('rw_vehicle'), key: const ValueKey('rw_vehicle'), style: base.copyWith(height: 1.25, fontWeight: FontWeight.w800, color: look.cardBad), textAlign: TextAlign.center),
+          ),
+        ),
+      );
+    } else if (sc == null) {
       child = Center(child: Text(s.t('rw_proj_wait'), key: const ValueKey('rw_proj_wait'), style: base, textAlign: TextAlign.center));
     } else {
       final res = bad ? s.t('h_fail') : (widget.rule.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass'));
@@ -331,7 +342,7 @@ class _RunLiveViewState extends State<RunLiveView> {
       _stat('rw_lap_goal', s.f('rw_t_goal', {'t': fmtClock(g.seconds)}), _lapBand(s, g), p, look, ts, color: look.text, flex: 5),
       const SizedBox(width: 10),
       _stat('rw_lap_last', s.f('rw_t_last', {'k': 200}), last == null ? '–' : s.f('rw_t_sec', {'x': (last / 1000).round()}), p, look, ts,
-          color: look.zone(last == null ? null : g.zone(last, 200)), flex: 4),
+          color: look.zone(last == null || t.vehicle ? null : g.zone(last, 200)), flex: 4),
       const SizedBox(width: 10),
       _stat('rw_lap_now', s.t('rw_t_now'), fmtClock(t.lapElapsedMs / 1000), p, look, ts, color: look.text, flex: 3),
     ]);

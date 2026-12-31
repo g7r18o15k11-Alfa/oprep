@@ -431,7 +431,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
             _rebuildLog();
           });
           widget.onRunSaved?.call(r);
-          if (!r.reachedTarget) return;
+          if (!r.reachedTarget || r.vehicle) return;
           // after the watch's own "saved" toast, so the result line is the one that stays
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _announce(before, _logs[r.exam]!, {PetEvent.run: r.targetTimeMs! / 1000});

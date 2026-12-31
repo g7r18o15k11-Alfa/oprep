@@ -332,6 +332,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     // let the tracker finish notifying first
     if (e is FinishEvent) {
       scheduleMicrotask(_finish);
+      if (_tracker!.vehicle) return; // no stretching after a ride
       // GPS has stopped at the line; after a walk of a minute and a half the coach reminds once to stretch
       _coolTimer?.cancel();
       _coolTimer = Timer(const Duration(seconds: 90), () {
@@ -365,7 +366,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final t = _tracker!;
     int? marks;
     bool? passed;
-    if (t.targetTimeMs != null) {
+    if (t.targetTimeMs != null && !t.vehicle) {
       final sc = PetEngine.scoreEvent(_run!, t.targetTimeMs! / 1000);
       passed = sc.passed;
       if (_run!.scored) marks = sc.marks;
@@ -378,7 +379,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final run = _session();
     final prevBest = bestExamTimeMs(_history, widget.exam, widget.gender, run.targetMeters);
     widget.onSaved?.call(run);
-    if (run.reachedTarget) {
+    if (run.reachedTarget && !run.vehicle) {
       widget.onCoins?.call(widget.coinRules.runFinished, 'run_finished');
       if (prevBest != null && run.targetTimeMs! < prevBest) {
         widget.onRecord?.call(PhysicalRecord(
@@ -639,7 +640,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       title: _runTitle,
       target: _target,
       tracker: t,
-      score: proj == null ? null : _projScore(proj),
+      score: proj == null || t.vehicle ? null : _projScore(proj),
       accuracy: _lastFix?.accuracy,
       onPauseResume: () => setState(() {
         t.state == RunState.paused ? t.resume() : t.pause();
@@ -707,17 +708,21 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final t = _tracker!;
     final r = _run!;
     final reached = t.targetTimeMs != null;
-    final sc = reached ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
+    final ride = t.vehicle;
+    final sc = reached && !ride ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(PS.edge, 10, PS.edge, 10), children: [
           PBox(
             border: G.gold2,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? PC.greenText : PC.yellowText)),
+              if (ride)
+                VehicleLabel(s, key: const ValueKey('rw_done_vehicle'), style: pH2)
+              else
+                Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? PC.greenText : PC.yellowText)),
               Text(_runTitle, key: const ValueKey('rw_done_title'), style: pBody),
               const SizedBox(height: 4),
-              if (reached) ...[
+              if (sc != null) ...[
                 Text(s.f('finish_time', {'dist': s.t(r.implementKey!)}), style: pSmall),
                 // समय सबसे बड़ा, उसके सामने नतीजा उसी के रंग में
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -726,7 +731,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                   Expanded(
                     flex: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      PFit(Text(!sc!.passed ? s.t('fail') : (r.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass')), style: numStyle(26, color: gradeColor(sc))),
+                      PFit(Text(!sc.passed ? s.t('fail') : (r.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass')), style: numStyle(26, color: gradeColor(sc))),
                           alignment: Alignment.centerRight),
                       PFit(Text(s.t('est_tag'), style: pSmall), alignment: Alignment.centerRight),
                     ]),
@@ -743,10 +748,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                 ]),
               const SizedBox(height: 6),
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),
-              if (widget.onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(_session()))],
+              if (!ride)
+                if (widget.onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(_session()))],
             ]),
           ),
-          if (reached) ...[
+          if (reached && !ride) ...[
             SizedBox(height: PS.gap),
             PBox(
               key: const ValueKey('rw_cool'),
@@ -769,7 +775,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             ),
           ],
           // ख़ाली कार्ड अपने साथ ख़ाली जगह न छोड़े
-          for (final card in [_lapsCard(t), _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs))])
+          for (final card in [if (!ride) _lapsCard(t), _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs))])
             if (card is! SizedBox) ...[SizedBox(height: PS.gap), card],
           SizedBox(height: PS.gap),
           Text(s.t('route'), style: pH3.copyWith(color: Plain.title(PC.text.pg))),
@@ -798,7 +804,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 int? bestExamTimeMs(List<RunSession> runs, PetExam exam, PetGender gender, double targetMeters) {
   int? best;
   for (final r in runs) {
-    if (r.exam != exam || r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
+    if (r.vehicle || r.exam != exam || r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
     if ((r.targetMeters - targetMeters).abs() > 1) continue;
     if (best == null || r.targetTimeMs! < best) best = r.targetTimeMs;
   }

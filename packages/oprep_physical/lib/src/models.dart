@@ -193,6 +193,7 @@ class RunSession {
     this.targetSec,
     this.marks,
     this.passed,
+    this.vehicle = false,
   });
 
   final DateTime startedAt;
@@ -228,6 +229,9 @@ class RunSession {
   final int? marks;
   final bool? passed;
 
+  /// Ridden, not run (RunTracker.vehicleRules): kept in the history, but no marks, no best, no chart, no sharing.
+  final bool vehicle;
+
   String get id => startedAt.millisecondsSinceEpoch.toString();
 
   /// Average pace in seconds per km (null for very short runs).
@@ -250,6 +254,7 @@ class RunSession {
         if (targetSec != null) 'target_s': targetSec,
         if (marks != null) 'marks': marks,
         if (passed != null) 'passed': passed,
+        if (vehicle) 'vehicle': true,
       };
 
   factory RunSession.fromJson(Map<String, dynamic> j) => RunSession(
@@ -272,6 +277,7 @@ class RunSession {
         targetSec: (j['target_s'] as num?)?.toInt(),
         marks: (j['marks'] as num?)?.toInt(),
         passed: j['passed'] as bool?,
+        vehicle: j['vehicle'] == true,
       );
 }
 

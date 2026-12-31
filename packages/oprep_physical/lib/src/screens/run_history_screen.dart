@@ -41,11 +41,12 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
     final rule = PetEngine.rules(exam, gender, region: region).run;
     final target = rule?.distanceMeters;
     EventScore? verdict(RunSession r) =>
-        rule != null && r.reachedTarget && r.targetTimeMs != null && sameRunDistance(r.targetMeters, target) ? PetEngine.scoreEvent(rule, r.targetTimeMs! / 1000) : null;
+        rule != null && !r.vehicle && r.reachedTarget && r.targetTimeMs != null && sameRunDistance(r.targetMeters, target) ? PetEngine.scoreEvent(rule, r.targetTimeMs! / 1000) : null;
     final best = target == null ? null : bestExamTimeMs(mine, exam, gender, target);
     double? longest;
     double? bestPace;
     for (final r in mine) {
+      if (r.vehicle) continue;
       if (longest == null || r.distanceMeters > longest) longest = r.distanceMeters;
       final p = r.paceSecPerKm;
       if (p != null && r.distanceMeters >= 400 && (bestPace == null || p < bestPace)) bestPace = p;
@@ -87,10 +88,11 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(fmtDate(s, r.startedAt), style: pBody),
                         Text('${fmtDistance(s, r.distanceMeters)} · ${fmtPace(s, r.paceSecPerKm)}', style: pSmall),
+                        if (r.vehicle) VehicleLabel(s),
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(fmtClockMs(r.reachedTarget ? r.targetTimeMs! : r.elapsedMs), style: numStyle(18)),
+                      Text(fmtClockMs(r.reachedTarget ? r.targetTimeMs! : r.elapsedMs), style: numStyle(18, color: r.vehicle ? PC.muted : PC.text)),
                       if (verdict(r) case final v?)
                         Text(v.passed ? (v.rule.scored ? s.f('marks_n', {'n': v.marks}) : s.t('pass')) : s.t('fail'),
                             style: pSmall.copyWith(fontWeight: FontWeight.w800, color: gradeColor(v))),
@@ -112,6 +114,16 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
           Text(value, style: numStyle(17, color: PC.lime)),
         ]),
       );
+}
+
+/// "वाहन की चाल: गिनी नहीं गई"
+class VehicleLabel extends StatelessWidget {
+  const VehicleLabel(this.s, {super.key, this.style = pSmall});
+  final PStrings s;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Text(s.t('rw_vehicle_tag'), style: style.copyWith(fontWeight: FontWeight.w800, color: PC.redText));
 }
 
 /// One saved run: time, splits, route shape.
@@ -136,7 +148,7 @@ class RunDetailScreen extends StatelessWidget {
             Text(run.reachedTarget ? s.f('finish_time', {'dist': fmtDistance(s, run.targetMeters)}) : s.t('not_reached'), style: pSmall),
             Text(fmtClockMs(run.reachedTarget ? run.targetTimeMs! : run.elapsedMs), style: numStyle(38)),
             Text('${fmtDistance(s, run.distanceMeters)} · ${s.t('pace_avg')} ${fmtPace(s, run.paceSecPerKm)}', style: pSmall),
-            if (onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(run))],
+            if (run.vehicle) VehicleLabel(s, style: pBody) else if (onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(run))],
           ]),
         ),
         SizedBox(height: PS.gap),
