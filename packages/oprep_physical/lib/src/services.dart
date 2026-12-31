@@ -149,7 +149,7 @@ class TtsRunVoice implements RunVoice {
   Future<void> speak(String text) async {
     if (!_ok) return;
     try {
-      await _tts.speak(text);
+      await _tts.speak(text, focus: true); // music gets quieter, it does not stop
     } catch (_) {}
   }
 

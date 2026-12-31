@@ -519,6 +519,17 @@ class PStrings {
     'rc_start': 'शुरू',
     'rc_end': 'अंत',
     'rc_note_1': 'अभ्यास का अनुमान — सरकारी नतीजा नहीं',
+    // ट्रैक के चक्कर, उलटी गिनती; 41 मिनट से ऊपर का अनुमान संख्या में नहीं बोला जाता
+    'v_countdown': 'तीन, दो, एक, दौड़ो!',
+    'v_lap': 'चक्कर {n} पूरा, {t}।',
+    'v_lap_long': 'चक्कर {n} पूरा।', // 41 मिनट या ज़्यादा का चक्कर
+    'v_lap_marks': 'पूरी दौड़ {t}, {m} अंक।',
+    'v_lap_pass': 'पूरी दौड़ {t}, पास।',
+    'v_lap_late': 'पूरी दौड़ {t}, समय-सीमा से {x} देर।',
+    'v_not_track': 'यह ट्रैक 400 मीटर का नहीं लगता, GPS से नाप रहा हूँ।',
+    'v_mark': '{d} मीटर।',
+    'v_far_late': 'इस रफ़्तार पर समय-सीमा पार हो जाएगी।',
+    'v_finish_long': 'दौड़ पूरी। समय-सीमा पार।',
     'rc_note_2': 'GPS की नाप में कुछ सेकंड का फ़र्क़ हो सकता है',
     // पहला पन्ना, सेटिंग, गिनती और दौड़ की स्क्रीन (नया रूप)
     'rd_pick': 'अपनी परीक्षा चुनिए',
@@ -1045,6 +1056,17 @@ class PStrings {
     'rc_start': 'Start',
     'rc_end': 'Finish',
     'rc_note_1': 'Practice estimate — not an official result',
+    // track laps, countdown; a forecast over 41 minutes is not spoken as a number
+    'v_countdown': 'Three, two, one, go!',
+    'v_lap': 'Lap {n} done, {t}.',
+    'v_lap_long': 'Lap {n} done.',
+    'v_lap_marks': 'Whole run {t}, {m} marks.',
+    'v_lap_pass': 'Whole run {t}, pass.',
+    'v_lap_late': 'Whole run {t}, {x} over the limit.',
+    'v_not_track': 'This does not look like a 400 metre track. Measuring by GPS.',
+    'v_mark': '{d} metres.',
+    'v_far_late': 'At this pace you will miss the time limit.',
+    'v_finish_long': 'Run complete. Over the time limit.',
     'rc_note_2': 'GPS can be a few seconds off',
     // ready page, settings, countdown and running screen (new look)
     'rd_pick': 'Choose your exam',

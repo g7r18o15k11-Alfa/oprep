@@ -11,7 +11,7 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 import 'run_coach.dart' show speechMs;
 
-/// One clip of a line and the silence after it.
+/// One clip of a line and the silence put after it; below 0 = so much of the clip's own silence is cut off.
 typedef ClipPart = ({String key, String text, int gapMs});
 
 /// [name]: said first by the phone's own voice; it is in no clip.
@@ -20,8 +20,8 @@ typedef ClipLine = ({String? name, List<ClipPart> parts});
 class CoachClips {
   CoachClips(this.clips, {required this.rate, required this.missing, required this.read});
 
-  /// key → the text it says and its length.
-  final Map<String, ({String text, int ms})> clips;
+  /// key → the text it says, its length, and the silence it has itself before and after the voice.
+  final Map<String, ({String text, int ms, int pre, int post})> clips;
   final int rate;
 
   /// How many clips of the list are not recorded yet.
@@ -43,16 +43,19 @@ class CoachClips {
   static CoachClips fromManifest(String json, Future<ByteData> Function(String key) read) {
     final m = jsonDecode(json) as Map<String, dynamic>;
     return CoachClips(
-      {for (final MapEntry(:key, :value) in (m['clips'] as Map<String, dynamic>).entries) key: (text: value['text'] as String, ms: value['ms'] as int)},
+      {for (final MapEntry(:key, :value) in (m['clips'] as Map<String, dynamic>).entries) key: (text: value['text'] as String, ms: value['ms'] as int, pre: value['pre'] as int? ?? 30, post: value['post'] as int? ?? 40)},
       rate: m['rate'] as int,
       missing: m['missing'] as int,
       read: read,
     );
   }
 
-  /// Silence after a full stop, a comma, and between two clips of one phrase (every clip has about 30 ms of its own at
-  /// both ends).
-  static const stopMs = 220, commaMs = 110, joinMs = 40;
+  /// Silence that is heard after a full stop, a comma, and between two clips of one phrase: from the end of one voice
+  /// to the start of the next, whatever silence the clips have themselves.
+  static const stopMs = 300, commaMs = 160, joinMs = 80;
+
+  /// The numbers of the countdown ("count_3" …) start one second after each other.
+  static const beatMs = 1000;
 
   /// Silence before the first clip (an earphone may swallow the first moment) and after the last one.
   static const leadMs = 100, tailMs = 60;
@@ -70,15 +73,19 @@ class CoachClips {
       if (!line.startsWith(text, from)) continue;
       var end = from + text.length;
       var mark = text[text.length - 1];
-      if (end < line.length && '।,'.contains(line[end])) mark = line[end++];
+      if (end < line.length && '।,!'.contains(line[end])) mark = line[end++];
       if (end < line.length && line[end] != ' ') continue; // in the middle of a word
       final rest = _parts(line, end + 1);
       if (rest == null) continue;
-      final gap = rest.isEmpty ? 0 : switch (mark) { '।' => stopMs, ',' => commaMs, _ => joinMs };
+      final gap = rest.isEmpty ? 0 : _gap(value, clips[rest.first.key]!, key.startsWith('count_') ? null : switch (mark) { '।' || '!' => stopMs, ',' => commaMs, _ => joinMs });
       return [(key: key, text: text, gapMs: gap), ...rest];
     }
     return null;
   }
+
+  /// [heard] null = one beat from voice to voice.
+  static int _gap(({String text, int ms, int pre, int post}) a, ({String text, int ms, int pre, int post}) b, int? heard) =>
+      heard == null ? beatMs + a.pre - a.ms - b.pre : heard - a.post - b.pre;
 
   static const _word = r'(\p{L}[\p{L}\p{M}\u200C\u200D]*)';
 
@@ -126,9 +133,11 @@ Uint8List pcmOf(ByteData wav, int rate) {
   throw const FormatException('no samples');
 }
 
-/// 16-bit mono samples one after the other, each followed by its silence, as a WAV file.
+/// 16-bit mono samples one after the other, each followed by its silence, as a WAV file. A gap below 0 cuts the end
+/// off, with a fade of 5 ms.
 Uint8List joinWav(List<(Uint8List pcm, int gapMs)> parts, int rate, {int leadMs = 0, int tailMs = 0}) {
   int silence(int ms) => rate * ms ~/ 1000 * 2;
+  parts = [for (final (pcm, gap) in parts) gap < 0 ? (_cut(pcm, silence(-gap), rate), 0) : (pcm, gap)];
   final size = parts.fold(silence(leadMs) + silence(tailMs), (a, p) => a + p.$1.length + silence(p.$2));
   final out = Uint8List(44 + size), h = ByteData.sublistView(out);
   void tag(int at, String s) => out.setAll(at, s.codeUnits);
@@ -148,6 +157,16 @@ Uint8List joinWav(List<(Uint8List pcm, int gapMs)> parts, int rate, {int leadMs 
   for (final (pcm, gap) in parts) {
     out.setAll(at, pcm);
     at += pcm.length + silence(gap);
+  }
+  return out;
+}
+
+Uint8List _cut(Uint8List pcm, int bytes, int rate) {
+  final out = Uint8List.fromList(Uint8List.sublistView(pcm, 0, (pcm.length - bytes).clamp(0, pcm.length)));
+  final h = ByteData.sublistView(out), n = out.length ~/ 2, fade = (rate ~/ 200).clamp(0, n);
+  for (var i = 0; i < fade; i++) {
+    final at = (n - 1 - i) * 2;
+    h.setInt16(at, h.getInt16(at, Endian.little) * i ~/ fade, Endian.little);
   }
   return out;
 }

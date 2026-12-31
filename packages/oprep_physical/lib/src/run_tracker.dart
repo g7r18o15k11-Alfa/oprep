@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'models.dart';
+import 'track_laps.dart';
 
 /// One GPS fix (from geolocator in the app, synthetic in tests).
 class RunFix {
@@ -94,18 +95,42 @@ class VehicleEvent extends RunEvent {
   const VehicleEvent();
 }
 
+/// The start line of the track was crossed again ([RunTracker.trackLapM]). Sent before the [SplitEvent]s and the
+/// [CheckpointEvent] of the same mark.
+class LapEvent extends RunEvent {
+  const LapEvent({required this.index, required this.lapMs, required this.atMs, required this.corrected});
+
+  /// Laps done, 1 = the first.
+  final int index;
+
+  /// Time of this lap (pauses excluded), and when the line was crossed. After a crossing that the GPS missed: the mean
+  /// of the laps since the last one.
+  final int lapMs;
+  final int atMs;
+
+  /// The distance was set to the full lap ([RunTracker.lastLapCorrected]).
+  final bool corrected;
+}
+
+/// The first lap is not 400 m long (or never came back to the start): the distance is GPS alone from here. Once per run.
+class NotTrackEvent extends RunEvent {
+  const NotTrackEvent();
+}
+
 /// Pure GPS run logic: filtering, distance, splits, pace, projection, auto-stop.
 class RunTracker extends ChangeNotifier {
   RunTracker({
     required this.targetMeters,
     this.splitMeters = 1000,
     this.checkpointMeters,
+    this.trackLapM,
     this.maxAccuracy = 25,
     this.maxSpeedMps = 10,
     this.grade,
     this.onEvent,
     Duration Function()? clock,
-  }) : _clock = clock ?? _stopwatchClock();
+  })  : _clock = clock ?? _stopwatchClock(),
+        _line = trackLapM == null ? null : TrackLine(minLapMeters: trackLapM * .75);
 
   /// Exam distance — tracking stops automatically here.
   final double targetMeters;
@@ -113,6 +138,13 @@ class RunTracker extends ChangeNotifier {
 
   /// Distance between [CheckpointEvent]s; null = none.
   final double? checkpointMeters;
+
+  /// Length of a lap when the run is on a track (400): laps are counted by themselves and the distance is set to the
+  /// full lap at the line. null = off.
+  final double? trackLapM;
+
+  /// A lap counts as [trackLapM] when it measures within this share of it (400 ± 40 m).
+  static const trackTolerance = .1;
 
   /// Fixes worse than this (metres) are ignored.
   final double maxAccuracy;
@@ -182,6 +214,35 @@ class RunTracker extends ChangeNotifier {
   int? _gradeBaseline;
   int _lastDropAnnounceMs = -1 << 30;
   int _lastGoodFixMs = -1 << 30;
+
+  // ---- track laps
+  final TrackLine? _line;
+
+  /// Full laps done; 0 when [trackLapM] is off.
+  int lapsDone = 0;
+
+  /// The last lap set the distance to a full lap; false = the GPS distance was kept (weak GPS at the line, or a lap
+  /// of another length).
+  bool lastLapCorrected = false;
+
+  /// The first lap was not one of [trackLapM]: no laps, GPS distance ([NotTrackEvent]).
+  bool notTrack = false;
+
+  /// Measured metres, already corrected at the lines. [distance] waits just before a full lap until the line is really
+  /// crossed, so that a GPS that measures too much never has to turn it back.
+  double _measured = 0;
+
+  /// What the laps so far taught: true metres per measured metre.
+  double _scale = 1;
+
+  /// At the last line: [_measured], the metres it really was, the time.
+  double _lineAt = 0, _lineTrue = 0;
+  int _lineMs = 0;
+
+  /// In this lap: weak or no GPS where the line was to be expected; the runner moved without being measured.
+  bool _lapWeak = false, _lapBroken = false;
+  RunFix? _pausedFix;
+  LapEvent? _lapDone;
 
   int get _now => _clock().inMilliseconds;
 
@@ -273,7 +334,7 @@ class RunTracker extends ChangeNotifier {
       }
       break;
     }
-    return (distance - d) / 20;
+    return (_samples.last.$2 - d) / 20;
   }
 
   double? get currentPaceSecPerKm {
@@ -286,7 +347,7 @@ class RunTracker extends ChangeNotifier {
     if (state == RunState.finished && targetTimeMs != null) return targetTimeMs! / 1000;
     if (distance < 100) return null;
     return projectFinishSeconds(
-        elapsedSec: elapsedMs / 1000, distance: distance, target: targetMeters, speedMps: currentSpeedMps ?? avgSpeedMps);
+        elapsedSec: elapsedMs / 1000, distance: _line == null ? distance : _measured, target: targetMeters, speedMps: currentSpeedMps ?? avgSpeedMps);
   }
 
   void start() {
@@ -299,6 +360,7 @@ class RunTracker extends ChangeNotifier {
   void pause() {
     if (state != RunState.running) return;
     _pausedAtMs = _now;
+    _pausedFix = lastFix;
     state = RunState.paused;
     notifyListeners();
   }
@@ -328,6 +390,7 @@ class RunTracker extends ChangeNotifier {
   bool addFix(RunFix f) {
     lastFix = f;
     if (state != RunState.running) {
+      if (state == RunState.idle && f.accuracy <= maxAccuracy) _line?.addStart(_now, f);
       notifyListeners();
       return false;
     }
@@ -341,8 +404,9 @@ class RunTracker extends ChangeNotifier {
     _lon0 ??= f.lon;
     if (_anchor == null) {
       _setAnchor(f, t);
-      _addRoutePoint(f);
-      _samples.add((t, distance));
+      _addRoutePoint(f, _line == null ? null : _measured);
+      _samples.add((t, _line == null ? distance : _measured));
+      if (_line case final line? when !notTrack) _trackBegins(line, f);
       notifyListeners();
       return false;
     }
@@ -351,6 +415,8 @@ class RunTracker extends ChangeNotifier {
     // Ignore movement smaller than the fix's own uncertainty (stops GPS drift adding distance
     // while standing still). Runners still get a point every 1–3 s.
     final minStep = f.accuracy.clamp(3.0, 10.0);
+    final jump = seg >= minStep && dt > 0 && seg / dt > maxSpeedMps;
+    if (_line != null && !jump) return _addTrackFix(f, t, seg, moved: seg >= minStep);
     if (seg < minStep) {
       notifyListeners();
       return false;
@@ -359,6 +425,8 @@ class RunTracker extends ChangeNotifier {
       if (++_rejects >= 3) {
         // GPS jumped and stayed there: restart the segment from here, add no distance.
         _setAnchor(f, t);
+        _line?.cut();
+        _lapBroken = true;
       }
       notifyListeners();
       return false;
@@ -407,6 +475,159 @@ class RunTracker extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  // ---- track laps
+
+  /// The first point of the run or after a pause.
+  void _trackBegins(TrackLine line, RunFix f) {
+    if (_pausedFix case final p?) {
+      _pausedFix = null;
+      line.cut();
+      if (haversineMeters(p.lat, p.lon, f.lat, f.lon) > 20) _lapBroken = true;
+    } else {
+      line.addStart(_now, f);
+    }
+  }
+
+  /// [addFix] with [trackLapM]; the same rules for points, but the distance goes through the start line.
+  bool _addTrackFix(RunFix f, int t, double seg, {required bool moved}) {
+    final line = _line!, anchor = _anchor!, anchorMs = _anchorMs, before = distance;
+    if (moved) {
+      _measured += seg * _scale;
+      _setAnchor(f, t);
+      _samples.add((t, _measured));
+      if (_samples.length > 400) _samples.removeRange(0, 200);
+      _addRoutePoint(f, _measured);
+    }
+    if (!notTrack) {
+      final lap = trackLapM!, near = lap * (1 - trackTolerance) - 20, m = (_measured - _lineAt) / _scale + (moved ? 0 : seg);
+      if (m > near && (f.accuracy > TrackLine.goodAccuracy || t - _lineFixMs > TrackLine.gapMs)) _lapWeak = true;
+      _lineFixMs = t;
+      if (line.add(t, f, m) case final hit?) {
+        _countLap(hit, f, t, moved ? 0 : seg);
+      } else if (lapsDone == 0 && m > lap * (_lapWeak || _lapBroken ? 2 * (1 + trackTolerance) : 1 + trackTolerance) + 30) {
+        _refuseTrack();
+      }
+    }
+    final d1 = math.min(targetMeters, math.max(before, math.min(_measured, _gate(f.accuracy))));
+    distance = d1;
+    if (_lapDone case final e?) {
+      _lapDone = null;
+      onEvent?.call(e);
+    }
+    while ((splitsMs.length + 1) * splitMeters <= d1 + 1e-9) {
+      final ms = msAt((splitsMs.length + 1) * splitMeters) ?? t, prev = splitsMs.isEmpty ? 0 : splitsMs.last;
+      splitsMs.add(ms);
+      onEvent?.call(SplitEvent(splitsMs.length, ms - prev, ms));
+    }
+    while ((marksMs.length + 1) * markMeters <= d1 + 1e-9) {
+      marksMs.add(msAt((marksMs.length + 1) * markMeters) ?? t);
+    }
+    if (d1 >= targetMeters) {
+      _finishedElapsedMs = targetTimeMs = msAt(targetMeters) ?? t;
+      // end the route exactly at the exam distance
+      while (routeMeters.isNotEmpty && routeMeters.last >= targetMeters) {
+        routeMeters.removeLast();
+        route.removeLast();
+      }
+      final k = t <= anchorMs ? 1.0 : ((targetTimeMs! - anchorMs) / (t - anchorMs)).clamp(0.0, 1.0);
+      _addRoutePoint(RunFix(lat: anchor.lat + (f.lat - anchor.lat) * k, lon: anchor.lon + (f.lon - anchor.lon) * k, accuracy: f.accuracy));
+      state = RunState.finished;
+      onEvent?.call(FinishEvent(targetTimeMs!));
+    } else if (!vehicle && d1 > before) {
+      _checkPace(t);
+      _checkCheckpoint(before);
+    }
+    notifyListeners();
+    return d1 > before;
+  }
+
+  int _lineFixMs = 0;
+
+  void _refuseTrack() {
+    notTrack = true;
+    onEvent?.call(const NotTrackEvent());
+  }
+
+  /// [distance] may not pass this: just before the next full lap while the runner can still be on the way to the line.
+  /// If the line does not come within the tolerance, or he is too far away from it, the way is free.
+  double _gate(double accuracy) {
+    if (notTrack) return double.infinity;
+    final lap = trackLapM!, m = (_measured - _lineAt) / _scale, slack = lap * trackTolerance;
+    final k = math.max(1, ((m - slack - 20) / lap).ceil()), left = k * lap + slack - m;
+    return _line!.fromStart > left + _line.radius(accuracy) + 20 ? double.infinity : _lineTrue + k * lap - .5;
+  }
+
+  /// The line was crossed. [ahead]: metres from the last counted point to [f].
+  void _countLap(LineHit hit, RunFix f, int t, double ahead) {
+    final lap = trackLapM!;
+    if (ahead > 0) {
+      // standing on the line: the last short step counts too
+      _measured += ahead * _scale;
+      _samples.add((t, _measured));
+      _setAnchor(f, t);
+    }
+    final at = _measuredAt(hit.ms), m = (at - _lineAt) / _scale;
+    var laps = math.max(1, (m / lap).round());
+    final fits = (m - laps * lap).abs() <= lap * trackTolerance;
+    // a lap with an unmeasured walk in it says nothing about the track
+    if (lapsDone == 0 && !_lapBroken && !(fits && (laps == 1 || _lapWeak))) return _refuseTrack();
+    if (!fits) laps = 1;
+    final sure = fits && !_lapBroken, corrected = sure && !hit.poor;
+    final to = _lineTrue + (sure ? laps * lap : m * _scale);
+    if (corrected) {
+      _correct(hit.ms, at, to, laps * lap / m);
+    }
+    _lineAt = corrected ? to : at;
+    _lineTrue = to;
+    lapsDone += laps;
+    lastLapCorrected = corrected;
+    _lapDone = LapEvent(index: lapsDone, lapMs: ((hit.ms - _lineMs) / laps).round(), atMs: hit.ms, corrected: corrected);
+    _lineMs = hit.ms;
+    _lapWeak = _lapBroken = false;
+  }
+
+  double _measuredAt(int ms) {
+    for (var i = _samples.length - 1; i > 0; i--) {
+      final (t0, d0) = _samples[i - 1];
+      final (t1, d1) = _samples[i];
+      if (ms >= t0) return t1 <= t0 ? d1 : d0 + (d1 - d0) * math.min(1, (ms - t0) / (t1 - t0));
+    }
+    return _samples.first.$2;
+  }
+
+  /// The [at] measured metres of time [ms] are really [to]: the whole lap is stretched evenly, so that no single 100 m
+  /// carries the error, and the times of its marks follow. [scale] is used from here on.
+  void _correct(int ms, double at, double to, double scale) {
+    final from = _lineAt, a = (to - from) / (at - from), b = scale / _scale;
+    double fix(double x) => x <= from ? x : (x <= at ? from + (x - from) * a : to + (x - at) * b);
+    for (var i = _samples.length - 1; i >= 0 && _samples[i].$2 > from; i--) {
+      _samples[i] = (_samples[i].$1, fix(_samples[i].$2));
+    }
+    final next = _samples.indexWhere((x) => x.$1 >= ms);
+    if (next < 0) {
+      _samples.add((ms, to));
+    } else if (_samples[next].$1 == ms) {
+      _samples[next] = (ms, to);
+    } else {
+      _samples.insert(next, (ms, to));
+    }
+    for (var i = routeMeters.length - 1; i >= 0 && routeMeters[i] > from; i--) {
+      routeMeters[i] = fix(routeMeters[i]);
+    }
+    _measured = math.max(to, fix(_measured));
+    void again(List<int> times, double step) {
+      for (var i = times.length - 1; i >= 0 && (i + 1) * step > from; i--) {
+        times[i] = msAt((i + 1) * step) ?? times[i];
+      }
+    }
+
+    again(marksMs, markMeters);
+    again(splitsMs, splitMeters);
+    _scale = scale;
+    // a new measure is no change of pace
+    if ((to - at).abs() > 6) _gradeBaseline = null;
   }
 
   void _checkVehicle(RunFix f, int t) {
@@ -483,10 +704,10 @@ class RunTracker extends ChangeNotifier {
     _rejects = 0;
   }
 
-  void _addRoutePoint(RunFix f) {
+  void _addRoutePoint(RunFix f, [double? meters]) {
     final p = toLocalXY(f.lat, f.lon, _lat0!, _lon0!);
     route.add(p);
-    routeMeters.add(distance);
+    routeMeters.add(meters ?? distance);
     if (route.length > 3000) {
       // keep memory bounded on long runs
       final kept = [for (var i = 0; i < route.length; i += 2) route[i]];

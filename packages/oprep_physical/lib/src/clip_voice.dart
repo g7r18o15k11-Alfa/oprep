@@ -23,13 +23,17 @@ class AudioClipPlayer implements ClipPlayer {
   @override
   Future<void> play(Uint8List wav) async {
     final p = _p ??= AudioPlayer();
+    // [stop] while this is still on its way: nothing may start after it
+    bool gone() => !identical(p, _p);
     await p.stop();
+    if (gone()) return;
     await p.setReleaseMode(ReleaseMode.stop);
     // music of another app gets quieter while the coach speaks, it does not stop
     await p.setAudioContext(AudioContext(
       android: const AudioContextAndroid(contentType: AndroidContentType.speech, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransientMayDuck),
       iOS: AudioContextIOS(category: AVAudioSessionCategory.playback, options: const {AVAudioSessionOptions.duckOthers}),
     ));
+    if (gone()) return;
     await p.play(BytesSource(wav, mimeType: 'audio/wav'), volume: 1);
   }
 
@@ -58,11 +62,12 @@ class ClipRunVoice implements TimedRunVoice {
 
   /// The phone can say a Hindi name.
   bool _names = false;
-  bool _ttsSpoke = false, _played = false;
+  bool _ready = false, _ttsSpoke = false, _played = false;
   int _turn = 0;
 
   @override
   Future<String> init(String lang) async {
+    _ready = true;
     _clips = null;
     CoachClips? clips;
     if (recorded && lang == 'hi') {
@@ -91,7 +96,15 @@ class ClipRunVoice implements TimedRunVoice {
 
   @override
   Future<void> speak(String text) async {
-    final turn = ++_turn, clips = _clips, line = clips?.lineOf(text);
+    final turn = ++_turn;
+    if (!_ready) {
+      // the voice was off at the start of the run and is switched on now
+      await init(RegExp(r'[\u0900-\u097F]').hasMatch(text) ? 'hi' : 'en');
+      if (turn != _turn) return;
+    }
+    final clips = _clips, line = clips?.lineOf(text);
+    // an English voice cannot read the few Hindi lines that are not recorded
+    if (clips != null && line == null && !_names) return;
     if (line != null) {
       try {
         if (_ttsSpoke) await _tts.stop(); // the finish line cuts in
@@ -106,12 +119,13 @@ class ClipRunVoice implements TimedRunVoice {
         }
         final sound = await wav;
         if (turn != _turn) return;
+        _ttsSpoke = false;
         _played = true;
         return await _player.play(sound).timeout(const Duration(seconds: 3));
       } catch (e) {
+        if (turn != _turn) return; // switched off, or a newer line: that is no failure
         debugPrint('coach clips: $e');
         _clips = null; // the rest of this run with the phone's voice, so that the coach's timing is right
-        if (turn != _turn) return;
       }
     }
     if (_played) await _player.stop().catchError((_) {});

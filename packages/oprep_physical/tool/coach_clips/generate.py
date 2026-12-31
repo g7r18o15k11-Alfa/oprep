@@ -167,8 +167,11 @@ def write_manifest():
         f = OUT / f"{k}.wav"
         if f.exists():
             with wave.open(str(f)) as w:
-                m[k] = {"text": c["text"], "ms": round(w.getnframes() * 1000 / RATE)}
-    head = {"lang": "hi", "missing": len(CLIPS) - len(m), "model": a.model, "voice": a.voice, "style": a.style, "rate": RATE}
+                n = w.getnframes()
+                e = loud(np.frombuffer(w.readframes(n), "<i2").astype(np.float32) / 32768)
+            on = np.flatnonzero(e > e.max() * .025)  # the silence of its own before and after the voice: the joiner counts it in
+            m[k] = {"text": c["text"], "ms": round(n * 1000 / RATE), "pre": int(on[0]) * 10, "post": int(len(e) - 1 - on[-1]) * 10}
+    head = {"lang": "hi", "missing": sum(k not in m and not c.get("extra") for k, c in CLIPS.items()), "model": a.model, "voice": a.voice, "style": a.style, "rate": RATE}
     (OUT / "manifest.json").write_text(json.dumps(head, ensure_ascii=False)[:-1] + ',\n"clips": {\n'
                                        + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in m.items()) + "\n}}\n")
     return m
