@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/coach_clips.dart';
-import 'package:oprep_physical/src/format.dart';
 import 'package:oprep_physical/src/run_coach.dart';
 
 import 'track_laps_test.dart' show track;
