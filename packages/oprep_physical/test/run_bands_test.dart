@@ -477,6 +477,8 @@ void main() {
 void expectGaps(Runner r, [String lang = 'hi']) {
   for (var i = 1; i < r.said.length; i++) {
     if (r.said[i].$3.contains(lang == 'en' ? 'Run complete' : 'दौड़ पूरी।')) continue;
+    // chest pain does not wait behind the numbers
+    if (r.said[i].$3 == PStrings(lang).t('v_safety')) continue;
     expect((r.said[i].$1 - r.said[i - 1].$1) * 1000, greaterThanOrEqualTo(math.max(8000, speechMs(r.said[i - 1].$3, lang))), reason: '${r.said}');
   }
 }

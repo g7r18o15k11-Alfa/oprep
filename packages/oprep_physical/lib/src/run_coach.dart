@@ -48,7 +48,18 @@ int speechMs(String text, String lang) {
   return (400 + words * 1000 / (en ? 2.8 : 3.0) + count('[।.?]') * 250 + count(',') * 150).round();
 }
 
-enum _Kind { other, point, drop }
+/// What a line is, and how much it matters ([RunCoach._maySay]).
+enum _Kind {
+  cheer(0),
+  other(1),
+  point(1),
+  drop(2),
+  lap(2),
+  alert(3);
+
+  const _Kind(this.rank);
+  final int rank;
+}
 
 /// What the short clause at the end of a 200 m line says. [none]: nothing (also for a runner who is faster than the
 /// band: speeding up is never criticised on its own).
@@ -57,7 +68,8 @@ enum PaceVerdict { none, onPlan, keep, cut, tooFast }
 typedef PointVerdict = ({PaceVerdict kind, String? line});
 
 /// Decides what to say. Call [start] once, pass every [RunEvent] to [onEvent] and call [tick] after every GPS point and
-/// at least once a second. When lines compete: finish > safety > pace drop > 200 m line > encouragement.
+/// at least once a second. When lines compete: finish > safety > lap > pace drop > 200 m line > encouragement.
+/// At most one line of a kind waits, and an important one does not wait behind a long unimportant one ([_maySay]).
 class RunCoach {
   RunCoach({
     required this.rule,
@@ -107,6 +119,22 @@ class RunCoach {
 
   /// A 200 m line that cannot start this soon after its mark is skipped: the next one is only 200 m away.
   static const maxLateMs = 4000;
+
+  /// The lap line, counted from the crossing (which is known two seconds later).
+  static const maxLapLateMs = 8000;
+
+  /// Longest lap line with its clause; a longer one goes without.
+  static int maxLapMs(String lang) => lang == 'en' ? 12500 : 10500;
+
+  /// Laps with a number of their own (5 km = 12.5); after that only the 200 m lines speak.
+  static const maxLaps = 12;
+
+  /// From this many seconds on a time is not spoken: there is no such clip, and a forecast this far over every limit
+  /// says no more than "too late".
+  static const maxForecastSec = 41 * 60, maxFinishSec = 41 * 60;
+
+  /// A line that is cut off has at least this much left; a shorter rest is waited for.
+  static const minCutMs = 2000;
 
   /// The step to the next level is worth saying only up to this many seconds per 200 m.
   static const maxStepSec = 6;
@@ -158,8 +186,11 @@ class RunCoach {
   int _ms(String text) => lineMs?.call(text) ?? speechMs(text, lang);
   int _gapMs(String text) => math.max(minGapMs, _ms(text));
 
-  int _freeAtMs = 0;
+  /// The next ordinary line may start; the voice is really silent.
+  int _freeAtMs = 0, _silentAtMs = 0;
   _Kind _lastKind = _Kind.other;
+  LapEvent? _lap;
+  bool _notTrackDue = false;
   bool _fullSaid = false;
   int? _pointLevel;
   CheckpointEvent? _point;
@@ -175,15 +206,32 @@ class RunCoach {
   double _rhythmAt = double.negativeInfinity, _praiseAt = double.negativeInfinity, _fastAt = double.negativeInfinity;
   int _fastWarnings = 0;
 
-  void start() => _say(name == null ? _s.t('v_start') : _s.f('v_start_name', {'n': name!}));
+  /// "तीन, दो, एक, दौड़ो!": one number a second, "दौड़ो!" three seconds after the first (clips; the phone's own voice has
+  /// its own pace). Then [start] with countedDown: true.
+  static String countdown(String lang) => PStrings(lang).t('v_countdown');
+
+  /// [countedDown]: "दौड़ो!" was the start signal, no second one.
+  void start({bool countedDown = false}) {
+    if (!countedDown) _say(name == null ? _s.t('v_start') : _s.f('v_start_name', {'n': name!}));
+  }
 
   void _say(String text, [_Kind kind = _Kind.other]) {
     _freeAtMs = tracker.elapsedMs + _gapMs(text);
+    _silentAtMs = tracker.elapsedMs + _ms(text);
     _lastKind = kind;
     speak(text);
   }
 
   bool get _busy => tracker.elapsedMs < _freeAtMs;
+
+  /// An ordinary line keeps the distance of [minGapMs]. A lap or an alert starts as soon as the voice is silent, and
+  /// cuts off a much less important line that would go on for long: a lap a cheer, an alert also a 200 m line.
+  bool _maySay(_Kind kind) {
+    final now = tracker.elapsedMs;
+    if (now >= _freeAtMs) return true;
+    if (kind.rank < _Kind.lap.rank) return false;
+    return now >= _silentAtMs || (kind.rank - _lastKind.rank >= 2 && _silentAtMs - now >= minCutMs);
+  }
 
   int _level(EventScore sc) => !sc.passed ? -1 : (rule.scored ? sc.marks : 1);
 
@@ -197,7 +245,13 @@ class RunCoach {
       case VehicleEvent():
         _point = null;
         _drop = null;
+        _lap = null;
+        _notTrackDue = false;
         _vehicleDue = true;
+      case LapEvent():
+        if (e.index <= maxLaps) _lap = e;
+      case NotTrackEvent():
+        _notTrackDue = true;
       case SplitEvent():
         break; // the 200 m line speaks at every kilometre mark
       case PaceDropEvent():
@@ -213,6 +267,8 @@ class RunCoach {
       case FinishEvent():
         _point = null;
         _drop = null;
+        _lap = null;
+        _notTrackDue = false;
         _say(_finishText(e.targetTimeMs / 1000));
     }
   }
@@ -220,27 +276,37 @@ class RunCoach {
   void _sayVehicle() {
     if (!_vehicleDue) return;
     _vehicleDue = false;
-    _say(_s.t('v_vehicle'));
+    _say(_s.t('v_vehicle'), _Kind.alert);
   }
 
   /// Says the most important waiting line if the voice is free.
   void tick() {
     if (tracker.vehicle) {
-      if (tracker.state == RunState.running && !_busy) _sayVehicle();
+      if (tracker.state == RunState.running && _vehicleDue && _maySay(_Kind.alert)) _sayVehicle();
       return;
     }
     if (tracker.state != RunState.running || tracker.remainingMeters < quietMeters) {
       _point = null; // old numbers after a pause
+      _lap = null;
       if (tracker.state != RunState.paused) _drop = null;
       return;
     }
     _watchRunner();
     if (_point case final p? when tracker.elapsedMs - p.atMs > maxLateMs) _point = null;
-    if (_busy) return;
-    if (_unwell && !_safetySaid) {
+    if (_lap case final l? when tracker.elapsedMs - l.atMs > maxLapLateMs) _lap = null;
+    if (_unwell && !_safetySaid && _maySay(_Kind.alert)) {
       _safetySaid = true;
-      return _say(_s.t('v_safety'));
+      return _say(_s.t('v_safety'), _Kind.alert);
     }
+    if (_notTrackDue && _maySay(_Kind.lap)) {
+      _notTrackDue = false;
+      return _say(_s.t('v_not_track'), _Kind.lap);
+    }
+    if (_lap case final l? when _maySay(_Kind.lap)) {
+      _lap = null;
+      if (_sayLap(l)) return;
+    }
+    if (_busy) return;
     if (_dropText() case final text?) {
       _point = null;
       return _say(text, _Kind.drop);
@@ -260,6 +326,52 @@ class RunCoach {
     }
     if (encourage && !_unwell) _cheer();
   }
+
+  /// The lap and the 200 m line of the same place are one line; a pace drop is in its numbers. false = nothing said.
+  bool _sayLap(LapEvent l) {
+    var p = _point;
+    if (p != null && (p.atMs - l.atMs).abs() > 1500) p = null;
+    // as long as the laps are not recorded, the 200 m line of the same place keeps the coach at one voice
+    if (_recordedVoice && lineMs!(lapText(rule, lang, l, null)) == null) return false;
+    if (p != null) {
+      _point = null;
+      _drop = null;
+      _fullSaid = true;
+      _pointLevel = _level(projectedScore(rule, p.projectedSec));
+    }
+    final verdict = target == null ? null : _verdict;
+    final text = lapText(rule, lang, l, p, push: !_crawling, verdict: verdict, ms: _ms);
+    if (p != null && verdict?.kind == PaceVerdict.tooFast && text.contains(verdict!.line!)) {
+      _fastWarnings++;
+      _fastAt = p.meters;
+    }
+    _say(text, _Kind.lap);
+    return true;
+  }
+
+  /// "चक्कर 2 पूरा, 1 मिनट 15 सेकंड। पूरी दौड़ 5 मिनट 2 सेकंड, 40 अंक।" [p] = the 200 m mark at the line; null = the lap alone. A clause
+  /// only when there is something to change.
+  static String lapText(EventRule rule, String lang, LapEvent lap, CheckpointEvent? p, {bool push = true, PointVerdict? verdict, int Function(String text)? ms}) {
+    final s = PStrings(lang), sec = (lap.lapMs / 1000).round();
+    final time = sec < 60 ? spokenSeconds(s, sec) : (sec % 60 == 0 && sec < 120 ? s.t('v_min_1') : (sec % 60 == 0 ? s.f('v_min_n', {'x': sec ~/ 60}) : spokenTime(s, sec)));
+    final head = sec >= maxForecastSec ? s.f('v_lap_long', {'n': lap.index}) : s.f('v_lap', {'n': lap.index, 't': time});
+    if (p == null) return head;
+    final sc = projectedScore(rule, p.projectedSec);
+    if (sc.value! >= maxForecastSec) return '$head ${s.t('v_far_late')}';
+    final t = spokenTime(s, sc.value!);
+    final status = '$head ${!sc.passed ? s.f('v_lap_late', {'t': t, 'x': _seconds(s, sc.tip!.delta)}) : (rule.scored ? s.f('v_lap_marks', {'t': t, 'm': sc.marks}) : s.f('v_lap_pass', {'t': t}))}';
+    final clause = !push
+        ? null
+        : (verdict == null
+            ? (sc.bandIndex == 0 ? null : _stepLine(rule, s, sc, rule.distanceMeters! - p.meters))
+            : (verdict.kind == PaceVerdict.cut || verdict.kind == PaceVerdict.tooFast ? verdict.line : null));
+    if (clause == null) return status;
+    final text = '$status $clause';
+    return (ms == null ? speechMs(text, lang) : ms(text)) <= maxLapMs(lang) ? text : status;
+  }
+
+  /// The voice plays recorded clips (it knows the length of the coach's plainest line).
+  bool get _recordedVoice => lineMs?.call(_s.t('v_start')) != null;
 
   // ---- safety
 
@@ -397,6 +509,7 @@ class RunCoach {
   static String pointText(EventRule rule, String lang, CheckpointEvent e, {required bool full, bool push = true, PointVerdict? verdict, int Function(String text)? ms}) {
     final s = PStrings(lang), p = full ? 'v_p1' : 'v_p2', k = everyMeters.round();
     final sc = projectedScore(rule, e.projectedSec), last = (e.lastMs / 1000).round();
+    if (sc.value! >= maxForecastSec || last >= maxForecastSec) return '${s.f('v_mark', {'d': e.meters.round()})} ${s.t('v_far_late')}';
     final args = {'d': e.meters.round(), 'k': k, 's': _seconds(s, last), 't': spokenTime(s, sc.value!)};
     final status = !sc.passed
         ? s.f('${p}_late', {...args, 'x': _seconds(s, sc.tip!.delta)})
@@ -452,7 +565,7 @@ class RunCoach {
       _used.add(key);
     }
     _cheers++;
-    _say(text);
+    _say(text, _Kind.cheer);
   }
 
   /// These two may come again in a long run, after their distance.
@@ -466,7 +579,7 @@ class RunCoach {
     if (part >= .25 && sc != null) {
       final best = bestMs;
       final ahead = best == null ? 0 : (best / 1000 - sc.value!).floor();
-      if (ahead >= 1 && !_used.contains('v_c_record')) return ('v_c_record', _s.f('v_c_record', {'x': _seconds(_s, ahead)}));
+      if (ahead >= 1 && ahead < maxForecastSec && !_used.contains('v_c_record')) return ('v_c_record', _s.f('v_c_record', {'x': _seconds(_s, ahead)}));
     }
     // the last lap belongs to its own cues: extra power, no slowing down
     if (_steady && quarter < 3 && slot - _praiseAt >= praiseEveryMeters && (sc?.passed ?? false) && _keepsBand) {
@@ -506,7 +619,7 @@ class RunCoach {
     final sc = PetEngine.scoreEvent(rule, sec);
     final t = spokenTime(_s, sec);
     final line = !sc.passed
-        ? _s.f('v_finish_fail', {'t': t})
+        ? (sec.round() >= maxFinishSec ? _s.t('v_finish_long') : _s.f('v_finish_fail', {'t': t}))
         : (rule.scored ? _s.f('v_finish_marks', {'t': t, 'm': sc.marks}) : _s.f('v_finish_pass', {'t': t}));
     // the cool-down goes in the same utterance: a second line right after the finish would cut the result off
     return '${name == null ? line : _s.f('v_finish_name', {'n': name!, 'line': line})} ${_s.t('v_cool_now')}';
