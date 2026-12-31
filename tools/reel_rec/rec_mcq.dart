@@ -76,6 +76,8 @@ void main() {
     for (final x in ['ca', 'ess', 'room', 'ol', 'paper']) {
       seed.progress.markTask(x);
     }
+    final d = DateTime.now();
+    seed.progress.olByDay['${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}'] = 50;
     seed.save();
     seed.physical
       ..setCoachName('')
@@ -108,6 +110,8 @@ void main() {
     say('MARK setup');
     say('SCREEN setup');
     await v(800);
+    await touch(k('mcq_type_simple'), then: 1200); // सीधा तथ्य: छोटे, पढ़ने लायक़ सवाल
+    say('SCREEN setup2');
     await touch(k('pr_start'), then: 100);
     await until(t, 'पहला सवाल', () => has(k('fall_opt_0')), sec: 90);
     final qs = GamePractice.last!.spec.questions;
@@ -129,9 +133,10 @@ void main() {
         await t.pump(const Duration(milliseconds: 100));
         continue;
       }
-      await v(done < 3 ? 1300 : 700);
+      await v(done == 1 ? 19000 : done < 3 ? 1300 : 700); // दूसरे सवाल पर विकल्प ज़मीन के पास तक गिरें
       say('MARK q${done + 1} ${q.id} उत्तर=${q.answer} ${q.text(st.lang).replaceAll('\n', ' ')} :: ${q.options(st.lang).join(' | ')}');
       if (done == 1) say('SCREEN play');
+      if (done == 1) say('NOTE मिशन ${st.progress.olToday}');
       final n0 = GamePractice.last!.first.length;
       for (var a = 0; a < 3 && GamePractice.last!.first.length == n0; a++) {
         await touch(k('fall_opt_${q.answer}'), then: 250);
