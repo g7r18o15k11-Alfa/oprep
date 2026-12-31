@@ -47,7 +47,8 @@ def val(d): n = app(d, 4); return n[0][0] if n else None
 def now(): return sh("settings get secure default_input_method")
 def main(): sh(f"am start -n {PKG}/.MainActivity"); time.sleep(2)
 def other(b="PLAIN"): sh("input keyevent 3"); sh("am force-stop com.none"); sh(f"am start -f 0x10008000 -n {PKG}/.TestActivity"); time.sleep(2); tap(b, src=nodes); time.sleep(.8)
-def mpage(): main(); scroll_to("3. बोलकर"); tap("अपनी चाबी", src=nodes) or tap("माइक और चाबी तैयार", src=nodes); time.sleep(1.5)
+def mpage():
+    main(); w = next((w for w in ("माइक और चाबी तैयार", "अपनी चाबी डालें", "माइक और अपनी चाबी") if scroll_to(w)), ""); tap(w, src=nodes); time.sleep(1.5)
 def bub(t=8): n = [x for x in find("AI Writer बटन", t)]; return n[0][2] if n else None
 def chuno(w):      # तैरता बटन → विकल्प
     if now() != OLD: sh(f"ime set {OLD}"); time.sleep(1.2)
@@ -74,7 +75,7 @@ for _ in range(12):
 # 1 पहली बार: अनुमति, कीबोर्ड, चाबी (Android 10 के सवाल में भी Allow शब्द है, इसलिए बटन पूरा मिलाकर)
 main(); app("मेरी उम्र 18", 20); tap("मेरी उम्र 18", src=nodes); tap("शुरू करें", src=nodes); check("मुख्य पन्ना: तीन कदम", app("कीबोर्ड चालू करें") and app("तैरता बटन चालू करें")); shot("00_mukhya")
 sh(f"ime enable {IME}"); tap("तैरता बटन चालू करें", src=nodes); time.sleep(2.5); f = sh("dumpsys window displays | grep mCurrentFocus"); shot("00b_anumati"); check("Android की अनुमति वाला पन्ना खुला", "ettings" in f, f)
-main(); scroll_to("तैरता बटन चालू करें"); check("अनुमति बिना बटन नहीं, रास्ता लिखा है", app("Allow restricted settings") and "bub=false" in rx()); shot("00c_bina_anumati")
+main(); scroll_to("तैरता बटन चालू करें"); check("अनुमति बिना बटन नहीं, रास्ता लिखा है", app("Allow restricted settings") and "bub=false" in rx(), (rx(), [x[0][:90] for x in nodes()][:12])); shot("00c_bina_anumati")
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow"); main(); check("अनुमति मिलते ही बटन आया", app("✓ तैरता बटन चालू है") and bub()); sh("input keyevent 3"); time.sleep(1.5); shot("00d_button_home")
 rx(gem="http://10.0.2.2:8793/models/")
 # सूची वाला रास्ता
@@ -97,7 +98,7 @@ check("साफ़ पाठ बॉक्स में लगा", val("PLAIN")
 check("आवाज़ AAC, चाबी केवल header में", s["mime"] == "audio/aac" and s["bytes"] > 8000 and s["key"] == K1 and not s["url_key"], s); check("मेरे शब्द साथ गए", "OPrep" in s["words"] and "दरोगा" in s["words"] and "=" not in s["words"], s["words"])
 r = rx(); check("ख़र्च जुड़ा", 0.2 < float(re.search(r"rs=([\d.]+)", r)[1]) < .3 and "n=1" in r, r)
 subprocess.run(f"cp {OUT}/aayi.aac {OUT}/emu_aac_{API}.aac", shell=True)
-bolo(); find("हो गया, लिखो"); time.sleep(3); tap("हो गया, लिखो"); time.sleep(2.5); check("दूसरी बार बीच में खाली जगह", val("PLAIN") == "मीटिंग 5 बजे रखो। मीटिंग 5 बजे रखो।", val("PLAIN"))
+suchi("2. Mic"); find("हो गया, लिखो"); time.sleep(3); tap("हो गया, लिखो"); time.sleep(2.5); check("दूसरी बार बीच में खाली जगह", val("PLAIN") == "मीटिंग 5 बजे रखो। मीटिंग 5 बजे रखो।", val("PLAIN"))
 # 3ख बटन से बार-बार, दोनों रास्ते; Writer अपनी चाबी से
 bura = []
 for k in range(6):
@@ -125,7 +126,6 @@ sh("input keyevent 3"); time.sleep(1); t = [x for x in sh("dumpsys activity rece
 for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 250"); time.sleep(1)
 sh("input keyevent 3"); time.sleep(1); check("Recent साफ़ करने के बाद भी बटन", bub() and "bub=true" in rx())
 sh(f"am crash $(pidof {PKG})"); time.sleep(8); check("ऐप गिरे तो Android बटन लौटाता है", bub(25) and "bub=true" in rx()); rx(gem="http://10.0.2.2:8793/models/", pcm="bolo.pcm")
-adb("root"); time.sleep(4); adb("wait-for-device"); sh(f"am stopservice -n {PKG}/.Bub"); time.sleep(1.5); g = "bub=false" in rx(); sh(f"am broadcast -a android.intent.action.BOOT_COMPLETED -p {PKG}"); time.sleep(3); check("फ़ोन चालू होने पर बटन लौटा", g and "bub=true" in rx(), (g, rx()))
 adb("install", "-r", "ai_writer_app/android/app/build/outputs/apk/debug/app-debug.apk"); time.sleep(6); check("ऐप अपडेट होने पर बटन लौटा", "bub=true" in rx() and bub()); rx(gem="http://10.0.2.2:8793/models/", pcm="bolo.pcm")
 # अब सीधा रास्ता: PC से दी अनुमति
 sh(f"ime set {OLD}"); sh(f"pm grant {PKG} android.permission.WRITE_SECURE_SETTINGS"); bura = []
@@ -167,4 +167,14 @@ srv(ear_err=0); main(); tap("ऐप के बारे में", src=nodes); 
 check("बड़े अक्षरों में ढंग तक पहुँच", scroll_to("ढाई सेकंड")); tap("वापस", 1)
 f = sh(f"run-as {PKG} find . -type f"); check("आवाज़ की कोई फ़ाइल नहीं बनी", not re.search(r"\.(aac|wav|m4a|mp3|3gp|pcm)", f), f); check("log में चाबी नहीं", "AIzaTEST" not in re.sub(r".*(TestRx|Broadcast|input|adbd|shell).*", "", adb("logcat", "-d")))
 c = adb("logcat", "-d", "-b", "crash"); check("अपने-आप कोई crash नहीं", len(re.findall(rf"Process: {PKG}", c)) <= 1, c[-1500:])
+# सच में फ़ोन बंद करके चालू (सबसे अंत में)
+sh("wm size reset; wm density reset; settings put system font_scale 1.0"); sh(f"ime set {OLD}"); sh("reboot"); time.sleep(15)
+for _ in range(60):
+    if sh("getprop sys.boot_completed") == "1": break
+    time.sleep(4)
+sh("wm dismiss-keyguard"); ok = False
+for _ in range(30):
+    time.sleep(4); d = sh(f"dumpsys activity services {PKG}/.Bub")
+    if "isForeground=true" in d: ok = True; break
+W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]); time.sleep(5); check("फ़ोन बंद-चालू करने पर, ऐप खोले बिना, बटन लौटा", ok and bub(20), d[-600:]); shot("32_reboot")
 say("कुल FAIL:", fails)

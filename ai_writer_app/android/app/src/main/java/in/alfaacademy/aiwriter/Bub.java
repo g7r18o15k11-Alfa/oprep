@@ -52,7 +52,7 @@ public class Bub extends Service {
         K.of(c).edit().putBoolean("bub", on).commit();
         if (on) ensure(c); else c.stopService(new Intent(c, Bub.class));
     }
-    static boolean wants() { return want != null && SystemClock.elapsedRealtime() - since < 60000; }
+    static boolean wants() { return want != null && (live == null || live.probe == null) && SystemClock.elapsedRealtime() - since < 60000; }
     static String take() { String w = wants() ? want : null; want = null; return w; }
     static void shade(boolean o) { ours = o; if (live != null) live.look(); }
 
@@ -215,7 +215,7 @@ public class Bub extends Service {
             @Override public void onWindowFocusChanged(boolean f) {
                 super.onWindowFocusChanged(f);
                 if (probe != this) return;
-                if (f && !shown[0]) list(this, tries, shown); else if (!f && tries[0] > 0) shown[0] = true; else if (f) ui.postDelayed(() -> { if (probe == this) { unprobe(); if (chosen()) later(1500); else want = null; } }, 60);
+                if (f && !shown[0]) list(this, tries, shown); else if (!f && tries[0] > 0) shown[0] = true; else if (f) ui.postDelayed(() -> { if (probe == this) { unprobe(); settled(); } }, 60);
             }
         };
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
@@ -224,6 +224,8 @@ public class Bub extends Service {
         try { wm.addView(v, p); } catch (Exception e) { probe = null; return; }
         ui.postDelayed(() -> { if (probe == v) unprobe(); }, 45000);
     }
+    /** सूची बंद हुई। Android 10 चुना हुआ कीबोर्ड पल भर बाद दर्ज करता है, इसलिए ज़रा रुककर ही मानें कि कुछ नहीं चुना */
+    private void settled() { long mine = since; ui.postDelayed(() -> { if (since == mine && !chosen()) want = null; }, 2000); later(1800); }
     private void list(View v, int[] tries, boolean[] shown) {
         if (probe != v || shown[0] || !v.hasWindowFocus() || tries[0] >= 5) return;
         tries[0]++; im.showInputMethodPicker(); ui.postDelayed(() -> list(v, tries, shown), 500);
