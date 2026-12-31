@@ -60,9 +60,9 @@ def chuno(w):      # तैरता बटन → विकल्प
     if now() != OLD: sh(f"ime set {OLD}"); time.sleep(1.2)
     return tap("AI Writer बटन") and tap(w)
 def bolo(): chuno("2. Mic"); time.sleep(.8)                    # सीधा रास्ता (WRITE_SECURE_SETTINGS मिली हुई)
-def suchi(w):      # सूची वाला रास्ता, जैसा आम फ़ोन पर
+def suchi(w, soch=0):      # सूची वाला रास्ता, जैसा आम फ़ोन पर; soch = चुनने से पहले इतने सेकंड सोचना
     if not chuno(w): return False
-    ok = tap("AI Writer", 8, nodes); time.sleep(.5); return ok
+    app("AI Writer"); time.sleep(soch); ok = tap("AI Writer", 8, nodes); time.sleep(.5); return ok
 def scroll_to(s):
     for _ in range(12):
         n = [x for x in nodes() if s in x[0] or s in x[1]]
@@ -107,12 +107,12 @@ subprocess.run(f"cp {OUT}/aayi.aac {OUT}/emu_aac_{API}.aac", shell=True)
 suchi("2. Mic"); find("हो गया, लिखो"); time.sleep(3); tap("हो गया, लिखो"); time.sleep(2.5); check("दूसरी बार बीच में खाली जगह", val("PLAIN") == "मीटिंग 5 बजे रखो। मीटिंग 5 बजे रखो।", val("PLAIN"))
 # 3ख बटन से बार-बार, दोनों रास्ते; Writer अपनी चाबी से
 bura = []
-for k in range(14):
-    other(); a = suchi("2. Mic") and find("हो गया, लिखो", 10); time.sleep(2.5); tap("हो गया, लिखो", 3); time.sleep(2.5); v = val("PLAIN")
+for k in range(6):
+    other(); a = suchi("2. Mic", (0, 5, 12)[k % 3]) and find("हो गया, लिखो", 10); time.sleep(2.5); tap("हो गया, लिखो", 3); time.sleep(2.5); v = val("PLAIN")
     if not a or v != "मीटिंग 5 बजे रखो।" or now() != OLD: bura.append((k, bool(a), v, now(), khoj())); shot(f"m_{k}")
-check("सूची से 6 में 6 बार Mic चला, लिखा और Gboard लौटा", not bura, bura); bura = []; say("कुल FAIL:", fails); sys.exit()
+check("सूची से 6 में 6 बार Mic चला, लिखा और Gboard लौटा", not bura, bura); bura = []
 for k in range(4):
-    other(); sh(f"input text 'kal%sana{k}'"); time.sleep(.6); a = suchi("1. Writer") and find("✓ सुधारो", 10); shot("23_writer") if k == 0 else 0; tap("✓ सुधारो", 2); b = find("[apni]", 8); tap("✓ लगाएँ", 2); time.sleep(.6); v = val("PLAIN")
+    other(); sh(f"input text 'kal%sana{k}'"); time.sleep(.6); a = suchi("1. Writer", 4 * (k % 2)) and find("✓ सुधारो", 10); shot("23_writer") if k == 0 else 0; tap("✓ सुधारो", 2); b = find("[apni]", 8); tap("✓ लगाएँ", 2); time.sleep(.6); v = val("PLAIN")
     if not a or (v or "").lower() != f"[apni] kal ana{k}": bura.append((k, bool(a), bool(b), v, khoj())); shot(f"w_{k}")
 s = srv(); check("सूची से 4 में 4 बार Writer अपनी चाबी से", not bura and s["writes"] == 4 and s["key"] == K1, (bura, s["writes"])); check("Writer में निजी चाबी दिखती है", find("🔒 निजी चाबी")); check("Writer का ख़र्च उसी हिसाब में", "n=12 " in rx(), rx())
 srv(w_err=503); tap("✓ सुधारो"); check("Writer: Google व्यस्त", find("व्यस्त है")); shot("24_writer_vyast"); srv(w_err=0); tap("दोबारा कोशिश"); check("Writer: दोबारा चला", find("[apni] [apni]")); tap("पीछे"); r0 = float(re.search(r"rs=([\d.]+)", rx())[1]); rx(rs="100"); n = srv()["writes"]; tap("✓ सुधारो"); check("Writer भी उसी सीमा पर रुका", find("ख़र्च-सीमा पूरी") and srv()["writes"] == n); rx(rs=r0)
