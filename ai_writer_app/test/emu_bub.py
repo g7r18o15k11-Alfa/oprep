@@ -58,7 +58,10 @@ def mpage():
 def bub(t=8): n = [x for x in find("AI Writer बटन", t)]; return n[0][2] if n else None
 def chuno(w):      # तैरता बटन → विकल्प
     if now() != OLD: sh(f"ime set {OLD}"); time.sleep(1.2)
-    return tap("AI Writer बटन") and tap(w)
+    for k in range(2):      # कीबोर्ड उठते समय बटन खिसक रहा हो तो adb का पहला tap पुरानी जगह लग सकता है
+        if tap("AI Writer बटन") and find(w, 3): return tap(w)
+        say("  (विकल्प नहीं खुले, दोबारा)", k)
+    return False
 def bolo(): chuno("2. Mic"); time.sleep(.8)                    # सीधा रास्ता (WRITE_SECURE_SETTINGS मिली हुई)
 def suchi(w, soch=0):      # सूची वाला रास्ता, जैसा आम फ़ोन पर; soch = चुनने से पहले इतने सेकंड सोचना
     if not chuno(w): return False
@@ -93,7 +96,7 @@ other(); suchi("2. Mic"); check("चाबी बिना साफ़ सं�
 sh(f"ime set {OLD}"); mpage(); scroll_to("निजी चाबी सहेजें"); tap("निजी चाबी का बॉक्स", src=nodes); sh("input text 'AIzaTESTGALAT00000000000000000'"); time.sleep(1); KHULA = "mInputShown=true" in sh("dumpsys input_method") and bool(app("निजी चाबी का बॉक्स", 2)) and bool(app("निजी चाबी सहेजें", 2)); say("  कीबोर्ड:", re.findall(r"mInputShown=\w+", sh("dumpsys input_method"))[:1], [x for x in nodes() if "चाबी" in x[1]]); tap("निजी चाबी सहेजें", src=nodes); check("ग़लत चाबी नहीं सहेजी", app("नहीं मानी") and "own= " in rx())
 main(); sh(f"am force-stop {PKG}"); mpage(); rx(gem="http://10.0.2.2:8793/models/"); scroll_to("निजी चाबी सहेजें"); rx(clip="कल क्लास है"); tap("निजी चाबी चिपकाएँ", src=nodes); check("कॉपी में चाबी न हो तो कुछ नहीं सहेजता", "own= " in rx())
 sh(f"am start -n {PKG}/.ShotActivity"); time.sleep(2); shot("03b_chabi"); sh(f"input swipe {W//2} {int(HH*.75)} {W//2} {int(HH*.3)} 500"); time.sleep(1); shot("03c_chabi"); sh("input keyevent 4"); time.sleep(1); scroll_to("निजी चाबी सहेजें")
-tap("निजी चाबी बनाएँ", src=nodes); time.sleep(4); f = sh("dumpsys window displays | grep mCurrentFocus"); check("चाबी बनाएँ: ब्राउज़र में Google का पन्ना", PKG not in f and "aistudio.google.com/apikey" in sh("dumpsys activity activities"), f)
+tap("निजी चाबी बनाएँ", src=nodes); time.sleep(4); f = sh("dumpsys window displays | grep mCurrentFocus"); check("चाबी बनाएँ: ब्राउज़र में Google का पन्ना", "chrome" in f and "aistudio.google.com" in sh("dumpsys activity activities"), f)
 mpage(); scroll_to("निजी चाबी सहेजें"); rx(clip=f" {K1}"); tap("निजी चाबी चिपकाएँ", src=nodes); time.sleep(1); check("सही चाबी सहेजी, केवल आख़िरी 4 दिखे", app("…0001") and not [x for x in nodes() if K1 in x[0]])
 check("कीबोर्ड खुला हो तब भी चाबी का बॉक्स और बटन दिखते हैं", KHULA)
 if "own= " in rx(): rx(own=K1)       # यहाँ चूके तो भी आगे की जाँचें अर्थ रखें
@@ -174,7 +177,7 @@ tap("PLAIN", src=nodes); tap("⌨ वापस"); time.sleep(1.5); check("वा
 sh("wm size 720x1280; wm density 320; settings put system font_scale 1.3; cmd uimode night yes"); time.sleep(4); W, HH = 720, 1280; other(); bolo(); check("छोटे फ़ोन पर पूरा पैनल", (lambda n: n and n[0][2][3] <= HH)(find("हो गया, लिखो"))); shot("20_chhota"); time.sleep(2); srv(ear_err=503); tap("हो गया, लिखो"); find("व्यस्त"); shot("21_chhota_gadbad"); check("छोटे फ़ोन पर गड़बड़ के बटन दिखते हैं", (lambda n: n and n[0][2][3] <= HH)(find("फिर भेजें")))
 srv(ear_err=0); main(); tap("ऐप के बारे में", src=nodes); check("ऐप के बारे में: संस्करण और ब्योरा", app("इस संस्करण में नया") and app("तैरता बटन") and app("संस्करण 0.5.0")); shot("22_baare"); tap("वापस", src=nodes); check("छोटे फ़ोन पर बटन और विकल्प", (sh(f"ime set {OLD}"), other(), tap("AI Writer बटन"))[2] and (lambda n: n and n[0][2][3] <= HH)(find("2. Mic"))); shot("31_chhota_vikalp"); tap("विकल्प बंद करें"); mpage()
 check("बड़े अक्षरों में ढंग तक पहुँच", scroll_to("ढाई सेकंड")); tap("वापस", 1)
-f = sh(f"run-as {PKG} find . -type f"); check("आवाज़ की कोई फ़ाइल नहीं बनी", not re.search(r"\.(aac|wav|m4a|mp3|3gp|pcm)", f), f); check("log में चाबी नहीं", "AIzaTEST" not in re.sub(r".*(TestRx|Broadcast|input|adbd|shell).*", "", adb("logcat", "-d")))
+f = sh(f"run-as {PKG} find . -type f"); check("आवाज़ की कोई फ़ाइल नहीं बनी", not re.search(r"\.(aac|wav|m4a|mp3|3gp|pcm)", f), f); L = [x[:300] for x in adb("logcat", "-d").split("\n") if "AIzaTEST" in x and not re.search("TestRx|Broadcast|input|adbd|shell", x)]; check("log में चाबी नहीं", not L, L[:5])
 c = adb("logcat", "-d", "-b", "crash"); check("अपने-आप कोई crash नहीं", len(re.findall(rf"Process: {PKG}", c)) <= 1, c[-1500:])
 # सच में फ़ोन बंद करके चालू (सबसे अंत में)
 sh("wm size reset; wm density reset; settings put system font_scale 1.0"); sh(f"ime set {OLD}"); sh("reboot"); time.sleep(15)
@@ -185,5 +188,5 @@ sh("wm dismiss-keyguard"); ok = False
 for _ in range(30):
     time.sleep(4); d = sh(f"dumpsys activity services {PKG}/.Bub")
     if "isForeground=true" in d: ok = True; break
-W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]); time.sleep(5); check("फ़ोन बंद-चालू करने पर, ऐप खोले बिना, बटन लौटा", ok and bub(20), d[-600:]); shot("32_reboot")
+W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]); time.sleep(5); check("फ़ोन बंद-चालू करने पर, ऐप खोले बिना, बटन लौटा", ok and bub(20), (d[-300:], rx(), sh(f"appops get {PKG} SYSTEM_ALERT_WINDOW"), adb("logcat", "-d", "-s", "AppOps:V", "ActivityManager:W")[-1500:])); shot("32_reboot")
 say("कुल FAIL:", fails)

@@ -26,7 +26,7 @@ public class TestRx extends BroadcastReceiver {
                 if (Bub.live != null) for (View v : Bub.live.all()) if (v != null && v.isShown()) walk(v, s);
                 setResultData(s.toString()); return;
             }
-            setResultData("rs=" + K.spent(c) + " free=" + K.of(c).getInt(K.freeDay(), 0) + " n=" + K.of(c).getInt(K.month() + "_n", 0) + " bub=" + (Bub.live != null) + " own=" + K.key(c, K.OWN) + " khula=" + K.of(c).getAll().toString().contains("AIzaTEST"));
+            setResultData("rs=" + K.spent(c) + " free=" + K.of(c).getInt(K.freeDay(), 0) + " n=" + K.of(c).getInt(K.month() + "_n", 0) + " bub=" + (Bub.live != null) + " can=" + android.provider.Settings.canDrawOverlays(c) + " on=" + K.on(c, "bub", false) + " why=" + Bub.why + " own=" + K.key(c, K.OWN) + " khula=" + K.of(c).getAll().toString().contains("AIzaTEST"));
         } catch (Exception e) { setResultData("ERR " + e); }
     }
     private static void walk(View v, StringBuilder s) {

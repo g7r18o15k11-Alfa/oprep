@@ -40,13 +40,14 @@ public class Bub extends Service {
     static Bub live;
     private static String want; private static long since;           // बटन से चुना गया काम, जो कीबोर्ड दिखते ही शुरू होगा
     private static boolean ours;                                     // हमारा कीबोर्ड सामने है: तब बटन की ज़रूरत नहीं
+    static String why = "";                                          // पिछली बार चालू क्यों नहीं हुआ (केवल जाँच के लिए, कहीं नहीं जाता)
     private static final int NOTE = 7;
 
     static boolean wanted(Context c) { return K.on(c, "bub", false) && Settings.canDrawOverlays(c); }
     /** चालू होना चाहिए पर नहीं है (फ़ोन या ऐप बंद होकर लौटा) तो फिर चलाओ */
     static void ensure(Context c) {
         if (live != null || !wanted(c)) return;
-        try { c.startForegroundService(new Intent(c, Bub.class)); } catch (Exception ignored) {}      // Android ने अभी रोका: ऐप या कीबोर्ड अगली बार खुलते ही चलेगा
+        try { c.startForegroundService(new Intent(c, Bub.class)); } catch (Exception e) { why = e.toString(); }      // Android ने अभी रोका: ऐप या कीबोर्ड अगली बार खुलते ही चलेगा
     }
     static void set(Context c, boolean on) {
         K.of(c).edit().putBoolean("bub", on).commit();
