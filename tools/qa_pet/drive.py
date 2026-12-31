@@ -1,3 +1,4 @@
+# परख 2: पुराना (1.1.0) और नया साथ-साथ
 import re, subprocess, sys, threading, time
 APK, PKG = sys.argv[1], "in.alfaacademy.physical"
 def adb(*a, t=60):

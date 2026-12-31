@@ -6,7 +6,7 @@ import '../pet_rules.dart';
 import '../strings.dart';
 import '../theme.dart';
 
-/// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = फ़ीट+इंच (दारोगा के नियम में केवल पूरे फ़ीट), पुल-अप = गिनती)।
+/// एक नापी जाने वाली स्पर्धा के खाने (दौड़ = मिनट+सेकंड, कूद = फ़ीट+इंच, गोला = केवल पूरे फ़ीट, पुल-अप = गिनती)।
 /// पूरे टेस्ट और एक-स्पर्धा वाली शीट, दोनों यही इस्तेमाल करते हैं।
 class EventFields {
   EventFields(EventRule rule, VoidCallback onChanged, {num? initial})
@@ -30,10 +30,12 @@ class EventFields {
   final PetEvent event;
   final bool wholeFeet;
   final _a = TextEditingController(), _b = TextEditingController();
+  final _bFocus = FocusNode();
 
   void dispose() {
     _a.dispose();
     _b.dispose();
+    _bFocus.dispose();
   }
 
   static int? _int(TextEditingController c) => int.tryParse(c.text.trim());
@@ -48,7 +50,6 @@ class EventFields {
         if (y > 59 || x > 60 || x * 60 + y < 60) throw const FormatException();
         return x * 60 + y;
       case PetEvent.shotPut when wholeFeet:
-        // Director: daroga shot put is entered and counted in whole feet only.
         if (x <= 0) throw const FormatException();
         return x * 12;
       case PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut:
@@ -61,12 +62,33 @@ class EventFields {
     }
   }
 
+  /// पहला खाना भरते ही अगला अंक अपने-आप दूसरे खाने में: 5 → मिनट, फिर 20 → सेकंड। 3 से 9 के बाद दूसरा अंक मिनट/फ़ीट का नहीं हो सकता।
+  TextEditingValue _spill(TextEditingValue old, TextEditingValue v) {
+    final x = v.text;
+    if (x.length <= old.text.length || boxes == 1) return x.length > 2 ? old : v;
+    final keep = '3456789'.contains(x[0]) ? 1 : 2;
+    if (x.length < keep) return v;
+    final rest = x.substring(keep);
+    if (rest.isNotEmpty) {
+      // पहले से भरा दूसरा खाना नहीं मिटाना
+      if (_b.text.isNotEmpty) return old;
+      _b.value = _second(const TextEditingValue(), TextEditingValue(text: rest, selection: TextSelection.collapsed(offset: rest.length)));
+    }
+    _bFocus.requestFocus();
+    return TextEditingValue(text: x.substring(0, keep), selection: TextSelection.collapsed(offset: keep));
+  }
+
+  /// सेकंड 0–59, इंच 0–11: इससे बड़ी संख्या बैठती ही नहीं
+  TextEditingValue _second(TextEditingValue old, TextEditingValue v) =>
+      v.text.length > 2 || (int.tryParse(v.text) ?? 0) > (event == PetEvent.run ? 59 : 11) ? old : v;
+
   Widget _num(TextEditingController c, String label, bool autofocus) => Expanded(
         child: TextField(
           controller: c,
+          focusNode: c == _b ? _bFocus : null,
           autofocus: autofocus,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, TextInputFormatter.withFunction(c == _b ? _second : _spill)],
           textAlign: TextAlign.center,
           style: numStyle(nLead),
           decoration: InputDecoration(labelText: label),

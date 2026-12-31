@@ -303,18 +303,18 @@ void main() {
         ['कम-से-कम 5 फ़ीट → 25 अंक', 'कम-से-कम 4 फ़ीट 8 इंच → 21 अंक', 'कम-से-कम 4 फ़ीट 4 इंच → 17 अंक', 'कम-से-कम 4 फ़ीट → 13 अंक', '4 फ़ीट से कम → फ़ेल']);
     expect(of(PetExam.sipahi, m, PetEvent.shotPut),
         [
-          '20 फ़ीट से ज़्यादा → 25 अंक',
-          '19 फ़ीट से ज़्यादा → 21 अंक',
-          '18 फ़ीट से ज़्यादा → 17 अंक',
-          '17 फ़ीट से ज़्यादा → 13 अंक',
-          '16 से 17 फ़ीट तक → 9 अंक',
+          '20+ फ़ीट → 25 अंक',
+          '19+ फ़ीट → 21 अंक',
+          '18+ फ़ीट → 17 अंक',
+          '17+ फ़ीट → 13 अंक',
+          '16+ फ़ीट → 9 अंक',
           '16 फ़ीट से कम → फ़ेल',
         ]);
     expect(of(PetExam.daroga, f, PetEvent.longJump), ['कम-से-कम 9 फ़ीट → पास', '9 फ़ीट से कम → फ़ेल']);
     expect(of(PetExam.agniveer, m, PetEvent.pullUps).last, '6 से कम → फ़ेल');
     // no pass mark there: 0 marks, not a fail
-    expect(of(PetExam.homeguard, m, PetEvent.shotPut).last, '16 फ़ीट तक → 0 अंक');
-    expect(of(PetExam.homeguard, m, PetEvent.shotPut)[1], '19 फ़ीट से ज़्यादा, 20 फ़ीट तक → 4 अंक');
+    expect(of(PetExam.homeguard, m, PetEvent.shotPut).last, '16 फ़ीट से कम → 0 अंक');
+    expect(of(PetExam.homeguard, m, PetEvent.shotPut)[1], '19+ फ़ीट → 4 अंक');
   });
 
   testWidgets('ready: earphone line and "आवाज़ परखें"; off with the switch; never throws', (t) async {

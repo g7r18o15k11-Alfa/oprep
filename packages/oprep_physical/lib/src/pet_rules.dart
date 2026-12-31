@@ -45,7 +45,7 @@ class EventRule {
   /// Pass/fail events with no measurement (Agniveer 9 ft ditch, zig-zag balance).
   final bool boolean;
 
-  /// Director's decision (daroga shot put; Sipahi and Home Guard count inches): distance counts in WHOLE feet only — inches never change marks.
+  /// Shot put (director, 1-1-2027): the student enters the last foot line the shot crossed; 20 means "20+". No inches.
   /// Values are floored to a multiple of 12 inches before scoring.
   final bool wholeFeet;
 
@@ -169,28 +169,16 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
                 ? [Band(ftIn(5).toDouble(), 25), Band(ftIn(4, 8).toDouble(), 21), Band(ftIn(4, 4).toDouble(), 17), Band(ftIn(4).toDouble(), 13)]
                 : [Band(ftIn(4).toDouble(), 25), Band(ftIn(3, 8).toDouble(), 21), Band(ftIn(3, 4).toDouble(), 17), Band(ftIn(3).toDouble(), 13)],
           ),
-          // CSBC विज्ञापन 01/2025 (पन्ना 6–7) के खाँचे, जैसे छपे हैं: "16 से 17 फ़ीट तक = 9",
-          // "17 से ज़्यादा और 18 फ़ीट तक = 13" … "20 फ़ीट से ज़्यादा = 25"। इंच गिने जाते हैं:
-          // ठीक 17 फ़ीट = 9, 17 फ़ीट 1 इंच = 13। (27-12-2026: पूरे-फ़ीट वाला पुराना नियम हटा।)
+          // CSBC विज्ञापन 01/2025 (पन्ना 6–7): "16 से 17 फ़ीट तक = 9", "17 से ज़्यादा और 18 फ़ीट तक = 13" … "20 फ़ीट से ज़्यादा = 25"।
+          // निदेशक (1-1-2027): छात्र जो फ़ीट डालता है वह पार की हुई रेखा है, 20 = 20+ = 25 अंक; इंच नहीं। विज्ञापन के खाँचों से
+          // यही मेल खाता है; फ़र्क़ केवल तब, जब गोला ठीक रेखा पर गिरे।
           EventRule(
             event: PetEvent.shotPut,
             source: _csbc,
+            wholeFeet: true,
+            noteKey: 'note_shot_whole_feet',
             implementKey: m ? 'impl_16lb' : 'impl_12lb',
-            bands: m
-                ? [
-                    Band(ftIn(20).toDouble(), 25, inclusive: false), // 20 फ़ीट से ज़्यादा
-                    Band(ftIn(19).toDouble(), 21, inclusive: false),
-                    Band(ftIn(18).toDouble(), 17, inclusive: false),
-                    Band(ftIn(17).toDouble(), 13, inclusive: false),
-                    Band(ftIn(16).toDouble(), 9), // 16 से 17 फ़ीट तक; 16 से कम असफल
-                  ]
-                : [
-                    Band(ftIn(16).toDouble(), 25, inclusive: false),
-                    Band(ftIn(15).toDouble(), 21, inclusive: false),
-                    Band(ftIn(14).toDouble(), 17, inclusive: false),
-                    Band(ftIn(13).toDouble(), 13, inclusive: false),
-                    Band(ftIn(12).toDouble(), 9), // 12 से 13 फ़ीट तक; 12 से कम असफल
-                  ],
+            bands: [for (final (i, k) in const [25, 21, 17, 13, 9].indexed) Band(ftIn((m ? 20 : 16) - i).toDouble(), k)],
           ),
         ],
       );
@@ -340,13 +328,15 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
           // p. 6: men "12 फीट तक" = 0, "12 से अधिक एवं 13 तक" = 1 … "16 से अधिक" = 5. Women: the same from 9 ft.
           EventRule(event: PetEvent.longJump, source: _bhg, zeroBelow: true, bands: _overFeet(m ? 12 : 9)),
           // p. 6: men (16 lb) "16 फीट तक" = 0, "16 से अधिक एवं 17 तक" = 1 … "20 से अधिक" = 5. Women (12 lb): from 10 ft.
-          // The advert does not say whole feet, so inches count.
+          // Entered in crossed feet, like Sipahi: 16 = "more than 16" = 1 mark.
           EventRule(
             event: PetEvent.shotPut,
             source: _bhg,
+            wholeFeet: true,
             zeroBelow: true,
+            noteKey: 'note_shot_whole_feet',
             implementKey: m ? 'impl_16lb' : 'impl_12lb',
-            bands: _overFeet(m ? 16 : 10),
+            bands: [for (var k = 5; k >= 1; k--) Band(ftIn((m ? 16 : 10) + k - 1).toDouble(), k)],
           ),
         ],
       );

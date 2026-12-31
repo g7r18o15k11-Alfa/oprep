@@ -152,6 +152,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   late String _voiceLang = widget.lang;
   bool _voiceReady = false, _autoDone = false;
 
+  /// The voice and the start sounds are loaded: only then may the count begin, or its first seconds are silent.
+  bool _loud = false;
+  Timer? _waitTimer, _loadTimer;
+
   // ---- the watch on the screen
   final _now = ValueNotifier(const WatchNow());
   Timer? _countTimer, _coachTimer, _watchTimer, _coolTimer;
@@ -181,14 +185,15 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     super.initState();
     if (_run == null) return;
     _lastFix = widget.firstFix;
-    if (_set.voice) _initVoice();
-    _sounds.prepare().ignore();
+    // a phone where they never load still starts
+    _loadTimer = Timer(const Duration(seconds: 5), _loaded);
+    Future.wait([_sounds.prepare(), if (_set.voice) _initVoice()]).then((_) => _loaded(), onError: (_) => _loaded());
     _check(prompt: widget.autoStart);
   }
 
   @override
   void dispose() {
-    for (final t in [_countTimer, _coachTimer, _watchTimer, _coolTimer]) {
+    for (final t in [_countTimer, _coachTimer, _watchTimer, _coolTimer, _waitTimer, _loadTimer]) {
       t?.cancel();
     }
     _life?.dispose();
@@ -259,12 +264,29 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (a != LocationAccess.granted) return;
     _listen(foreground: false);
     _autoStart();
+    _sayWait();
+  }
+
+  void _loaded() {
+    _loadTimer?.cancel();
+    if (!mounted || _loud) return;
+    _loud = true;
+    _autoStart();
+    _sayWait();
+  }
+
+  /// Start was pressed but there is no GPS yet: say so once, or the page seems dead.
+  void _sayWait() {
+    if (!widget.autoStart || _autoDone || !_loud || _phase != _Phase.ready || _waitTimer != null) return;
+    _waitTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted && !_autoDone && _phase == _Phase.ready) _speak(PStrings(_voiceLang).t('rd_gps_wait'));
+    });
   }
 
   bool get _fixReady => _lastFix != null && _lastFix!.accuracy <= goodFix;
 
   void _autoStart() {
-    if (!widget.autoStart || _autoDone || _phase != _Phase.ready || !_fixReady) return;
+    if (!widget.autoStart || _autoDone || !_loud || _phase != _Phase.ready || !_fixReady) return;
     _autoDone = true;
     _begin();
   }

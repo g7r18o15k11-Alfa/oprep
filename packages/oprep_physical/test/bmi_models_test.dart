@@ -156,15 +156,15 @@ void main() {
     final recs = petRecords(prev, next);
     expect(recs.map((r) => r.kind), containsAll(['pet_total', 'run_time']));
     expect(recs.map((r) => r.kind), isNot(contains('shot_put')));
-    expect(recs.firstWhere((r) => r.kind == 'pet_total').value, 40 + 17 + 17); // 18'2" is over 18 ft
-    // inches count for sipahi: 18'9" is a record over 18'2"
+    expect(recs.firstWhere((r) => r.kind == 'pet_total').value, 40 + 17 + 17); // 18 ft
+    // whole feet for sipahi too: 18'9" is no record over 18'2", 19 ft is
     final better = PetTestEntry(
         date: DateTime(2026, 11, 30),
         exam: PetExam.sipahi,
         gender: PetGender.male,
-        results: PetResults(runSeconds: 330, highJumpInches: 52, shotPutInches: ftIn(18, 9)));
+        results: PetResults(runSeconds: 330, highJumpInches: 52, shotPutInches: ftIn(19)));
     final sp = petRecords([next], better).firstWhere((r) => r.kind == 'shot_put');
-    expect((sp.value, sp.previous), (ftIn(18, 9), ftIn(18, 2)));
+    expect((sp.value, sp.previous), (ftIn(19), ftIn(18)));
     // daroga counts whole feet: the same two throws are both 18 ft, no record
     PetTestEntry daroga(int day, int inches) => PetTestEntry(
         date: DateTime(2026, 11, day), exam: PetExam.daroga, gender: PetGender.male, results: PetResults(shotPutInches: inches));

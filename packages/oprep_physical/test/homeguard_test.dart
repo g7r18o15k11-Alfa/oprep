@@ -29,10 +29,10 @@ const bands = <(PetGender, PetEvent), List<(int, int, int)>>{
     (5, 0, 0), (9, 0, 0), (9, 1, 1), (10, 0, 1), (10, 1, 2), (11, 0, 2), (11, 1, 3), (12, 0, 3), (12, 1, 4), (13, 0, 4), (13, 1, 5), (16, 0, 5), //
   ],
   (m, PetEvent.shotPut): [
-    (5, 0, 0), (16, 0, 0), (16, 1, 1), (17, 0, 1), (17, 1, 2), (18, 0, 2), (18, 1, 3), (19, 0, 3), (19, 1, 4), (20, 0, 4), (20, 1, 5), (25, 0, 5), //
+    (5, 0, 0), (15, 11, 0), (16, 0, 1), (16, 11, 1), (17, 0, 2), (17, 11, 2), (18, 0, 3), (18, 11, 3), (19, 0, 4), (19, 11, 4), (20, 0, 5), (20, 11, 5), (25, 0, 5), //
   ],
   (f, PetEvent.shotPut): [
-    (5, 0, 0), (10, 0, 0), (10, 1, 1), (11, 0, 1), (11, 1, 2), (12, 0, 2), (12, 1, 3), (13, 0, 3), (13, 1, 4), (14, 0, 4), (14, 1, 5), (18, 0, 5), //
+    (5, 0, 0), (9, 11, 0), (10, 0, 1), (10, 11, 1), (11, 0, 2), (11, 11, 2), (12, 0, 3), (12, 11, 3), (13, 0, 4), (13, 11, 4), (14, 0, 5), (14, 11, 5), (19, 0, 5), //
   ],
 };
 
@@ -70,9 +70,7 @@ void main() {
       });
     }
 
-    test('"से अधिक": सीमा से ज़रा भी ऊपर अगला अंक, ठीक सीमा पर नहीं', () {
-      expect(PetEngine.scoreEvent(rule(m, PetEvent.shotPut), 192).marks, 0);
-      expect(PetEngine.scoreEvent(rule(m, PetEvent.shotPut), 192.1).marks, 1);
+    test('"से अधिक": सीमा से ज़रा भी ऊपर अगला अंक, ठीक सीमा पर नहीं (लंबी कूद)', () {
       expect(PetEngine.scoreEvent(rule(f, PetEvent.longJump), 156).marks, 4);
       expect(PetEngine.scoreEvent(rule(f, PetEvent.longJump), 156.1).marks, 5);
     });
@@ -88,13 +86,13 @@ void main() {
       }
     });
 
-    test('कुल 15 = 5+5+5, मेधा इन्हीं से, गोले का वज़न, पूरे फ़ीट वाला नियम नहीं', () {
+    test('कुल 15 = 5+5+5, मेधा इन्हीं से, गोले का वज़न, केवल गोला पूरे फ़ीट में', () {
       for (final g in PetGender.values) {
         final r = PetEngine.rules(hg, g);
         expect((r.maxTotal, r.meritByPet, r.available), (15, true, true));
         expect([for (final e in r.events) (e.event, e.maxMarks)],
             [(PetEvent.run, 0), (PetEvent.highJump, 5), (PetEvent.longJump, 5), (PetEvent.shotPut, 5)]);
-        expect(r.events.any((e) => e.wholeFeet), isFalse);
+        expect([for (final e in r.events) if (e.wholeFeet) e.event], [PetEvent.shotPut]);
         expect(r.sources.single, contains('01/2025'));
       }
       expect(hi.t(rule(m, PetEvent.shotPut).implementKey!), '16 पाउंड का गोला');
@@ -111,25 +109,27 @@ void main() {
   test('लिखा हुआ: पूरे खाँचे, गोले के इंच, अगला अंक', () {
     final sp = rule(m, PetEvent.shotPut), hj = rule(f, PetEvent.highJump);
     expect([for (final b in sp.bands) bandText(hi, sp, b)],
-        ['20 फ़ीट से ज़्यादा', '19 फ़ीट से ज़्यादा, 20 फ़ीट तक', '18 फ़ीट से ज़्यादा, 19 फ़ीट तक', '17 फ़ीट से ज़्यादा, 18 फ़ीट तक', '16 फ़ीट से ज़्यादा, 17 फ़ीट तक']);
-    expect(zeroBandText(hi, rule(m, PetEvent.shotPut)), '16 फ़ीट तक');
+        ['20+ फ़ीट', '19+ फ़ीट', '18+ फ़ीट', '17+ फ़ीट', '16+ फ़ीट']);
+    expect(zeroBandText(hi, rule(m, PetEvent.shotPut)), '16 फ़ीट से कम');
     expect(zeroBandText(hi, rule(f, PetEvent.highJump)), '3 फ़ीट से कम');
     expect(bandText(hi, hj, hj.bands[3]), 'कम-से-कम 3 फ़ीट 3 इंच');
     expect(fmtEventValue(hi, PetEvent.shotPut, 197, wholeFeet: false), '16 फ़ीट 5 इंच');
     expect(fmtDelta(hi, PetEvent.shotPut, 8, wholeFeet: false), '8 इंच');
     final tip = PetEngine.scoreEvent(rule(m, PetEvent.shotPut), 197).tip!;
-    expect((tip.kind, tip.delta, tip.gainMarks), (TipKind.nextBand, 8, 1)); // 17'1"
-    expect(tipText(hi, tip), 'गोला फेंक में 8 इंच ज़्यादा = +1 अंक');
+    expect((tip.kind, tip.delta, tip.gainMarks), (TipKind.nextBand, 12, 1)); // 17 ft
+    expect(tipText(hi, tip), 'गोला फेंक में 1 फ़ीट ज़्यादा = +1 अंक');
     final below = PetEngine.scoreEvent(rule(m, PetEvent.longJump), 144).tip!;
     expect((below.kind, below.delta, below.gainMarks), (TipKind.nextBand, 1, 1));
   });
 
-  test('गोले में इंच का सुधार रिकॉर्ड है; 0 अंक पर "पहली बार पास" नहीं', () {
-    final a = entry(20, m, PetResults(shotPutInches: ftIn(16, 2))), b = entry(21, m, PetResults(shotPutInches: ftIn(16, 5)));
-    expect(petRecords([a], b).single.value, ftIn(16, 5));
+  test('गोले में पूरे फ़ीट का सुधार रिकॉर्ड है; 0 अंक पर "पहली बार पास" नहीं', () {
+    final a = entry(20, m, PetResults(shotPutInches: ftIn(16, 2))), b = entry(21, m, PetResults(shotPutInches: ftIn(17)));
+    expect(petRecords([a], entry(21, m, PetResults(shotPutInches: ftIn(16, 5)))), isEmpty);
+    expect(petRecords([a], b).firstWhere((r) => r.kind == 'shot_put').value, ftIn(17));
+    final low = entry(20, m, PetResults(shotPutInches: ftIn(15)));
     PhysicalLog log(List<PetTestEntry> e) => PhysicalLog(exam: hg, gender: m, entries: e);
-    expect(celebrationsFor(log([]), log([a]), {PetEvent.shotPut: ftIn(16, 2)}), isEmpty);
-    expect(practiceLine(hi, log([a, b]), {PetEvent.shotPut: ftIn(16, 5)}), 'पिछली बार से 3 इंच ज़्यादा, 1 अंक');
+    expect(celebrationsFor(log([]), log([low]), {PetEvent.shotPut: ftIn(15)}), isEmpty);
+    expect(practiceLine(hi, log([a, b]), {PetEvent.shotPut: ftIn(17)}), 'पिछली बार से 1 फ़ीट ज़्यादा, 2 अंक');
   });
 
   test('id, JSON और अनजान id', () {
@@ -218,7 +218,7 @@ void main() {
     }
   }
 
-  testWidgets('गोले की नाप फ़ीट और इंच में भरती है', (t) async {
+  testWidgets('गोले की नाप केवल फ़ीट में भरती है', (t) async {
     small(t);
     final saved = <PetTestEntry>[];
     await pumpHome(t, app(Scaffold(body: PhysicalHome(exam: hg, gender: m, lang: 'hi', now: now, onPetTestSaved: saved.add))));
@@ -232,16 +232,15 @@ void main() {
     await t.pumpAndSettle();
     await press(t, find.text('नतीजा लिखें'));
     await t.pumpAndSettle();
-    expect(find.byType(TextField), findsNWidgets(2));
-    await t.enterText(find.byType(TextField).at(0), '17');
-    await t.enterText(find.byType(TextField).at(1), '1');
+    expect(find.byType(TextField), findsOneWidget);
+    await t.enterText(find.byType(TextField), '17');
     await t.pump();
     expect(find.text('2/5 (अनुमान)', findRichText: true), findsOneWidget);
     await press(t, find.text('सहेजें'));
     await t.pumpAndSettle();
-    expect(saved.single.results.shotPutInches, ftIn(17, 1));
+    expect(saved.single.results.shotPutInches, ftIn(17));
     final head = find.byKey(ValueKey('ph_evhead_${PetExam.homeguard.id}_${PetEvent.shotPut.id}'));
-    expect([for (final w in t.widgetList<Text>(find.descendant(of: head, matching: find.byType(Text)))) w.data], ['गोला फेंक', '17 फ़ीट 1 इंच', '2/5']);
+    expect([for (final w in t.widgetList<Text>(find.descendant(of: head, matching: find.byType(Text)))) w.data], ['गोला फेंक', '17+ फ़ीट', '2/5']);
     await t.pump(const Duration(seconds: 5));
   });
 }

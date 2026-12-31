@@ -190,9 +190,7 @@ void main() {
     await t.enterText(fields.at(2), '3');
     await t.enterText(fields.at(3), '5');
     await t.enterText(fields.at(4), '13');
-    await t.enterText(fields.at(5), '6');
-    expect(fields, findsNWidgets(6)); // shot put: feet + inches
-    expect(find.textContaining('पूरे फ़ीट'), findsNothing);
+    expect(fields, findsNWidgets(5)); // shot put: feet only
     await t.pump();
     await _shot(t, 'entry_sipahi_female_hi');
     await t.tap(find.text('सहेजें'));
@@ -200,17 +198,17 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.results.runSeconds, 265);
     expect(saved!.results.highJumpInches, 41);
-    expect(saved!.results.shotPutInches, 162); // 13'6"
+    expect(saved!.results.shotPutInches, 156); // 13 ft
     final sc = PetEngine.score(saved!.exam, saved!.gender, saved!.results);
     expect(sc.total, 30 + 17 + 13);
-    expect(find.text('गोला फेंक में 7 इंच ज़्यादा = +4 अंक'), findsOneWidget); // 14'1"
+    expect(find.text('गोला फेंक में 1 फ़ीट ज़्यादा = +4 अंक'), findsOneWidget);
   });
 
   testWidgets('pet entry daroga: shot put still in whole feet, with the note', (t) async {
     _phone(t, h: 1500);
     await t.pumpWidget(_app(PetEntryScreen(exam: PetExam.daroga, gender: PetGender.male, lang: 'hi', date: DateTime(2026, 11, 30), onSave: (_) {})));
     expect(find.byType(TextField), findsNWidgets(7)); // run 2, high jump 2, long jump 2, shot put 1
-    expect(find.textContaining('पूरे फ़ीट'), findsOneWidget);
+    expect(find.textContaining('20 का मतलब 20+'), findsOneWidget);
   });
 
   testWidgets('pet entry agniveer en', (t) async {
@@ -394,13 +392,13 @@ void main() {
     await _shot(t, 'rules_sipahi_female_hi');
     await t.pumpWidget(_app(const PetRulesScreen(exam: PetExam.sipahi, gender: PetGender.male, lang: 'hi')));
     await _shot(t, 'rules_sipahi_male_hi');
-    expect(find.text('16 से 17 फ़ीट तक'), findsOneWidget);
-    expect(find.text('17 फ़ीट से ज़्यादा'), findsOneWidget);
-    expect(find.textContaining('पूरे फ़ीट'), findsNothing);
+    expect(find.text('16+ फ़ीट'), findsOneWidget);
+    expect(find.text('17+ फ़ीट'), findsOneWidget);
+    expect(find.text('20+ फ़ीट'), findsOneWidget);
     await t.pumpWidget(_app(const PetRulesScreen(exam: PetExam.agniveer, gender: PetGender.male, lang: 'en')));
     await _shot(t, 'rules_agniveer_en');
     await t.pumpWidget(_app(const PetRulesScreen(exam: PetExam.daroga, gender: PetGender.male, lang: 'hi')));
     await _shot(t, 'rules_daroga_hi');
-    expect(find.text('गोला फेंक की दूरी पूरे फ़ीट में गिनी जाती है; इंच से अंक नहीं बदलते।'), findsOneWidget);
+    expect(find.textContaining('20 का मतलब 20+'), findsOneWidget);
   });
 }

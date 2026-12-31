@@ -73,7 +73,7 @@ void main() {
     });
   });
 
-  group('Sipahi — shot put (CSBC 01/2025 bands, inches count)', () {
+  group('Sipahi — shot put (CSBC 01/2025 bands, whole feet, 20 = 20+)', () {
     // (feet, inches, marks); null = fail. Both sides of every band edge.
     void check(PetGender g, List<(int, int, int?)> cases) {
       for (final (ft, inch, want) in cases) {
@@ -81,25 +81,25 @@ void main() {
       }
     }
 
-    test('male 16 lb: <16 fail, 16 to 17=9, >17=13, >18=17, >19=21, >20=25', () {
+    test('male 16 lb: <16 fail, 16=9, 17=13, 18=17, 19=21, 20=25', () {
       check(m, [
         (15, 0, null), (15, 11, null), (16, 0, 9), (16, 6, 9), //
-        (17, 0, 9), (17, 1, 13), (17, 11, 13),
-        (18, 0, 13), (18, 1, 17),
-        (19, 0, 17), (19, 1, 21),
-        (20, 0, 21), (20, 1, 25), (24, 0, 25),
+        (17, 0, 13), (17, 11, 13),
+        (18, 0, 17), (18, 11, 17),
+        (19, 0, 21), (19, 11, 21),
+        (20, 0, 25), (20, 1, 25), (24, 0, 25),
       ]);
     });
-    test('female 12 lb: <12 fail, 12 to 13=9, >13=13, >14=17, >15=21, >16=25', () {
+    test('female 12 lb: <12 fail, 12=9, 13=13, 14=17, 15=21, 16=25', () {
       check(f, [
         (11, 0, null), (11, 11, null), (12, 0, 9), (12, 6, 9), //
-        (13, 0, 9), (13, 1, 13), (13, 11, 13),
-        (14, 0, 13), (14, 1, 17),
-        (15, 0, 17), (15, 1, 21),
-        (16, 0, 21), (16, 1, 25), (19, 0, 25),
+        (13, 0, 13), (13, 11, 13),
+        (14, 0, 17), (14, 11, 17),
+        (15, 0, 21), (15, 11, 21),
+        (16, 0, 25), (16, 1, 25), (19, 0, 25),
       ]);
     });
-    test('old saved entries keep their inches and are scored by the new rule', () {
+    test('old saved entries keep their inches in the file and count in whole feet', () {
       final old = PetTestEntry.fromJson({
         'date': '2026-11-16',
         'exam': 'sipahi',
@@ -108,22 +108,22 @@ void main() {
       });
       final sc = PetEngine.score(old.exam, old.gender, old.results);
       final sp = sc.events.firstWhere((e) => e.event == PetEvent.shotPut);
-      expect(sp.value, 210);
+      expect(sp.value, 204);
       expect(sp.marks, 13); // over 17 ft
-      expect(sp.rule.wholeFeet, isFalse);
-      expect(fmtEventValue(const PStrings('hi'), PetEvent.shotPut, sp.value, wholeFeet: sp.rule.wholeFeet), '17 फ़ीट 6 इंच');
-      expect(fmtEventValue(const PStrings('en'), PetEvent.shotPut, sp.value, wholeFeet: sp.rule.wholeFeet), '17 ft 6 in');
+      expect(sp.rule.wholeFeet, isTrue);
+      expect(fmtEventValue(const PStrings('hi'), PetEvent.shotPut, sp.value, wholeFeet: sp.rule.wholeFeet), '17+ फ़ीट');
+      expect(fmtEventValue(const PStrings('en'), PetEvent.shotPut, sp.value, wholeFeet: sp.rule.wholeFeet), '17+ ft');
       expect(old.toJson()['results'], {'run_s': 330.0, 'hj_in': 52, 'sp_in': 210});
     });
     test('band text', () {
       final r = PetEngine.rules(PetExam.sipahi, m).rule(PetEvent.shotPut)!;
       const hi = PStrings('hi'), en = PStrings('en');
       expect([for (final b in r.bands) bandText(hi, r, b)],
-          ['20 फ़ीट से ज़्यादा', '19 फ़ीट से ज़्यादा', '18 फ़ीट से ज़्यादा', '17 फ़ीट से ज़्यादा', '16 से 17 फ़ीट तक']);
-      expect([for (final b in r.bands) bandText(en, r, b)], ['over 20 ft', 'over 19 ft', 'over 18 ft', 'over 17 ft', '16 to 17 ft']);
+          ['20+ फ़ीट', '19+ फ़ीट', '18+ फ़ीट', '17+ फ़ीट', '16+ फ़ीट']);
+      expect([for (final b in r.bands) bandText(en, r, b)], ['20+ ft', '19+ ft', '18+ ft', '17+ ft', '16+ ft']);
       final fr = PetEngine.rules(PetExam.sipahi, f).rule(PetEvent.shotPut)!;
-      expect(bandText(hi, fr, fr.bands.last), '12 से 13 फ़ीट तक');
-      expect(r.noteKey, isNull);
+      expect(bandText(hi, fr, fr.bands.last), '12+ फ़ीट');
+      expect(r.noteKey, 'note_shot_whole_feet');
     });
   });
 
@@ -170,30 +170,30 @@ void main() {
       expect((t2.delta, t2.gainMarks), (11, 10));
       // fractional times round up
       expect(tip(m, PetEvent.run, 330.4).delta, 11);
-      // female shot 13'8" → 13; next band is over 14 ft → 14'1" → +5 in → +4
+      // female shot 13'8" → 13; next band is 14 ft → +1 ft → +4
       final t3 = tip(f, PetEvent.shotPut, ftIn(13, 8));
-      expect((t3.delta, t3.gainMarks), (5, 4));
-      // male shot 16'6" → 9; over 17 ft needed → 17'1" → +7 in → +4
+      expect((t3.delta, t3.gainMarks), (12, 4));
+      // male shot 16'6" → 9; 17 ft needed → +1 ft → +4
       final t3b = tip(m, PetEvent.shotPut, ftIn(16, 6));
-      expect((t3b.delta, t3b.gainMarks), (7, 4));
+      expect((t3b.delta, t3b.gainMarks), (12, 4));
       // male HJ 4'2" → 13; 4'4" → +2 in → +4
       final t4 = tip(m, PetEvent.highJump, 50);
       expect((t4.delta, t4.gainMarks), (2, 4));
       // top band: no tip
       expect(PetEngine.scoreEvent(PetEngine.rules(PetExam.sipahi, m).run!, 290).tip, isNull);
-      // shot put fail: 15'9" → 16'0" is enough for 9 marks → +3 in
+      // shot put fail: 15'9" counts 15 → 16 is enough for 9 marks → +1 ft
       final t5 = tip(m, PetEvent.shotPut, ftIn(15, 9));
-      expect((t5.kind, t5.delta, t5.gainMarks), (TipKind.toPass, 3, 9));
+      expect((t5.kind, t5.delta, t5.gainMarks), (TipKind.toPass, 12, 9));
     });
     test('tip text (hi/en)', () {
       final t = PetEngine.scoreEvent(PetEngine.rules(PetExam.sipahi, m).run!, 338).tip!;
       expect(tipText(const PStrings('hi'), t), 'दौड़ में 18 सेकंड कम = +10 अंक');
       expect(tipText(const PStrings('en'), t), '18 s faster in the run = +10 marks');
-      final s = PetEngine.scoreEvent(PetEngine.rules(PetExam.sipahi, f).rule(PetEvent.shotPut)!, ftIn(13, 6)).tip!; // 13 → 17 marks at 14'1"
-      expect(tipText(const PStrings('hi'), s), 'गोला फेंक में 7 इंच ज़्यादा = +4 अंक');
-      expect(tipText(const PStrings('en'), s), '7 in more in Shot put = +4 marks');
+      final s = PetEngine.scoreEvent(PetEngine.rules(PetExam.sipahi, f).rule(PetEvent.shotPut)!, ftIn(13, 6)).tip!; // 13 → 17 marks at 14 ft
+      expect(tipText(const PStrings('hi'), s), 'गोला फेंक में 1 फ़ीट ज़्यादा = +4 अंक');
+      expect(tipText(const PStrings('en'), s), '1 ft more in Shot put = +4 marks');
       final p = PetEngine.scoreEvent(PetEngine.rules(PetExam.sipahi, m).rule(PetEvent.shotPut)!, ftIn(15, 9)).tip!;
-      expect(tipText(const PStrings('hi'), p), 'पास होने के लिए गोला फेंक में 3 इंच और चाहिए');
+      expect(tipText(const PStrings('hi'), p), 'पास होने के लिए गोला फेंक में 1 फ़ीट और चाहिए');
     });
   });
 

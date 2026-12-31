@@ -137,8 +137,8 @@ void main() {
       ], runs: [
         run(DateTime(2026, 11, 4, 6), oneMileMeters, 330),
       ]);
-      expect([for (final x in log.totals) (x.day.day, x.value)], [(4, 30 + 13 + 13), (6, 30 + 25 + 13)]);
-      expect(log.standing.total, 68);
+      expect([for (final x in log.totals) (x.day.day, x.value)], [(4, 30 + 13 + 17), (6, 30 + 25 + 17)]);
+      expect(log.standing.total, 72);
       expect(log.trend, 1);
     });
 
@@ -203,14 +203,13 @@ void main() {
       expect(save(const [], const PetResults(runSeconds: 326)).$2, 'दौड़ 5 मिनट 26 सेकंड, 30 अंक');
     });
 
-    test('पूरा टेस्ट पहली बार पास; कुल में पूरे अंक; गोले के इंच भी रिकॉर्ड (दारोगा में नहीं)', () {
+    test('पूरा टेस्ट पहली बार पास; कुल में पूरे अंक; गोला पूरे फ़ीट में', () {
       final two = [e(16, PetResults(runSeconds: 340, highJumpInches: 48))];
       expect(save(two, PetResults(shotPutInches: ftIn(16))).$1, 'testPass firstPass');
-      final almost = [e(16, PetResults(runSeconds: 290, highJumpInches: 60, shotPutInches: ftIn(20)))];
+      final almost = [e(16, PetResults(runSeconds: 290, highJumpInches: 60, shotPutInches: ftIn(19)))];
       expect(save(almost, PetResults(shotPutInches: ftIn(21))).$1, 'totalFull record fullMarks');
-      expect(save(almost, PetResults(shotPutInches: ftIn(20, 1))).$1, 'totalFull record fullMarks'); // 20'0" = 21, 20'1" = 25
-      // इंच भी रिकॉर्ड: 18'2" → 18'9", दोनों 17 अंक
-      expect(save([e(16, PetResults(shotPutInches: ftIn(18, 2)))], PetResults(shotPutInches: ftIn(18, 9))), ('record', 'पिछली बार से 7 इंच ज़्यादा, 17 अंक'));
+      expect(save(almost, PetResults(shotPutInches: ftIn(20))).$1, 'totalFull record fullMarks'); // 20 = 25
+      expect(save([e(16, PetResults(shotPutInches: ftIn(18, 2)))], PetResults(shotPutInches: ftIn(19))), ('record', 'पिछली बार से 1 फ़ीट ज़्यादा, 21 अंक'));
       PhysicalLog dar(List<int> v) => PhysicalLog(
           exam: PetExam.daroga, gender: m, entries: [for (final (i, x) in v.indexed) entry(16 + i, PetExam.daroga, m, PetResults(shotPutInches: x))]);
       expect(celebrationsFor(dar([ftIn(18, 2)]), dar([ftIn(18, 2), ftIn(18, 9)]), {PetEvent.shotPut: ftIn(18, 9)}), isEmpty);
@@ -307,7 +306,7 @@ void main() {
         ],
       )));
       expect(headText(t, PetExam.sipahi), 'बिहार पुलिस सिपाही · 20 नव');
-      expect(totalText(t), startsWith('कुल 82/100'));
+      expect(totalText(t), startsWith('कुल 86/100'));
       expect(headText(t, PetExam.sscgd), 'SSC GD · 21 नव · फ़ेल');
       expect(headText(t, PetExam.daroga), 'बिहार पुलिस दारोगा · 12 नव · पास');
       expect(headText(t, PetExam.agniveer), 'अग्निवीर GD · 10 नव · अधूरा');
@@ -378,7 +377,7 @@ void main() {
       expect(run.lowerIsBetter, isTrue);
       expect(run.refs.map((r) => r.label), ['पास 6:00', 'पूरे अंक 5:00']);
       await openStrip(t, strip(PetEvent.shotPut));
-      expect(t.widget<BarChartView>(find.byType(BarChartView)).refs.map((r) => r.label), ["पास 16'", "पूरे अंक >20'"]);
+      expect(t.widget<BarChartView>(find.byType(BarChartView)).refs.map((r) => r.label), ["पास 16'", "पूरे अंक 20'"]);
     });
 
     testWidgets('अधूरा कुल: बाकी स्पर्धा का नाम; सब हों तो कुल/100', (t) async {
@@ -388,7 +387,7 @@ void main() {
       await pumpHome(t, page(const ValueKey(1), PetResults(runSeconds: 310, shotPutInches: ftIn(19))));
       expect(totalText(t), 'कुल · ऊँची कूद बाकी');
       await pumpHome(t, page(const ValueKey(2), PetResults(runSeconds: 310, highJumpInches: 48, shotPutInches: ftIn(19))));
-      expect(totalText(t), 'कुल 70/100 · अभ्यास का अनुमान');
+      expect(totalText(t), 'कुल 74/100 · अभ्यास का अनुमान');
     });
 
     testWidgets('3 से कम अभ्यास: सच्ची सूचना, ग्राफ़ नहीं; 3 पर ग्राफ़', (t) async {
@@ -418,7 +417,7 @@ void main() {
       await pumpHome(t, page(const ValueKey(1), 110));
       expect(totalText(t, PetExam.daroga), 'पास · अभ्यास का अनुमान');
       expect(evText(t, PetEvent.run, PetExam.daroga), 'दौड़ · 5:50 · पास');
-      expect(evText(t, PetEvent.shotPut, PetExam.daroga), 'गोला फेंक · 11 फ़ीट · पास');
+      expect(evText(t, PetEvent.shotPut, PetExam.daroga), 'गोला फेंक · 11+ फ़ीट · पास');
       await press(t, totalStrip(PetExam.daroga));
       await t.pumpAndSettle();
       expect(opened(PetExam.daroga), findsNothing);
@@ -583,7 +582,7 @@ void main() {
           ]));
       await pumpHome(t, page(330));
       expect(evText(t, PetEvent.run), 'दौड़ · 5:18 · 40/50');
-      expect(totalText(t), 'कुल 72/100 · अभ्यास का अनुमान');
+      expect(totalText(t), 'कुल 76/100 · अभ्यास का अनुमान');
       expect(find.byKey(const ValueKey('ph_evtrend_sipahi_run_-1')), findsOneWidget);
       await openStrip(t, totalStrip());
       expect(find.text('कुल हर स्पर्धा की सबसे नई नाप से बनता है।'), findsOneWidget);
@@ -777,7 +776,7 @@ void main() {
       final r = saved.single.results;
       expect((r.runSeconds, r.highJumpInches, r.shotPutInches), (330, 56, ftIn(18)));
       expect(coins, isEmpty);
-      expect(totalText(t), startsWith('कुल 64/100'));
+      expect(totalText(t), startsWith('कुल 68/100'));
       await t.pump(const Duration(seconds: 5));
     });
 
@@ -898,12 +897,12 @@ void main() {
   testWidgets('320×640 अक्षर 1.3: झटपट entry शीट और सवाल keyboard के ऊपर', (t) async {
     size(t, 320, 640);
     await pumpHome(t, app(PhysicalHome(exam: PetExam.daroga, gender: f, lang: 'hi', now: now, petHistory: sample(f)), scale: 1.3));
-    final x = strip(PetEvent.longJump, PetExam.daroga);
+    final x = strip(PetEvent.shotPut, PetExam.daroga);
     await t.scrollUntilVisible(x, 100, scrollable: find.byType(Scrollable).first);
-    await openEntry(t, PetEvent.longJump, PetExam.daroga);
+    await openEntry(t, PetEvent.shotPut, PetExam.daroga);
     t.view.viewInsets = const FakeViewPadding(bottom: 280 * 3);
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField).first, '35');
+    await t.enterText(find.byType(TextField).first, '80');
     await t.pump();
     await t.ensureVisible(find.text('सहेजें'));
     await press(t, find.text('सहेजें'));

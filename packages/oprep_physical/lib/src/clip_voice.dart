@@ -29,13 +29,36 @@ class AudioClipPlayer implements ClipPlayer {
     if (gone()) return;
     await p.setReleaseMode(ReleaseMode.stop);
     // music of another app gets quieter while the coach speaks, it does not stop
-    await p.setAudioContext(AudioContext(
-      android: const AudioContextAndroid(contentType: AndroidContentType.speech, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransientMayDuck),
-      iOS: AudioContextIOS(category: AVAudioSessionCategory.playback, options: const {AVAudioSessionOptions.duckOthers}),
-    ));
+    await _focus(p, _focusRefused ? AndroidAudioFocus.none : AndroidAudioFocus.gainTransientMayDuck);
     if (gone()) return;
     await p.play(BytesSource(wav, mimeType: 'audio/wav'), volume: 1);
+    if (!_focusRefused) unawaited(_check(p, gone));
   }
+
+  /// Android refused the audio focus once: from then on without it.
+  bool _focusRefused = false;
+
+  Future<void> _focus(AudioPlayer p, AndroidAudioFocus focus) => p.setAudioContext(AudioContext(
+        android: AudioContextAndroid(contentType: AndroidContentType.speech, usageType: AndroidUsageType.media, audioFocus: focus),
+        iOS: AudioContextIOS(category: AVAudioSessionCategory.playback, options: const {AVAudioSessionOptions.duckOthers}),
+      ));
+
+  /// The plugin stays silent, without an error, when Android refuses the focus: then the line is played without it.
+  Future<void> _check(AudioPlayer p, bool Function() gone) async {
+    try {
+      final mine = ++_plays;
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      if (gone() || mine != _plays || p.state != PlayerState.playing) return;
+      final at = await p.getCurrentPosition();
+      if (gone() || mine != _plays || (at != null && at > Duration.zero)) return;
+      _focusRefused = true;
+      await p.pause();
+      await _focus(p, AndroidAudioFocus.none);
+      if (!gone() && mine == _plays) await p.resume();
+    } catch (_) {}
+  }
+
+  int _plays = 0;
 
   @override
   Future<void> stop() async {
@@ -65,8 +88,12 @@ class ClipRunVoice implements TimedRunVoice {
   bool _ready = false, _ttsSpoke = false, _played = false;
   int _turn = 0;
 
+  Future<String>? _init;
+
   @override
-  Future<String> init(String lang) async {
+  Future<String> init(String lang) => _init = _load(lang);
+
+  Future<String> _load(String lang) async {
     _ready = true;
     _clips = null;
     CoachClips? clips;
@@ -100,6 +127,14 @@ class ClipRunVoice implements TimedRunVoice {
     if (!_ready) {
       // the voice was off at the start of the run and is switched on now
       await init(RegExp(r'[\u0900-\u097F]').hasMatch(text) ? 'hi' : 'en');
+      if (turn != _turn) return;
+    }
+    // still loading: a line said now would be lost
+    if (_init case final f?) {
+      try {
+        await f;
+      } catch (_) {}
+      _init = null;
       if (turn != _turn) return;
     }
     final clips = _clips, line = clips?.lineOf(text);
