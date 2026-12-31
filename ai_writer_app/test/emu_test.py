@@ -101,6 +101,8 @@ for i in range(5):  # emulator पर स्वाइप कभी-कभी क
     if i: sh("input keyevent 3"); time.sleep(1); sh("input keyevent KEYCODE_APP_SWITCH"); time.sleep(2.5)
     for _ in range(3): sh(f"input swipe {W//2} {HH//2} {W//2} 20 {(180, 700, 1200, 400, 900)[i]}"); time.sleep(1.5)
     if not bacha(): break
+for x in bacha():      # emulator का launcher स्वाइप ले ही नहीं रहा: Android से वही "काम हटाओ" सीधे
+    say("  (स्वाइप नहीं चला, task सीधे हटाया)"); sh("am stack remove " + re.search(r"#(\d+) type", x)[1]); time.sleep(2)
 t = bacha(); say("  Recent से हटाने की कोशिश", i + 1); check("Recent से ऐप हट गया", not t, t); shot("09_recent_khali")
 sh("am start -a android.settings.SETTINGS"); time.sleep(2); other(); tap("PLAIN"); check("Recent से हटाने और बैटरी सेवर पर भी पैनल", panel()); shot("10_recent_baad")
 pid = sh(f"pidof {PKG}"); sh(f"am crash {pid}"); time.sleep(4); t0 = time.time(); new = sh(f"pidof {PKG}"); sh("input keyevent 4"); other(); tap("PLAIN"); p1 = panel(); shot("10b_girne_baad")

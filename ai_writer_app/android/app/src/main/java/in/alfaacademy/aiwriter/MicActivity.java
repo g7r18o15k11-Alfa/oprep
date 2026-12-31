@@ -124,9 +124,14 @@ public class MicActivity extends Activity {
         Gem.check(k, err -> {
             if (isDestroyed()) return;
             if ("badkey".equals(err)) { refresh(); state[i].setText("Google ने यह चाबी नहीं मानी, इसलिए नहीं सहेजी।"); state[i].setTextColor(Ui.RED); return; }
-            put(which, k); e.setText("");
+            put(which, k); e.setText(""); wipe(k);
             if (err != null) { state[i].setText(state[i].getText() + " (अभी परखी नहीं जा सकी)"); state[i].setTextColor(Ui.ORANGE); }
         });
+    }
+    /** चाबी सहेजते ही कॉपी की हुई प्रति मिटाना, ताकि ग़लती से कहीं और न चिपक जाए; कुछ और कॉपी हो तो वह रहे */
+    private void wipe(String k) {
+        android.content.ClipboardManager m = getSystemService(android.content.ClipboardManager.class); android.content.ClipData d = m.getPrimaryClip();
+        if (android.os.Build.VERSION.SDK_INT >= 28 && d != null && d.getItemCount() > 0 && String.valueOf(d.getItemAt(0).getText()).replaceAll("\\s", "").equals(k)) m.clearPrimaryClip();
     }
     private void put(String which, String k) { try { K.setKey(this, which, k); } catch (Exception x) { toast("फ़ोन चाबी सहेज नहीं पाया।"); } refresh(); }
 
