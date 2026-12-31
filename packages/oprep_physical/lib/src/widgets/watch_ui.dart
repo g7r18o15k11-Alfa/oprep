@@ -5,6 +5,7 @@ import 'package:oprep_style/oprep_style.dart';
 import '../screens/home_widgets.dart' show PFit;
 import '../strings.dart';
 import '../theme.dart';
+import 'emboss.dart';
 
 // Pieces shared by the ready page, the settings sheet, the side panel and the running screen.
 
@@ -128,7 +129,10 @@ class SquareBtn extends StatelessWidget {
           gradient: gold ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.goldA, G.goldB]) : null,
           shape: ChamferShape(cut: 8, side: BorderSide(color: edge, width: 1.2)),
         ),
-        child: Icon(icon, size: 24, color: fg),
+        child: CustomPaint(
+          painter: const Emboss(ChamferShape(cut: 8), light: .4),
+          child: Icon(icon, size: 26, color: fg, shadows: const [OpTextGlow(color: Color(0x99000000), offset: Offset(0, 1.5), blurRadius: 1)]),
+        ),
       ),
     );
   }
@@ -155,13 +159,16 @@ enum ActTone { gold, blue, red, green }
 
 /// The main button: 48 high with a lip.
 class ActionBtn extends StatelessWidget {
-  const ActionBtn({super.key, required this.label, required this.icon, required this.onTap, this.tone = ActTone.gold});
+  const ActionBtn({super.key, required this.label, required this.icon, required this.onTap, this.tone = ActTone.gold, this.big = false, this.tight = false});
   final String label;
   final IconData icon;
 
   /// null = off
   final VoidCallback? onTap;
   final ActTone tone;
+
+  /// Larger words; [tight] = three in a row.
+  final bool big, tight;
 
   static const _off = [Duo(0xFF2B3147, 0xFFE4DCC4, 0xFFF3F6FA), Duo(0xFF1C2133, 0xFFD8CFB4, 0xFFF3F6FA)];
   (List<Color>, Color, Color) get _look => switch (tone) {
@@ -182,17 +189,22 @@ class ActionBtn extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: ShapeDecoration(
             shape: const SlantBorder(slant: 10),
             gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? fill : _off),
             shadows: on ? [OpGlow(color: lip, offset: const Offset(-1, 4))] : null,
           ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 24, color: fg),
-            const SizedBox(width: 8),
-            Flexible(child: PFit(Text(label, style: wRow.copyWith(color: fg)), alignment: Alignment.center)),
-          ]),
+          child: CustomPaint(
+            painter: on ? const Emboss(SlantBorder(slant: 10), depth: 4) : null,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: tight ? 9 : 12),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: big ? 32 : (tight ? 22 : 24), color: fg),
+                SizedBox(width: tight ? 3 : 8),
+                Flexible(child: PFit(Text(label, style: wRow.copyWith(color: fg, fontSize: big ? 22 : 17, fontWeight: FontWeight.w700)), alignment: Alignment.center)),
+              ]),
+            ),
+          ),
         ),
       ),
     );
@@ -206,7 +218,17 @@ class RowBadge extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => Container(
-      width: size, height: size, decoration: ShapeDecoration(color: color, shape: const ChamferShape(cut: 7)), child: Icon(icon, size: size * .64, color: const Color(0xFFFFFFFF)));
+      width: size,
+      height: size,
+      decoration: ShapeDecoration(
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: Plain.on ? [color, color] : [Color.lerp(color.pg, const Color(0xFFFFFFFF), .28)!, color.pg]),
+        shape: const ChamferShape(cut: 7),
+        shadows: const [OpGlow(color: Color(0x80000000), offset: Offset(0, 2), blurRadius: 3)],
+      ),
+      child: CustomPaint(
+        painter: const Emboss(ChamferShape(cut: 7), depth: 2),
+        child: Icon(icon, size: size * .66, color: const Color(0xFFFFFFFF), shadows: const [OpTextGlow(color: Color(0x80000000), offset: Offset(0, 1.5), blurRadius: 1)]),
+      ));
 }
 
 class _Edge extends CustomPainter {
@@ -243,9 +265,14 @@ class LineRow extends StatelessWidget {
     final body = Container(
       height: height,
       clipBehavior: Clip.antiAlias,
-      decoration: ShapeDecoration(color: WC.row, shape: SlantBorder(slant: 8, side: Plain.on ? const BorderSide(color: PC.line) : BorderSide.none)),
+      decoration: ShapeDecoration(
+        color: Duo.golden || Plain.on ? WC.row : null,
+        gradient: Duo.golden || Plain.on ? null : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A3668), Color(0xFF151C3A)]),
+        shape: SlantBorder(slant: 8, side: Plain.on ? const BorderSide(color: PC.line) : BorderSide.none),
+      ),
       child: CustomPaint(
         painter: _Edge(color),
+        foregroundPainter: const Emboss(SlantBorder(slant: 8), depth: 2.5, light: .28, gloss: .05),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
           child: Row(children: [

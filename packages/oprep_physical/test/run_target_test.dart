@@ -469,7 +469,7 @@ void main() {
     await r.open(PetExam.sipahi, m);
     await r.start();
     RunCue cue() => r.state.cue;
-    expect(t.widget<Text>(_key('rw_exam')).data, '1 मील');
+    expect(t.widget<Text>(_key('rw_dist')).data, '1 मील');
     expect(t.widget<Text>(_key('rw_say')).data, 'दौड़ शुरू।');
     await r.run(450, 400 / 72);
     expect(cue(), RunCue.onPace);

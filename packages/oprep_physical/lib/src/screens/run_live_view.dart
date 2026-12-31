@@ -12,6 +12,7 @@ import '../run_track.dart';
 import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/emboss.dart';
 import '../widgets/watch_faces.dart';
 import '../widgets/watch_ui.dart';
 import 'home_widgets.dart' show PFit;
@@ -45,6 +46,7 @@ class RunLiveView extends StatelessWidget {
   const RunLiveView({
     super.key,
     required this.s,
+    required this.exam,
     required this.rule,
     required this.choices,
     required this.target,
@@ -61,8 +63,12 @@ class RunLiveView extends StatelessWidget {
     required this.onVoice,
     required this.onPauseResume,
     required this.onStop,
+    required this.onReset,
   });
   final PStrings s;
+
+  /// The exam's name: always on top.
+  final String exam;
   final EventRule rule;
 
   /// The exam's targets, hardest first (steps of a pass/fail exam).
@@ -80,7 +86,7 @@ class RunLiveView extends StatelessWidget {
   final GpsNow gps;
   final bool gpsLost, voiceOn;
   final ValueChanged<bool> onVoice;
-  final VoidCallback onPauseResume, onStop;
+  final VoidCallback onPauseResume, onStop, onReset;
 
   RunInk get ink => RunInk(paper);
   bool get _paused => tracker.state == RunState.paused;
@@ -94,6 +100,8 @@ class RunLiveView extends StatelessWidget {
         child: LayoutBuilder(builder: (context, b) {
           final h = b.maxHeight, tile = h >= 720 ? 116.0 : (h >= 600 ? 96.0 : 76.0), gap = h >= 720 ? 12.0 : (h >= 600 ? 8.0 : 5.0);
           final cols = [
+            _head(),
+            SizedBox(height: gap),
             Expanded(child: _watch()),
             SizedBox(height: gap),
             _Say(_status(), color: _statusColor, icon: _statusIcon),
@@ -104,15 +112,19 @@ class RunLiveView extends StatelessWidget {
             SizedBox(height: gap),
             Row(children: [
               Expanded(
+                flex: 5,
                 child: ActionBtn(
                     key: const ValueKey('rw_pause'),
+                    tight: true,
                     label: s.t(_paused ? 'resume' : 'pause'),
                     icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
                     tone: _paused ? ActTone.green : ActTone.blue,
                     onTap: onPauseResume),
               ),
-              const SizedBox(width: 12),
-              Expanded(child: ActionBtn(key: const ValueKey('rw_stop'), label: s.t('stop'), icon: Icons.stop_rounded, tone: ActTone.red, onTap: onStop)),
+              const SizedBox(width: 7),
+              Expanded(flex: 6, child: ActionBtn(key: const ValueKey('rw_stop'), tight: true, label: s.t('stop'), icon: Icons.stop_rounded, tone: ActTone.red, onTap: onStop)),
+              const SizedBox(width: 7),
+              Expanded(flex: 5, child: ActionBtn(key: const ValueKey('rw_reset'), tight: true, label: s.t('rn_reset'), icon: Icons.restart_alt_rounded, tone: ActTone.gold, onTap: onReset)),
             ]),
           ];
           return Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cols));
@@ -132,6 +144,43 @@ class RunLiveView extends StatelessWidget {
   Color get _statusColor => tracker.vehicle ? ink.bad : (gpsLost ? ink.warn : ink.text);
   IconData get _statusIcon => tracker.vehicle ? Icons.directions_car_rounded : (gpsLost ? Icons.gps_off_rounded : (line == null ? Icons.flag_rounded : Icons.campaign_rounded));
 
+  // ---- what is being run: exam, distance, target
+
+  Widget _head() => SizedBox(
+        height: 40,
+        child: DecoratedBox(
+          decoration: const ShapeDecoration(
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2F49A8), Color(0xFF14204F)]),
+            shape: SlantBorder(slant: 9),
+            shadows: [OpGlow(color: Color(0x8C000000), offset: Offset(0, 3), blurRadius: 3)],
+          ),
+          child: CustomPaint(
+            painter: const Emboss(SlantBorder(slant: 9)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
+              child: Row(children: [
+                Expanded(
+                    flex: 6,
+                    child: PFit(Text(exam, key: const ValueKey('rw_exam'), style: wRow.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: const Color(0xFFFFE27A))))),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 5,
+                  child: PFit(
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(runName(s, rule), key: const ValueKey('rw_dist'), style: wRow.copyWith(color: const Color(0xFFFFFFFF))),
+                        const SizedBox(width: 10),
+                        const Icon(Icons.flag_rounded, size: 20, color: Color(0xFFFFE27A)),
+                        const SizedBox(width: 3),
+                        Text(fmtClock(target.seconds), key: const ValueKey('rw_goal'), style: numStyle(19, color: const Color(0xFFFFFFFF))),
+                      ]),
+                      alignment: Alignment.centerRight),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   // ---- the watch with GPS, voice and "paused" on it
 
   Widget _watch() {
@@ -141,14 +190,11 @@ class RunLiveView extends StatelessWidget {
       Positioned(
         left: 0,
         top: 0,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(key: const ValueKey('rw_gps'), mainAxisSize: MainAxisSize.min, children: [
+        child: Row(key: const ValueKey('rw_gps'), mainAxisSize: MainAxisSize.min, children: [
             Container(width: 9, height: 9, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
             const SizedBox(width: 5),
             Text([s.t('rd_gps'), if (gps.m case final m?) '±$m'].join(' '), style: wTiny.copyWith(color: c)),
           ]),
-          Text(runName(s, rule), key: const ValueKey('rw_exam'), style: wTiny.copyWith(color: ink.soft)),
-        ]),
       ),
       Positioned(right: 0, top: 0, child: VoiceBtn(key: const ValueKey('rw_voice'), s: s, on: voiceOn, paper: paper, onChanged: onVoice)),
       if (_paused)
@@ -189,11 +235,14 @@ class RunLiveView extends StatelessWidget {
     final next = sc == null ? -1 : steps.indexWhere((x) => !x.got), room = tile - 18;
     return Container(
       key: const ValueKey('rw_marks'),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: const ShapeDecoration(
         gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF24306A), Color(0xFF131A38)]),
         shape: ChamferShape(cut: 12, side: BorderSide(color: Color(0xFF5B7BE8), width: 1.2)),
       ),
+      child: CustomPaint(
+        painter: const Emboss(ChamferShape(cut: 12), depth: 4, gloss: .1),
+        child: Padding(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Expanded(
           child: SizedBox(
@@ -201,7 +250,7 @@ class RunLiveView extends StatelessWidget {
             child: PFit(Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text.rich(
                   TextSpan(children: [
-                    TextSpan(text: big, style: numStyle(sc != null && !sc.passed || !scored ? 40 : 54, color: color)),
+                    TextSpan(text: big, style: numStyle(sc != null && !sc.passed || !scored ? 40 : 54, color: color).copyWith(shadows: const [Shadow(color: Color(0xCC000000), offset: Offset(0, 3), blurRadius: 2)])),
                     TextSpan(text: small, style: numStyle(16, color: const Color(0xFFF3F5FF))),
                   ]),
                   key: const ValueKey('rw_proj_res')),
@@ -214,22 +263,22 @@ class RunLiveView extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         for (final (i, x) in steps.indexed) ...[
-          if (i > 0) const SizedBox(width: 2),
-          Container(
-            width: scored ? 22 : 32,
-            height: room * (steps.length == 1 ? 1 : .42 + .58 * i / (steps.length - 1)),
-            alignment: Alignment.topCenter,
-            padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
-            decoration: BoxDecoration(
-              gradient: x.got ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE27A), Color(0xFFFFB300), Color(0xFFE07B00)]) : null,
-              color: x.got ? null : const Color(0xFF2C2A3A),
-              border: i == next ? Border.all(color: const Color(0xFFFFE27A), width: 2) : null,
-              boxShadow: i == next ? const [OpGlow(color: Color(0xCCFFC22E), blurRadius: 12, spreadRadius: 1)] : null,
+          if (i > 0) const SizedBox(width: 1),
+          SizedBox(
+            width: scored ? 24 : 34,
+            height: room * (steps.length == 1 ? 1 : .46 + .54 * i / (steps.length - 1)),
+            child: CustomPaint(
+              painter: Bar3D(on: x.got, next: i == next),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(2, 8, 7, 0),
+                child: Align(
+                    alignment: Alignment.topCenter,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(x.label, style: numStyle(15, color: x.got ? const Color(0xFF2A1700) : const Color(0xFFFFFFFF))))),
+              ),
             ),
-            child: FittedBox(fit: BoxFit.scaleDown, child: Text(x.label, style: numStyle(14, color: x.got ? const Color(0xFF2A1700) : const Color(0xFFFFF3C4)))),
           ),
         ],
-      ]),
+      ]))),
     );
   }
 
@@ -245,7 +294,7 @@ class RunLiveView extends StatelessWidget {
           shape: ChamferShape(cut: 12, side: paper ? const BorderSide(color: Color(0xFF0B0D12), width: 2) : BorderSide.none),
           shadows: paper ? null : [OpGlow(color: k.withValues(alpha: .6), blurRadius: 14)],
         ),
-        child: CustomPaint(painter: CueSign(cue), child: const SizedBox.expand()),
+        child: CustomPaint(painter: const Emboss(ChamferShape(cut: 12), depth: 6, gloss: .3), foregroundPainter: CueSign(cue), child: const SizedBox.expand()),
       ),
     );
   }

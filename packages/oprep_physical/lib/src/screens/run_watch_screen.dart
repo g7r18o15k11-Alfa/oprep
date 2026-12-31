@@ -13,6 +13,7 @@ import '../pet_rules.dart';
 import '../run_coach.dart';
 import '../run_cue.dart';
 import '../run_settings.dart';
+import '../run_sounds.dart';
 import '../run_target.dart';
 import '../run_track.dart';
 import '../run_tracker.dart';
@@ -59,7 +60,11 @@ class RunWatchScreen extends StatefulWidget {
     this.onSettingsChanged,
     this.autoStart = false,
     this.firstFix,
+    this.sounds,
   });
+
+  /// 3-2-1, gun and finish. null = the real ones, or none when a test brings its own [voice].
+  final RunSounds? sounds;
 
   /// Voice, encouragement, sunlight, track and watch style. Changes are handed back; the host stores them.
   final RunSettings settings;
@@ -125,6 +130,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   PStrings get s => PStrings(widget.lang);
   late final RunLocationSource _src = widget.locationSource ?? const GeolocatorRunSource();
   late final RunVoice _voice = widget.voice ?? ClipRunVoice(recorded: widget.recordedCoach);
+  late final RunSounds _sounds = widget.sounds ?? (widget.voice == null ? AssetRunSounds() : const SilentRunSounds());
   late final ExamPetRules _rules = PetEngine.rules(widget.exam, widget.gender, region: widget.region);
   EventRule? get _run => _rules.run;
   late RunTarget _target = RunTarget.pick(widget.exam, widget.gender, _run!, widget.runTargets[RunTarget.keyOf(widget.exam, widget.gender)]);
@@ -176,6 +182,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (_run == null) return;
     _lastFix = widget.firstFix;
     if (_set.voice) _initVoice();
+    _sounds.prepare().ignore();
     _check(prompt: widget.autoStart);
   }
 
@@ -187,6 +194,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _life?.dispose();
     _sub?.cancel();
     _voice.stop().ignore();
+    _sounds.dispose().ignore();
     _now.dispose();
     super.dispose();
   }
@@ -204,6 +212,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   void _speak(String text) {
     if (_set.voice) _voice.speak(text).ignore();
+  }
+
+  /// The voice button silences these too.
+  void _sound(RunSound x) {
+    if (_set.voice) _sounds.play(x).ignore();
   }
 
   void _setSettings(RunSettings x) {
@@ -315,7 +328,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     void show() {
       final n = _countFrom - _countMs ~/ 1000;
       _now.value = WatchNow(count: n, part: _still ? 1 : 1 - (_countMs % 1000) / 1000);
-      if (_countMs % 1000 == 0) _speak(PStrings(_voiceLang).t('cd_$n'));
+      if (_countMs % 1000 == 0) {
+        _sound(RunSound.beep);
+        _speak(PStrings(_voiceLang).t('cd_$n'));
+      }
     }
 
     setState(() => _phase = _Phase.count);
@@ -374,6 +390,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _saved = false;
     });
     HapticFeedback.heavyImpact();
+    _sound(RunSound.gun);
     t.start();
     if (_lastFix != null) t.addFix(_lastFix!);
     _coachTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
@@ -440,6 +457,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 
   void _onRunEvent(RunEvent e) {
+    if (e is FinishEvent && !_tracker!.vehicle) _sound(RunSound.finish);
     _coach!.onEvent(e);
     // let the tracker finish notifying first
     if (e is FinishEvent) {
@@ -474,6 +492,26 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     HapticFeedback.mediumImpact();
     t.stop();
     _finish();
+  }
+
+  /// Throws this run away and stands at the start again.
+  Future<void> _askReset() async {
+    final ok = await pConfirm(context,
+        key: const ValueKey('rw_reset_ask'), title: s.t('rn_reset_q'), body: s.t('rn_reset_body'), no: s.t('cancel'), yes: s.t('rn_reset'), icon: Icons.restart_alt_rounded);
+    if (!ok || !mounted || _phase != _Phase.live) return; // the line may have been crossed while asking
+    _voice.stop().ignore();
+    _coachTimer?.cancel();
+    _stopHands();
+    _life?.dispose();
+    _life = null;
+    _now.value = const WatchNow();
+    setState(() {
+      _tracker = null;
+      _coach = null;
+      _line = null;
+      _phase = _Phase.ready;
+    });
+    _listen(foreground: false);
   }
 
   RunSession _session() {
@@ -633,6 +671,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   Widget _live() => RunLiveView(
         s: s,
+        exam: examName(s, widget.exam),
         rule: _run!,
         choices: _choices,
         target: _target,
@@ -649,6 +688,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         onVoice: _setVoice,
         onPauseResume: _pauseResume,
         onStop: _confirmStop,
+        onReset: _askReset,
       );
 
   Widget _splitsCard(List<int> splits, double splitMeters, {(double, int)? partial}) {

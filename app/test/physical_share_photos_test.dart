@@ -197,6 +197,7 @@ void main() {
       await real();
     }
 
+    await tap(find.byKey(const ValueKey('rd_progress')));
     await tap(find.byKey(const ValueKey('ph_striphead_sipahi_high_jump')));
     Future<void> add(String from) async {
       await tap(find.byKey(const ValueKey('ph_add_photo')));

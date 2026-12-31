@@ -8,6 +8,7 @@ import '../run_settings.dart';
 import '../run_target.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/emboss.dart';
 import '../widgets/watch_faces.dart';
 import '../widgets/watch_ui.dart';
 import 'home_widgets.dart' show PFit;
@@ -108,7 +109,6 @@ class ReadyPad extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
           height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 7),
           decoration: ShapeDecoration(
             shape: SlantBorder(slant: 9, side: on ? BorderSide.none : BorderSide(color: tone.pg.withValues(alpha: .9), width: 1.3)),
             gradient: OpLinear(
@@ -120,14 +120,17 @@ class ReadyPad extends StatelessWidget {
                       ? const [Plain.white, Plain.white]
                       : [for (final a in const [.34, .12]) Color.alphaBlend(tone.pg.withValues(alpha: a), const Color(0xFF10162E))],
             ),
+            shadows: const [OpGlow(color: Color(0x8C000000), offset: Offset(0, 3), blurRadius: 3)],
           ),
-          child: PFit(
+          child: CustomPaint(
+            painter: const Emboss(SlantBorder(slant: 9), depth: 4),
+            child: PFit(
             Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(time, style: numStyle(22, color: on ? G.onGold : PC.text.pg).copyWith(height: 1.2)),
+              Text(time, style: numStyle(23, color: on ? G.onGold : PC.text.pg).copyWith(height: 1.2, shadows: on ? null : const [OpTextGlow(color: Color(0xB3000000), offset: Offset(0, 2), blurRadius: 1)])),
               if (sub != null) Text(sub, style: wTiny.copyWith(color: on ? G.onGold : tone.pg)),
             ]),
             alignment: Alignment.center,
-          ),
+          )),
         ),
         const SizedBox(height: 3),
         Padding(padding: EdgeInsets.only(right: Plain.on ? 0 : 9), child: ColoredBox(color: on ? G.gold1.pg : tone.pg, child: const SizedBox(height: 2.5))),
@@ -182,6 +185,7 @@ class ReadyPad extends StatelessWidget {
             key: const ValueKey('rd_start'),
             label: startLabel ?? s.t('start_run'),
             icon: Icons.play_arrow_rounded,
+            big: true,
             onTap: onStart,
           )),
       const SizedBox(height: 10),

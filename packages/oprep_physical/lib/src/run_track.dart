@@ -1,9 +1,4 @@
 // TRACK-MODE ADAPTER: the only place where the running watch touches RunTracker's 400 m track mode.
-//
-// RunTracker does not have it yet. When `trackLapM`, `lapsDone` and `lastLapCorrected` are merged:
-//   1. pass `trackLapM: trackLapOf(track)` in [newRunTracker];
-//   2. in [trackLaps] return `t.trackLapM == null ? null : (done: t.lapsDone, corrected: t.lastLapCorrected)`.
-// Until then the "400 मी. ट्रैक" switch is only stored.
 
 import 'pet_rules.dart';
 import 'run_coach.dart';
@@ -20,8 +15,8 @@ RunTracker newRunTracker({required EventRule rule, required bool track, required
       grade: grade,
       onEvent: onEvent,
       clock: clock,
-      // trackLapM: trackLapOf(track),
+      trackLapM: trackLapOf(track),
     );
 
 /// Laps counted in track mode, and whether the last one was snapped to 400 m; null = track mode off.
-({int done, bool corrected})? trackLaps(RunTracker t) => null;
+({int done, bool corrected})? trackLaps(RunTracker t) => t.trackLapM == null ? null : (done: t.lapsDone, corrected: t.lastLapCorrected);

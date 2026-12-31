@@ -244,9 +244,17 @@ class ClassicFace extends WatchFace {
       if (i % 5 == 0) _word(c, '${i == 0 ? 15 : i}', _sub + v * 16.5, _num(12, _dark));
     }
     if (!read) return;
-    final w = Rect.fromCenter(center: const Offset(164, 378), width: 168, height: 54);
+    final w = Rect.fromCenter(center: const Offset(164, 377), width: 214, height: 60);
     c.drawPath(const ChamferShape(cut: 9, fixed: true).getOuterPath(w), _grad(_diag(_steel), w));
-    c.drawPath(const ChamferShape(cut: 8, fixed: true).getOuterPath(w.deflate(3.5)), _fill(const Color(0xFF0B0E17)));
+    c.drawPath(const ChamferShape(cut: 8, fixed: true).getOuterPath(w.deflate(3.5)), _fill(const Color(0xFF07090D)));
+    // liquid crystal: grey-green, darker under the frame, with the unlit segments
+    final lcd = RRect.fromRectAndRadius(w.deflate(7), const Radius.circular(3));
+    c.drawRRect(lcd, _grad(_diag(const [Color(0xFFC9D4BA), Color(0xFFA9B799)]), w));
+    c.save();
+    c.clipRRect(lcd);
+    _shadeRing((p) => c.drawRRect(lcd.shift(const Offset(1, 2)).inflate(2), p), 9, .4);
+    _lcd(c, null);
+    c.restore();
   }
 
   @override
@@ -254,7 +262,26 @@ class ClassicFace extends WatchFace {
     _turn(c, _sub, minuteAngle(n.sec), _minute, _dark, 4);
     c.drawCircle(_sub, 3.2, _fill(_dark));
     _turn(c, _mid, secondAngle(n.sec), _second, const Color(0xFFD3121F), 6);
-    if (read) _word(c, watchDigits(n.sec), const Offset(164, 378), _num(n.sec < 600 ? 45 : 40, _white, w: 700));
+    if (read) _lcd(c, n.sec);
+  }
+
+  /// "12:34.5" in seven segments; null = the unlit ones.
+  static void _lcd(Canvas c, double? sec) {
+    const on = Color(0xFF161C12), y = 356.0, h = 42.0, w = 25.0;
+    final x = ((sec ?? 0) * 10 + 1e-6).floor(), m = x ~/ 600, s = (x % 600) ~/ 10;
+    for (final (e, k) in sec == null ? const [(Offset.zero, Color(0x14202A18))] : const [(Offset(1.2, 1.6), Color(0x30161C12)), (Offset.zero, on)]) {
+      void put(double dx, int? d, [double ww = w, double hh = h]) => _seg(c, Offset(dx, y + h - hh) + e, ww, hh, d, on: k, off: sec == null ? k : null);
+      if (sec == null || m > 9) put(69, sec == null ? null : m ~/ 10 % 10);
+      put(99, sec == null ? null : m % 10);
+      put(142, sec == null ? null : s ~/ 10);
+      put(172, sec == null ? null : s % 10);
+      put(214, sec == null ? null : x % 10, 18, 29);
+      if (sec == null) continue;
+      for (final yy in [13.0, 29.0]) {
+        c.drawRect(Rect.fromCenter(center: Offset(134.5 - yy * .08, y + yy) + e, width: 5, height: 5), _fill(k));
+      }
+      c.drawRect(Rect.fromCenter(center: const Offset(207, y + h - 3) + e, width: 5, height: 5), _fill(k));
+    }
   }
 
   @override

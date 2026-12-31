@@ -1,7 +1,7 @@
 name: alfa_physical
 description: "ALFA Physical: भर्ती परीक्षाओं के फ़िज़िकल टेस्ट का ट्रैकर (ALFA Academy)। packages/oprep_physical का पतला खोल।"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.0

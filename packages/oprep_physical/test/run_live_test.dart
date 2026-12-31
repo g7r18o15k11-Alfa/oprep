@@ -116,7 +116,7 @@ void _expectLive(WidgetTester t, String what, {required bool projected, bool pau
   // the watch is the biggest thing
   final watch = t.getRect(_key('rw_watch')), body = t.getRect(find.byType(RunLiveView));
   expect(watch.height / body.height, greaterThan(.36), reason: what);
-  for (final k in ['rw_pause', 'rw_stop']) {
+  for (final k in ['rw_pause', 'rw_stop', 'rw_reset']) {
     final b = t.getRect(find.descendant(of: _key(k), matching: find.byType(Container)).first);
     expect(b.height, 48, reason: '$what: $k');
     expect(b.top, greaterThan(watch.bottom));
@@ -283,7 +283,7 @@ void main() {
       t.view.physicalSize = Size(320 * 3, h * 3);
       await t.pump();
       expect(t.takeException(), isNull, reason: '$h');
-      for (final k in ['rw_watch', 'rw_marks', 'rw_voice', 'rw_say', 'rw_pause', 'rw_stop']) {
+      for (final k in ['rw_watch', 'rw_marks', 'rw_voice', 'rw_say', 'rw_exam', 'rw_dist', 'rw_goal', 'rw_pause', 'rw_stop', 'rw_reset']) {
         expect(_key(k), findsOneWidget, reason: '$h $k');
       }
       expect(_key('rw_laps_row'), bars ? findsOneWidget : findsNothing, reason: '$h');
@@ -316,7 +316,11 @@ void main() {
       await r.run(500, 4.7);
       final paper = t.widget<ColoredBox>(find.descendant(of: find.byType(RunLiveView), matching: find.byType(ColoredBox)).first).color;
       expect(paper, const Color(0xFFFFFFFF));
-      for (final k in ['rw_say', 'rw_left', 'rw_exam']) {
+      // exam, distance and target stand on their own dark strip
+      for (final k in ['rw_exam', 'rw_dist', 'rw_goal']) {
+        expect(ratio(t.widget<Text>(_key(k)).style!.color!, const Color(0xFF2F49A8)), greaterThan(5), reason: '$theme $k');
+      }
+      for (final k in ['rw_say', 'rw_left']) {
         expect(ratio(t.widget<Text>(_key(k)).style!.color!, paper), greaterThan(7), reason: '$theme $k');
       }
       const ink = RunInk(true);
