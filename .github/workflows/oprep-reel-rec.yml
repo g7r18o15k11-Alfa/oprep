@@ -1,0 +1,85 @@
+# प्रचार-रील के लिए OPrep की स्क्रीन-रिकॉर्डिंग, नक़ली फ़ोन और नक़ली GPS पर। APK बाहर नहीं जाती; केवल वीडियो, चित्र और लॉग (draft release)।
+name: OPrep reel recording
+on:
+  push:
+    branches: ['claude/project-thread-ve8m6v']
+    paths: ['tools/reel_rec/**', '.github/workflows/oprep-reel-rec.yml']
+permissions:
+  contents: write
+env:
+  SHA: da28d3a1
+  DIRECT: --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=RAZORPAY_KEY_ID=
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: '35', target: google_apis_playstore }
+          - { api: '34', target: google_apis }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+      - name: परख-रूप (केवल इस runner पर)
+        run: |
+          cp -r tools/reel_rec /tmp/rec; mkdir -p "$GITHUB_WORKSPACE/out"
+          git checkout -q -f "$SHA"
+          # कोच जो बोले वह लॉग में भी आए (समय मिलाने के लिए); पंक्तियाँ TTS फ़ाइल बनाने के लिए याद रहें
+          S=packages/oprep_physical/lib/src/services.dart
+          python3 - "$S" <<'PY'
+          import sys
+          p=sys.argv[1]; x=open(p,encoding='utf-8').read()
+          a="  Future<void> speak(String text) async {\n    if (!_ok) return;\n    try {\n      await _tts.speak(text);"
+          assert x.count(a)==1
+          x=x.replace(a,"  Future<void> speak(String text) async {\n    // ignore: avoid_print\n    print('QA SPOKE $text');\n    spokenLines.add(text);\n    if (!_ok) return;\n    try {\n      await _tts.speak(text);")
+          x+="\nfinal spokenLines = <String>[];\n"
+          open(p,'w',encoding='utf-8').write(x)
+          PY
+          grep -n "services.dart" packages/oprep_physical/lib/oprep_physical.dart
+          cd app
+          sed -i "s#^const aitBaseUrl = .*#const aitBaseUrl = 'https://qa.invalid/ait';#" lib/core/ai_teacher_api.dart
+          sed -i "s#^const kPayUrlFile = .*#const kPayUrlFile = 'https://qa.invalid/pay';#" lib/core/payment.dart
+          python3 ../tools/ci/slim_mocks.py
+          mkdir -p android/app/src/direct integration_test
+          cp /tmp/rec/fake_firebase.json android/app/src/direct/google-services.json
+          sed -i 's/requireLogin: true/requireLogin: false/' lib/main.dart
+          cp /tmp/rec/qa_common.dart /tmp/rec/rec_test.dart integration_test/
+          flutter pub add 'dev:integration_test:{"sdk":"flutter"}' > /dev/null
+          sed -i '/lib\/x86_64\/\*\*/d' android/app/build.gradle.kts
+          flutter build apk --profile --flavor direct --target-platform android-x64 $DIRECT -t integration_test/rec_test.dart > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
+          mv build/app/outputs/flutter-apk/app-direct-profile.apk /tmp/rec.apk; rm -rf build
+          (cd android && ./gradlew --stop) > /dev/null 2>&1 || true
+          ls -la /tmp/rec.apk; df -h / | tail -1
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 35
+        continue-on-error: true
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 8G
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            timeout -k 10 1700 python3 /tmp/rec/rec.py out /tmp/rec.apk || true
+      - name: नतीजे (वीडियो, चित्र, लॉग; APK नहीं)
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          rm -f /tmp/*.apk; ls -la out || exit 0
+          tar czf out.tar.gz out
+          N="oprep-reel-rec-${{ github.run_number }}-api${{ matrix.api }}"
+          gh release create "$N" out.tar.gz --repo "$GITHUB_REPOSITORY" --draft --title "$N" --notes "रील की रिकॉर्डिंग"
