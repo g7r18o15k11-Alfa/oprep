@@ -14,7 +14,8 @@ var EXAM_PACKS = {
   ssc_chsl: ['SSC CHSL', 'SSC CHSL', 'SSC CHSL/MTS'], ssc_cgl: ['SSC CGL', 'SSC CGL', 'SSC CGL'], capf: ['CAPF', 'CAPF', 'अन्य'], rpf: ['RPF', 'RPF', 'अन्य'], alp: ['RRB ALP', 'RRB ALP', 'अन्य'],
   rrb_groupd: ['RRB Group-D', 'RRB Group D', 'अन्य'], ntpc_cbt2: ['RRB NTPC CBT-2', 'RRB NTPC CBT-2', 'RRB NTPC'], ssc_mts: ['SSC MTS', 'SSC MTS', 'SSC CHSL/MTS'],
   ssc_cpo: ['SSC CPO', 'SSC CPO', 'अन्य'], bpsc: ['BPSC', 'BPSC', 'अन्य'], bpsc_ldc: ['BPSC LDC', 'BPSC LDC', 'अन्य'],
-  bpsc_aedo: ['BPSC AEDO', 'BPSC AEDO', 'अन्य'], bihar_civil_court: ['बिहार सिविल कोर्ट', 'Bihar Civil Court', 'अन्य']
+  bpsc_aedo: ['BPSC AEDO', 'BPSC AEDO', 'अन्य'], bihar_civil_court: ['बिहार सिविल कोर्ट', 'Bihar Civil Court', 'अन्य'],
+  nda: ['NDA', 'NDA', 'अन्य'], cds: ['CDS', 'CDS', 'अन्य'], upsc_prelims: ['UPSC', 'UPSC', 'अन्य'], vidhan_parishad: ['विधान परिषद', 'Vidhan Parishad', 'अन्य'], patna_high_court: ['पटना हाई कोर्ट', 'Patna High Court', 'अन्य'], bihar_fireman_homeguard: ['फ़ायरमैन, होमगार्ड', 'Fireman, Home Guard', 'अन्य'], bssc_office_attendant: ['BSSC परिचारी', 'BSSC Attendant', 'अन्य'], bssc_field_assistant: ['क्षेत्र सहायक', 'Field Assistant', 'अन्य'], bssc_ldc_welfare: ['BSSC कल्याण, LDC', 'BSSC Welfare, LDC', 'अन्य'], ssc_matric: ['SSC मैट्रिक', 'SSC Matric', 'अन्य'], ssc_steno: ['SSC स्टेनो', 'SSC Steno', 'अन्य']
 };
 // A new exam needs no change here: every id the app sends in OPREP.exams is offered. Its name comes from OPREP.examNames ({id: [hi, en]}) when the app sends it,
 // else from the table above, else the id itself in capitals ("ssc_je" -> "SSC JE").

@@ -151,7 +151,7 @@ class _GuruRecordScreenState extends State<GuruRecordScreen> {
   }
 }
 
-String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC', 'ssc_chsl': 'CHSL', 'ssc_cgl': 'CGL', 'capf': 'CAPF', 'rpf': 'RPF', 'alp': 'ALP', 'rrb_groupd': 'Group-D', 'ntpc_cbt2': 'NTPC CBT-2', 'ssc_mts': 'MTS', 'ssc_cpo': 'CPO', 'bpsc': 'BPSC', 'bpsc_ldc': 'BPSC LDC', 'bpsc_aedo': 'BPSC AEDO', 'bihar_civil_court': 'सिविल कोर्ट'}[e] ?? e;
+String _examName(String e) => const {'sipahi': 'सिपाही', 'daroga': 'दरोगा', 'ntpc': 'NTPC', 'sscgd': 'SSC GD', 'agniveer': 'अग्निवीर', 'bssc': 'BSSC', 'ssc_chsl': 'CHSL', 'ssc_cgl': 'CGL', 'capf': 'CAPF', 'rpf': 'RPF', 'alp': 'ALP', 'rrb_groupd': 'Group-D', 'ntpc_cbt2': 'NTPC CBT-2', 'ssc_mts': 'MTS', 'ssc_cpo': 'CPO', 'bpsc': 'BPSC', 'bpsc_ldc': 'BPSC LDC', 'bpsc_aedo': 'BPSC AEDO', 'bihar_civil_court': 'सिविल कोर्ट', 'nda': 'NDA', 'cds': 'CDS', 'upsc_prelims': 'UPSC', 'vidhan_parishad': 'विधान परिषद', 'patna_high_court': 'पटना हाई कोर्ट', 'bihar_fireman_homeguard': 'फ़ायरमैन, होमगार्ड', 'bssc_office_attendant': 'BSSC परिचारी', 'bssc_field_assistant': 'क्षेत्र सहायक', 'bssc_ldc_welfare': 'BSSC कल्याण, LDC', 'ssc_matric': 'SSC मैट्रिक', 'ssc_steno': 'SSC स्टेनो'}[e] ?? e;
 
 /// ताज़ा बनाम पहले: 1 से ज़्यादा का अंतर हो तभी तीर (छोटे अंतर पर शोर नहीं)
 String _arrow(num now, num before) => before <= 0 ? '' : (now - before >= 1 ? ' ▲' : (before - now >= 1 ? ' ▼' : ''));

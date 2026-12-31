@@ -12,6 +12,7 @@ python3 -I $T/fix_qa_text.py
 python3 -I $T/fill_mcq.py --clear
 python3 -I $T/hide_questions.py --restore | head -1
 python3 -I $T/fill_oneliners.py --clear
+python3 -I $T/mock_topics.py  # मॉक में एक टॉपिक के कई प्रश्न नहीं; छिपे प्रश्न लौटने के बाद और पहले सुधार से पहले
 python3 -I $T/add_study_notes.py "$NOTES/2026-12-24" "$NOTES/2026-12-25_सुधार" "$OL_EN_DIR/study_notes_en"
 python3 -I $T/add_new_topics.py
 python3 -I $T/add_pack_english.py  # apply_rates.py से पहले, ताकि तथ्य-सुधार English पर भी लगे
@@ -40,3 +41,4 @@ python3 -I $T/fix_qa_text.py
 python3 -I $T/add_pack_english.py  # अभी भरे वन-लाइनर और प्रश्नों पर
 python3 -I $T/match_layout.py
 python3 -I $T/apply_copy_explanations.py  # सबसे अंत में: ख़ाली या केवल-दोहराव व्याख्या की जगह उसी प्रश्न की अच्छी व्याख्या
+python3 -I $T/mock_topics.py --check  # आख़िर में फिर: बीच के किसी कदम ने मॉक न बिगाड़ा हो

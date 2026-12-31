@@ -1,0 +1,80 @@
+{
+ "exam": "nda",
+ "name_hi": "NDA और नौसेना अकादमी (NDA & NA)",
+ "name_en": "NDA & Naval Academy (NDA & NA)",
+ "checked": "2026-12-30",
+ "basis": "NDA-II 2026 की दोनों परीक्षण पुस्तिकाओं के निर्देश-पन्ने। असली पेपर: 2021 से 2026 तक के 12 दौर, गणित और GAT दोनों।",
+ "source": "https://upsc.gov.in/examinations/previous-question-papers",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "थल सेना: किसी भी विषय में 12वीं। वायु सेना, नौसेना और नौसेना अकादमी: 12वीं में भौतिकी, रसायन और गणित। 12वीं दे रहे छात्र भी आवेदन कर सकते हैं।",
+    "source_url": "https://www.pw.live/defence/exams/nda-notification-2026",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "लगभग 16½ से 19½ वर्ष, केवल अविवाहित लड़के और लड़कियाँ। सही जन्म-तिथि सीमा हर सूचना में अलग छपती है।",
+    "source_url": "https://www.pw.live/defence/exams/nda-notification-2026",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "NDA",
+      "stage": "पेपर 1: गणित",
+      "questions": 120,
+      "marks": 300,
+      "duration_min": 150,
+      "negative": "ग़लत उत्तर पर उस प्रश्न के एक-तिहाई अंक कटते हैं",
+      "source_url": "https://upsc.gov.in/examinations/previous-question-papers"
+     },
+     {
+      "post": "NDA",
+      "stage": "पेपर 2: सामान्य योग्यता परीक्षण (GAT): अंग्रेज़ी 50, सामान्य ज्ञान 100",
+      "questions": 150,
+      "marks": 600,
+      "duration_min": 150,
+      "negative": "ग़लत उत्तर पर उस प्रश्न के एक-तिहाई अंक कटते हैं",
+      "source_url": "https://upsc.gov.in/examinations/previous-question-papers"
+     }
+    ],
+    "source_url": "https://upsc.gov.in/examinations/previous-question-papers"
+   },
+   "maths_marks": {
+    "value": "गणित में हर प्रश्न 2.5 अंक का है और ग़लत उत्तर पर 0.83 अंक कटते हैं।",
+    "source_url": "https://upsc.gov.in/examinations/previous-question-papers"
+   },
+   "ssb": {
+    "value": "लिखित परीक्षा के बाद SSB साक्षात्कार और मेडिकल होता है।",
+    "source_url": "https://www.pw.live/defence/exams/nda-notification-2026"
+   }
+  },
+  "official_website": {
+   "value": "https://upsc.gov.in",
+   "source_url": "https://upsc.gov.in"
+  }
+ },
+ "conflicts": [
+  "उत्तर: 2026 के UPSC की अस्थायी कुंजी से; 2021 से 2025 के ALFA ने हल किए।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 150,
+   "marks_per_q": 4,
+   "duration_min": 150,
+   "negative": 1.3333333333333333,
+   "stage_hi": "सामान्य योग्यता परीक्षण (GAT)",
+   "stage_en": "General Ability Test (GAT)",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1.33 अंक कटेगा (प्रश्न के अंक का एक-तिहाई)",
+   "negative_note_en": "1.33 marks deducted per wrong answer (one-third of the marks of the question)",
+   "source_url": "https://upsc.gov.in/examinations/previous-question-papers",
+   "negative_source_url": "https://upsc.gov.in/examinations/previous-question-papers",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

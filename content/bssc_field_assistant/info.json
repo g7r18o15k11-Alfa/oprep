@@ -1,0 +1,61 @@
+{
+ "exam": "bssc_field_assistant",
+ "name_hi": "BSSC क्षेत्र सहायक",
+ "name_en": "BSSC Field Assistant",
+ "checked": "2026-12-30",
+ "basis": "BSSC का विज्ञापन 03/25, पन्ना 3। असली पेपर: 10 अगस्त 2025।",
+ "source": "https://bssc.bihar.gov.in/Advertisement/0325_advt.pdf",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "विज्ञान में 12वीं (I.Sc.) या कृषि में डिप्लोमा।",
+    "source_url": "https://www.pw.live/state-govt-jobs/exams/bssc-field-assistant-eligibility-criteria",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "18 से 37 वर्ष; अनारक्षित महिला और पिछड़ा वर्ग 40, SC/ST 42 वर्ष तक।",
+    "source_url": "https://www.pw.live/state-govt-jobs/exams/bssc-field-assistant-eligibility-criteria",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "क्षेत्र सहायक",
+      "stage": "लिखित परीक्षा: सामान्य अध्ययन, सामान्य विज्ञान और गणित, मानसिक क्षमता",
+      "questions": 150,
+      "marks": 600,
+      "duration_min": 135,
+      "negative": "ग़लत पर 1 अंक",
+      "source_url": "https://bssc.bihar.gov.in/Advertisement/0325_advt.pdf"
+     }
+    ],
+    "source_url": "https://bssc.bihar.gov.in/Advertisement/0325_advt.pdf"
+   }
+  },
+  "official_website": {
+   "value": "https://bssc.bihar.gov.in",
+   "source_url": "https://bssc.bihar.gov.in"
+  }
+ },
+ "conflicts": [],
+ "rules": {
+  "written": {
+   "questions": 150,
+   "marks_per_q": 4,
+   "duration_min": 135,
+   "negative": 1,
+   "stage_hi": "लिखित परीक्षा",
+   "stage_en": "Written exam",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1 अंक कटेगा",
+   "negative_note_en": "1 mark deducted per wrong answer",
+   "source_url": "https://bssc.bihar.gov.in/Advertisement/0325_advt.pdf",
+   "negative_source_url": "https://bssc.bihar.gov.in/Advertisement/0325_advt.pdf",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

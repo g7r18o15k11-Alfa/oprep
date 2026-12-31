@@ -1,14 +1,22 @@
 // "+" वाले अभ्यास मॉक: पैटर्न, कोई प्रश्न दोबारा नहीं (बने-बनाए मॉक सहित), प्रश्न ख़त्म होने पर अधूरा पेपर नहीं, और गिनती।
 //   flutter test test/papergen/practice_mocks_test.dart
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oprep/content/models.dart';
 import 'package:oprep/engine/papergen/practice_mocks.dart';
+import 'package:oprep/screens/question_peek.dart' show findQuestion;
 
 import '../screens_test.dart' show seeded;
 
 /// नए छात्र के लिए कम-से-कम इतने नए मॉक (25 दिसं 2026 की सामग्री पर गिने हुए से थोड़ा कम)
-const least = {'sipahi': 1, 'daroga': 1, 'ntpc': 1, 'sscgd': 1, 'agniveer': 1, 'bssc': 1, 'ssc_chsl': 1, 'ssc_cgl': 1, 'capf': 1, 'rpf': 1, 'alp': 1, 'rrb_groupd': 1, 'ntpc_cbt2': 1, 'ssc_mts': 1, 'ssc_cpo': 1, 'bpsc': 1, 'bpsc_ldc': 1, 'bpsc_aedo': 1, 'bihar_civil_court': 1};
+const least = {'sipahi': 1, 'daroga': 1, 'ntpc': 1, 'sscgd': 1, 'agniveer': 1, 'bssc': 1, 'ssc_chsl': 1, 'ssc_cgl': 1, 'capf': 1, 'rpf': 1, 'alp': 1, 'rrb_groupd': 1, 'ntpc_cbt2': 1, 'ssc_mts': 1, 'ssc_cpo': 1, 'bpsc': 1, 'bpsc_ldc': 1, 'bpsc_aedo': 1, 'bihar_civil_court': 1, 'nda': 1, 'cds': 1, 'upsc_prelims': 1, 'vidhan_parishad': 1, 'patna_high_court': 1, 'bihar_fireman_homeguard': 1, 'bssc_office_attendant': 1, 'bssc_field_assistant': 1, 'bssc_ldc_welfare': 1, 'ssc_matric': 1, 'ssc_steno': 1};
+
+/// हर परीक्षा के असली पेपरों से करंट अफेयर्स की गिनती (n) और क्षेत्रों का भार
+final real = jsonDecode(File('../content/fixes/mock_ca.json').readAsStringSync()) as Map;
 
 String norm(String s) => s.replaceAll(RegExp(r'[^\w\u0900-\u097f]+'), '');
 
@@ -33,9 +41,27 @@ void main() {
             if (!m.isPyq) built.addAll([for (final q in (await st.repo.mock(exam, m.id))!.questions) q.id]);
           }
           Map<String, int>? first;
+          final pool = jsonDecode(utf8.decode(gzip.decode(File('assets/content/$exam/practice.json.gz').readAsBytesSync()))) as Map;
+          final byId = {for (final r in pool['q'] as List) (r as List)[0]: r}, topics = pool['topics'] as List;
+          final need = (real[exam] as Map)['n'] as int;
+          final weight = <String, double>{};
+          for (final t in topics) {
+            if ((t as List).length > 2) weight.update('${t[2]}', (v) => v + (t[1] as num), ifAbsent: () => (t[1] as num).toDouble());
+          }
+          final whole = weight.values.fold(0.0, (a, b) => a + b);
           for (final m in list) {
-            final qs = await pm.questions(m);
+            final qs = await pm.questions(exam, m);
             expect(qs.length, shape.n, reason: 'मॉक ${m.n} ${{for (final x in m.ids) x[3]}.difference({for (final q in qs) q.id})}');
+            // करंट अफेयर्स: असली पेपर जितने, एक घटना से एक, और पहले 5 मॉक में किसी क्षेत्र से उसके भार से ज़्यादा नहीं
+            final ca = [for (final x in m.ids) if (byId[x[3]]![1] == 'current_affairs') byId[x[3]]!];
+            expect(ca.length, need, reason: 'मॉक ${m.n}: करंट अफेयर्स');
+            final events = [for (final r in ca) if (r.length > 11) ...r[11] as List];
+            expect(events.toSet().length, events.length, reason: 'मॉक ${m.n}: एक घटना से दो प्रश्न');
+            final area = <String, int>{};
+            for (final r in ca) {
+              area.update('${topics[r[2] as int][2]}', (v) => v + 1, ifAbsent: () => 1);
+            }
+            if (m.n <= 5) area.forEach((a, c) => expect(c, lessThanOrEqualTo(math.max(1, (need * weight[a]! / whole).ceil())), reason: 'मॉक ${m.n}: $a से $c'));
             final count = <String, int>{};
             for (final q in qs) {
               expect(seen.add(q.id), isTrue, reason: 'दोबारा: ${q.id}');
@@ -54,6 +80,29 @@ void main() {
       }, timeout: const Timeout(Duration(minutes: 3)));
     }
   }
+
+  testWidgets('दूसरी परीक्षा के बैंक से आए प्रश्न: इसी परीक्षा के विषय में गिने जाएँ और ग़लती-डायरी में मिलें', (t) async {
+    final st = await seeded(t);
+    await t.runAsync(() async {
+      for (final exam in ['sscgd', 'daroga', 'rrb_groupd', 'ntpc_cbt2']) {
+        final pm = PracticeMocks(st);
+        final man = await st.repo.manifest(exam);
+        var lent = 0;
+        for (var i = 0; i < 3; i++) {
+          final m = await pm.make(exam);
+          for (final q in await pm.questions(exam, m)) {
+            expect(man.subject(q.subject), isNotNull, reason: '$exam ${q.id}: ${q.subject}');
+            if (!m.ids.any((x) => x[3] == q.id && x[0] != exam)) continue;
+            lent++;
+            final found = await findQuestion(st.repo, exam: exam, subject: q.subject, topic: q.topic, id: q.id);
+            expect(found?.id, q.id);
+            expect(found!.subject, q.subject);
+          }
+        }
+        expect(lent, greaterThan(0), reason: exam);
+      }
+    });
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   testWidgets('सहेजना, दोबारा वही पेपर, हल किए प्रश्न और दिए PYQ पेपर के प्रश्न बाहर', (t) async {
     final st = await seeded(t);

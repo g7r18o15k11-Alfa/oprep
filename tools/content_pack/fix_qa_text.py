@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """QA से पास हिंदी सुधार प्रश्न और विकल्पों में: छपाई की भूल, चिपका अध्याय-शीर्षक, टूटा शब्द।
 
-content/fixes/qa_text_*.json: [{q: प्रश्न का पुराना पाठ, new?: नया पाठ, o?: [[पुराना विकल्प, नया], …], qe?, qe_new?, set?: {खाना: नया मान}}]
+content/fixes/qa_text_*.json: [{q: प्रश्न का पुराना पाठ, new?: नया पाठ, o?: [[पुराना विकल्प, नया], …], oe?: वैसे ही, qe?, qe_new?, set?: {खाना: नया मान}}]
 मिलान पूरे पाठ से, ID से नहीं, इसलिए वही प्रश्न किसी और परीक्षा या मॉक में हो तो वहाँ भी सुधरता है।
 उत्तर की कुंजी (a) कभी नहीं छूता। दोबारा चलाने पर 0 बदलाव।
 python3 -I tools/content_pack/fix_qa_text.py
@@ -24,18 +24,25 @@ def main():
             continue
         d, hit = read(p), 0
         for q in d['questions'] if isinstance(d, dict) else d:
-            r = fix.get(q.get('q'))
-            if not r:
-                continue
+            r = fix.get(q.get('q')) or {}
             was = json.dumps(q, ensure_ascii=False)
-            q['q'] = r.get('new', q['q'])
-            if q.get('o'):
+            if r.get('new'):
+                q['q'] = r['new']
+            if q.get('o') and r.get('o'):
                 swap = dict(map(tuple, r.get('o', [])))
                 q['o'] = [swap.get(o, o) for o in q['o']]
                 assert len(set(q['o'])) == len(q['o']), (q['id'], q['o'])
+            if q.get('oe') and r.get('oe'):
+                swap = dict(map(tuple, r['oe']))
+                q['oe'] = [swap.get(o, o) for o in q['oe']]
             if r.get('qe') and q.get('qe') == r['qe']:
                 q['qe'] = r['qe_new']
             q.update(r.get('set', {}))
+            en = r.get('en')  # घात सुधरने से हिंदी बदली, इसलिए पुराने मिलान से English नहीं लगती: विकल्प पाठ से, क्रम से नहीं
+            if en and not q.get('qe'):
+                q['qe'] = en['qe']
+            if en and not q.get('oe') and q.get('o') and all(o in en['o'] for o in q['o']):
+                q['oe'] = [en['o'][o] for o in q['o']]
             hit += json.dumps(q, ensure_ascii=False) != was
         if hit:
             write(p, d)

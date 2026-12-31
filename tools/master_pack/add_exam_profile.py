@@ -11,8 +11,9 @@ sys.path.insert(0, HERE)
 from registry import EXAMS  # noqa: E402
 
 A = os.path.join(HERE, '..', '..', 'app', 'assets', 'master')
-NEW = ('bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court', 'ntpc_cbt2', 'rpf', 'alp')
-AFTER = {'bpsc_ldc': 'bpsc', 'bpsc_aedo': 'bpsc_ldc', 'bihar_civil_court': 'bpsc_aedo', 'ntpc_cbt2': 'ntpc', 'rpf': 'ntpc_cbt2', 'alp': 'rpf'}
+NEW = ('bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court', 'vidhan_parishad', 'patna_high_court', 'bihar_fireman_homeguard', 'bssc_office_attendant', 'bssc_field_assistant', 'bssc_ldc_welfare', 'ntpc_cbt2', 'rpf', 'alp', 'upsc_prelims')
+AFTER = {'bpsc_ldc': 'bpsc', 'bpsc_aedo': 'bpsc_ldc', 'bihar_civil_court': 'bpsc_aedo', 'vidhan_parishad': 'bihar_civil_court', 'patna_high_court': 'vidhan_parishad', 'bihar_fireman_homeguard': 'patna_high_court',
+         'bssc_office_attendant': 'bihar_fireman_homeguard', 'bssc_field_assistant': 'bssc_office_attendant', 'bssc_ldc_welfare': 'bssc_field_assistant', 'upsc_prelims': 'upsc_cse', 'ntpc_cbt2': 'ntpc', 'rpf': 'ntpc_cbt2', 'alp': 'rpf'}
 
 
 def read(p):

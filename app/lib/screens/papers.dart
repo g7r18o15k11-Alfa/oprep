@@ -80,7 +80,7 @@ class _PapersScreenState extends State<PapersScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _out = [for (final x in e.sections) const {'MAT', 'REA', 'GK', 'SCI'}.contains(x) ? st.s.t('pm_sec_$x') : man.subject(x)?.name(st.lang) ?? x];
+        _out = [for (final x in e.sections) const {'MAT', 'REA', 'GK', 'SCI'}.contains(x) ? st.s.t('pm_sec_$x') : (man.subject(x) ?? (x == 'current_affairs' ? man.subject('general_awareness') : null))?.name(st.lang) ?? x];
       });
       _sayOut(st);
     } catch (_) {
@@ -424,7 +424,7 @@ class _MadeTile extends StatelessWidget {
       sub: s.f('pm_sub', {'n': m.ids.length, 'm': p?.min ?? ''}),
       onPdf: p == null
           ? null
-          : () => _openPdf(context, index, exam, title, ref, () async => (qs: await pm.questions(m), min: p.min, mark: p.mark, neg: p.neg, note: [s.t('pm_note'), ?mockRuleNote(exam, s)].join(' '))),
+          : () => _openPdf(context, index, exam, title, ref, () async => (qs: await pm.questions(exam, m), min: p.min, mark: p.mark, neg: p.neg, note: [s.t('pm_note'), ?mockRuleNote(exam, s)].join(' '))),
       onTap: () {
         if (!PaperAccess.canOpen(index, isPro: ProAccess.paid)) {
           showPaperLocked(context);

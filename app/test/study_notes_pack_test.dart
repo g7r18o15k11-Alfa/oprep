@@ -17,7 +17,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   test('नोट-फ़ाइल ⇔ manifest; शीर्षक और तालिका ठीक; भीतरी कोड नहीं', () {
-    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279, 'ssc_chsl': 276, 'ssc_cgl': 200, 'capf': 238, 'rpf': 280, 'alp': 200, 'rrb_groupd': 188, 'ntpc_cbt2': 203, 'ssc_mts': 203, 'ssc_cpo': 200, 'bpsc': 200, 'bpsc_ldc': 200, 'bpsc_aedo': 200, 'bihar_civil_court': 230};
+    const least = {'sipahi': 331, 'daroga': 374, 'ntpc': 47, 'sscgd': 84, 'agniveer': 38, 'bssc': 279, 'ssc_chsl': 276, 'ssc_cgl': 200, 'capf': 238, 'rpf': 280, 'alp': 200, 'rrb_groupd': 188, 'ntpc_cbt2': 203, 'ssc_mts': 203, 'ssc_cpo': 200, 'bpsc': 200, 'bpsc_ldc': 200, 'bpsc_aedo': 200, 'bihar_civil_court': 230, 'nda': 239, 'cds': 271, 'upsc_prelims': 234, 'vidhan_parishad': 125, 'patna_high_court': 119, 'bihar_fireman_homeguard': 152, 'bssc_office_attendant': 93, 'bssc_field_assistant': 95, 'bssc_ldc_welfare': 33, 'ssc_matric': 232, 'ssc_steno': 231};
     for (final e in least.entries) {
       final man = _gz(File('assets/content/${e.key}/manifest.json.gz')) as Map;
       final marked = {
@@ -43,23 +43,19 @@ void main() {
 
   test('English नोट: हिंदी वाले जैसा ही ढाँचा (खंड, तालिका, बिंदु) और देवनागरी नहीं', () {
     var n = 0;
-    var waiting = 0;
     final bad = <String>[]; // सब कमियाँ एक साथ दिखें
-    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court']) {
+    for (final exam in ['sipahi', 'daroga', 'ntpc', 'sscgd', 'agniveer', 'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court', 'nda', 'cds', 'upsc_prelims', 'vidhan_parishad', 'patna_high_court', 'bihar_fireman_homeguard', 'bssc_office_attendant', 'bssc_field_assistant', 'bssc_ldc_welfare', 'ssc_matric', 'ssc_steno']) {
       for (final f in Directory('assets/content/$exam/notes').listSync().whereType<File>()) {
         final d = _gz(f) as Map;
         final en = d['md_en'] as String?;
         if (en == null) {
-          // दोनों नई परीक्षाओं के भाषा-विषय के 42 नोट: English 28 दिसं की खेप में; तब यह छूट हटानी है
-          if (RegExp('^mb-(hin|eng)-').hasMatch('${d['topic']}') && (exam == 'bpsc_aedo' || exam == 'bihar_civil_court')) {
-            waiting++;
-            continue;
-          }
           bad.add('English नहीं ${f.path}'); // 0.6.0 से हर नोट दोनों भाषाओं में
           continue;
         }
         n++;
-        String shape(String md) => [for (final b in parseMarkdown(md)) b is MdTable ? 'तालिका ${b.rows.length}×${b.rows.first.length}' : '${b.runtimeType}'].join(',');
+        // अंग्रेज़ी शब्द-जोड़ों की तालिका में हिंदी अर्थ का खाना English नोट में नहीं होता: वहाँ केवल पंक्तियाँ मिलाएँ
+        final words = RegExp(r'/mb-eng-voc-0[56]\.').hasMatch(f.path);
+        String shape(String md) => [for (final b in parseMarkdown(md)) b is MdTable && words ? 'तालिका ${b.rows.length}' : b is MdTable ? 'तालिका ${b.rows.length}×${b.rows.first.length}' : '${b.runtimeType}'].join(',');
         if (shape(en) != shape((d['md'] as String).replaceAll('> [चित्र: मूल PDF देखें]\n', ''))) bad.add('ढाँचा ${f.path}');
         // भाषा के विषय: उदाहरण के हिंदी शब्द; बाकी में केवल '…' के भीतर (प्रश्न का शब्द)
         if (!RegExp('^(hindi-|mb-hin-|(mb-)?eng-|english-)').hasMatch('${d['topic']}')) {
@@ -69,7 +65,6 @@ void main() {
       }
     }
     expect(bad, isEmpty);
-    expect(waiting, lessThanOrEqualTo(42));
     expect(n, greaterThan(450));
   });
 

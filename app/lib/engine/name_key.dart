@@ -109,8 +109,8 @@ bool nameMatches(String name, String typed) {
   return true;
 }
 
-/// खोज में दिखने वाला नाम: अंक और @ (फ़ोन नंबर/ईमेल) हटे, ≤ 40
-String publicName(String name) => _cut(name.replaceAll(RegExp('[0-9०-९@]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim(), 40).trim();
+/// खोज में दिखने वाला नाम: अंक (चौड़े ０-９ भी) और @ (फ़ोन नंबर/ईमेल) हटे, ≤ 40
+String publicName(String name) => _cut(name.replaceAll(RegExp('[0-9०-९\uff10-\uff19@\uff20]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim(), 40).trim();
 
 /// बिहार के 38 ज़िले (हिंदी, English): चुनने की सूची। बाकी राज्यों के ज़िले लिखकर।
 const biharDistricts = [

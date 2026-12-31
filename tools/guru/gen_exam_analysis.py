@@ -25,7 +25,7 @@ NAMES = {'HIS': ('इतिहास', 'History'), 'GEO': ('भूगोल', 'G
          'STC': ('विज्ञान-तकनीक और कंप्यूटर', 'Sci-Tech & Computer'), 'ENV': ('पर्यावरण', 'Environment'), 'BHR': ('बिहार विशेष', 'Bihar Special'),
          'ART': ('कला और संस्कृति', 'Art & Culture'), 'SGK': ('स्थिर GK और खेल', 'Static GK & Sports'), 'CA': ('समसामयिकी', 'Current Affairs'),
          'MAT': ('गणित', 'Maths'), 'REA': ('तर्कशक्ति', 'Reasoning'), 'ENG': ('अंग्रेज़ी', 'English'), 'HIN': ('हिंदी', 'Hindi'),
-         'LAW': ('कानून और पुलिस', 'Law & Police')}
+         'CMP': ('गद्यांश और निर्णय', 'Comprehension & Decisions'), 'LAW': ('कानून और पुलिस', 'Law & Police')}
 TOP = 15
 # ऐप की किसी सूची में जिनका अंग्रेज़ी नाम नहीं
 MORE = {'BHR-GEO-04': ('बिहार के वन और वन्यजीव', 'Forests and Wildlife of Bihar'), 'HIN-LIT-03': ('रचनाएँ और रचनाकार', 'Hindi Works and Authors'),
@@ -33,14 +33,14 @@ MORE = {'BHR-GEO-04': ('बिहार के वन और वन्यजी�
         'SGK-MIS-03': ('समाजशास्त्र की मूल अवधारणाएँ', 'Basic Concepts of Sociology')}
 
 
-def english():
+def english(first=''):
     """टॉपिक-कोड → (हिंदी, English) नाम, ऐप के अपने manifest से"""
     out = dict(MORE)
-    for p in sorted(glob.glob(f'{ROOT}/app/assets/content/*/manifest.json.gz')):
+    for p in sorted(glob.glob(f'{ROOT}/app/assets/content/*/manifest.json.gz'), key=lambda p: (f'/{first}/' not in p, p)):
         m = json.load(gzip.open(p))
         for t in (t for s in m['subjects'] for c in s['chapters'] for t in c['topics']):
-            if t.get('mt') and t.get('en') and t['id'] == 'mb-' + t['mt'].lower():
-                out.setdefault(t['mt'], (t['hi'], t['en']))
+            if t.get('en') and t['id'].startswith('mb-'):
+                out.setdefault(t['id'][3:].upper(), (t['hi'], t['en']))
     return out
 
 
@@ -98,7 +98,65 @@ def cgl():
     return out
 
 
-X5 = {'rrb_groupd': ('grd', ('gk', 'mat', 'rea'), (2022,)), 'ntpc_cbt2': ('nt2', ('gk', 'mat', 'rea'), (2025, 2026)), 'ssc_mts': ('mts', ('gk', 'mat', 'rea', 'eng'), (2023,)), 'ssc_cpo': ('cpo', ('gk', 'eng'), (2017, 2019)), 'bpsc': (), 'bpsc_ldc': (), 'bpsc_aedo': (), 'bihar_civil_court': ()}
+# 30 दिसं 2026 की 11 परीक्षाएँ: {परीक्षा: (ताज़ा कहाँ से, {खंड: एक पेपर में प्रश्न}, {बिना असली पेपर वाला खंड: प्रश्न})}; पुस्तिका की पास हुई गिनती
+NEW30 = {'nda': (2025, {'ENG': 50, 'GK': 100, 'MAT': 120}, {}), 'cds': (2025, {'ENG': 120, 'GK': 120, 'MAT': 100}, {}), 'upsc_prelims': (2023, {'GK': 100, 'CSAT': 80}, {}),
+         'vidhan_parishad': (0, {'ALL': 100}, {}), 'patna_high_court': (2023, {'ALL': 100}, {}), 'bihar_fireman_homeguard': (2021, {'ALL': 100}, {}),
+         'bssc_office_attendant': (0, {'ALL': 100}, {}), 'bssc_field_assistant': (0, {'ALL': 150}, {}), 'bssc_ldc_welfare': (0, {'ALL': 50}, {}),
+         'ssc_matric': (2023, {'GK': 25}, {'REA': 25, 'MAT': 25, 'ENG': 25}), 'ssc_steno': (2024, {'GK': 50}, {'REA': 50, 'ENG': 100})}
+
+
+def sec30(ex, s):
+    k = NEW30[ex][1]
+    return 'ALL' if 'ALL' in k else 'CSAT' if 'CSAT' in k and s in ('MAT', 'REA', 'CMP') else s if s in ('MAT', 'REA', 'ENG', 'CMP') else 'GK'
+
+
+def set30(ex):
+    """11 नई परीक्षाएँ: पुस्तिका की हर गिनती। जो प्रश्न पुस्तिका में पाठ सहित हैं वे अपने पेपर पर; बाकी (चित्र, कम मिले विकल्प, SSC की बिना पाठ वाली पालियाँ) केवल टॉपिक और दौर सहित,
+    और जहाँ उस दौर में एक से ज़्यादा पेपर अधूरे हों वहाँ sure = False: तब "कितने पेपरों में आया" नहीं बताते।"""
+    since, size, _ = NEW30[ex]
+    out, left, have = [], collections.Counter(), collections.defaultdict(collections.Counter)
+
+    def group(p, keys):
+        if p in keys:
+            return p
+        g = [k for k in keys if (k.split(' (')[0] + ' ' in p if ' (' in k else p.endswith(' ' + k) or f' {k} ' in p)]
+        assert len(g) == 1, (ex, p, g)
+        return g[0]
+    for f in sorted(glob.glob(MNT + f'exam_packs/{ex}_analysis/*/data/*_analysis.json')):
+        for t in json.load(open(f, encoding='utf-8'))['topics']:
+            code = t['topic'].strip('-').upper()
+            s = code.split('-')[0]
+            sec = sec30(ex, s)
+            for g, n in t['per_paper'].items():
+                left[code, g] += n
+            for q in t['pyq']:
+                g = group(q['paper'], t['per_paper'])
+                left[code, g] -= 1
+                have[sec, g][q['paper']] += 1
+                out.append(({'s': s, 'code': code, 'paper': q['paper'], 'year': int(q['year']), 'hq': q['q'], 'ho': q['options']}, sec, int(q['year']) >= since))
+    assert min(left.values()) >= 0, [k for k, n in left.items() if n < 0]
+    rest = collections.defaultdict(list)
+    for (code, g), n in sorted(left.items()):
+        rest[sec30(ex, code.split('-')[0]), g] += [code] * n
+    for (sec, g), codes in rest.items():
+        if not codes:
+            continue
+        got, total = have[sec, g], len(codes) + sum(have[sec, g].values())
+        cap = total if 'ALL' in size else size[sec]
+        assert total % cap == 0, (ex, sec, g, total)
+        for i in range(total // cap - len(got)):
+            got[f'{g} #{i + 1}'] = 0
+        free = [p for p in sorted(got) for _ in range(cap - got[p])]
+        assert len(free) == len(codes), (ex, sec, g, len(free), len(codes))
+        y = int(re.search(r'\d{4}', g)[0]) if re.search(r'\d{4}', g) else 2025
+        # एक ही पेपर में एक टॉपिक के कई प्रश्न न जमा हों, इसलिए बारी-बारी
+        step = max(1, len(codes) // max(1, len(set(free))))
+        free = [free[(i * step) % len(free) + (i * step) // len(free)] for i in range(len(free))] if len(set(free)) > 1 and len(free) % step == 0 else free
+        out += [({'s': c.split('-')[0], 'code': c, 'paper': p, 'year': y, 'hq': '', 'ho': [], 'sure': len(set(free)) == 1}, sec, y >= since) for c, p in zip(codes, free)]
+    return out
+
+
+X5 = {'rrb_groupd': ('grd', ('gk', 'mat', 'rea'), (2022,)), 'ntpc_cbt2': ('nt2', ('gk', 'mat', 'rea'), (2025, 2026)), 'ssc_mts': ('mts', ('gk', 'mat', 'rea', 'eng'), (2023,)), 'ssc_cpo': ('cpo', ('gk', 'eng'), (2017, 2019)), 'bpsc': (), 'bpsc_ldc': (), 'bpsc_aedo': (), 'bihar_civil_court': (), **{e: () for e in NEW30}}
 
 
 def x5(ex):
@@ -109,6 +167,8 @@ def x5(ex):
         return bpsc_ldc()
     if ex in ('bpsc_aedo', 'bihar_civil_court'):
         return set27(ex)
+    if ex in NEW30:
+        return set30(ex)
     ab, parts, new = X5[ex]
     out = cpo_maths() if ex == 'ssc_cpo' else []
     for s in parts:
@@ -187,7 +247,7 @@ def cpo_maths():
     return out
 
 
-BIHAR = ('bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court')
+BIHAR = ('bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court', *NEW30)
 
 
 def x5_rows(ex):
@@ -339,5 +399,41 @@ def main():
         print(e, x['recent'], x['before'], 'जोड़', round(sum(s[2] for s in x['subjects']), 1))
 
 
+FEW = 'केवल {n} असली पेपर मिले, इसलिए इन आँकड़ों को मोटा संकेत मानें।', 'Only {n} real papers were found, so treat these figures as a rough guide.'
+NOTES30 = {
+    'nda': ('2021 से 2026 तक के 12 दौर, हर दौर के दोनों पेपर: गणित 120, अंग्रेज़ी 50, सामान्य ज्ञान 100। ताज़ा = 2025–26 के 4 दौर, इसलिए बढ़ा या घटा को संकेत मानें।',
+            '12 rounds from 2021 to 2026, both papers of each: Mathematics 120, English 50, General Knowledge 100. Latest = the 4 rounds of 2025-26, so treat a rise or fall as a hint.'),
+    'cds': ('2021 से 2026 तक के 12 दौर: अंग्रेज़ी 120, सामान्य ज्ञान 120, गणित 100 (OTA में गणित नहीं)। ताज़ा = 2025–26 के 4 दौर, इसलिए बढ़ा या घटा को संकेत मानें।',
+            '12 rounds from 2021 to 2026: English 120, General Knowledge 120, Mathematics 100 (not for OTA). Latest = the 4 rounds of 2025-26, so treat a rise or fall as a hint.'),
+    'upsc_prelims': ('2015 से 2026 तक के 12 वर्ष: सामान्य अध्ययन 100 और CSAT 80 प्रश्न। गणित, तर्क और गद्यांश CSAT के हैं, जिसमें केवल पास होना है। ताज़ा = 2023 से 2026।',
+                     '12 years from 2015 to 2026: General Studies 100 and CSAT 80 questions. Maths, reasoning and comprehension belong to CSAT, which is only qualifying. Latest = 2023 to 2026.'),
+    'vidhan_parishad': ('3 असली पेपर: सहायक 2023, DEO 2023 और DEO 2026। ' + FEW[0].format(n=3), '3 real papers: Assistant 2023, DEO 2023 and DEO 2026. ' + FEW[1].format(n=3)),
+    'patna_high_court': ('3 असली पेपर: असिस्टेंट 2016 और 2023, मज़दूर 2025। दोनों पदों के पेपर का स्तर अलग है। ' + FEW[0].format(n=3), '3 real papers: Assistant 2016 and 2023, Mazdoor 2025. The two posts differ in level. ' + FEW[1].format(n=3)),
+    'bihar_fireman_homeguard': ('3 असली पेपर: फ़ायरमैन 2013 और 2022, होमगार्ड 2021। ' + FEW[0].format(n=3), '3 real papers: Fireman 2013 and 2022, Home Guard 2021. ' + FEW[1].format(n=3)),
+    'bssc_office_attendant': ('3 असली पेपर: सितंबर 2024 के 2 और मई 2025। नए विज्ञापन 06/25 में गणित 30, सामान्य ज्ञान 40 और हिंदी 30 प्रश्न हैं। ' + FEW[0].format(n=3),
+                              '3 real papers: 2 of September 2024 and May 2025. The new advertisement 06/25 has Mathematics 30, General Knowledge 40 and Hindi 30. ' + FEW[1].format(n=3)),
+    'bssc_field_assistant': ('अगस्त 2025 का एक ही असली पेपर मिला, इसलिए इन आँकड़ों को मोटा संकेत मानें।', 'Only one real paper (August 2025) was found, so treat these figures as a rough guide.'),
+    'bssc_ldc_welfare': ('2025 का एक ही असली पेपर मिला, 50 प्रश्न, इसलिए इन आँकड़ों को मोटा संकेत मानें।', 'Only one real paper (2025, 50 questions) was found, so treat these figures as a rough guide.'),
+    'ssc_matric': ('सामान्य जागरूकता की 40 असली पालियाँ, फेज़ 9 से 12 (2022–2024)। तर्क, गणित और अंग्रेज़ी के 25-25 प्रश्न पैटर्न से हैं; उनके असली पेपर हमारे पास नहीं, इसलिए उनके टॉपिक की गिनती नहीं है।',
+                   'From 40 real General Awareness shifts, Phases 9 to 12 (2022-2024). The 25 questions each of reasoning, maths and English come from the pattern; we do not have their real papers, so their topics are not counted.'),
+    'ssc_steno': ('सामान्य जागरूकता की 27 असली पालियाँ, 2022 से 2025। तर्क के 50 और अंग्रेज़ी के 100 प्रश्न पैटर्न से हैं; उनके असली पेपर हमारे पास नहीं, इसलिए उनके टॉपिक की गिनती नहीं है।',
+                  'From 27 real General Awareness shifts, 2022 to 2025. The 50 reasoning and 100 English questions come from the pattern; we do not have their real papers, so their topics are not counted.')}
+
+
+def new30():
+    """कड़ी में new_exams.py के बाद: नाम इन परीक्षाओं के अपने manifest से, पुरानी परीक्षाओं के आँकड़े अनछुए"""
+    p = f'{ROOT}/app/assets/guru/exam_analysis.json'
+    out = json.load(open(p, encoding='utf-8'))
+    for ex, (_, size, more) in NEW30.items():
+        out[ex] = {'size': sum(size.values()) + sum(more.values()), **build(x5_rows(ex), size, english(ex))}
+        for k, n in more.items():
+            out[ex]['subjects'].append([*NAMES[k], n, n, 0])
+        out[ex]['subjects'].sort(key=lambda r: -r[2])
+        out[ex]['note'] = list(NOTES30[ex])
+        print(ex, out[ex]['recent'], out[ex]['before'], 'जोड़', round(sum(s[2] for s in out[ex]['subjects']), 1))
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+
+
 if __name__ == '__main__':
-    main()
+    new30() if '--new30' in sys.argv else main()

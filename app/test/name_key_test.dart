@@ -42,6 +42,8 @@ void main() {
     expect(searchKeys(name: 'वेंकटरमनस्वामी सुब्रमण्यमप्रसाद श्रीनिवासनारायण बालकृष्णदेवराज पुरुषोत्तमलाल', username: 'a' * 20).length, lessThanOrEqualTo(90));
     expect(publicName('राहुल 9876543210'), 'राहुल');
     expect(publicName('राहुल ९८७६५४३२१०  कुमार'), 'राहुल कुमार');
+    expect(publicName('राहुल \uff19\uff18\uff17\uff16 कुमार'), 'राहुल कुमार');
+    expect(publicName('a\uff20b'), 'a b');
     expect(publicName('a@b'), 'a b');
     expect(publicName('क' * 60).length, 40);
   });

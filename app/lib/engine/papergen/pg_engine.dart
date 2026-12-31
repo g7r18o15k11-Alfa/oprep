@@ -54,6 +54,10 @@ class PgExam {
   final bool swapLang;
   final Map<String, double> subjects; // क्रम मायने रखता है (JSON का क्रम)
   final Map<String, Map<String, double>> subw;
+
+  /// विषय → उप-टॉपिक कोड → क्षेत्र: इन विषयों में क्षेत्र-वार गिनती पक्की (OPrep का जोड़; जनरेटर के डेटा में नहीं)
+  Map<String, Map<String, String>> get areas => (raw['areas'] as Map<String, Map<String, String>>?) ?? const {};
+  bool get fill => raw['fill'] == true;
 }
 
 /// 32-bit गुणा (Math.imul)
@@ -250,6 +254,8 @@ class PgEngine {
     return out;
   }
 
+  static bool _sameEvent(PgRec r, Set<Object?> events) => r.length > 12 && (r[12] as List).any(events.contains);
+
   /// परीक्षा के हिसाब से विषय-हिस्सा (भाषा-खंड की अदला-बदली सहित)
   Map<String, double> shares(PgExam ex, String lang) {
     final s = Map<String, double>.of(ex.subjects);
@@ -270,7 +276,7 @@ class PgEngine {
     final lv = pgLevels[cfg.level]!;
     final nMcq = cfg.nMcq ?? exam.n;
     final alloc = autoAlloc(exam, nMcq, cfg.lang);
-    final taken = <Object?>{};
+    final taken = <Object?>{}, events = <Object?>{};
     final shortfall = <PgShortfall>[];
     final base = <PgRec>[];
     final subjOrder = stableSort<String>(alloc.keys.toList(), (a, b) => alloc[b]! - alloc[a]!);
@@ -291,18 +297,35 @@ class PgEngine {
       final wmap = <String, double>{
         for (final c in codes) c: (sw[c] ?? 0) != 0 ? sw[c]! : (wsKnown.isNotEmpty ? minW * 0.12 : math.sqrt(bySub[c]!.length)),
       };
-      final cap = math.max(2, (k / 6).ceil());
+      // OPrep के मॉक में ([PgExam.fill]) विषय के टॉपिक ही गिने-चुने हों तो सीमा उतनी ढीली कि पेपर पूरा बन सके
+      final cap = math.max(math.max(2, (k / 6).ceil()), exam.fill && wmap.isNotEmpty ? (k / wmap.length).ceil() : 0);
       final cnt = <String, int>{};
+      // करंट अफेयर्स ([PgExam.areas]): हर क्षेत्र और टॉपिक से उसके भार जितने ही, और एक घटना (r[12]) से एक ही प्रश्न।
+      // पूल कम पड़े तो पहले क्षेत्र की सीमा ढीली होती है, घटना वाली रोक आख़िरी बारी तक रहती है।
+      final area = exam.areas[subject];
+      final areaW = <String, double>{}, areaN = <String, int>{};
+      if (area != null) {
+        wmap.forEach((c, w) => areaW.update(area[c] ?? c, (v) => v + w, ifAbsent: () => w));
+      }
+      final areaTot = areaW.values.fold(0.0, (a, b) => a + b);
+      final allW = Map.of(wmap);
+      var loose = 0;
       var got = 0, guard = 0;
-      while (got < k && wmap.isNotEmpty && guard++ < k * 60) {
+      while (got < k && guard++ < k * 60) {
+        if (wmap.isEmpty) {
+          if (area == null || ++loose > 3) break;
+          wmap.addAll(allW);
+        }
         final cs = wmap.keys.toList();
         final code = _pickW(cs, [for (final c in cs) wmap[c]!], R);
-        if ((cnt[code] ?? 0) >= cap) {
+        final ar = area == null ? null : area[code] ?? code;
+        int most(double w) => math.max(1, (k * w / areaTot).ceil()) + loose;
+        if (area == null ? (cnt[code] ?? 0) >= cap : (cnt[code] ?? 0) >= most(wmap[code]!) || (areaN[ar] ?? 0) >= most(areaW[ar]!)) {
           wmap.remove(code);
           continue;
         }
         final want = 1 + ['E', 'M', 'H'].indexOf(_pickW(['E', 'M', 'H'], lv.mix, R));
-        final cands = bySub[code]!.where((r) => !taken.contains(r[6])).toList();
+        final cands = bySub[code]!.where((r) => !taken.contains(r[6]) && (loose > 2 || !_sameEvent(r, events))).toList();
         if (cands.isEmpty) {
           wmap.remove(code);
           continue;
@@ -318,6 +341,8 @@ class PgEngine {
         }
         base.add(best!);
         taken.add(best[6]);
+        if (best.length > 12) events.addAll(best[12] as List);
+        if (ar != null) areaN[ar] = (areaN[ar] ?? 0) + 1;
         cnt[code] = (cnt[code] ?? 0) + 1;
         got++;
       }
@@ -329,7 +354,7 @@ class PgEngine {
     final needStmt = (stmtMin * base.length).ceil();
     var haveStmt = base.where((r) => (r[9] as int) & PgF.stmt != 0).length;
     if (haveStmt < needStmt) {
-      final gsSubj = stableSort<String>(subjOrder.where((s) => !_nonGs.contains(s)).toList(), (a, b) => (alloc[b] ?? 0) - (alloc[a] ?? 0));
+      final gsSubj = stableSort<String>(subjOrder.where((s) => !_nonGs.contains(s) && !exam.areas.containsKey(s)).toList(), (a, b) => (alloc[b] ?? 0) - (alloc[a] ?? 0));
       var rounds = 0;
       while (haveStmt < needStmt && rounds++ < 400) {
         var done = false;

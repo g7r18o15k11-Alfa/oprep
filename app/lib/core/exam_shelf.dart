@@ -37,12 +37,19 @@ const examShelf = <String, ShelfExam>{
   'bpsc_ldc': ShelfExam('BR', ready: true), // LDC, ASO और अंकेक्षक (सामान्य अध्ययन)
   'bpsc_aedo': ShelfExam('BR', ready: true),
   'bihar_civil_court': ShelfExam('BR', ready: true), // लिपिक और परिचारी
-  'upsc_cse': ShelfExam('IN'),
-  'nda': ShelfExam('IN'),
-  'cds': ShelfExam('IN'),
+  'vidhan_parishad': ShelfExam('BR', ready: true),
+  'patna_high_court': ShelfExam('BR', ready: true), // असिस्टेंट और मज़दूर
+  'bihar_fireman_homeguard': ShelfExam('BR', ready: true),
+  'bssc_office_attendant': ShelfExam('BR', ready: true),
+  'bssc_field_assistant': ShelfExam('BR', ready: true),
+  'bssc_ldc_welfare': ShelfExam('BR', ready: true),
+  'upsc_prelims': ShelfExam('IN', ready: true),
+  'upsc_cse': ShelfExam('IN'), // मास्टर बैंक की पुरानी id; छात्र को 'upsc_prelims' दिखता है, इसलिए ready कभी true नहीं
+  'nda': ShelfExam('IN', ready: true),
+  'cds': ShelfExam('IN', ready: true),
   'je': ShelfExam('IN'), // तकनीकी परीक्षा: निदेशक, 26 दिसंबर 2026, कवर नहीं करते (ready कभी true नहीं)
-  'ssc_matric': ShelfExam('IN'),
-  'ssc_steno': ShelfExam('IN'),
+  'ssc_matric': ShelfExam('IN', ready: true),
+  'ssc_steno': ShelfExam('IN', ready: true),
   'ssc_other': ShelfExam('IN'),
   'up_constable': ShelfExam('UP'),
   'up_si': ShelfExam('UP'),

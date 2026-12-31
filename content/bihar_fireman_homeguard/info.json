@@ -1,0 +1,63 @@
+{
+ "exam": "bihar_fireman_homeguard",
+ "name_hi": "बिहार फ़ायरमैन और होमगार्ड",
+ "name_en": "Bihar Fireman and Home Guard",
+ "checked": "2026-12-30",
+ "basis": "फ़ायरमैन (अग्निक) भर्ती का विज्ञापन 01/2021। असली पेपर: फ़ायरमैन 2013 और 2022, होमगार्ड 2021।",
+ "source": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "फ़ायरमैन: 12वीं पास (1 अगस्त 2020 तक)।",
+    "source_url": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf"
+   },
+   "age": {
+    "value": "फ़ायरमैन: 18 से 25 वर्ष (1 अगस्त 2020 को); पिछड़ा और अति पिछड़ा वर्ग के पुरुष 27, महिला 28, SC/ST 30 वर्ष तक।",
+    "source_url": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "फ़ायरमैन",
+      "stage": "लिखित परीक्षा, 10वीं स्तर: हिंदी, अंग्रेज़ी, गणित, सामाजिक विज्ञान, विज्ञान, सामान्य ज्ञान",
+      "questions": 100,
+      "marks": 100,
+      "duration_min": 120,
+      "negative": "विज्ञापन में कटौती का ज़िक्र नहीं",
+      "source_url": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf"
+     }
+    ],
+    "source_url": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf"
+   },
+   "homeguard": {
+    "value": "होमगार्ड 2021 के पर्चे में भी 100 प्रश्न हैं। हमारी प्रति में उसका निर्देश-पन्ना नहीं, इसलिए समय और अंक फ़ायरमैन के नियम से हैं। भर्ती का तरीक़ा हर बार बदल सकता है, नई सूचना ज़रूर देखें।",
+    "source_url": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf"
+   }
+  },
+  "official_website": {
+   "value": "https://csbc.bihar.gov.in",
+   "source_url": "https://csbc.bihar.gov.in"
+  }
+ },
+ "conflicts": [
+  "आधिकारिक उत्तर-कुंजी सार्वजनिक नहीं मिली; उत्तर ALFA ने हल किए।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 1,
+   "duration_min": 120,
+   "negative": 0,
+   "stage_hi": "फ़ायरमैन लिखित परीक्षा",
+   "stage_en": "Fireman written exam",
+   "negative_note_hi": "विज्ञापन में ग़लत उत्तर पर कटौती का ज़िक्र नहीं",
+   "negative_note_en": "The advertisement mentions no deduction for wrong answers",
+   "source_url": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf",
+   "negative_source_url": "https://csbc.bihar.gov.in/Advt/Advt-BFS-01-2021.pdf",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

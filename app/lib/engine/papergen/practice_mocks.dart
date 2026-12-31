@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../content/models.dart';
+import '../../content/repo.dart' show ContentRepo;
 import '../../core/app_state.dart';
 import '../../core/l10n.dart' show S;
 import '../paper.dart' show noCutSubjects;
@@ -33,7 +34,8 @@ class PracticeExhausted implements Exception {
 String? mockRuleNote(String exam, S s) => switch (exam) {
   'agniveer' || 'bssc' => s.t('mk_unsure'),
   'bpsc' || 'bpsc_ldc' || 'bpsc_aedo' => s.t('mk_opt_e'),
-  'ssc_cpo' => s.t('mk_timer15'),
+  'ssc_cpo' || 'ssc_matric' => s.t('mk_timer15'),
+  'nda' || 'cds' || 'upsc_prelims' || 'ssc_steno' || 'patna_high_court' => s.t('mk_$exam'),
   _ => noCutSubjects.containsKey(exam) ? s.t('mk_session') : null,
 };
 
@@ -84,6 +86,7 @@ class PracticeMocks {
     PgData build(String lang) {
       final sections = sec(lang);
       final subw = <String, Map<String, double>>{};
+      final areas = <String, Map<String, String>>{};
       final tax = <String, List<String>>{};
       final q = <String, List<PgRec>>{};
       for (final r in rows) {
@@ -94,19 +97,21 @@ class PracticeMocks {
         final c = code(r), t = topics[r[2] as int];
         tax[c] ??= [s, '', '${t[0]}'];
         (subw[s] ??= {})[c] = (t[1] as num).toDouble();
+        if (s == 'current_affairs' && t.length > 2) (areas[s] ??= {})[c] = '${t[2]}';
         final fl = r[6] as int, year = r[5] as int;
         // इंजन का रिकॉर्ड; भाषा यहीं छँट चुकी, इसलिए सब पर वही भाषा। English व्याख्या न हो तो वह प्रश्न बाद में चुना जाए।
         (q[s] ??= []).add([
           r[0], c, '', const ['', '', '', ''], 0, r[3], r[4],
           full && fl & 8 != 0 ? {exam: year == 0 ? 1 : year} : const {},
           fl & PgF.ca != 0 ? 2025 : year, (fl & (PgF.stmt | PgF.ca)) | (full ? 0 : PgF.psc), '', lang,
+          if (r.length > 11) r[11],
         ]);
       }
       final ex = PgExam({
         'key': exam, 'name': exam, 'short': exam, 'n': j['n'], 'mark': j['mark'], 'time': j['min'], 'neg': j['neg'],
         // सिपाही/दरोगा में कथन-मिलान का न्यूनतम हिस्सा (जनरेटर के exams.json से)
         'stmtMin': const {'sipahi': .10, 'daroga': .15}[exam] ?? 0,
-        'langs': ['hi', 'en'], 'subjects': sections, 'subw': subw,
+        'langs': ['hi', 'en'], 'subjects': sections, 'subw': subw, 'areas': areas, 'fill': true,
       });
       return PgData(exams: [ex], tax: tax, subjects: {for (final s in sections.keys) s: s})..q.addAll(q);
     }
@@ -181,11 +186,14 @@ class PracticeMocks {
         n,
         [
           for (final (r, _) in mixed)
-            if (p.byId[r[0]] case final row?) [row.length > 10 ? row[10] : exam, row[8], row[9], row[0]],
+            if (p.byId[r[0]] case final row?) [_home(row) ?? exam, row[8], row[9], row[0]],
         ],
         lang,
         dayKey(st.now));
   }
+
+  /// दूसरी परीक्षा के बैंक से लिया प्रश्न: उस परीक्षा का नाम
+  static String? _home(List row) => row.length > 10 && row[10] != '' ? '${row[10]}' : null;
 
   static int pgSeed32(String s) {
     var h = 0x811C9DC5;
@@ -196,7 +204,7 @@ class PracticeMocks {
   }
 
   /// मॉक के प्रश्न, पेपर के क्रम में
-  Future<List<Question>> questions(MadeMock m) async {
+  Future<List<Question>> questions(String exam, MadeMock m) async {
     final want = {for (final x in m.ids) '${x[3]}'};
     final got = <String, Question>{};
     for (final (e, s, p) in {for (final x in m.ids) ('${x[0]}', '${x[1]}', (x[2] as num).toInt())}) {
@@ -207,22 +215,33 @@ class PracticeMocks {
     // ऐप के नए संस्करण में प्रश्न दूसरे हिस्से में चला गया या हटा हो: नई सूची से ढूँढें, न मिले तो छोड़ें
     final lost = [for (final x in m.ids) if (!got.containsKey('${x[3]}')) x];
     if (lost.isNotEmpty) {
-      final p = await _pool('${m.ids.first[0]}');
+      final p = await _pool(exam);
       for (final x in lost) {
         final r = p?.byId['${x[3]}'];
         if (r == null) continue;
-        for (final q in await st.repo.questionPart(r.length > 10 ? '${r[10]}' : '${x[0]}', '${r[8]}', r[9] as int)) {
+        for (final q in await st.repo.questionPart(_home(r) ?? '${x[0]}', '${r[8]}', r[9] as int)) {
           if (q.id == x[3]) got[q.id] = q;
         }
       }
     }
-    return [for (final x in m.ids) ?got['${x[3]}']];
+    // दूसरी परीक्षा का विषय-नाम यहाँ न हो तो इसी परीक्षा वाला नाम: नतीजा, PDF और ग़लती-डायरी में सही जगह गिने
+    final man = await st.repo.manifest(exam);
+    Question own(Question q) {
+      if (man.subject(q.subject) != null) return q;
+      final s = ContentRepo.gkNames.where((n) => man.subject(n) != null).firstOrNull;
+      return s == null || !ContentRepo.gkNames.contains(q.subject) ? q : q.inSubject(s);
+    }
+
+    return [
+      for (final x in m.ids)
+        if (got['${x[3]}'] case final q?) own(q),
+    ];
   }
 
   Future<TestSpec?> spec(String exam, MadeMock m) async {
     final p = await _pool(exam);
     if (p == null) return null;
-    final qs = await questions(m);
+    final qs = await questions(exam, m);
     if (qs.isEmpty) return null;
     final s = st.s;
     return TestSpec(

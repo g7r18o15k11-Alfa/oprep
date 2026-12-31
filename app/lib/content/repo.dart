@@ -238,6 +238,26 @@ class ContentRepo {
     return j is List ? [for (final e in j) Question.fromJson(e as Map<String, dynamic>)] : const [];
   }
 
+  /// करंट अफेयर्स किसी परीक्षा में अलग विषय है, किसी में सामान्य जागरूकता का हिस्सा
+  static const gkNames = ['current_affairs', 'general_awareness'];
+
+  /// "+" वाले मॉक में दूसरी परीक्षा के बैंक से आए प्रश्न (practice_pool.py): ID का पहला शब्द उसी परीक्षा का नाम। लौटते समय विषय [subject]।
+  Future<List<Question>> lentQuestions(String exam, String subject, Set<String> ids) async {
+    final want = {...ids}, out = <Question>[];
+    for (final x in {for (final id in ids) id.split('-').first}.intersection(const {'sipahi', 'ssc_mts', 'ssc_chsl', 'bssc', 'capf', 'ntpc'})..remove(exam)) {
+      final man = await manifest(x);
+      for (final name in gkNames.contains(subject) ? gkNames : [subject]) {
+        final parts = man.subject(name)?.parts ?? 0;
+        for (var p = 0; p < parts && want.any((id) => id.startsWith('$x-')); p++) {
+          for (final q in await questionPart(x, name, p)) {
+            if (want.remove(q.id)) out.add(q.inSubject(subject));
+          }
+        }
+      }
+    }
+    return out;
+  }
+
   Future<List<Question>> subjectQuestions(String exam, Subject s) async {
     final out = <Question>[];
     for (var p = 0; p < s.parts; p++) {
@@ -284,6 +304,27 @@ class ContentRepo {
   Future<Mock?> mock(String exam, String id) async {
     final j = await _tryJson('$exam/mocks/$id.json.gz');
     if (j is! Map<String, dynamic>) return null;
-    return Mock(MockMeta.fromJson(j), [for (final e in (j['questions'] as List)) Question.fromJson(e as Map<String, dynamic>)]);
+    final rows = j['questions'] as List;
+    // बिल्ड में (tools/ci/slim_mocks.py) प्रश्न की जगह उसका पता होता है: "विषय/हिस्सा/क्रम", या {"@": पता, अलग खाने}
+    String? at(Object? e) => e is String ? e : (e as Map<String, dynamic>)['@'] as String?;
+    final need = {for (final e in rows) if (at(e) case final a?) a.substring(0, a.lastIndexOf('/'))}.toList();
+    final parts = <String, List>{};
+    for (var i = 0; i < need.length; i += 4) {
+      final some = need.skip(i).take(4).toList();
+      final got = await Future.wait([for (final p in some) _tryJson('$exam/q/$p.json.gz')]);
+      for (final (k, v) in got.indexed) {
+        if (v is! List) return null; // प्रश्न-फ़ाइल न खुले तो अधूरा पेपर नहीं
+        parts[some[k]] = v;
+      }
+    }
+    Map<String, dynamic> row(Object? e) {
+      final a = at(e);
+      if (a == null) return e as Map<String, dynamic>;
+      final c = a.lastIndexOf('/');
+      final base = parts[a.substring(0, c)]![int.parse(a.substring(c + 1))] as Map<String, dynamic>;
+      return e is String ? base : ({...base, ...e as Map<String, dynamic>}..removeWhere((k, v) => v == null || k == '@'));
+    }
+
+    return Mock(MockMeta.fromJson(j), [for (final e in rows) Question.fromJson(row(e))]);
   }
 }

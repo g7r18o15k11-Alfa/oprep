@@ -39,4 +39,37 @@ void main() {
     }
     expect(bad, isEmpty);
   });
+
+  // छात्र की शिकायत (30 दिसंबर 2026): एक मॉक के करंट अफेयर्स एक ही टॉपिक से थे। पूरे नियम: tools/content_pack/mock_topics.py
+  test('बने मॉक: टॉपिक लिखे हों, करंट अफेयर्स में एक घटना से एक प्रश्न, बाकी में एक टॉपिक से अधिकतम 2', () {
+    final src = jsonDecode(File('../content/fixes/mock_topics.json').readAsStringSync()) as Map;
+    final tagged = src['mocks'] as Map, untagged = (src['untagged'] as List).toSet();
+    final bad = <String>[];
+    var n = 0;
+    for (final f in files.where((f) => f.path.contains('/mocks/') && !f.path.endsWith('index.json.gz'))) {
+      final d = _gz(f) as Map;
+      if (d['kind'] == 'pyq_paper' || untagged.contains(d['id'])) continue;
+      final rows = tagged[d['id']] as List?;
+      if (rows == null) {
+        bad.add('${d['id']}: टॉपिक नहीं लिखे');
+        continue;
+      }
+      n++;
+      expect([for (final q in d['questions'] as List) q['id']], [for (final r in rows) (r as List).first], reason: '${d['id']}');
+      expect(d['questions'], hasLength(d['total_q'] as int), reason: '${d['id']}');
+      final event = <String, int>{}, topic = <String, int>{}, area = <String, int>{};
+      for (final r in rows.cast<List>()) {
+        if (r.length == 3) {
+          event.update('${r[1]}', (v) => v + 1, ifAbsent: () => 1);
+          area.update('${r[2]}', (v) => v + 1, ifAbsent: () => 1);
+        }
+        if (r.length == 2) topic.update('${r[1]}', (v) => v + 1, ifAbsent: () => 1);
+      }
+      event.forEach((k, v) => v > 1 ? bad.add('${d['id']}: "$k" से $v') : null);
+      topic.forEach((k, v) => v > 2 ? bad.add('${d['id']}: "$k" से $v') : null);
+      area.forEach((k, v) => v > 2 ? bad.add('${d['id']}: क्षेत्र "$k" से $v') : null);
+    }
+    expect(bad, isEmpty);
+    expect(n, greaterThanOrEqualTo(7));
+  });
 }

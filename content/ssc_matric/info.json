@@ -1,0 +1,59 @@
+{
+ "exam": "ssc_matric",
+ "name_hi": "SSC सेलेक्शन पोस्ट (मैट्रिक स्तर)",
+ "name_en": "SSC Selection Post (Matric Level)",
+ "checked": "2026-12-30",
+ "basis": "SSC सेलेक्शन पोस्ट फेज़ 14 (2026) की सूचना, पैरा 15। असली पेपर: फेज़ 9 और 11 की 23 पालियों का सामान्य जागरूकता खंड।",
+ "source": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/04/13181938/Notice_of_RHQ_2026_phase_xiv.pdf",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "10वीं पास; कुछ पदों पर अनुभव या कौशल भी।",
+    "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/04/13181938/Notice_of_RHQ_2026_phase_xiv.pdf"
+   },
+   "age": {
+    "value": "पद के हिसाब से; ज़्यादातर 18 से 25 या 27 वर्ष, कुछ पदों पर 30 वर्ष (1 जनवरी 2026 को)। OBC 3 और SC/ST 5 वर्ष की छूट।",
+    "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/04/13181938/Notice_of_RHQ_2026_phase_xiv.pdf"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "मैट्रिक स्तर",
+      "stage": "कंप्यूटर परीक्षा: तर्क 25, सामान्य जागरूकता 25, गणित 25, अंग्रेज़ी 25; हर खंड 15 मिनट",
+      "questions": 100,
+      "marks": 200,
+      "duration_min": 60,
+      "negative": "ग़लत पर 0.50 अंक",
+      "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/04/13181938/Notice_of_RHQ_2026_phase_xiv.pdf"
+     }
+    ],
+    "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/04/13181938/Notice_of_RHQ_2026_phase_xiv.pdf"
+   }
+  },
+  "official_website": {
+   "value": "https://ssc.gov.in",
+   "source_url": "https://ssc.gov.in"
+  }
+ },
+ "conflicts": [
+  "हिंदी में असली प्रश्न केवल सामान्य जागरूकता के मिले; गणित, तर्क और अंग्रेज़ी के प्रश्न ALFA के जाँचे बैंक से हैं।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 2,
+   "duration_min": 60,
+   "negative": 0.5,
+   "stage_hi": "कंप्यूटर परीक्षा",
+   "stage_en": "Computer Based Exam",
+   "negative_note_hi": "हर ग़लत उत्तर पर 0.5 अंक कटेगा",
+   "negative_note_en": "0.5 mark deducted per wrong answer",
+   "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/04/13181938/Notice_of_RHQ_2026_phase_xiv.pdf",
+   "negative_source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/04/13181938/Notice_of_RHQ_2026_phase_xiv.pdf",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

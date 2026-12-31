@@ -10,7 +10,7 @@
   python3 tools/guru/gen_topic_analysis.py bssc && tools/content_pack/run_fixes.sh
 एक ही इनपुट पर हर बार वही नतीजा। पहले से छपी परीक्षा पर दोबारा न चलाएँ (छात्र की प्रगति प्रश्न-ID पर टिकी है; ID नहीं बदलतीं, पर प्रश्न घट सकते हैं)।
 """
-import collections, csv, glob, hashlib, json, math, os, re, sys
+import collections, csv, fcntl, glob, hashlib, json, math, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from own_codes import own_codes  # noqa: E402
@@ -30,7 +30,7 @@ SUBJECTS = [  # पैक का विषय, हिंदी, English, मा�
     ('chemistry', 'रसायन विज्ञान', 'Chemistry', ['CHE']), ('bio', 'जीव विज्ञान', 'Biology', ['BIO']),
     ('general_science', 'पर्यावरण, कंप्यूटर और विज्ञान-तकनीक', 'Environment, Computer & Sci-Tech', ['ENV', 'STC']),
     ('misc', 'स्थिर सामान्य ज्ञान और कला-संस्कृति', 'Static GK, Art & Culture', ['SGK', 'ART']), ('current_affairs', 'समसामयिकी', 'Current Affairs', ['CA']),
-    ('maths', 'गणित', 'Mathematics', ['MAT']), ('reasoning', 'तर्कशक्ति (मानसिक क्षमता)', 'Reasoning (Mental Ability)', ['REA']), ('hindi', 'हिंदी', 'Hindi', ['HIN']),
+    ('maths', 'गणित', 'Mathematics', ['MAT']), ('reasoning', 'तर्कशक्ति (मानसिक क्षमता)', 'Reasoning (Mental Ability)', ['REA']), ('comprehension', 'गद्यांश और निर्णय', 'Comprehension and Decision Making', ['CMP']), ('hindi', 'हिंदी', 'Hindi', ['HIN']),
     ('english', 'अंग्रेज़ी', 'English', ['ENG'])]
 QT = {'नकारात्मक (कौन नहीं)': 'negative', 'कथन वाले': 'statement', 'सुमेलन (जोड़ी)': 'match', 'क्रम / कालक्रम': 'sequence', 'अभिकथन-कारण': 'assertion', 'गणना': 'numeric'}
 CHAPTER_EN = {'STC-COM': 'Computer and Information Technology'}
@@ -860,6 +860,8 @@ def main(exam, master):
                                         'basis': k['basis'], 'source': info.get('source'), 'part_d': None})
     write(f'{base}/essentials.json.gz', read(f"{PACK}/{k.get('kit', 'daroga')}/essentials.json.gz"))
     # ---- कड़ी के इनपुट
+    lock = open(f'{ROOT}/.git/add_exam.lock' if os.path.isdir(f'{ROOT}/.git') else '/tmp/add_exam.lock', 'w')  # साथ चलती दूसरी परीक्षा इन्हीं साझा फ़ाइलों को न काटे (कार्यक्रम ख़त्म होते ही खुलता है)
+    fcntl.flock(lock, fcntl.LOCK_EX)
     p = f'{ROOT}/content/fixes/study_notes_map.json'
     plan = json.load(open(p, encoding='utf-8'))
     plan[exam] = dict(sorted(note_map.items()))
@@ -872,8 +874,8 @@ def main(exam, master):
     p = f'{ROOT}/content/fill_oneliners/exam_rows.json.gz'
     write(p, {**read(p), exam: ol})
     p = f'{PACK}/index.json.gz'
-    ix = [e for e in read(p) if e['exam'] != exam]
-    write(p, ix + [{'exam': exam, 'name_hi': info['name_hi'], 'name_en': info['name_en'], 'available': True, 'counts': man['counts']}])
+    ix, me = read(p), {'exam': exam, 'name_hi': info['name_hi'], 'name_en': info['name_en'], 'available': True, 'counts': man['counts']}
+    write(p, [me if e['exam'] == exam else e for e in ix] + ([] if any(e['exam'] == exam for e in ix) else [me]))
     print(exam, man['counts'], dict(stat), 'टॉपिक', len(codes), 'नोट', len(note_map), '+', len(ready), 'वन-लाइनर', sum(map(len, ol.values())), 'English', sum(bool(r[1]) for v in ol.values() for r in v))
     print('blueprint', counts)
     n = sorted((len(rows['mb-' + c.lower()]), c) for c in codes)

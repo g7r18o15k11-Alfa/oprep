@@ -16,7 +16,9 @@ import '../engine/schedule.dart';
 import '../core/exam_shelf.dart' show sampleExams;
 import '../core/flavor.dart';
 import '../integrations.dart';
+import '../core/version.dart' show appVersion;
 import '../screens/about.dart';
+import '../screens/app_info_screen.dart';
 import '../screens/shell.dart' show HomeShellState;
 import 'gfx/game.dart';
 import 'player/player.dart' show PlayerBadge, PlayerBadgeData, PlayerBadgeSize;
@@ -317,6 +319,19 @@ class AppDrawer extends StatelessWidget {
                 _Section(id: 'app', icon: Icons.tune_rounded, title: s.t('dr2_g_app'), color: const Duo(0xFF64748B, 0xFF64748B, 0xFF56657A), children: app),
                 _Section(id: 'help', icon: Icons.support_agent_rounded, title: s.t('dr_g_help'), color: G.cyan, children: help),
                 const SizedBox(height: 6),
+                // निदेशक (30 दिसं): "ऐप के बारे में", संस्करण पट्टी पर ही दिखे
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 0, 2, 6),
+                  child: GameStrip(
+                    key: const ValueKey('dr_appinfo'),
+                    color: G.cyan,
+                    height: 36,
+                    lead: const Icon(Icons.info_rounded, size: 20, color: G.cyan),
+                    title: s.t('ai_t'),
+                    trailing: Padding(padding: const EdgeInsets.only(right: 8), child: Text(appVersion, key: const ValueKey('dr_appinfo_v'), style: numStyle(14, color: G.text))),
+                    onTap: () => go(const AppInfoScreen()),
+                  ),
+                ),
                 // सबसे आख़िर में: "ALFA Academy के बारे में"
                 _AlfaCard(title: s.t('about'), sub: s.t('dr_about_s'), onTap: () => go(const AboutScreen())),
                 const SizedBox(height: 8),

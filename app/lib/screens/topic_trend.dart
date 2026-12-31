@@ -52,7 +52,7 @@ class TopicTrendScreen extends StatelessWidget {
       if (d.total > 0) ...[
         const SizedBox(height: 6),
         Row(children: [
-          _stat(s.t('tt_total'), d.total, s.f('tt_in', {'p': d.inPapers}), G.gold2),
+          _stat(s.t('tt_total'), d.total, d.inPapers > 0 ? s.f('tt_in', {'p': d.inPapers}) : s.f('tt_of', {'p': d.papers}), G.gold2),
           if (d.before.papers > 0) const SizedBox(width: 6),
           if (d.before.papers > 0) _stat(s.f('tt_old', {'y': d.before.years}), d.old, s.f('tt_of', {'p': d.before.papers}), G.muted),
           const SizedBox(width: 6),
