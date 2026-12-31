@@ -52,8 +52,8 @@ public class Bub extends Service {
         K.of(c).edit().putBoolean("bub", on).commit();
         if (on) ensure(c); else c.stopService(new Intent(c, Bub.class));
     }
-    static boolean wants() { return want != null && (live == null || live.probe == null) && SystemClock.elapsedRealtime() - since < 60000; }
-    static String take() { String w = wants() ? want : null; want = null; return w; }
+    static boolean wants() { return want != null && SystemClock.elapsedRealtime() - since < 60000; }
+    static String take() { String w = wants() ? want : null; want = null; if (live != null) live.unprobe(); return w; }
     static void shade(boolean o) { ours = o; if (live != null) live.look(); }
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -73,12 +73,18 @@ public class Bub extends Service {
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTE, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(NOTE, n);
         if (!wanted(this)) { stopSelf(); return; }
         live = this; bubble();
+        getContentResolver().registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.DEFAULT_INPUT_METHOD), false, turned);
     }
     @Override public int onStartCommand(Intent i, int f, int id) {
         if (i != null && "off".equals(i.getAction())) { off(); return START_NOT_STICKY; }
         return live == this ? START_STICKY : START_NOT_STICKY;
     }
+    /** हमारा कीबोर्ड चुन लिया गया: अदृश्य खिड़की तुरंत हटे ताकि ध्यान (focus) वापस लिखने वाले बॉक्स पर जाए। Android 10 सूची बंद होने पर यह खिड़की को बताता ही नहीं। */
+    private final android.database.ContentObserver turned = new android.database.ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override public void onChange(boolean self) { if (probe != null && chosen()) { unprobe(); later(1800); } }
+    };
     @Override public void onDestroy() {
+        getContentResolver().unregisterContentObserver(turned);
         if (live == this) live = null;
         ui.removeCallbacksAndMessages(null); if (slide != null) slide.cancel();
         close(); unprobe(); drop(bin); drop(bub); super.onDestroy();

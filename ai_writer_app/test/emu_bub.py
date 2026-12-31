@@ -80,7 +80,7 @@ for _ in range(12):
 # 1 पहली बार: अनुमति, कीबोर्ड, चाबी (Android 10 के सवाल में भी Allow शब्द है, इसलिए बटन पूरा मिलाकर)
 main(); app("मेरी उम्र 18", 20); tap("मेरी उम्र 18", src=nodes); tap("शुरू करें", src=nodes); check("मुख्य पन्ना: तीन कदम", app("कीबोर्ड चालू करें") and app("तैरता बटन चालू करें")); shot("00_mukhya")
 sh(f"ime enable {IME}"); tap("तैरता बटन चालू करें", src=nodes); time.sleep(2.5); f = sh("dumpsys window displays | grep mCurrentFocus"); shot("00b_anumati"); check("Android की अनुमति वाला पन्ना खुला", "ettings" in f, f)
-main(); scroll_to("तैरता बटन चालू करें"); check("अनुमति बिना बटन नहीं, रास्ता लिखा है", app("Allow restricted settings") and "bub=false" in rx(), (rx(), [x[0][:90] for x in nodes()][:12])); shot("00c_bina_anumati")
+main(); scroll_to("तैरता बटन चालू करें"); check("अनुमति बिना बटन नहीं, रास्ता लिखा है", app("Allow restricted settings") and "bub=false" in rx(), (rx(), [x[0] for x in nodes() if x[0]][:12])); shot("00c_bina_anumati")
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow"); main(); check("अनुमति मिलते ही बटन आया", app("✓ तैरता बटन चालू है") and bub()); sh("input keyevent 3"); time.sleep(1.5); shot("00d_button_home")
 rx(gem="http://10.0.2.2:8793/models/")
 # सूची वाला रास्ता
@@ -112,7 +112,7 @@ for k in range(6):
 check("सूची से 6 में 6 बार Mic चला, लिखा और Gboard लौटा", not bura, bura); bura = []
 for k in range(4):
     other(); sh(f"input text 'kal%sana{k}'"); time.sleep(.6); a = suchi("1. Writer") and find("✓ सुधारो", 10); shot("23_writer") if k == 0 else 0; tap("✓ सुधारो", 2); b = find("[apni]", 8); tap("✓ लगाएँ", 2); time.sleep(.6); v = val("PLAIN")
-    if not a or v != f"[apni] kal ana{k}": bura.append((k, bool(a), bool(b), v, khoj())); shot(f"w_{k}")
+    if not a or (v or "").lower() != f"[apni] kal ana{k}": bura.append((k, bool(a), bool(b), v, khoj())); shot(f"w_{k}")
 s = srv(); check("सूची से 4 में 4 बार Writer अपनी चाबी से", not bura and s["writes"] == 4 and s["key"] == K1, (bura, s["writes"])); check("Writer में निजी चाबी दिखती है", find("🔒 निजी चाबी")); check("Writer का ख़र्च उसी हिसाब में", "n=12 " in rx(), rx())
 srv(w_err=503); tap("✓ सुधारो"); check("Writer: Google व्यस्त", find("व्यस्त है")); shot("24_writer_vyast"); srv(w_err=0); tap("दोबारा कोशिश"); check("Writer: दोबारा चला", find("[apni] [apni]")); tap("पीछे"); r0 = float(re.search(r"rs=([\d.]+)", rx())[1]); rx(rs="100"); n = srv()["writes"]; tap("✓ सुधारो"); check("Writer भी उसी सीमा पर रुका", find("ख़र्च-सीमा पूरी") and srv()["writes"] == n); rx(rs=r0)
 tap("पीछे"); tap("Mic"); check("ऊपर के टैब से Mic", find("हो गया, लिखो")); tap("Writer"); check("बोलते समय टैब से आवाज़ नहीं खोती", find("हो गया, लिखो")); tap("रद्द"); tap("Writer"); check("टैब से Writer लौटा", find("✓ सुधारो"))

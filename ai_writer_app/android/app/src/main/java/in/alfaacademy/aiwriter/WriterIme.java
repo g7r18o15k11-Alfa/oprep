@@ -98,8 +98,9 @@ public class WriterIme extends InputMethodService implements Panel.Host {
 
     @Override public void onStartInputView(EditorInfo e, boolean again) {
         super.onStartInputView(e, again);
+        boolean ghost = e.inputType == InputType.TYPE_NULL && getPackageName().equals(e.packageName);      // तैरते बटन की अदृश्य खिड़की, असली बॉक्स नहीं
         Bub.shade(true);
-        String want = Bub.take();
+        String want = ghost ? null : Bub.take();
         String f = e.packageName + "|" + e.fieldId + "|" + e.inputType;
         if (panel != null && !f.equals(field)) panel.open();   // उसी बॉक्स पर लौटे तो बना हुआ जवाब बना रहे
         field = f;
