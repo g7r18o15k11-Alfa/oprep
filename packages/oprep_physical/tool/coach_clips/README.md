@@ -1,7 +1,7 @@
 # The running coach's recorded Hindi voice
 
 - `plan.py` → `clips.json`: every clip, as the coach writes it (`text`) and as the model reads it (`say`).
-- `generate.py`: records what is missing into `assets/coach/hi/` and writes `manifest.json`. Run it again to go on after a
+- `generate.py`: records what is missing into `packages/oprep_coach_voice/assets/coach/hi/` (a package of its own: only an app that depends on it carries the files) and writes `manifest.json`. Run it again to go on after a
   quota stop (the free tier gave 10 requests a day, 24 clips each). Another tone: `--voice`, `--style`, `--model`, `--force` with `--only`,
   or a new `--out` folder. `--recut` cuts the saved answers again without a request.
 - `samples.sh <folder>`: MP3s joined by the app's own code. Names are not in them: the phone says the name.

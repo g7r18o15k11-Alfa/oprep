@@ -10,7 +10,7 @@ import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/coach_clips.dart';
 import 'package:oprep_physical/src/run_coach.dart';
 
-const _dir = 'assets/coach/hi', _hi = PStrings('hi');
+const _dir = '../oprep_coach_voice/assets/coach/hi', _hi = PStrings('hi');
 const _sipahi = PetExam.sipahi, _m = PetGender.male;
 
 final _plan = (jsonDecode(File('tool/coach_clips/clips.json').readAsStringSync()) as Map<String, dynamic>)
@@ -123,8 +123,8 @@ class _Bundle extends CachingAssetBundle {
   final int? missing;
   @override
   Future<ByteData> load(String key) async {
-    expect(key, startsWith('packages/oprep_physical/assets/coach/'));
-    final path = key.replaceFirst('packages/oprep_physical/', '');
+    expect(key, startsWith('packages/oprep_coach_voice/assets/coach/'));
+    final path = key.replaceFirst('packages/oprep_coach_voice/', '../oprep_coach_voice/');
     if (broken.contains(path.split('/').last)) throw StateError('no such asset');
     final data = File(path).readAsBytesSync();
     if (missing != null && path.endsWith('.json')) {

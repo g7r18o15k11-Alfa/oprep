@@ -30,7 +30,9 @@ class CoachClips {
   /// The WAV file of a clip.
   final Future<ByteData> Function(String key) read;
 
-  static const dir = 'packages/oprep_physical/assets/coach';
+  /// The clips live in their own package, so only an app that depends on `oprep_coach_voice` carries them; without
+  /// it [load] throws and the phone's own voice speaks.
+  static const dir = 'packages/oprep_coach_voice/assets/coach';
 
   /// Throws if there are no clips for [lang].
   static Future<CoachClips> load(String lang, {AssetBundle? bundle}) async {

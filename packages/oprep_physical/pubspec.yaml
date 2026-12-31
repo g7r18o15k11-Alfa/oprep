@@ -28,6 +28,3 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  assets:
-    # the running coach's recorded Hindi voice (tool/coach_clips)
-    - assets/coach/hi/

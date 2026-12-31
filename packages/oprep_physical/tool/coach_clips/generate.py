@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records the clips of clips.json with Google Gemini TTS and writes assets/coach/hi/<key>.wav + manifest.json.
+"""Records the clips of clips.json with Google Gemini TTS and writes packages/oprep_coach_voice/assets/coach/hi/<key>.wav + manifest.json.
 
   python3 plan.py                  # clips.json
   python3 generate.py              # records only what is missing (resumable)
@@ -16,7 +16,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 RATE = 16000
 ap = argparse.ArgumentParser()
-ap.add_argument("--out", default=str(HERE.parent.parent / "assets/coach/hi"))
+ap.add_argument("--out", default=str(HERE.parent.parent.parent / "oprep_coach_voice/assets/coach/hi"))
 ap.add_argument("--model", default="gemini-3.8-flash-tts")
 ap.add_argument("--voice", default="Charon")
 ap.add_argument("--style", default="an energetic but calm sports coach, clear Hindi")

@@ -146,7 +146,7 @@ BMI/WHO/सेना चार्ट, JSON, और hi/en में स्क्�
 
 ## कोच की रिकॉर्ड की हुई आवाज़
 
-हिन्दी में कोच रिकॉर्ड की हुई क्लिप जोड़कर बोलता है (`assets/coach/hi/`, बनाने का तरीक़ा `tool/coach_clips/README.md`)। होस्ट को
+हिन्दी में कोच रिकॉर्ड की हुई क्लिप जोड़कर बोलता है (`packages/oprep_coach_voice/assets/coach/hi/`; जो ऐप `oprep_coach_voice` जोड़े उसी में, बनाने का तरीक़ा `tool/coach_clips/README.md`)। होस्ट को
 कुछ नहीं करना: asset और `audioplayers` पैकेज के साथ आते हैं। नाम फ़ोन की आवाज़ बोलती है। किसी पंक्ति की एक भी क्लिप न हो, भाषा
 अंग्रेज़ी हो या आवाज़ न बजे, तो पूरी पंक्ति फ़ोन की आवाज़ (TTS)। हमेशा फ़ोन की आवाज़: `PhysicalHome(recordedCoach: false)` या
 `RunWatchScreen(recordedCoach: false)`।
