@@ -46,7 +46,7 @@ export function diff(t) {
 }
 
 export default function (E) {
-  const { X, S, U, D, G, A, nb, kv, kvs, T, LG, key, pretty, IC, CL, I, In, Sv, Fl, tn, Sheet, Close, Av, Nm, draw, open, back, close, up, say, busy, photoPick, person, fresh, num1, email } = E;
+  const { X, S, U, D, G, A, nb, kv, kvs, T, LG, key, pretty, IC, CL, I, In, Sv, Fl, tn, Sheet, Close, Av, Nm, draw, open, back, close, up, say, busy, photoPick, person, fresh, num1, email, pic, fldOf, formOf } = E;
   const perm = r => say(/ermission|denied/i.test(r.msg || '') ? T('कॉन्टैक्ट की अनुमति दीजिए: साइड पैनल, "फ़ोन की अनुमतियाँ"', 'Allow contacts: side panel, "Phone permissions"') : r.msg || T('नहीं सहेजा गया', 'Not saved'), 4500);
   const KT = () => ({
     phone: [[2, T('मोबाइल', 'Mobile')], [1, T('घर', 'Home')], [3, T('काम', 'Work')], [12, T('मुख्य', 'Main')], [7, T('दूसरा', 'Other')]], email: [[1, T('घर', 'Home')], [2, T('काम', 'Work')], [4, T('मोबाइल', 'Mobile')], [3, T('दूसरा', 'Other')]], addr: [[1, T('घर', 'Home')], [2, T('काम', 'Work')], [3, T('दूसरा', 'Other')]],
@@ -58,15 +58,19 @@ export default function (E) {
   const accOf = async () => { const r = await nb('accounts'), l = r.ok && r.v.length ? r.v : [{ t: '', n: '', l: T('केवल इस फ़ोन में', 'This phone only') }], w = kv('acc', ''), m = email(); return [l, l.find(a => a.t + '|' + a.n === w) || l.find(a => m && a.n === m) || l.find(a => a.t === 'com.google') || l[l.length - 1]]; };
   const grpOf = async a => { const r = await nb('groups', a.t, a.n); return r.ok ? r.v : []; };
 
-  /** x: { num: जोड़ने वाला नंबर, pick: खुलते ही तस्वीर चुनें } */
+  /** x: { num: जोड़ने वाला नंबर, pick: खुलते ही तस्वीर चुनें }
+   *  छात्र पर यही एक पन्ना दोनों बदलता है: अकादमी का रिकॉर्ड (t.F) और फ़ोन का कॉन्टैक्ट। ऊपर वाला नाम वही है जो ऐप दिखाता है।
+   *  फ़ोन में सहेजा न हो तो उसका कॉन्टैक्ट केवल t.pc चालू करने पर बनता है। */
   async function edit(p, x = {}) {
-    p = fresh(p); let t;
+    { const q = fresh(p); if (!p.x || q.x === p.x) p = q; } let t; const st = p.x;
     if (p.cid) { const r = await nb('contactGet', String(p.cid)); if (!r.ok) return perm(r); t = stateOf(r.v); if (!t.star) t.star = t.star0 = D.favOf(p) ? 1 : 0; }
-    else { t = stateOf({}); t.full = p.name && !(p.unk && /^[\d+]/.test(p.name)) && !(p.of && !p.x) ? p.name : ''; t.R.phone = (p.nums.length ? p.nums : ['']).map(v => Object.assign(mk('phone'), { v })); if (p.nums.length && D.favOf(p)) t.star = 1; }
+    else { t = stateOf({}); t.full = p.name && !st && !(p.unk && /^[\d+]/.test(p.name)) && !(p.of && !p.x) ? p.name : ''; t.R.phone = (p.nums.length ? p.nums : ['']).map(v => Object.assign(mk('phone'), { v })); if (p.nums.length && D.favOf(p)) t.star = 1; }
     if (!t.raw) { [t.accs, t.acc] = await accOf(); t.G = await grpOf(t.acc); }
+    if (st) { t.F = formOf(st); t.F0 = Object.assign({}, t.F); if (!t.cid) t.name = splitN(st.name); t.full = t.fb = st.name; t.sph = D.photoUrl(st); t.pc = t.cid ? 1 : 0; }
+    t.R.phone.forEach(r => { r.k0 = key(r.v); });
     if (!t.R.phone.length) t.R.phone.push(mk('phone'));
     if (x.num && !t.R.phone.some(r => key(r.v) === key(x.num))) { t.R.phone.push(Object.assign(mk('phone'), { v: x.num })); t.dirty = 1; }
-    open('edit', Object.assign(t, { p })); if (x.pick) photoPick(s => { t.np = s; t.dirty = 1; draw(); }, 1);
+    open('edit', Object.assign(t, { p })); if (x.pick) pickP(t);
   }
   const quit = () => { const t = S.st[S.st.length - 1]; if (t && t.n === 'edit' && t.dirty) open('ask', { t: T('बदलाव छोड़ दें?', 'Discard changes?'), s: T('अभी जो बदला है वह सहेजा नहीं गया है।', 'What you changed has not been saved.'), y: T('छोड़ें', 'Discard'), f: () => { t.dirty = 0; S.st = S.st.filter(z => z !== t && z.n !== 'ask'); draw(); } }); else back(); };
 
@@ -95,40 +99,61 @@ export default function (E) {
   const Line = (d, c, t, s, f) => X`<button class="op" onClick=${f}><i style=${{ '--c': c }}>${Sv(d, 20, 2.1)}</i><span class="main" style="text-align:left"><span>${t}</span><span class="mut" style="font-size:14px;font-weight:500;overflow-wrap:anywhere">${s}</span></span>${Sv(IC.go, 18, 2.4)}</button>`;
 
   function Edit(t) {
-    const sc = SEC(), live = k => t.R[k].filter(r => !r.del), ph = t.np !== undefined ? t.np : t.photo, neu = !t.cid, off = Object.keys(sc).filter(k => k !== 'phone' && !live(k).length);
+    const sc = SEC(), live = k => t.R[k].filter(r => !r.del), ph = t.ns || t.sph || (t.np !== undefined ? t.np : t.photo), neu = !t.cid && !t.F, con = !t.F || t.pc, off = Object.keys(sc).filter(k => k !== 'phone' && !live(k).length);
     const Sec = k => { const l = live(k), [n, d, c, m, many] = sc[k]; return X`<div class="es" key=${k}><div class="eh"><i style=${{ '--c': c }}>${Sv(d, 16, 2.3)}</i><b>${n}</b>${many && X`<button class="chip sm n ib tt" style=${tn(c)} aria-label=${m} onClick=${() => add(t, k)}>${In(IC.plus, T('और', 'More'), 15)}</button>`}</div>${l.map((r, i) => RowEd(t, k, r, t.R[k].indexOf(r), l.length > 1))}</div>`; };
     const nmI = (f, l) => X`<input class="fi" placeholder=${l} aria-label=${l} value=${t.name[f]} onInput=${e => { t.name[f] = e.target.value; t.dirty = 1; }}/>`;
     return Sheet(X`<div class="hd" style="flex:none"><h2>${neu ? T('नया कॉन्टैक्ट', 'New contact') : T('कॉन्टैक्ट बदलें', 'Edit contact')}</h2>${Close(quit)}</div>
 <div class="sc ed" ref=${e => { if (e && t.sy) { e.scrollTop = t.sy; t.sy = 0; } }} onScroll=${e => { t.y = e.currentTarget.scrollTop; }}>
 <div class="ep"><button class="av" aria-label=${ph ? T('तस्वीर बदलें', 'Change picture') : T('तस्वीर लगाएँ', 'Add picture')} onClick=${() => pickP(t)} style=${{ width: '78px', height: '78px', backgroundColor: ph ? 'transparent' : 'var(--sf)', color: 'var(--ac)' }}>${ph ? X`<img src=${ph} alt=""/>` : Sv(IC.pho, 32, 1.9)}</button>
 <div class="main" style="gap:7px"><button class="chip sm ib tt" style=${tn(CL.pho)} onClick=${() => pickP(t)}>${In(IC.pho, ph ? T('तस्वीर बदलें', 'Change picture') : T('तस्वीर लगाएँ', 'Add picture'), 18)}</button>
-<div class="g2" style="gap:7px">${ph ? X`<button class="chip sm ib tt" style=${tn(CL.no)} onClick=${() => { t.np = t.photo ? '' : undefined; t.dirty = 1; draw(); }}>${In(IC.bin, T('हटाएँ', 'Remove'), 17)}</button>` : ''}<button class=${'chip sm ib tt ' + (t.star ? 'on' : '')} aria-pressed=${!!t.star} style=${tn(CL.fav, ph ? {} : { gridColumn: '1/-1' })} onClick=${() => { t.star = t.star ? 0 : 1; t.dirty = 1; draw(); }}>${t.star ? Fl(IC.star, 17) : Sv(IC.star, 17, 2.2)}<span>${T('पसंदीदा', 'Favourite')}</span></button></div></div></div>
-<div class="es"><div class="eh"><i style=${{ '--c': CL.nm }}>${Sv(IC.user, 16, 2.3)}</i><b>${T('नाम', 'Name')}</b><button class="chip sm n ib tt" style=${tn(CL.nm)} aria-pressed=${!!t.parts} onClick=${() => { if (t.parts) t.full = t.fb = joinN(t.name); else if (t.full.trim() !== t.fb) t.name = splitN(t.full, t.n0); t.parts = !t.parts; draw(); }}>${t.parts ? T('एक साथ', 'One field') : T('अलग-अलग', 'Split')}</button></div>
+<div class="g2" style="gap:7px">${ph && !t.sph && !t.ns ? X`<button class="chip sm ib tt" style=${tn(CL.no)} onClick=${() => { t.np = t.photo ? '' : undefined; t.dirty = 1; draw(); }}>${In(IC.bin, T('हटाएँ', 'Remove'), 17)}</button>` : ''}<button class=${'chip sm ib tt ' + (t.star ? 'on' : '')} aria-pressed=${!!t.star} style=${tn(CL.fav, ph && !t.sph && !t.ns ? {} : { gridColumn: '1/-1' })} onClick=${() => { t.star = t.star ? 0 : 1; t.dirty = 1; draw(); }}>${t.star ? Fl(IC.star, 17) : Sv(IC.star, 17, 2.2)}<span>${T('पसंदीदा', 'Favourite')}</span></button></div></div></div>
+<div class="es"><div class="eh"><i style=${{ '--c': CL.nm }}>${Sv(IC.user, 16, 2.3)}</i><b>${T('नाम', 'Name')}</b>${!t.F && X`<button class="chip sm n ib tt" style=${tn(CL.nm)} aria-pressed=${!!t.parts} onClick=${() => { if (t.parts) t.full = t.fb = joinN(t.name); else if (t.full.trim() !== t.fb) t.name = splitN(t.full, t.n0); t.parts = !t.parts; draw(); }}>${t.parts ? T('एक साथ', 'One field') : T('अलग-अलग', 'Split')}</button>`}</div>
 ${t.parts ? X`<div class="er g">${nmI('pre', T('उपाधि: श्री, डॉ.', 'Prefix'))}${nmI('giv', T('पहला नाम', 'First name'))}</div><div class="er g">${nmI('mid', T('बीच का नाम', 'Middle name'))}${nmI('fam', T('अंतिम नाम', 'Last name'))}</div><div class="er g">${nmI('suf', T('नाम के बाद: जूनियर', 'Suffix'))}<span></span></div>` : X`<div class="er"><input class="fi" aria-label=${T('नाम', 'Name')} placeholder=${T('पूरा नाम', 'Full name')} value=${t.full} onInput=${e => { t.full = e.target.value; t.dirty = 1; }} ref=${e => { if (e && !t.foc) { t.foc = 1; if (!t.full && neu) e.focus({ preventScroll: true }); } }}/></div>`}</div>
-${Sec('phone')}
+${con && Sec('phone')}
 ${neu && live('phone').some(r => U.dig(r.v).length > 6) && G.phone.length > 0 && X`<button class="chip w sm ib tt" style=${tn(CL.his, { marginTop: '9px' })} onClick=${() => open('ato', { num: live('phone')[0].v, q: '' })}>${In(IC.user, T('पहले से बने कॉन्टैक्ट में जोड़ें', 'Add to an existing contact'), 18)}</button>`}
-${Object.keys(sc).filter(k => k !== 'phone' && live(k).length).map(Sec)}
-${off.length > 0 && X`<div class="es"><p class="mut" style="font-size:14px;font-weight:600;margin:0 2px 7px">${T('और जोड़ें', 'Add more')}</p><div class="wr">${off.map(k => X`<button key=${k} class="chip sm ib tt" style=${tn(sc[k][2])} onClick=${() => add(t, k)}>${In(sc[k][1], sc[k][0], 17)}</button>`)}</div></div>`}
-<div class="in2" style="margin-top:12px">${Line(IC.duo, CL.his, T('ग्रुप', 'Groups'), t.G.filter(g => t.gr.includes(g.id)).map(g => g.n).concat(t.gNew).join(', ') || T('किसी ग्रुप में नहीं', 'In no group'), () => { t.go = !t.go; draw(); })}
+${con && Object.keys(sc).filter(k => k !== 'phone' && live(k).length).map(Sec)}
+${con && off.length > 0 && X`<div class="es"><p class="mut" style="font-size:14px;font-weight:600;margin:0 2px 7px">${T('और जोड़ें', 'Add more')}</p><div class="wr">${off.map(k => X`<button key=${k} class="chip sm ib tt" style=${tn(sc[k][2])} onClick=${() => add(t, k)}>${In(sc[k][1], sc[k][0], 17)}</button>`)}</div></div>`}
+${t.F && Stu(t)}
+${t.F && !t.cid && X`<div class="in2" style="margin-top:12px"><button class="op" role="switch" aria-checked=${!!t.pc} onClick=${() => { t.pc = t.pc ? 0 : 1; t.dirty = 1; draw(); }}><i style=${{ '--c': t.pc ? CL.call : CL.nm }}>${Sv(t.pc ? IC.ok : IC.user, 20, 2.3)}</i><span class="main" style="text-align:left"><span>${T('फ़ोन के कॉन्टैक्ट में भी सहेजें', 'Also save to phone contacts')}</span><span class="mut" style="font-size:14px;font-weight:500">${t.pc ? T('हाँ, सहेजते ही बनेगा', 'Yes, on saving') : T('अभी केवल अकादमी के रिकॉर्ड में है', 'Now only in the academy record')}</span></span></button></div>`}
+${con && X`<div class="in2" style="margin-top:12px">${Line(IC.duo, CL.his, T('ग्रुप', 'Groups'), t.G.filter(g => t.gr.includes(g.id)).map(g => g.n).concat(t.gNew).join(', ') || T('किसी ग्रुप में नहीं', 'In no group'), () => { t.go = !t.go; draw(); })}
 ${t.go && X`<div style="padding:4px 12px 12px"><div class="wr">${t.G.map(g => { const on = t.gr.includes(g.id); return X`<button key=${g.id} class=${'chip sm n tt ' + (on ? 'on' : '')} aria-pressed=${on} style=${tn(CL.his)} onClick=${() => { t.gr = on ? t.gr.filter(i => i !== g.id) : t.gr.concat(g.id); t.dirty = 1; draw(); }}>${g.n}</button>`; })}${t.gNew.map(n => X`<button key=${'n' + n} class="chip sm n tt on" aria-pressed="true" style=${tn(CL.his)} onClick=${() => { t.gNew = t.gNew.filter(z => z !== n); draw(); }}>${n}</button>`)}</div>
 <div class="er" style="margin-top:8px"><input class="fi" placeholder=${T('नए ग्रुप का नाम', 'New group name')} aria-label=${T('नए ग्रुप का नाम', 'New group name')} value=${t.gq || ''} onInput=${e => { t.gq = e.target.value; }}/><button class="chip n sm a" style="min-height:48px" onClick=${() => { const n = (t.gq || '').trim(), g = t.G.find(z => z.n === n); if (!n) return say(T('ग्रुप का नाम लिखिए', 'Enter a group name')); if (g) { if (!t.gr.includes(g.id)) t.gr.push(g.id); } else if (!t.gNew.includes(n)) t.gNew.push(n); t.gq = ''; t.dirty = 1; draw(); }}>${T('जोड़ें', 'Add')}</button></div></div>`}
 ${Line(IC.bell2, CL.sch, T('रिंगटोन', 'Ringtone'), t.ring === 'def' ? T('फ़ोन वाली ही', 'Phone default') : t.ring === 'sil' ? T('कोई आवाज़ नहीं', 'Silent') : t.ringN || T('अलग रिंगटोन', 'Custom tone'), async () => { const r = await nb('pickTone', t.ring); if (r.ok) { if (r.v !== t.ring) t.dirty = 1; t.ring = r.v; t.ringN = r.name || ''; draw(); } else if (r.code === 'NONE') say(T('फ़ोन का रिंगटोन चुनने वाला पन्ना नहीं खुला', 'The ringtone picker did not open')); })}
 ${t.raw ? X`<div class="op"><i style=${{ '--c': CL.cp }}>${Sv(IC.cloud, 20, 2.1)}</i><span class="main"><span>${T('कहाँ सहेजा है', 'Saved in')}</span><span class="mut" style="font-size:14px;font-weight:500;overflow-wrap:anywhere">${t.acc.l}</span></span></div>`
-    : X`<label class="op"><i style=${{ '--c': CL.cp }}>${Sv(IC.cloud, 20, 2.1)}</i><span class="main"><span>${T('कहाँ सहेजें', 'Save in')}</span><select class="fi" style="min-height:44px;margin:2px 0 6px" aria-label=${T('कहाँ सहेजें', 'Save in')} value=${t.acc.t + '|' + t.acc.n} onChange=${async e => { t.acc = t.accs.find(a => a.t + '|' + a.n === e.target.value); t.gr = []; t.gNew = []; kvs('acc', e.target.value); t.G = await grpOf(t.acc); draw(); }}>${t.accs.map(a => X`<option value=${a.t + '|' + a.n}>${a.l}</option>`)}</select></span></label>`}</div>
-${!neu && X`<button class="chip w sm ib tt" style=${tn(CL.no, { marginTop: '12px' })} onClick=${() => delC(t)}>${In(IC.bin, T('कॉन्टैक्ट हटाएँ', 'Delete contact'), 18)}</button>`}</div>
+    : X`<label class="op"><i style=${{ '--c': CL.cp }}>${Sv(IC.cloud, 20, 2.1)}</i><span class="main"><span>${T('कहाँ सहेजें', 'Save in')}</span><select class="fi" style="min-height:44px;margin:2px 0 6px" aria-label=${T('कहाँ सहेजें', 'Save in')} value=${t.acc.t + '|' + t.acc.n} onChange=${async e => { t.acc = t.accs.find(a => a.t + '|' + a.n === e.target.value); t.gr = []; t.gNew = []; kvs('acc', e.target.value); t.G = await grpOf(t.acc); draw(); }}>${t.accs.map(a => X`<option value=${a.t + '|' + a.n}>${a.l}</option>`)}</select></span></label>`}</div>`}
+${t.cid > 0 && X`<button class="chip w sm ib tt" style=${tn(CL.no, { marginTop: '12px' })} onClick=${() => delC(t)}>${In(IC.bin, T('कॉन्टैक्ट हटाएँ', 'Delete contact'), 18)}</button>`}</div>
 <button class="chip w big a ib" style="flex:none;margin-top:8px" onClick=${() => save(t)}>${In(IC.ok, T('सहेजें', 'Save'), 21)}</button>`, 'fix tall', '');
   }
-  const pickP = t => { t.sy = t.y || 0; photoPick(s => { t.np = s; t.dirty = 1; draw(); }, 1); };
+  /** छात्र का अकादमी रिकॉर्ड: एडमिशन फ़ॉर्म के वही खाने (नाम ऊपर है) */
+  const Stu = t => X`${D.FORM.map(([a, b, l], i) => X`<div class="es" key=${'f' + i}><div class="eh"><i style=${{ '--c': D.COL['छात्र'] }}>${Sv([IC.cap, IC.pin, IC.doc][i], 16, 2.3)}</i><b>${i ? T(a, b) : T('छात्र की जानकारी', 'Student details')}${!i && t.p.x.roll ? X`<span class="mut" style="font-weight:600">${', ' + t.p.x.roll}</span>` : ''}</b></div><div class="g2" style="gap:8px 10px">${l.filter(z => z[0] !== 'name').map(z => fldOf(t, z))}</div></div>`)}
+${!D.done(t.p.x) && X`<button class="chip w sm ib tt" style=${tn(D.COL['छात्र'], { marginTop: '10px' })} onClick=${() => open('adm', { f: Object.assign({}, t.F, { name: t.full }) })}>${In(IC.cap, T('फ़ॉर्म पूरा करें, रोल नंबर लें', 'Complete form, get roll number'), 18)}</button>`}`;
+  /** नंबर एक जगह बदला तो दूसरी जगह भी, अगर पहले दोनों एक ही थे */
+  function pair(t) {
+    const F = t.F, F0 = t.F0, was = Object.assign({}, F);
+    for (const r of t.R.phone) { if (r.del || r.ro || !r.k0) continue; const k = key(r.v); if (k !== r.k0) { if (U.dig(r.v).length > 9) for (const f of ['mobile', 'wa', 'pmobile']) if (was[f] === F0[f] && key(F0[f]) === r.k0) F[f] = k; } else if (was.mobile !== F0.mobile && key(F0.mobile) === r.k0 && U.dig(was.mobile).length > 9) r.v = key(was.mobile); }
+  }
+  const pickP = t => { t.sy = t.y || 0; photoPick(s => { t[t.F ? 'ns' : 'np'] = s; t.dirty = 1; draw(); }, !t.F); };
   async function put(o) { busy(T('सहेजा जा रहा है…', 'Saving…')); let r; try { r = await nb('contactPut', JSON.stringify(o)); } finally { busy(); } if (r.ok) { D.thumbDrop(o.cid, r.v); await D.reload('phone'); } return r; }
   async function save(t) {
     if (t.sav) return; const live = k => t.R[k].filter(r => !r.del); if (t.gq && t.gq.trim()) { t.gNew.push(t.gq.trim()); t.gq = ''; }
-    for (const r of live('date')) { const e = dateOut(r); if (e) return say(e === 'dm' ? T('तारीख़ में दिन और महीना दोनों चुनिए', 'Choose both day and month') : e === 'y' ? T('साल चार अंकों में लिखिए, जैसे 1998', 'Write the year in four digits, e.g. 1998') : T('यह तारीख़ उस महीने में नहीं होती', 'That date does not exist'), 3500); }
-    for (const r of live('phone')) if (!r.ro && r.v.trim() && U.dig(r.v).length < 3) return say(T('नंबर अधूरा है: ', 'Number is incomplete: ') + r.v);
-    for (const r of live('email')) if (r.v.trim() && !/^\S+@\S+\.\S+$/.test(r.v.trim()) && snapE(r)) return say(T('ईमेल ठीक नहीं है: ', 'Email looks wrong: ') + r.v, 3500);
-    const nm = t.parts ? joinN(t.name) : t.full.trim(), nums = live('phone').filter(r => U.dig(r.v).length > 2); if (!nm && !live('org').some(r => r.v.trim())) return say(T('नाम लिखिए', 'Enter a name')); if (!nums.length) return say(T('नंबर लिखिए', 'Enter a number'));
+    let ch = null; const pc = !t.F || t.pc;
+    if (t.F) {
+      t.full = t.full.trim(); if (!t.full) return say(T('नाम लिखिए', 'Enter a name')); pair(t); ch = {}; if (t.full !== t.p.x.name) ch.name = t.full;
+      for (const z of D.FL) { const k = z[0], v = String(t.F[k] || '').trim(); if (k === 'name' || v === String(t.F0[k] || '').trim()) continue; if (!v) return say(D.fl(k) + T(': ख़ाली नहीं हो सकता, सही जानकारी लिखिए', ': cannot be empty, enter the correct value'), 3500); ch[k] = v; }
+      if (ch.target === 'अन्य') return say(T('परीक्षा का नाम लिखिए', 'Enter the exam name')); const bad = D.check(ch, t.F); if (bad.length) return say(T('ठीक कीजिए: ', 'Please fix: ') + bad.slice(0, 2).join(', '), 3500);
+    }
+    if (pc) for (const r of live('date')) { const e = dateOut(r); if (e) return say(e === 'dm' ? T('तारीख़ में दिन और महीना दोनों चुनिए', 'Choose both day and month') : e === 'y' ? T('साल चार अंकों में लिखिए, जैसे 1998', 'Write the year in four digits, e.g. 1998') : T('यह तारीख़ उस महीने में नहीं होती', 'That date does not exist'), 3500); }
+    if (pc) for (const r of live('phone')) if (!r.ro && r.v.trim() && U.dig(r.v).length < 3) return say(T('नंबर अधूरा है: ', 'Number is incomplete: ') + r.v);
+    if (pc) for (const r of live('email')) if (r.v.trim() && !/^\S+@\S+\.\S+$/.test(r.v.trim()) && snapE(r)) return say(T('ईमेल ठीक नहीं है: ', 'Email looks wrong: ') + r.v, 3500);
+    const nm = t.parts ? joinN(t.name) : t.full.trim(), nums = live('phone').filter(r => U.dig(r.v).length > 2); if (!nm && !live('org').some(r => r.v.trim())) return say(T('नाम लिखिए', 'Enter a name')); if (pc && !nums.length) return say(T('नंबर लिखिए', 'Enter a number'));
     let cut = 0; for (const r of live('note')) if (snap('note', r) !== r.o) { const c = D.noteClean(r.v); if (c !== r.v) { r.v = c; cut = 1; } }
-    const o = diff(t); if (o.same) { t.dirty = 0; return back(); }
-    t.sav = 1; const r = await put(o); t.sav = 0; if (!r.ok) return perm(r);
+    const o = diff(t), wr = pc && !o.same, sx = t.F && t.p.x; if (!wr && !(ch && Object.keys(ch).length) && !t.ns && t.star === t.star0) { t.dirty = 0; return back(); }
+    t.sav = 1; if (wr) { const r = await put(o); if (!r.ok) { t.sav = 0; return perm(r); } }
+    if (sx) {
+      if (Object.keys(ch).length) D.stuEdit(sx, ch); if (t.ns) await D.photoPut(sx.key, t.ns, 1); t.sav = 0;
+      if (t.star !== t.star0) t.p.nums.forEach(z => A.metaSet(z, 'fav', t.star ? '1' : '0')); D.readDb(); D.build(); t.dirty = 0; const n = D.stuNum(sx) || num1(t.p); person(D.who(n), n); return say(T('सहेजा', 'Saved'));
+    }
+    t.sav = 0;
     if (t.star !== t.star0 || !t.cid && t.star) nums.forEach(z => A.metaSet(z.v, 'fav', t.star ? '1' : '0')); D.readDb(); D.build(); t.dirty = 0; person(D.who(nums[0].v), nums[0].v); say(cut ? T('सहेजा। आधार जैसा 12 अंक का नंबर हटा दिया, वह कहीं नहीं रखा जाता।', 'Saved. A 12-digit Aadhaar-like number was removed; it is never stored.') : T('सहेजा', 'Saved'), cut ? 4500 : undefined);
   }
   const snapE = r => snap('email', r) !== r.o;
@@ -136,12 +161,12 @@ ${!neu && X`<button class="chip w sm ib tt" style=${tn(CL.no, { marginTop: '12px
 
   // ---------- तस्वीर ----------
   async function photoSave(p, s) { const g = await nb('contactGet', String(p.cid)); if (!g.ok) return perm(g); const t = stateOf(g.v); if (!t.raw) t.acc = (await accOf())[1]; t.np = s; const r = await put(diff(t)); if (!r.ok) return perm(r); S.st = S.st.filter(z => z.n !== 'pho'); draw(); say(s ? T('तस्वीर लग गई', 'Picture saved') : T('तस्वीर हटाई', 'Picture removed')); }
-  function photoFor(p) {
-    p = fresh(p); if (p.x) return photoPick(async s => { await D.photoPut(p.x.key, s, 1); say(T('तस्वीर लग गई', 'Picture saved')); });
-    if (!p.cid) return edit(p, { pick: 1 }); if (!p.ph) return photoPick(s => photoSave(p, s), 1); open('pho', { p });
-  }
-  const Pho = t => { const p = t.p = fresh(t.p); return Sheet(X`<div class="hd"><h2>${p.name}</h2>${Close()}</div><div style="display:flex;justify-content:center;margin:8px 0 14px">${Av(p, Math.min(240, innerHeight / S.v.z - 330))}</div>
-<div class="g2"><button class="chip big ib tt" style=${tn(CL.no)} onClick=${() => photoSave(p, '')}>${In(IC.bin, T('हटाएँ', 'Remove'), 20)}</button><button class="chip big a ib" onClick=${() => photoPick(s => photoSave(p, s), 1)}>${In(IC.pho, T('बदलें', 'Change'), 21)}</button></div>`); };
+  /** तस्वीर हो तो बड़ी दिखे, न हो तो सीधे चुनने का पन्ना */
+  const has = p => p.x && G.ph[p.x.key] ? 2 : p.cid && p.ph ? 1 : 0;
+  function pickFor(p) { if (p.x) return photoPick(async s => { await D.photoPut(p.x.key, s, 1); S.st = S.st.filter(z => z.n !== 'pho'); draw(); say(T('तस्वीर लग गई', 'Picture saved')); }); if (!p.cid) return edit(p, { pick: 1 }); photoPick(s => photoSave(p, s), 1); }
+  function photoFor(p) { const q = fresh(p); p = p.x && q.x !== p.x ? p : q; if (has(p)) open('pho', { p }); else pickFor(p); }
+  const Pho = t => { const q = fresh(t.p), p = t.p = t.p.x && q.x !== t.p.x ? t.p : q, h = has(p), r = h === 2 ? .8 : 1, w = Math.min(innerWidth / S.v.z - 28, 460, (innerHeight / S.v.z - 190) * r); return Sheet(X`<div class="hd"><h2 class="nm">${p.name}</h2>${Close()}</div><div class="phb" style=${{ width: w + 'px', height: w / r + 'px' }}>${pic(p, 1) && X`<img src=${pic(p, 1)} alt=${p.name}/>`}</div>
+<div class=${h === 2 ? '' : 'g2'}>${h !== 2 && X`<button class="chip big ib tt" style=${tn(CL.no)} onClick=${() => photoSave(p, '')}>${In(IC.bin, T('हटाएँ', 'Remove'), 20)}</button>`}<button class="chip w big a ib" onClick=${() => pickFor(p)}>${In(IC.pho, T('बदलें', 'Change'), 21)}</button></div>`); };
 
   // ---------- पहले से बने कॉन्टैक्ट में नंबर जोड़ना ----------
   function Ato(t) {

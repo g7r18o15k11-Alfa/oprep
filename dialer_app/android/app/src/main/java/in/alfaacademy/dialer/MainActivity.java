@@ -464,7 +464,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean contactShare(String cid, String text) { Intent i = "0".equals(cid) ? null : People.share(MainActivity.this, Long.parseLong(cid)); return Tel.start(MainActivity.this, i != null ? i : Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), L.t("नंबर भेजें", "Share number"))); }
         @JavascriptInterface public void accounts(String id) { bg(id, () -> People.accounts(MainActivity.this)); }
         @JavascriptInterface public void groups(String id, String type, String name) { bg(id, () -> People.groups(MainActivity.this, type, name)); }
-        @JavascriptInterface public void photoBig(String id, String cid) { bg(id, () -> People.photo(MainActivity.this, Long.parseLong(cid), 480)); }
+        @JavascriptInterface public void photoBig(String id, String cid) { bg(id, () -> People.photo(MainActivity.this, Long.parseLong(cid), 720)); }
         @JavascriptInterface public void pickTone(String id, String cur) {
             runOnUiThread(() -> {
                 try {

@@ -30,13 +30,52 @@ export const tplOwn = () => kv('tplx', {});
 export const tpl = k => (tplOwn()[k] || {})[LG.en ? 'en' : 'hi'] || TPL[k][LG.en ? 3 : 2];
 // ---------- पसंदीदा लिंक: शुरू की सूची निजी config से (ग्रुप के invite repo में नहीं), फिर जो निदेशक बदलें ----------
 const LINK0 = [['web', 'वेबसाइट', 'Website', 'https://www.alfaacademy.in/'], ['tgc', 'Telegram चैनल', 'Telegram channel', 'https://t.me/alfaacademykne'], ['yt', 'YouTube', 'YouTube', 'https://youtube.com/@alfakne'], ['ig', 'Instagram', 'Instagram', 'https://instagram.com/alfaacademykne'], ['fb', 'Facebook', 'Facebook', 'https://www.facebook.com/alfaacademykne'], ['map', 'अकादमी का नक्शा', 'Academy map', 'https://maps.app.goo.gl/XVSvKPErbnoGsCCP9']];
-export const links = () => kv('links', null) || (CFG.links || []).concat(LINK0).map(([id, n, e, u]) => ({ id, n, e, u }));
+const uk = u => String(u).trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, ''), sid = u => 's:' + uk(u);
+// अकादमी और ऐप वाले लिंक बाहर की सूची से (निजी शीट, kaam_diary/chadhao.sh); पढ़ी न जा सके तो पिछली, वह भी न हो तो APK के साथ आई सूची
+const NOSEND = /^https:\/\/([\w-]+\.)*(drive|docs|console|script|accounts)\.google\.com|^https:\/\/play\.google\.com\/console|^https:\/\/([\w-]+\.)*(github\.com|claude\.ai|wix\.com|razorpay\.com|firebase\.google\.com|oracle\.com)(\/|$)/i;
+function shRows(a) {
+  if (!Array.isArray(a) || !a[0] || a[0][0] !== 'grp') return null;
+  const o = [], seen = new Set(); for (const r of a.slice(1, 201)) { const [g, gh, ge, n, e, u, nt, ne, lim] = r.map(x => String(x == null ? '' : x).trim()); if (!g || !n || !/^https:\/\/[^\s/]+\S*$/.test(u) || NOSEND.test(u) || seen.has(uk(u))) continue; seen.add(uk(u)); o.push({ g, gh, ge, id: sid(u), n, e, u, nt, ne, lim: lim === '1' }); }
+  return o.length ? o : null;
+}
+const LSOC = ['अकादमी के ग्रुप और चैनल', 'Academy groups and channels'], LSITE = ['अकादमी की वेबसाइट', 'Academy website'];
+let SH = null;
+const linkD0 = () => (CFG.links || []).concat(LINK0);
+const shared = () => SH || (SH = shRows(jget('lnk', null)) || shRows(CFG.shared) || shRows([['grp']].concat(linkD0().map(([id, n, e, u]) => { const w = id === 'web' || id === 'map'; return [w ? 'site' : 'soc', ...(w ? LSITE : LSOC), n, e, u]; }).sort((a, b) => (a[0] < b[0]) - (a[0] > b[0])))) || []);
+let lkAt = 0;
+/** सूची दोबारा पढ़ना: हर मिलान पर और भेजने का पन्ना खुलते ही। ख़ाली या टूटी सूची पिछली को नहीं मिटाती */
+export async function linkPull(force) {
+  if (!CFG.linksId || !linked() || force !== true && Date.now() - lkAt < 6e4) return; lkAt = Date.now();
+  const a = ((await Y.http(API + encodeURIComponent(CFG.linksId) + '/values/A1:I300')) || {}).values, o = shRows(a); if (!o || JSON.stringify(o) === JSON.stringify(shared())) return;
+  if (A.storePut('lnk', JSON.stringify(a))) { SH = o; G.redraw(); }
+}
+/** निदेशक के अपने लिंक (own) और बाहर की सूची में उनके बदलाव (ov: बदला नाम-पता, 0 = हटाया)। 1.2.2 तक पूरी सूची एक साथ 'links' में थी, उसे यहीं बाँटते हैं */
+function linkX() {
+  const x = kv('linkx', null); if (x) return x; const l = kv('links', null), o = { own: [], ov: {} }; if (!l) return o; const d0 = linkD0(), ids = new Set(d0.map(d => d[0]));
+  for (const [id, n, e, u] of d0) { const z = l.find(q => q.id === id); if (!z) o.ov[sid(u)] = 0; else if (uk(z.u) !== uk(u) || z.n !== n && z.n !== e) o.ov[sid(u)] = { n: z.n, u: z.u }; }
+  o.own = l.filter(z => !ids.has(z.id)); return o;
+}
+/** खुलने-बंद होने वाले समूह: पहले अकादमी के, फिर ऐप, आख़िर में अपने जोड़े */
+export function linkGroups() {
+  const x = linkX(), g = []; for (const r of shared()) { const o = x.ov[r.id]; if (o === 0) continue; let q = g.find(z => z.k === r.g); if (!q) g.push(q = { k: r.g, n: r.gh, e: r.ge, l: [] }); q.l.push(o ? Object.assign({}, r, { n: o.n, e: '', u: o.u }) : r); }
+  g.sort((a, b) => (a.k === 'app') - (b.k === 'app')); return g.concat({ k: 'own', n: 'मेरे लिंक', e: 'My links', l: x.own });
+}
+export const links = () => linkGroups().flatMap(g => g.l);
+export const linkHid = () => { const x = linkX(); return shared().filter(r => x.ov[r.id] === 0).length; };
+export function linkBack() { const x = linkX(); for (const k in x.ov) if (x.ov[k] === 0) delete x.ov[k]; kvs('linkx', x); }
 export const linkN = l => LG.en && l.e || l.n;
 /** लिंक हो तो https जोड़ें; सादा संदेश जैसा लिखा वैसा */
 export const linkU = s => { s = s.trim(); return /^[a-z][a-z0-9+.-]*:\/\//i.test(s) || !/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s) ? s : 'https://' + s; };
-export function linkPut(id, n, u) { const l = links(), o = { n: n.trim(), e: '', u: linkU(u) }, i = l.findIndex(z => z.id === id); if (i < 0) l.push(Object.assign({ id: id = 'l' + Date.now().toString(36) }, o)); else l[i] = Object.assign({}, l[i], o, { e: o.n === l[i].n || o.n === l[i].e ? l[i].e : '', n: o.n === l[i].e ? l[i].n : o.n }); kvs('links', l); return id; }
-export function linkDel(id) { kvs('links', links().filter(z => z.id !== id)); }
-export const linkMsg = l => l.map(z => linkN(z) + ':\n' + z.u).join('\n\n');
+export function linkPut(id, n, u) {
+  const x = linkX(); n = n.trim(); u = linkU(u);
+  if (/^s:/.test(id)) { const r = shared().find(z => z.id === id); if (r && r.u === u && (n === r.n || n === r.e)) delete x.ov[id]; else x.ov[id] = { n, u }; }
+  else { const i = x.own.findIndex(z => z.id === id); if (i < 0) x.own.push({ id: id = 'l' + Date.now().toString(36), n, e: '', u }); else x.own[i] = { id, n, e: '', u }; }
+  kvs('linkx', x); return id;
+}
+export function linkDel(id) { const x = linkX(); if (/^s:/.test(id)) x.ov[id] = 0; else x.own = x.own.filter(z => z.id !== id); kvs('linkx', x); }
+export const linkNote = l => LG.en && l.ne || l.nt || '';
+/** जो लिंक हर किसी के लिए नहीं (lim), उसकी शर्त संदेश में भी साथ जाए */
+export const linkMsg = l => l.map(z => linkN(z) + (z.lim && linkNote(z) ? ' (' + linkNote(z) + ')' : '') + ':\n' + z.u).join('\n\n');
 // ---------- छूटी कॉल के जवाब: तीन तैयार, बाकी अपने लिखे ----------
 export const replies = () => ['tpl_m1', 'tpl_m2', 'tpl_m3'].map(k => ({ k, t: tpl(k) })).concat(kv('rpl', []).map(z => ({ k: z.id, t: z.t, own: 1 })));
 export function replyPut(k, t) { t = t.trim(); if (TPL[k]) { tplSet(k, t); return k; } const l = kv('rpl', []), z = l.find(q => q.id === k); if (z) z.t = t; else l.push({ id: k = 'r' + Date.now().toString(36), t }); kvs('rpl', l); return k; }
@@ -135,8 +174,8 @@ export function build() {
     idx.push({ num: g, name: c ? p.name : nm + ' के अभिभावक', kind: 'अभिभावक', info: 'अभिभावक, ' + nm, info_en: 'Guardian of ' + nm, card: card(false), card_en: card(true), ...tags(ch), photo: '', dob: '' });
   }
   for (const l of leadList()) if (!by.has(l.num)) {
-    const c = G.phone.find(p => p.nums.some(n => key(n) === l.num)), nm = l.name || (c && c.name) || (G.db.meta[l.num] || {}).name || pretty(l.num);
-    add({ name: nm, kind: 'नया छात्र', info: T('नई पूछताछ', 'New enquiry') + (l.exam ? ', ' + val(l.exam) : ''), lead: l, cid: c && c.id, ph: c && c.ph }, [l.num]);
+    const c = G.phone.find(p => p.nums.some(n => key(n) === l.num)), nm = (c && c.name) || l.name || (G.db.meta[l.num] || {}).name || pretty(l.num);
+    add({ name: nm, kind: 'नया छात्र', info: T('नई पूछताछ', 'New enquiry') + (l.exam ? ', ' + val(l.exam) : ''), lead: l, cid: c && c.id, ph: c && c.ph }, [l.num]); if (l.name && l.name !== nm) { const q = out[out.length - 1]; q.s = prep(nm + ' ' + l.name); if (!priv(q)) q.info += ', ' + l.name; }
     const cd = en => JSON.stringify([[en ? 'New enquiry' : 'नई पूछताछ', val(l.exam, en) || '—'], [en ? 'Source' : 'कहाँ से', l.src || (en ? 'Phone' : 'फ़ोन')]].concat(l.first ? [[en ? 'First contact' : 'पहली बात', dhi(iso(new Date(l.first)))]] : []));
     idx.push({ num: l.num, name: nm, kind: 'नया छात्र', info: 'नई पूछताछ' + (l.exam ? ', ' + l.exam : ''), info_en: 'New enquiry' + (l.exam ? ', ' + val(l.exam, true) : ''), card: cd(false), card_en: cd(true), photo: '', dob: '' });
   }
@@ -146,6 +185,7 @@ export function build() {
     const m = c.nums.map(n => G.db.meta[key(n)]).find(z => z && z.kind) || {};
     add({ name: c.name || pretty(c.nums[0]), kind: m.kind || '', info: kindT(m.kind) || pretty(c.nums[0]), cid: c.id, ph: c.ph }, c.nums.slice());
   }
+  for (const l of G.leads) if (l.shut) { const p = by.get(l.num); if (p && p.cid && !p.x && !p.of && !p.lead && !p.old && !priv(p)) p.old = l; }      // बंद पूछताछ फ़ोन में सहेजी हो तब भी उसका पूरा ब्योरा
   for (const o of idx) if ((G.db.meta[o.num] || {}).kind === 'निजी') Object.assign(o, { kind: 'निजी', info: 'निजी', info_en: 'Personal', card: '[]', card_en: '[]', batch: '', batch_en: '', hostel: '' });
   G.by = by;
   const cl = new Intl.Collator('hi'); G.people = out.sort((a, b) => cl.compare(a.name, b.name));
@@ -234,7 +274,7 @@ export async function sync(need) {
   const p = Y.run(); G.redraw(); let r, err;
   try { r = await p; } catch (e) { err = e; }
   build(); G.redraw();
-  if (!err || err.code !== 'OFFLINE') { for (const f of [pullPhotos, fees, leadsPull, chatPull, stuPull, diary, backup]) try { await f(); } catch (e) { console.warn(f.name, e.code || '', e.message); } build(); G.redraw(); }
+  if (!err || err.code !== 'OFFLINE') { for (const f of [pullPhotos, fees, leadsPull, chatPull, stuPull, diary, linkPull, backup]) try { await f(); } catch (e) { console.warn(f.name, e.code || '', e.message); } build(); G.redraw(); }
   if (err) throw err; return r;
 }
 /** नई और बदली हुई फ़ोटो। बदलने पर Drive की फ़ाइल वही रहती है, इसलिए उसका समय मिलाते हैं; अपनी चढ़ने को बाकी फ़ोटो नहीं छूते */
@@ -379,7 +419,7 @@ async function diary() {
 
 // ================= बैकअप (केवल अपनी Drive) =================
 const BN = 'ALFA फ़ोन बैकअप ';
-export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : noteClean(n, true).trim()).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim', 'links', 'rpl'].map(k => [k, A.kvGet(k)])) });
+export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : noteClean(n, true).trim()).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim', 'links', 'linkx', 'rpl'].map(k => [k, A.kvGet(k)])) });
 export async function backup(force) {
   readDb(); const b = G.back; if (!b.on || !linked()) return; if (!force && b.at && iso(new Date(b.at)) === iso()) return;
   if (!G.phone.length && !Object.keys(G.db.note).length) return;             // ख़ाली ऐप कभी पुराने बैकअप की जगह न ले
@@ -414,11 +454,12 @@ export async function link(same) {
 }
 
 // ================= फ़ॉर्म सहेजना =================
-export function check(f) {
+/** all: पूरा फ़ॉर्म, जब f में केवल बदले हुए खाने हों */
+export function check(f, all = f) {
   const S = window.ALFASync, bad = [];
   for (const [k, , , , ty] of FL) { const v = String(f[k] || '').trim(); if (!v) continue; if (ty === 'tel' && !S.tel(v)) bad.push(fl(k) + T(' (10 अंक)', ' (10 digits)')); else if (ty === 'pin' && !/^[1-9]\d{5}$/.test(v)) bad.push(fl(k) + T(' (6 अंक)', ' (6 digits)')); else if (ty === 'email' && !/^\S+@\S+\.\S+$/.test(v)) bad.push(fl(k)); else if (!ty && S.no12(v) !== v) bad.push(fl(k) + T(' (12 अंक का नंबर हटाइए)', ' (remove the 12-digit number)')); }
   if (f.dob) { const y = (Date.now() - Date.parse(f.dob)) / 31557600000; if (!(y >= 10 && y <= 60)) bad.push(fl('dob')); }
-  if (tel(f.mobile) && tel(f.mobile) === tel(f.pmobile)) bad.push(T('मोबाइल और अभिभावक का नंबर एक ही है', 'Student and guardian numbers are the same'));
+  if ((f.mobile || f.pmobile) && tel(all.mobile) && tel(all.mobile) === tel(all.pmobile)) bad.push(T('मोबाइल और अभिभावक का नंबर एक ही है', 'Student and guardian numbers are the same'));
   return bad;
 }
 /** same: undefined = पहले मिलान पूछो; key = उसी में; '' = अलग छात्र। लौटाता है { ask } या { x } */
@@ -430,6 +471,8 @@ export function saveForm(f, same) {
   else { x = Y.add(v); if (same === '') { const m = window.ALFASync.match(Object.assign({}, v), Y.list.filter(z => z !== x)); x._not = (m.same ? [m.same] : m.ask || []).map(h => h.key); x._sib = 1; } }
   Y.save(); return { x };
 }
+/** "बदलें" से: केवल बदले खाने। अधूरा फ़ॉर्म अधूरा ही रहे, रोल नंबर यहाँ से नहीं माँगा जाता */
+export function stuEdit(x, ch) { const v = {}; for (const [k, , , , ty] of FL) if (k in ch) v[k] = ty === 'tel' ? tel(ch[k]) : ch[k]; Y.fill(x, v, true); Y.save(); if (done(x) && (v.mobile || v.pmobile || v.wa)) leadJoin(tel(x.mobile), tel(x.pmobile), tel(x.wa)); soon(); }
 function mark(x) { x._nr = Date.now(); x.at = Date.now(); Y.fill(x, { form_at: window.ALFASync.ist(Date.now()), status: 'सक्रिय' }, true); }
 
 // ================= Excel (फ़ोन पर ही) =================
