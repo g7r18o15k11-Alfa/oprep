@@ -18,6 +18,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo, OpBtn;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 
@@ -129,6 +130,40 @@ void main() {
     h.onAnnounce!('चुप');
     expect(said, ['शाबाश']);
     await settle(t);
+  });
+
+  testWidgets('दौड़ की सेटिंग फ़ोन में रहती है; पुराना डेटा बिना उसके भी खुलता है', (t) async {
+    final st = await open();
+    fill(st);
+    expect(st.physical.runSettings, const RunSettings());
+    expect(st.physical.toJson(), isNot(contains('runSettings')));
+    await show(t, st);
+    await tap(t, key('rd_look_digital'));
+    await tap(t, key('rd_voice'));
+    const want = RunSettings(voice: false, look: WatchLook.digital);
+    expect((st.physical.runSettings, home(t).runSettings), (want, want));
+    final old = jsonDecode(jsonEncode(st.physical.toJson())) as Map<String, dynamic>;
+    final again = (await open()).physical;
+    expect((again.runSettings, again.pet.length), (want, st.physical.pet.length));
+    old.remove('runSettings');
+    expect(old.length, st.physical.toJson().length - 1);
+    await Store(await SharedPreferences.getInstance()).write(Store.logKey, old);
+    final before = (await open()).physical;
+    expect((before.runSettings, before.pet.length), (const RunSettings(), st.physical.pet.length));
+  });
+
+  testWidgets('एक ही ☰: दौड़ वाले पन्ने की सब चीज़ें इसी मेनू में', (t) async {
+    final st = await open();
+    fill(st);
+    await show(t, st);
+    expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    expect(key('rd_menu'), findsNothing);
+    await tap(t, key('hd_menu'));
+    for (final id in ['progress', 'events', 'history', 'rules', 'workout', 'bmi', 'full_test', 'settings']) {
+      expect(key('m_p_$id'), findsOneWidget, reason: id);
+    }
+    await tap(t, key('m_p_rules'));
+    expect(find.byType(PetRulesScreen), findsOneWidget);
   });
 
   testWidgets('रनिंग घड़ी खुलती है और उसमें 🔊 मार्गदर्शन का बटन है; आवाज़ की फ़ाइलें मौजूद', (t) async {

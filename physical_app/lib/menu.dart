@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_physical/oprep_physical.dart' show PC, PStrings;
+import 'package:oprep_physical/oprep_physical.dart' show PC, PStrings, PhysicalPanel;
 import 'package:oprep_style/oprep_style.dart';
 
 import 'about.dart';
@@ -14,7 +14,10 @@ import 'version.dart';
 
 /// साइड पैनल
 class AppMenu extends StatelessWidget {
-  const AppMenu({super.key});
+  const AppMenu({super.key, this.panel});
+
+  /// दौड़ वाले पन्ने की चीज़ें: मेरी प्रगति, इतिहास, नियम, कसरत …
+  final PhysicalPanel? panel;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +44,16 @@ class AppMenu extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: 6),
+          for (final x in panel?.items ?? const [])
+            Strip(
+                key: ValueKey('m_p_${x.id}'),
+                icon: x.icon,
+                label: x.label,
+                onTap: () {
+                  nav.pop();
+                  x.open();
+                }),
+          const SizedBox(height: 10),
           Strip(key: const ValueKey('m_me'), icon: Icons.person_rounded, label: st.s('मेरी जानकारी', 'My details'), onTap: () => go(const ProfileScreen())),
           const SizedBox(height: 4),
           ChoiceLine(

@@ -25,6 +25,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// फ़ोटो का folder; मिलने तक फ़ोटो-हिस्सा छिपा रहता है
   String? _docs;
 
+  /// फ़िज़िकल पन्ने का साइड पैनल इसी ऐप के मेनू में: एक ही ☰
+  final _panel = PhysicalPanel();
+
   @override
   void initState() {
     super.initState();
@@ -56,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final st = AppScope.of(context);
     return Scaffold(
       backgroundColor: G.page,
-      drawer: const AppMenu(),
+      drawer: AppMenu(panel: _panel),
       body: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -108,6 +111,11 @@ class _HomeScreenState extends State<HomeScreen> {
       onCoachNameChanged: p.setCoachName,
       runTargets: p.runTargets,
       onRunTargetChanged: p.setRunTarget,
+      runSettings: p.runSettings,
+      onRunSettingsChanged: p.setRunSettings,
+      // एक ही परीक्षा हो तो पूछना नहीं
+      examChosen: p.petExam != null || st.myExams.length == 1,
+      panel: _panel,
       guideButton: GuideButton.new,
     );
   }

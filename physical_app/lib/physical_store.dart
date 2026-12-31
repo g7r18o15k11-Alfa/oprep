@@ -34,6 +34,9 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
   /// रनिंग घड़ी पर चुना लक्ष्य (सेकंड): RunTarget.keyOf → सेकंड
   Map<String, int> runTargets = {};
 
+  /// रनिंग घड़ी की सेटिंग: आवाज़, हौसला, ट्रैक, धूप, घड़ी का रूप। पुराने डेटा में न हो तो शुरुआती मान
+  RunSettings runSettings = const RunSettings();
+
   void load() {
     final j = _store.read(Store.logKey);
     if (j != null) _from(j);
@@ -79,6 +82,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
         for (final MapEntry(:key, :value) in m.entries)
           if (key is String && value is int) key: value,
     };
+    runSettings = RunSettings.fromJson(j['runSettings']);
   }
 
   Map<String, dynamic> toJson() => {
@@ -93,6 +97,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
         'petExam': ?petExam,
         'coachName': ?coachName,
         if (runTargets.isNotEmpty) 'runTargets': runTargets,
+        if (runSettings != const RunSettings()) 'runSettings': runSettings.toJson(),
       };
 
   void _save() {
@@ -177,6 +182,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  void setRunSettings(RunSettings x) {
+    runSettings = x;
+    _save();
+  }
+
   void markNotifAsked() {
     notifAsked = true;
     _save();
@@ -194,6 +204,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     petExam = null;
     coachName = null;
     runTargets = {};
+    runSettings = const RunSettings();
   }
 
   Future<void> wipe() async {

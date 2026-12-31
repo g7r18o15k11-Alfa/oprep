@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:alfa_physical/app_state.dart';
 import 'package:alfa_physical/main.dart';
+import 'package:alfa_physical/menu.dart';
 import 'package:alfa_physical/photos.dart';
 import 'package:alfa_physical/share.dart';
 import 'package:alfa_physical/store.dart';
@@ -117,6 +118,9 @@ Future<void> real(WidgetTester t, bool Function() done) async {
 Finder key(String k) => find.byKey(ValueKey(k));
 
 Future<void> tap(WidgetTester t, Finder f) async {
+  // मेनू लंबा है: नीचे की पट्टियाँ खिसकाने पर ही बनती हैं
+  final menu = find.descendant(of: find.byType(AppMenu), matching: find.byType(Scrollable));
+  if (f.evaluate().isEmpty && menu.evaluate().isNotEmpty) await t.scrollUntilVisible(f, 150, scrollable: menu.first);
   await t.ensureVisible(f);
   await t.pump();
   await t.tap(f);
