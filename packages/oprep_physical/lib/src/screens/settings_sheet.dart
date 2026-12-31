@@ -12,7 +12,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/watch_faces.dart';
 import '../widgets/watch_ui.dart';
-import 'home_widgets.dart' show EarphoneLine, PSlab, showPSheet;
+import 'home_widgets.dart' show EarphoneLine, showPSheet;
 import 'ready_pad.dart' show LookRow;
 import 'run_live_view.dart' show lapGoal;
 
@@ -136,6 +136,7 @@ class _SettingsState extends State<_Settings> {
       for (final x in [
         _switch('rw_voice_switch', 'rd_voice', Icons.volume_up_rounded, WC.violet, v, (on) => _put(_set.copyWith(voice: on))),
         _switch('rw_cheer_switch', 'rd_cheer', Icons.campaign_rounded, WC.tealBadge, v && _set.cheer, v ? (on) => _put(_set.copyWith(cheer: on)) : null),
+        _switch('rw_buzz_switch', 'rd_buzz', Icons.vibration_rounded, WC.blue, _set.buzz, (on) => _put(_set.copyWith(buzz: on))),
         _switch('rw_track_switch', 'rd_track', Icons.stadium_rounded, WC.red, _set.track, (on) => _put(_set.copyWith(track: on))),
         _switch('rw_sun_switch', 'rd_sun', Icons.wb_sunny_rounded, WC.orange, _set.sun, (on) => _put(_set.copyWith(sun: on))),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -202,12 +203,13 @@ class _SettingsState extends State<_Settings> {
                 const SizedBox(height: 6),
                 EarphoneLine(s),
                 Text(s.t('rw_one_ear'), style: pSmall),
-                PSlab(key: const ValueKey('rw_voice_test'), label: s.t('rw_voice_test'), icon: Icons.volume_up_rounded, expand: true, onTap: v ? _test : null),
-                if (_said case final x?) Text(x, key: const ValueKey('rw_voice_said'), style: wSmall),
               ]),
             ),
         ]),
       ]) ...[x, const SizedBox(height: 6)],
+      const SizedBox(height: 4),
+      ActionBtn(key: const ValueKey('rw_voice_test'), label: s.t('rw_voice_test'), icon: Icons.volume_up_rounded, tone: ActTone.green, onTap: v ? _test : null),
+      if (_said case final x?) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(x, key: const ValueKey('rw_voice_said'), style: wSmall)),
     ]);
   }
 }

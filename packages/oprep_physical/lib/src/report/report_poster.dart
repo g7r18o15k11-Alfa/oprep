@@ -17,9 +17,10 @@ const _l = posterLeft, _r = posterRight, _w = _r - _l;
 void _poster(Canvas c, Size size, ReportInput d) {
   const look = ReportLook.poster;
   final s = d.s;
-  posterHead(c, size, s.t('rp_app'));
+  posterHead(c, size, s.t('pc_title'));
+  ink(c, d.dateText, _r, 266, 36, look.muted, num: true, at: At.right, max: 360);
 
-  ink(c, s.t('rp_title'), _l, 266, 42, look.accent, max: _w);
+  ink(c, s.t('rp_title'), _l, 266, 42, look.accent, max: 560);
   final exam = examName(s, d.exam);
   if (d.studentName.isEmpty) {
     ink(c, exam, _l, 362, 82, look.text, max: _w);
@@ -75,7 +76,7 @@ void _poster(Canvas c, Size size, ReportInput d) {
 
   // ग्राफ़
   final series = d.series(d.mainMetric, max: 12);
-  final panel = Rect.fromLTRB(_l, y + 22, _r, 1568);
+  final panel = Rect.fromLTRB(_l, y + 22, _r, 1536);
   c.drawRect(panel, fill(look.panel));
   c.drawRect(panel, stroke(look.line, 2));
   final hint = chartHint(d, series);
@@ -88,8 +89,8 @@ void _poster(Canvas c, Size size, ReportInput d) {
 
   // एक वाक्य और सीमा
   final (line, dir) = series.change ?? (s.f('rp_n_done', {'n': d.practiceDays}), 1);
-  ink(c, line, size.width / 2, 1637, 56, switch (dir) { 1 => look.good, 0 => look.text, _ => look.refPass }, at: At.center, max: _w);
-  ink(c, s.t('rp_disclaimer'), size.width / 2, 1698, 36, look.text, weight: FontWeight.w600, at: At.center, max: _w);
+  ink(c, line, size.width / 2, 1604, 54, switch (dir) { 1 => look.good, 0 => look.text, _ => look.refPass }, at: At.center, max: _w);
+  ink(c, s.t('rp_disclaimer'), size.width / 2, 1660, 32, look.text, weight: FontWeight.w600, at: At.center, max: _w);
 
   posterFoot(c, size, cta: s.t('rp_cta'), date: d.dateText);
 }

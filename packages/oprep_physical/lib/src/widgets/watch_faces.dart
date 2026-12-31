@@ -321,6 +321,53 @@ void _seg(Canvas c, Offset o, double w, double h, int? d, {Color on = const Colo
   c.restore();
 }
 
+/// "5:21.3" in seven segments, as big as the box allows.
+class LcdDigits extends StatelessWidget {
+  const LcdDigits({super.key, required this.ms});
+  final int ms;
+  @override
+  Widget build(BuildContext context) => Semantics(label: watchDigits(ms / 1000), child: CustomPaint(painter: _LcdDigits(ms), child: const SizedBox.expand()));
+}
+
+class _LcdDigits extends CustomPainter {
+  const _LcdDigits(this.ms);
+  final int ms;
+  @override
+  void paint(Canvas c, Size size) {
+    final x = ms ~/ 100, m = x ~/ 600, s = (x % 600) ~/ 10, two = m > 9;
+    // drawn on a 100-high board, then fitted
+    final wide = two ? 366.0 : 296.0;
+    final k = math.min(size.width / wide, size.height / 104);
+    c.save();
+    c.translate((size.width - wide * k) / 2, (size.height - 100 * k) / 2);
+    c.scale(k);
+    for (final (e, color) in const [(Offset(2.5, 3.5), Color(0x30161C12)), (Offset.zero, Color(0xFF161C12))]) {
+      final ghost = e == Offset.zero ? const Color(0x14202A18) : null;
+      var at = 0.0;
+      void put(int d, [double w = 58, double h = 100]) {
+        _seg(c, Offset(at, 100 - h) + e, w, h, d, on: color, off: ghost);
+        at += w + 12;
+      }
+
+      if (two) put(m ~/ 10 % 10);
+      put(m % 10);
+      for (final y in const [32.0, 68.0]) {
+        c.drawRect(Rect.fromCenter(center: Offset(at + 7 - y * .06, y) + e, width: 11, height: 11), _fill(color));
+      }
+      at += 22;
+      put(s ~/ 10);
+      put(s % 10);
+      c.drawRect(Rect.fromCenter(center: Offset(at + 2, 94) + e, width: 11, height: 11), _fill(color));
+      at += 14;
+      put(x % 10, 42, 70);
+    }
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_LcdDigits old) => old.ms != ms;
+}
+
 /// B: sports stopwatch with a liquid crystal display.
 class DigitalFace extends WatchFace {
   DigitalFace(super.race, super.words);

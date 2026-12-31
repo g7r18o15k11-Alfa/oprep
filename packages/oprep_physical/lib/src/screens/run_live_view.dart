@@ -64,7 +64,11 @@ class RunLiveView extends StatelessWidget {
     required this.onPauseResume,
     required this.onStop,
     required this.onReset,
+    this.locked = false,
   });
+
+  /// Free mode: the watch and the distance run, marks and coach stay closed.
+  final bool locked;
   final PStrings s;
 
   /// The exam's name: always on top.
@@ -95,7 +99,7 @@ class RunLiveView extends StatelessWidget {
   Widget build(BuildContext context) {
     final page = CustomPaint(
       key: const ValueKey('rw_edge'),
-      painter: CueEdge(cue, paper: paper),
+      painter: CueEdge(locked ? RunCue.none : cue, paper: paper),
       child: SafeArea(
         child: LayoutBuilder(builder: (context, b) {
           final h = b.maxHeight, tile = h >= 720 ? 116.0 : (h >= 600 ? 96.0 : 76.0), gap = h >= 720 ? 12.0 : (h >= 600 ? 8.0 : 5.0);
@@ -104,9 +108,11 @@ class RunLiveView extends StatelessWidget {
             SizedBox(height: gap),
             Expanded(child: _watch()),
             SizedBox(height: gap),
-            _Say(_status(), color: _statusColor, icon: _statusIcon),
-            SizedBox(height: gap),
-            SizedBox(height: tile, child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: _marks(tile)), const SizedBox(width: 8), SizedBox(width: 80, child: _cueTile())])),
+            if (!locked || tracker.vehicle || gpsLost) ...[_Say(_status(), color: _statusColor, icon: _statusIcon), SizedBox(height: gap)],
+            if (locked)
+              _Say(s.t('free_live'), key: const ValueKey('rw_locked'), color: ink.gold, icon: Icons.lock_rounded)
+            else
+              SizedBox(height: tile, child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: _marks(tile)), const SizedBox(width: 8), SizedBox(width: 80, child: _cueTile())])),
             // a split screen: the numbers above say more than the bars
             if (h >= 460) ...[SizedBox(height: gap), _left(context), SizedBox(height: gap), _laps()],
             SizedBox(height: gap),
@@ -388,7 +394,7 @@ String lapGoal(PStrings s, RunTarget t) =>
 /// At most two lines. A longer line of the coach loses its first sentences: those numbers are on the screen anyway, and
 /// the advice stands at the end.
 class _Say extends StatelessWidget {
-  const _Say(this.text, {required this.color, required this.icon});
+  const _Say(this.text, {super.key, required this.color, required this.icon});
   final String text;
   final Color color;
   final IconData icon;

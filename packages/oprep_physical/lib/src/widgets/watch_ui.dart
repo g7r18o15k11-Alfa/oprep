@@ -37,10 +37,27 @@ const wTiny = TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeigh
 
 /// Night sky with a warm light in the corner; plain white in the white theme.
 class PageBack extends StatelessWidget {
-  const PageBack({super.key, required this.child});
+  const PageBack({super.key, required this.child, this.stadium = false});
   final Widget child;
+
+  /// The running track at night behind the page.
+  final bool stadium;
   @override
-  Widget build(BuildContext context) => Plain.on ? ColoredBox(color: PC.page, child: child) : CustomPaint(painter: const _Back(), child: child);
+  Widget build(BuildContext context) => Plain.on ? ColoredBox(color: PC.page, child: child) : CustomPaint(
+          painter: const _Back(),
+          child: !stadium
+              ? child
+              : DecoratedBox(
+                  decoration: const BoxDecoration(
+                    image: DecorationImage(image: stadiumArt, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                  ),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x8C060A18), Color(0x40060A18), Color(0xB3060A18)])),
+                    child: child,
+                  ),
+                ));
+
+  static const stadiumArt = AssetImage('assets/art/stadium.webp', package: 'oprep_physical');
 }
 
 class _Back extends CustomPainter {

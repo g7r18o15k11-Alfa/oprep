@@ -25,7 +25,7 @@ Future<void> golden(Finder f, String name) async {
   await expectLater(f, matchesGoldenFile('goldens/$name.png'));
 }
 
-/// Shows a page and, if it is the first page with "मेरी प्रगति" closed, opens it: the exam boxes stay one tap away.
+/// Shows a page and, if it is the first page, opens "मेरी प्रगति" from the side panel: the exam boxes are there.
 Future<void> pumpHome(WidgetTester t, Widget w) async {
   await t.pumpWidget(w);
   await t.pump();
@@ -33,16 +33,19 @@ Future<void> pumpHome(WidgetTester t, Widget w) async {
 }
 
 Future<void> openProgress(WidgetTester t) async {
-  final strip = find.byKey(const ValueKey('rd_progress'));
-  if (strip.evaluate().isEmpty || find.byWidgetPredicate((w) => w.key.toString().contains('ph_exambox_'), skipOffstage: false).evaluate().isNotEmpty) return;
-  for (var i = 0; i < 3; i++) {
-    await t.pump(const Duration(milliseconds: 300)); // a toast of the page before has gone
+  final menu = find.byKey(const ValueKey('rd_menu'));
+  if (menu.evaluate().isEmpty) return;
+  Future<void> tick() async {
+    for (var i = 0; i < 3; i++) {
+      await t.pump(const Duration(milliseconds: 300)); // also: a toast of the page before has gone
+    }
   }
-  await t.ensureVisible(strip);
-  await t.tap(strip);
-  await t.pump();
-  await t.pump(const Duration(milliseconds: 400));
-  await t.pump(const Duration(milliseconds: 400));
+
+  await tick();
+  await t.tap(menu);
+  await tick();
+  await t.tap(find.byKey(const ValueKey('rd_p_progress')));
+  await tick();
 }
 
 /// Brings the thing on the screen, then touches it.

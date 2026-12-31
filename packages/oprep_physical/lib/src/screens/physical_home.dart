@@ -20,6 +20,7 @@ import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/celebration.dart';
+import '../widgets/game.dart';
 import '../widgets/watch_ui.dart';
 import 'bmi_screen.dart';
 import 'exam_box.dart';
@@ -32,6 +33,8 @@ import 'run_history_screen.dart';
 import 'run_watch_screen.dart';
 import 'settings_sheet.dart';
 import 'side_panel.dart';
+import 'level_panel.dart';
+import 'test_board.dart';
 import 'workouts_screen.dart';
 
 /// The physical tab, made for one tap: exam, target, stopwatch, start. "मेरी प्रगति" opens below it with one box per
@@ -83,6 +86,11 @@ class PhysicalHome extends StatefulWidget {
     this.onShareRun,
     this.examChosen = true,
     this.runSettings = const RunSettings(),
+    this.playerName,
+    this.onBuzz,
+    this.board = false,
+    this.onMenu,
+    this.pro,
     this.onRunSettingsChanged,
     this.panel,
     this.locationSource,
@@ -95,6 +103,21 @@ class PhysicalHome extends StatefulWidget {
 
   /// Voice, encouragement, sunlight, track and watch style; the host stores what the callback hands back.
   final RunSettings runSettings;
+
+  /// The student's name on the first page, like a player's; null = the page's own title.
+  final String? playerName;
+
+  /// After a run and after every entry: today's test of the exam, its card and the way to the next event.
+  final bool board;
+
+  /// The host's own menu behind the first page's menu button.
+  final VoidCallback? onMenu;
+
+  /// What is closed; null = everything is open.
+  final ProGate? pro;
+
+  /// See [RunWatchScreen.onBuzz].
+  final VoidCallback? onBuzz;
   final ValueChanged<RunSettings>? onRunSettingsChanged;
 
   /// A host with its own menu shows the side panel's entries there (then this page has no menu button).
@@ -213,14 +236,25 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   /// Boxes of "मेरी प्रगति" the student has open. Choosing an exam opens its box and closes the rest.
   late Set<PetExam> _open = {_exam};
   final _scroll = ScrollController();
-  final _progressKey = GlobalKey();
-  bool _progress = false;
+
+  /// "मेरी प्रगति" is a page of its own; it follows this state.
+  final _tick = ValueNotifier(0);
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _pages();
+  }
+
+  void _pages() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tick.value++;
+      });
 
   /// An event strip to open there (from the side panel).
   ({PetEvent event})? _show;
 
   /// The exam list is open.
-  late bool _picking = !widget.examChosen;
+  bool _picking = false;
 
   /// Changed since this page opened (so it also holds when the host does not store it).
   String? _coachName;
@@ -242,6 +276,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
     _gpsOff();
     _ownVoice?.stop().ignore();
     _scroll.dispose();
+    _tick.dispose();
     super.dispose();
   }
 
@@ -309,6 +344,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   @override
   void didUpdateWidget(PhysicalHome old) {
     super.didUpdateWidget(old);
+    _pages();
     if (old.panel != widget.panel) widget.panel?._home = this;
     if (old.runSettings != widget.runSettings) _set = widget.runSettings;
     if (!old.examChosen && widget.examChosen) _picking = false;
@@ -461,20 +497,56 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         },
       );
 
-  void _openEntry() => _push(PetEntryScreen(
+  void _openEntry() => _closed() ? null : _push(PetEntryScreen(
         exam: _exam,
         gender: widget.gender,
         region: widget.region,
         lang: widget.lang,
         date: _today,
-        onSave: _onTestSaved,
+        onSave: (e) {
+          _onTestSaved(e);
+          // the entry page closes itself right after this
+          if (widget.board) WidgetsBinding.instance.addPostFrameCallback((_) => _openBoard());
+        },
       ));
 
+  /// The chosen exam's test of today.
+  DayTest _day() => DayTest(exam: _exam, rules: _rules, values: {
+        for (final e in _rules.events)
+          if (_log.samples(e.event).lastOrNull case final x? when DateUtils.isSameDay(x.day, _today)) e.event: x.value,
+      });
+
+  bool get _locked => widget.pro?.locked ?? false;
+
+  /// An entry that needs PRO opens the PRO page instead.
+  bool _closed() {
+    if (_locked) widget.pro!.onPro();
+    return _locked;
+  }
+
+  void _openBoard() {
+    if (!mounted) return;
+    _push(TestBoardScreen(
+      s: s,
+      day: _day,
+      tick: _tick,
+      playerName: widget.playerName,
+      onEnter: _enterEvent,
+      onShare: widget.onShareReport == null ? null : () => widget.onShareReport!(_exam, ReportFormat.png),
+    ));
+  }
+
   Future<void> _quickEntry(EventRule rule) async {
+    if (_closed()) return;
+    if (await _enterEvent(rule) && widget.board) _openBoard();
+  }
+
+  Future<bool> _enterEvent(EventRule rule) async {
     final v = await showPSheet<num>(context, (_) => QuickEntrySheet(rule: rule, s: s, previous: _log.latest(rule.event)));
-    if (v == null || !mounted) return;
+    if (v == null || !mounted) return false;
     _onTestSaved(PetTestEntry(
         date: _today, exam: _exam, gender: widget.gender, region: widget.region, results: PetResults.fromValues({rule.event: v})));
+    return true;
   }
 
   void _onBool(EventRule rule, bool passed) {
@@ -567,6 +639,12 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         settings: _set,
         onSettingsChanged: _setSettings,
         autoStart: true,
+        onBuzz: widget.onBuzz,
+        pro: widget.pro,
+        day: widget.board ? _day : null,
+        onEnterEvent: _enterEvent,
+        onShareDay: widget.onShareReport == null ? null : () => widget.onShareReport!(_exam, ReportFormat.png),
+        onProgress: widget.board ? () => _openProgress(null) : null,
         firstFix: fresh ? _fix : null,
         locationSource: widget.locationSource,
         voice: widget.voice,
@@ -578,7 +656,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             _rebuildLog();
           });
           widget.onRunSaved?.call(r);
-          if (!r.reachedTarget || r.vehicle) return;
+          if (!r.reachedTarget || r.vehicle || _locked) return;
           // after the watch's own "saved" toast, so the result line is the one that stays
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _announce(before, _logs[r.exam]!, {PetEvent.run: r.targetTimeMs! / 1000}, lift: 56); // above the button of the result page
@@ -633,6 +711,9 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             gps: _gpsState,
             onStart: _picking ? null : _openRun,
             tools: top ? null : _tools(menuLast: true),
+            last: _lastRun,
+            pro: widget.pro,
+            onLast: () => _openProgress(null),
           )
         : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (!top) Align(alignment: Alignment.centerRight, child: _tools(menuLast: true)),
@@ -645,6 +726,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
           ]);
     final first = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (top) _head(),
+      GoldHead(s.t('rd_today'), key: const ValueKey('rd_today'), size: 16),
       _examStrip(),
       const SizedBox(height: 4),
       Expanded(
@@ -655,22 +737,12 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
                 Align(alignment: Alignment.topCenter, child: _examList()),
               ]),
       ),
-      if (_hasProgress && !_picking) ...[const SizedBox(height: 10), _progressStrip()],
     ]);
     final page = CustomScrollView(controller: _scroll, slivers: [
       SliverPadding(padding: EdgeInsets.fromLTRB(16, top ? 8 : 10, 16, 10), sliver: SliverFillRemaining(hasScrollBody: false, child: first)),
-      if (_progress && _hasProgress && !_picking)
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(PS.edge, 0, PS.edge, 24),
-          sliver: SliverToBoxAdapter(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final e in _boxes) ...[_box(e), SizedBox(height: PS.gap)],
-            if (r.available) Text(s.t('health_line'), style: pSmall.copyWith(color: PC.muted.pg), textAlign: TextAlign.center),
-          ])),
-        ),
     ]);
     if (!top) return themed(Material(color: Colors.transparent, child: Duo.golden ? page : PageBack(child: page)));
-    return themed(Scaffold(body: PageBack(child: SafeArea(bottom: false, child: page))));
+    return themed(Scaffold(body: PageBack(stadium: true, child: SafeArea(bottom: false, child: page))));
   }
 
   /// The selected exam first, then every other exam with practice, newest practice first.
@@ -678,8 +750,6 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
     final others = [for (final l in _logs.values) if (l.exam != _exam && l.hasData) l]..sort((a, b) => b.lastDay!.compareTo(a.lastDay!));
     return [if (_rules.available) _exam, for (final l in others) l.exam];
   }
-
-  bool get _hasProgress => _boxes.isNotEmpty;
 
   Widget _head() {
     final back = Navigator.of(context).canPop();
@@ -690,14 +760,19 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             ? SquareBtn(key: const ValueKey('rd_back'), icon: Icons.arrow_back_rounded, label: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())
             : _menuBtn(),
         const SizedBox(width: 10),
-        Expanded(child: PFit(Text(s.t('physical'), style: wTitle.copyWith(fontSize: 22, color: PC.text.pg)))),
+        Expanded(
+          child: switch (widget.playerName?.trim()) {
+            final n? when n.isNotEmpty => Align(alignment: Alignment.centerLeft, child: PlayerTag(n)),
+            _ => PFit(Text(s.t('physical'), style: wTitle.copyWith(fontSize: 22, color: PC.text.pg))),
+          },
+        ),
         const SizedBox(width: 8),
         _tools(menuLast: back),
       ]),
     );
   }
 
-  Widget _menuBtn() => SquareBtn(key: const ValueKey('rd_menu'), icon: Icons.menu_rounded, label: s.t('rd_menu'), gold: true, onTap: _openPanel);
+  Widget _menuBtn() => SquareBtn(key: const ValueKey('rd_menu'), icon: Icons.menu_rounded, label: s.t('rd_menu'), gold: true, onTap: widget.onMenu ?? _openPanel);
 
   /// Voice, settings and (where the host has no place for it) the side panel.
   Widget _tools({required bool menuLast}) => Row(mainAxisSize: MainAxisSize.min, children: [
@@ -718,7 +793,8 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
     final events = [for (final e in _rules.events) if (e.event != PetEvent.run) e.event];
     final names = [for (final e in events) eventName(s, e)];
     return [
-      if (_hasProgress) (id: 'progress', icon: Icons.insights_rounded, color: WC.blue, label: s.t('rd_progress'), open: () => _openProgress(null)),
+      (id: 'progress', icon: Icons.insights_rounded, color: WC.blue, label: s.t('pn_progress'), open: () => _openProgress(null)),
+      if (_rules.available) (id: 'full_test', icon: Icons.edit_note_rounded, color: WC.green, label: s.t('pn_full'), open: _openEntry),
       if (events.isNotEmpty)
         (
           id: 'events',
@@ -728,8 +804,9 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
           open: () => _openProgress(events.first),
         ),
       (id: 'history', icon: Icons.history_rounded, color: WC.tealBadge, label: s.t('l_history'), open: _openHistory),
-      if (_rules.available) ...[
-        (id: 'rules', icon: Icons.menu_book_rounded, color: WC.violet, label: s.t('l_rules'), open: () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
+      (id: 'rules', icon: Icons.menu_book_rounded, color: WC.violet, label: s.t('pn_rules'), open: () => _push(AllRulesScreen(exam: _exam, exams: _exams, gender: widget.gender, region: widget.region, lang: widget.lang))),
+      (id: 'bmi', icon: Icons.monitor_weight_rounded, color: WC.green, label: s.t('pn_bmi'), open: _openBmi),
+      if (_rules.available)
         (
           id: 'workout',
           icon: Icons.fitness_center_rounded,
@@ -737,63 +814,64 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
           label: s.t('l_workout'),
           open: () => _push(WorkoutsScreen(lang: widget.lang, focus: _log.standing.weakest, events: [for (final e in _rules.events) e.event])),
         ),
-      ],
-      (id: 'bmi', icon: Icons.monitor_weight_rounded, color: WC.green, label: s.t('l_bmi'), open: _openBmi),
-      if (_rules.available) (id: 'full_test', icon: Icons.edit_note_rounded, color: WC.blue, label: s.t('l_full_test'), open: _openEntry),
       if (_rules.run != null) (id: 'settings', icon: Icons.settings_rounded, color: WC.slate, label: s.t('rd_settings'), open: _openSettings),
     ];
   }
 
   void _openPanel() => showSidePanel(context, title: s.t('physical'), close: s.t('rd_close'), items: _panelItems());
 
-  /// Opens "मेरी प्रगति" below the watch, with the strip of [event].
+  /// The last finished run of the chosen exam.
+  RunSession? get _lastRun {
+    RunSession? x;
+    for (final r in _runs) {
+      if (r.exam != _exam || r.gender != widget.gender || r.vehicle || !r.reachedTarget) continue;
+      if (x == null || r.startedAt.isAfter(x.startedAt)) x = r;
+    }
+    return x;
+  }
+
+  /// "मेरी प्रगति": every exam's box on its own page, with the strip of [event] open.
   void _openProgress(PetEvent? event) {
     setState(() {
       _picking = false;
-      _progress = true;
       _open = {..._open, _exam};
       _show = event == null ? null : (event: event);
     });
-    _toProgress();
+    _push(ListenableBuilder(listenable: _tick, builder: (context, _) => mounted ? _progressPage(context) : const SizedBox.shrink()));
   }
 
-  void _toProgress() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        final c = _progressKey.currentContext;
-        if (!mounted || c == null) return;
-        Scrollable.ensureVisible(c, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280), curve: Curves.easeOut);
-      });
-
-  Widget _progressStrip() {
-    final l = _log, scored = _rules.available && l.standing.scored;
-    // open: the box below says it
-    final head = !_progress && _rules.available && l.hasData ? headline(s, l) : null;
-    return LineRow(
-      key: _progressKey,
-      icon: Icons.insights_rounded,
-      color: WC.blue,
-      label: s.t('rd_progress'),
-      line: true,
-      fill: scored && l.hasData ? l.standing.total / l.standing.maxTotal : null,
-      onTap: () {
-        setState(() => _progress = !_progress);
-        if (_progress) _toProgress();
-      },
-      end: Row(key: const ValueKey('rd_progress'), mainAxisSize: MainAxisSize.min, children: [
-        if (head != null)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 130),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text.rich(TextSpan(children: [
-                TextSpan(text: head.$1, style: numStyle(16, color: head.$2)),
-                TextSpan(text: ' ${s.t('est_tag')}', style: wTiny.copyWith(fontWeight: FontWeight.w400, color: PC.muted)),
-              ])),
-            ),
+  Widget _progressPage(BuildContext context) => themed(Scaffold(
+        key: const ValueKey('rd_progress_page'),
+        appBar: pAppBar(context, s.t('pn_progress')),
+        body: PageBack(
+          stadium: true,
+          child: SafeArea(
+            top: false,
+            child: CustomScrollView(slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(PS.edge, 10, PS.edge, 24),
+                sliver: SliverToBoxAdapter(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (!_log.hasData) ...[PNote(s.t(_rules.unavailableKey ?? 'pr_empty')), SizedBox(height: PS.gap)],
+                  if (_locked)
+                    LockedView(s: s, onPro: widget.pro!.onPro, child: _progress())
+                  else
+                    _progress(),
+                  if (_rules.available) Text(s.t('health_line'), style: pSmall.copyWith(color: PC.muted.pg), textAlign: TextAlign.center),
+                ])),
+              ),
+            ]),
           ),
-        LineRow.fold(_progress),
-      ]),
-    );
-  }
+        ),
+      ));
+
+  Widget _progress() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (_log.hasData && _rules.run != null) ...[
+          LevelPanel(key: const ValueKey('pr_level'), log: _log, s: s, today: _today, run: _rules.run!, target: _target, runs: _runs.where((r) => r.exam == _exam && r.reachedTarget).length),
+          SizedBox(height: PS.gap),
+        ],
+        for (final e in _boxes) ...[_box(e), SizedBox(height: PS.gap)],
+      ]);
 
   Widget _box(PetExam e) {
     final log = _logs[e]!, selected = e == _exam;
@@ -826,7 +904,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   }
 
   Widget _examStrip() {
-    final many = _exams.any((e) => e != _exam) || !widget.examChosen;
+    final many = _exams.any((e) => e != _exam);
     return Tap(
       key: const ValueKey('ph_exam'),
       onTap: many ? () => setState(() => _picking = !_picking) : null,
@@ -838,14 +916,15 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
           shape: SlantBorder(slant: 10, side: BorderSide(color: Duo.golden ? G.goldB : G.gold2, width: 1.5)),
         ),
         child: Row(children: [
-          Expanded(child: PFit(Text(_picking && !widget.examChosen ? s.t('rd_pick') : examName(s, _exam), style: wTitle.copyWith(color: WC.title)))),
+          Expanded(child: PFit(Text(examName(s, _exam), style: wTitle.copyWith(color: WC.title)))),
           const SizedBox(width: 8),
           // the exam's name keeps at least half of the strip
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .4),
             child: PFit(Row(mainAxisSize: MainAxisSize.min, children: [
+              if (_rules.run case final r?) ...[PTag(runName(s, r), bg: const Duo(0xFF157A3C, 0xFF157A3C, 0xFF157A3C), fg: Colors.white), const SizedBox(width: 4)],
               PTag(s.t('gender_${widget.gender.id}'), bg: const Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8), fg: Colors.white),
-              if (_exam == PetExam.sscgd && !(_picking && !widget.examChosen)) ...[const SizedBox(width: 4), PTag(s.t('region_short_${widget.region.id}'))],
+              if (_exam == PetExam.sscgd) ...[const SizedBox(width: 4), PTag(s.t('region_short_${widget.region.id}'))],
             ])),
           ),
           if (many) ...[const SizedBox(width: 6), DropArrow(color: G.gold1, size: 28, open: _picking, animate: !MediaQuery.disableAnimationsOf(context) && !_picking)],

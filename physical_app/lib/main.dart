@@ -5,6 +5,7 @@ import 'package:oprep_style/oprep_style.dart';
 
 import 'app_state.dart';
 import 'home.dart';
+import 'language.dart';
 import 'look.dart';
 import 'onboarding.dart';
 import 'ui.dart';
@@ -12,7 +13,7 @@ import 'voice.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  PStrings.brand = ('ALFA फ़िज़िकल', 'ALFA Physical'); // रिपोर्ट, दौड़ के चित्र और सूचना पर OPrep की जगह यही नाम
+  PStrings.brand = ('ALFA PET कोच', 'ALFA PET Coach'); // रिपोर्ट, दौड़ के चित्र और सूचना पर OPrep की जगह यही नाम
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(AlfaPhysical(st: await AppState.create()));
 }
@@ -52,14 +53,18 @@ class _AlfaPhysicalState extends State<AlfaPhysical> with WidgetsBindingObserver
           child: Builder(builder: (context) {
             final st = AppScope.of(context);
             return MaterialApp(
-              title: 'ALFA Physical',
+              title: 'ALFA PET कोच',
               debugShowCheckedModeBanner: false,
               theme: appTheme(),
               themeAnimationDuration: Duration.zero, // थीम तुरंत बदले
               navigatorObservers: [_hush],
               // पतले बटन छूने में 44 के
               builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(value: lookOverlay(), child: TouchReach(child: child!)),
-              home: st.onboarded ? const HomeScreen() : const OnboardingScreen(),
+              home: st.onboarded
+                  ? const HomeScreen()
+                  : st.langChosen
+                      ? const OnboardingScreen()
+                      : const LanguageScreen(),
             );
           }),
         ),

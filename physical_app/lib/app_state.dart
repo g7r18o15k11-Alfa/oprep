@@ -18,6 +18,9 @@ List<PetExam> examsFor(String gender) => [
       for (final e in PetExam.values) if (PetEngine.rules(e, petGenderOf(gender)).available) e,
     ];
 
+/// PRO अनुभव वाली फ़्री दौड़ें
+const kFreeRuns = 3;
+
 /// तीन थीम
 const kLooks = ['dark', 'light', 'white'];
 
@@ -38,7 +41,16 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   String name = '', gender = '', lang = 'hi', look = 'dark';
   List<String> exams = [];
-  bool sound = true, onboarded = false;
+  bool sound = true, onboarded = false, langChosen = false;
+
+  /// पूरी हुई दौड़ें (PRO अनुभव की पहली [kFreeRuns] फ़्री); बीच में छोड़ी दौड़ नहीं गिनी जाती
+  int fullRuns = 0;
+
+  /// PRO कब तक
+  DateTime? proUntil;
+  bool get pro => proUntil != null && now.isBefore(proUntil!);
+  int get freeLeft => fullRuns >= kFreeRuns ? 0 : kFreeRuns - fullRuns;
+  bool get locked => !pro && freeLeft == 0;
 
   /// एक बार अपने-आप सुनाया जा चुका मार्गदर्शन
   Set<String> heard = {};
@@ -58,12 +70,16 @@ class AppState extends ChangeNotifier with SafeNotifier {
     heard = {if (j['heard'] case final List l) for (final x in l) '$x'};
     final known = {for (final e in PetExam.values) e.id};
     exams = [if (j['exams'] case final List l) for (final x in l) if (known.contains(x)) x as String];
+    langChosen = j['langChosen'] == true;
+    fullRuns = pick(j['fullRuns'], 0);
+    proUntil = DateTime.tryParse(pick(j['proUntil'], ''));
     onboarded = j['onboarded'] == true && gender.isNotEmpty && exams.isNotEmpty;
   }
 
   Map<String, dynamic> toJson() => {
         'name': name, 'gender': gender, 'exams': exams, 'lang': lang, 'look': look, 'sound': sound,
-        'heard': heard.toList(), 'onboarded': onboarded, //
+        'heard': heard.toList(), 'onboarded': onboarded,
+        'langChosen': langChosen, 'fullRuns': fullRuns, if (proUntil != null) 'proUntil': proUntil!.toIso8601String(), //
       };
 
   void _save() {
@@ -73,6 +89,18 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   void setLang(String l) {
     lang = l;
+    _save();
+  }
+
+  /// पहला पन्ना: भाषा चुनी और आगे
+  void chooseLang(String l) {
+    langChosen = true;
+    setLang(l);
+  }
+
+  void countRun(RunSession r) {
+    if (!r.reachedTarget || r.vehicle) return;
+    fullRuns++;
     _save();
   }
 
@@ -116,8 +144,11 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   /// बैकअप से सब कुछ (जाँच पहले हो चुकी)
   void restore(Map<String, dynamic> profile, Map<String, dynamic> log) {
-    final h = heard;
+    final h = heard, used = fullRuns, paid = proUntil;
     _from(profile);
+    langChosen = true;
+    fullRuns = used > fullRuns ? used : fullRuns;
+    proUntil = paid;
     heard = {...heard, ...h};
     epoch++;
     physical.replace(log);
@@ -126,8 +157,11 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   /// सारा डेटा: छात्र, अभ्यास, फ़ोटो और शेयर की अस्थायी फ़ाइलें। भाषा और थीम रहती हैं।
   Future<void> wipe() async {
-    final l = lang, k = look;
+    final l = lang, k = look, used = fullRuns, paid = proUntil;
     _from(const {});
+    langChosen = true;
+    fullRuns = used;
+    proUntil = paid;
     lang = l;
     look = k;
     epoch++;

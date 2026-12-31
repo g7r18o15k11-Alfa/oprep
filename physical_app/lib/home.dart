@@ -4,17 +4,13 @@ import 'package:oprep_style/oprep_style.dart';
 
 import 'app_state.dart';
 import 'device.dart';
-import 'logo.dart';
 import 'menu.dart';
-import 'onboarding.dart' show LangButtons;
 import 'photos.dart';
+import 'pro.dart';
 import 'share.dart';
-import 'ui.dart';
 import 'voice.dart';
 
-const lookIcons = {'dark': Icons.dark_mode_rounded, 'light': Icons.light_mode_rounded, 'white': Icons.contrast_rounded};
-
-/// पतली शीर्ष पट्टी + package का पूरा PhysicalHome। सब callback OPrep के PhysicalScreen (app/lib/integrations.dart) जैसे।
+/// package का पूरा PhysicalHome। सब callback OPrep के PhysicalScreen (app/lib/integrations.dart) जैसे।
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -60,17 +56,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: G.page,
       drawer: AppMenu(panel: _panel),
-      body: SafeArea(
-        bottom: false,
-        child: Column(children: [
-          _Header(st: st),
-          Expanded(child: _physical(st)),
-        ]),
-      ),
+      body: Builder(builder: (c) => _physical(st, () => Scaffold.of(c).openDrawer())),
     );
   }
 
-  Widget _physical(AppState st) {
+  Widget _physical(AppState st, VoidCallback menu) {
     final p = st.physical, docs = _docs, photos = PhysicalPhotos(p);
     final gender = petGenderOf(st.gender);
     // थर्ड जेंडर पर महिला वर्ग के नियम लगते हैं, पर सबके सामने जाने वाली रिपोर्ट में "महिला" न लिखें
@@ -97,7 +87,10 @@ class _HomeScreenState extends State<HomeScreen> {
       onAddPhoto: docs == null ? null : (e, ev) => photos.add(context, e, ev, day: st.now, lang: st.lang),
       onDeletePhoto: (x) => photos.delete(x.withPath(x.path.substring(docs!.length + 1))),
       onSharePhoto: (x) => PhysicalPhotos.share(context, x, st.lang),
-      onRunSaved: p.addRun,
+      onRunSaved: (r) {
+        p.addRun(r);
+        st.countRun(r);
+      },
       onShareRun: (r) => PhysicalShare.shareRun(context, r, history: p.runs, studentName: st.name, lang: st.lang, showGender: showGender),
       onRunDeleted: p.removeRun,
       onAnnounce: (line) {
@@ -116,26 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
       // एक ही परीक्षा हो तो पूछना नहीं
       examChosen: p.petExam != null || st.myExams.length == 1,
       panel: _panel,
+      showAppBar: true,
+      onMenu: menu,
+      playerName: st.name,
+      board: true,
+      pro: st.pro ? null : ProGate(locked: st.locked, freeLeft: st.freeLeft, onPro: () => openPro(context)),
       guideButton: GuideButton.new,
     );
   }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.st});
-  final AppState st;
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Duo(0x66FFB300, 0x66FFB300, 0xFFD5DCE6), width: 1.2))),
-        child: Row(children: [
-          BoxIcon(key: const ValueKey('hd_menu'), icon: Icons.menu_rounded, label: st.s('मेनू', 'Menu'), onTap: () => Scaffold.of(context).openDrawer()),
-          const SizedBox(width: 6),
-          Expanded(child: Wordmark(lang: st.lang)),
-          const SizedBox(width: 6),
-          LangButtons(st: st),
-          const SizedBox(width: 2),
-          BoxIcon(key: const ValueKey('hd_look'), icon: lookIcons[st.look]!, label: st.s('थीम बदलें', 'Change theme'), onTap: st.nextLook),
-        ]),
-      );
 }

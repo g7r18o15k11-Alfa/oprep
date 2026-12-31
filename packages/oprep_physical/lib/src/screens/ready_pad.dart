@@ -9,9 +9,11 @@ import '../run_target.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
+import '../widgets/game.dart';
 import '../widgets/watch_faces.dart';
 import '../widgets/watch_ui.dart';
 import 'home_widgets.dart' show PFit;
+import 'test_board.dart' show ProGate;
 
 WatchWords watchWords(PStrings s) => WatchWords(meter: s.t('rn_m'), kmh: s.t('rn_kmh'), lap: (a, b) => s.f('rn_lap_of', {'a': a, 'b': b}), go: s.t('cd_go'));
 
@@ -50,6 +52,9 @@ class ReadyPad extends StatelessWidget {
     this.startLabel,
     this.tools,
     this.pop,
+    this.last,
+    this.onLast,
+    this.pro,
     this.now,
     this.counting = false,
   });
@@ -72,6 +77,13 @@ class ReadyPad extends StatelessWidget {
 
   /// A small notice in place of the start button.
   final Widget? pop;
+
+  /// The runner's last run for this exam, beside the start button.
+  final RunSession? last;
+  final VoidCallback? onLast;
+
+  /// Free runs left, or "watch only"; null = nothing to say.
+  final ProGate? pro;
   final ValueNotifier<WatchNow>? now;
 
   /// The countdown runs: only the watch matters.
@@ -138,6 +150,27 @@ class ReadyPad extends StatelessWidget {
     );
   }
 
+  Widget _free(ProGate p) => Tap(
+        key: const ValueKey('rd_free'),
+        onTap: p.onPro,
+        child: SizedBox(
+          height: 36,
+          child: Center(
+            child: PFit(
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(p.locked ? Icons.lock_rounded : Icons.workspace_premium_rounded, size: 20, color: G.gold1),
+                const SizedBox(width: 5),
+                Text(p.locked ? s.t('free_mode') : s.f('free_left', {'n': '${p.freeLeft}'}), style: wSmall.copyWith(fontWeight: FontWeight.w600, color: PC.text.pg)),
+                const SizedBox(width: 8),
+                Text(s.t('lock_open'), style: wSmall.copyWith(fontWeight: FontWeight.w700, color: WC.title.pg)),
+                LineRow.next,
+              ]),
+              alignment: Alignment.center,
+            ),
+          ),
+        ),
+      );
+
   Widget _gps() {
     final (color, text) = switch (gps.state) {
       GpsState.ready => (PC.greenText.pg, s.f('gps_ready', {'m': gps.m!})),
@@ -161,14 +194,16 @@ class ReadyPad extends StatelessWidget {
     final all = RunTarget.choices(exam, gender, rule), race = WatchRace.of(target), words = watchWords(s);
     Widget quiet(Widget x) => counting ? Visibility.maintain(visible: false, child: x) : x;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      quiet(_fact()),
-      const SizedBox(height: 4),
+      if (tools != null) quiet(_fact()),
+      quiet(GoldHead(s.f(rule.scored ? 'rd_bands_marks' : 'rd_bands_pass', {'e': s.t('exam_short_${exam.id}')}), key: const ValueKey('rd_bands_head'))),
+      const SizedBox(height: 2),
       quiet(Row(children: [
         for (final (i, t) in all.indexed) ...[
           if (i > 0) SizedBox(width: Plain.on ? 6 : 4),
           Expanded(child: _tile(t, _tones[i % _tones.length])),
         ],
       ])),
+      if (pro case final p? when p.locked || p.freeLeft != null) quiet(_free(p)),
       const SizedBox(height: 8),
       Expanded(
         child: ConstrainedBox(
@@ -181,14 +216,14 @@ class ReadyPad extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       pop ??
-          quiet(ActionBtn(
-            key: const ValueKey('rd_start'),
-            label: startLabel ?? s.t('start_run'),
-            icon: Icons.play_arrow_rounded,
-            big: true,
-            onTap: onStart,
-          )),
-      const SizedBox(height: 10),
+          quiet(Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            if (last case final x?) ...[
+              Expanded(child: LastRunCard(key: const ValueKey('rd_last'), s: s, run: x, onTap: onLast)),
+              const SizedBox(width: 6),
+            ],
+            SizedBox(width: 178, child: StartBtn(key: const ValueKey('rd_start'), label: startLabel ?? s.t('start_run'), onTap: onStart)),
+          ])),
+      const SizedBox(height: 4),
       quiet(LookRow(s: s, race: race, look: look, onLook: onLook)),
     ]);
   }

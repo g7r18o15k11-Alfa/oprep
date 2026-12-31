@@ -61,6 +61,9 @@ class _RunFacts {
       target = RunTarget.pick(run.exam, run.gender, rl, run.targetSec);
       if (finished) score = PetEngine.scoreEvent(rl, run.targetTimeMs! / 1000);
     }
+    final mine = [for (final x in {...history, run}) if (!x.vehicle && x.exam == run.exam && x.gender == run.gender && x.reachedTarget && !x.startedAt.isAfter(run.startedAt)) x];
+    final best = bestExamTimeMs(mine, run.exam, run.gender, run.targetMeters);
+    if (best != null) record = s.f('rc_record', {'n': {for (final x in mine) x.startedAt}.length, 't': fmtClock(best ~/ 1000)});
     if (finished) {
       final before = [for (final x in history) if (x.startedAt.isBefore(run.startedAt)) x];
       previousBest = bestExamTimeMs(before, run.exam, run.gender, run.targetMeters);
@@ -78,6 +81,9 @@ class _RunFacts {
   /// null = परीक्षा की दूरी पूरी नहीं हुई (तब अंक भी नहीं)
   EventScore? score;
   int? previousBest;
+
+  /// All runs of this exam up to this one.
+  String? record;
 
   bool get finished => run.reachedTarget && run.targetTimeMs != null;
   int get timeMs => finished ? run.targetTimeMs! : run.elapsedMs;
@@ -147,13 +153,13 @@ class _RunCard {
   PStrings get s => d.s;
 
   void paint() {
-    posterHead(c, size, s.t('rp_app'));
+    posterHead(c, size, s.t('pc_title'));
     _names();
     _hero(const Rect.fromLTRB(_l, 430, _r, 684));
     final rule = d.rule;
     if (rule != null) _bands(rule, 704);
 
-    const top = 856.0, bottom = 1610.0;
+    const top = 850.0, bottom = 1574.0;
     final shape = RouteShape.of(d.run.route, meters: d.run.routeMeters);
     final stats = d.stats(look);
     if (shape.drawable && d.laps.isNotEmpty) {
@@ -167,14 +173,14 @@ class _RunCard {
     }
 
     watermark(c, size, look.water);
-    ink(c, s.t('rc_note_1'), size.width / 2, 1660, 34, look.text, weight: FontWeight.w600, at: At.center, max: _w);
-    ink(c, s.t('rc_note_2'), size.width / 2, 1702, 30, look.muted, weight: FontWeight.w600, at: At.center, max: _w);
+    if (d.record case final x?) goldInk(c, x, size.width / 2, 1626, 40, max: _w);
+    ink(c, '${s.t('rc_note_1')} · ${s.t('rc_note_2')}', size.width / 2, 1674, 27, look.muted, weight: FontWeight.w600, at: At.center, max: _w);
     posterFoot(c, size, cta: s.t('rp_cta'), date: '');
   }
 
   void _names() {
-    ink(c, s.t('rc_title'), _l, 243, 42, look.accent, max: 440);
-    ink(c, d.when, _r, 243, 34, look.muted, num: true, at: At.right, max: 500);
+    ink(c, s.t('rc_title'), _l, 254, 40, look.accent, max: 440);
+    ink(c, d.when, _r, 254, 34, look.muted, num: true, at: At.right, max: 500);
     final exam = examName(s, d.run.exam);
     if (d.name.isEmpty) {
       ink(c, exam, _l, 337, 78, look.text, max: _w);

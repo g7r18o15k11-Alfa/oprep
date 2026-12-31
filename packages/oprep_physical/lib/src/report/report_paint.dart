@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../format.dart';
+import '../strings.dart';
 import 'report_data.dart';
 
 /// दस्तावेज़ के अपने तय रंग (थीम से नहीं बदलते): गहरा पोस्टर और सफ़ेद काग़ज़।
@@ -159,34 +161,110 @@ const posterLeft = 60.0, posterRight = 1020.0;
 void posterHead(Canvas c, Size size, String app) {
   final page = Offset.zero & size;
   c.drawRect(page, grad(page, ReportLook.posterBg));
-  // बहुत हल्की तिरछी धारियाँ
-  for (var x = -700.0; x < size.width; x += 62) {
-    c.drawLine(Offset(x, 0), Offset(x + 700, size.height), stroke(const Color(0x0AFFFFFF), 1.5));
+  if (_art case final a?) {
+    paintImage(canvas: c, rect: page, image: a, fit: BoxFit.cover, alignment: Alignment.topCenter);
+    c.drawRect(page, grad(page, const [Color(0x99050914), Color(0xCC070B1A), Color(0xE6070B1A), Color(0xF2050810)]));
   }
-  const band = Rect.fromLTWH(0, 0, 750, 186);
-  c.drawPath(
-      Path()
-        ..lineTo(750, 0)
-        ..lineTo(690, 186)
-        ..lineTo(0, 186)
-        ..close(),
-      grad(band, ReportLook.goldBand));
-  ink(c, 'ALFA ACADEMY', posterLeft, 142, 78, ReportLook.onGold, num: true, max: 596);
-  ink(c, app, posterRight, 140, 48, ReportLook.goldText, at: At.right, max: 280);
+  // a double golden frame
+  c.drawRect(page.deflate(14), stroke(const Color(0xFFB8801F), 3));
+  c.drawRect(page.deflate(24), stroke(const Color(0xFFFFD766), 5));
+  goldInk(c, 'PHYSICAL EFFICIENCY TEST', size.width / 2, 116, 74, num: true, max: 900);
+  final w = goldInk(c, app, size.width / 2, 184, 50, max: 560);
+  for (final d in const [-1.0, 1.0]) {
+    final x = size.width / 2 + d * (w / 2 + 24);
+    c.drawLine(Offset(x, 168), Offset(x + d * 190, 168), stroke(const Color(0xFFFFCB3D), 4));
+  }
 }
 
-/// पोस्टर के नीचे की पट्टी (1732 से)।
+/// Words cast in gold: a dark lip below, a bright-to-deep fill. [x] = the middle.
+double goldInk(Canvas c, String text, double x, double base, double size, {bool num = false, double? max}) {
+  ink(c, text, x, base + size * .06, size, const Color(0xFF5A2E00), num: num, at: At.center, max: max);
+  final r = Rect.fromLTRB(x - 520, base - size, x + 520, base + size * .32);
+  c.saveLayer(r, Paint());
+  final w = ink(c, text, x, base, size, const Color(0xFFFFFFFF), num: num, at: At.center, max: max);
+  c.drawRect(r, grad(r, const [Color(0xFFFFF7C8), Color(0xFFFFD84D), Color(0xFFF09A0C)])..blendMode = BlendMode.srcIn);
+  c.restore();
+  return w;
+}
+
+/// The band at the bottom: who made it, what to do, and (in the independent app) the code that opens its page.
 void posterFoot(Canvas c, Size size, {required String cta, required String date}) {
   const look = ReportLook.poster;
-  c.drawRect(Rect.fromLTRB(0, 1732, size.width, size.height), fill(ReportLook.night));
-  c.drawRect(Rect.fromLTRB(0, 1732, size.width, 1738), fill(look.gold));
-  ink(c, cta, posterLeft, 1812, 48, look.text, max: 620);
-  ink(c, 'alfaacademy.in', posterLeft, 1874, 50, look.gold, num: true);
-  ink(c, date, posterRight, 1872, 40, look.muted, num: true, at: At.right, max: 320);
+  const top = 1700.0;
+  final r = Rect.fromLTRB(30, top, size.width - 30, size.height - 30);
+  c.drawRect(r, grad(r, const [Color(0xFF1B2754), Color(0xFF0B1128)]));
+  c.drawRect(Rect.fromLTWH(30, top, size.width - 60, 5), fill(look.gold));
+  final code = PStrings.brand != null;
+  final max = code ? 700.0 : 940.0;
+  ink(c, 'POWERED BY', posterLeft, top + 42, 25, look.muted, num: true, spacing: 3);
+  ink(c, 'ALFA ACADEMY', posterLeft, top + 98, 60, look.gold, num: true, max: max);
+  ink(c, cta, posterLeft, top + 144, 34, look.text, max: max);
+  ink(c, code ? 'alfaacademy.in/physical' : 'alfaacademy.in', posterLeft, top + 180, 31, look.accent, num: true, max: max);
+  if (!code) {
+    ink(c, date, posterRight, top + 180, 34, look.muted, num: true, at: At.right, max: 320);
+    return;
+  }
+  // black on white with the quiet edge the readers need
+  const n = 29, unit = 5.0, quiet = 3 * unit, side = n * unit + quiet * 2;
+  final box = Rect.fromLTWH(posterRight - side, top + 9, side, side);
+  c.drawRect(box, fill(const Color(0xFFFFFFFF)));
+  final black = Paint()
+    ..color = const Color(0xFF000000)
+    ..isAntiAlias = false;
+  for (final (y, row) in _qr.indexed) {
+    for (var x = 0; x < n; x++) {
+      if (row.codeUnitAt(x) == 49) c.drawRect(Rect.fromLTWH(box.left + quiet + x * unit, box.top + quiet + y * unit, unit, unit), black);
+    }
+  }
 }
 
-/// [paint] से [w]×[h] का चित्र।
+/// https://www.alfaacademy.in/physical (version 3, error level M). The address never changes: printed cards point to it.
+const _qr = [
+  '11111110000101010101101111111',
+  '10000010011001110010101000001',
+  '10111010110001010000101011101',
+  '10111010101010110111001011101',
+  '10111010101100010111101011101',
+  '10000010101110010100101000001',
+  '11111110101010101010101111111',
+  '00000000110100111010100000000',
+  '10111110000110000100001111100',
+  '00010100100011101111111110001',
+  '11110011011001111010010000000',
+  '00111000001001010000100101010',
+  '10100111011100110100000001100',
+  '10010100110010001111111010001',
+  '10000010011110011100101101100',
+  '00001101000110100010010110010',
+  '11111011001100010110000101100',
+  '10001100000011101111111110101',
+  '10110011010111111100100100100',
+  '10111100110101010001011110010',
+  '10011011111010100100111110111',
+  '00000000101100001000100011111',
+  '11111110010000011011101011100',
+  '10000010111100100011100010001',
+  '10111010110110011100111110110',
+  '10111010111100101111000101111',
+  '10111010101001011010011111110',
+  '10000010010111010010110101010',
+  '11111110111101001101000111100',
+];
+
+ui.Image? _art;
+
+/// The stadium behind the cards; without it they have the plain night sky.
+Future<void> _loadArt() async {
+  if (_art != null) return;
+  try {
+    final data = await rootBundle.load('packages/oprep_physical/assets/art/stadium.webp');
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+    _art = (await codec.getNextFrame()).image;
+  } catch (_) {}
+}
+
 Future<ui.Image> drawReport(int w, int h, void Function(Canvas c, Size size) paint) async {
+  if (h == 1920) await _loadArt();
   final rec = ui.PictureRecorder();
   final size = Size(w.toDouble(), h.toDouble());
   paint(Canvas(rec, Offset.zero & size), size);

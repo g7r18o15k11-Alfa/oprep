@@ -9,7 +9,7 @@ class Wordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         header: true,
-        label: lang == 'en' ? 'ALFA Physical' : 'ALFA फ़िज़िकल',
+        label: lang == 'en' ? 'ALFA PET Coach' : 'ALFA PET कोच',
         excludeSemantics: true,
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -18,7 +18,7 @@ class Wordmark extends StatelessWidget {
             Text('ALFA',
                 style: TextStyle(
                     fontFamily: 'SpaceGrotesk', fontSize: size * .66, fontWeight: FontWeight.w700, fontVariations: const [FontVariation('wght', 700)], letterSpacing: size * .16, height: 1.1, color: G.hi.pg)),
-            Text(lang == 'en' ? 'Physical' : 'फ़िज़िकल',
+            Text(lang == 'en' ? 'PET Coach' : 'PET कोच',
                 style: TextStyle(fontFamily: 'Mukta', fontSize: size, fontWeight: FontWeight.w800, height: 1.2, color: Plain.title(G.gold1.pg))),
           ]),
         ),

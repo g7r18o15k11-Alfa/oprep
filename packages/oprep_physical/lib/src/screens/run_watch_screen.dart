@@ -22,9 +22,11 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/route_map.dart';
 import '../widgets/watch_faces.dart';
+import '../widgets/game.dart';
 import '../widgets/watch_ui.dart';
 import 'band_boxes.dart';
 import 'home_widgets.dart' show PFit, RunShareButton, gradeColor;
+import 'test_board.dart';
 import 'ready_pad.dart';
 import 'run_history_screen.dart' show VehicleLabel;
 import 'run_live_view.dart';
@@ -59,6 +61,12 @@ class RunWatchScreen extends StatefulWidget {
     this.settings = const RunSettings(),
     this.onSettingsChanged,
     this.autoStart = false,
+    this.onBuzz,
+    this.pro,
+    this.day,
+    this.onEnterEvent,
+    this.onShareDay,
+    this.onProgress,
     this.firstFix,
     this.sounds,
   });
@@ -73,6 +81,22 @@ class RunWatchScreen extends StatefulWidget {
   /// Opened by the start button of the first page: the countdown begins by itself as soon as GPS is ready, and the page
   /// closes when the result is done.
   final bool autoStart;
+
+  /// What is closed; null = nothing.
+  final ProGate? pro;
+
+  /// The exam's test of today, for the board on the result; null = no board.
+  final DayTest Function()? day;
+
+  /// Enter an event of today's test by hand; returns when it is stored.
+  final Future<void> Function(EventRule rule)? onEnterEvent;
+
+  /// The card of the whole test, once every event is in.
+  final VoidCallback? onShareDay;
+  final VoidCallback? onProgress;
+
+  /// Vibrates the phone with a line of the coach. Default: the platform's own short buzz.
+  final VoidCallback? onBuzz;
 
   /// A GPS point the first page received a moment ago.
   final RunFix? firstFix;
@@ -215,8 +239,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     } catch (_) {}
   }
 
+  bool get _locked => widget.pro?.locked ?? false;
+
   void _speak(String text) {
-    if (_set.voice) _voice.speak(text).ignore();
+    if (_set.voice && !(_locked && _phase == _Phase.live)) _voice.speak(text).ignore();
   }
 
   /// The voice button silences these too.
@@ -396,6 +422,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         // the same words on the screen, also when the voice is off
         _line = text;
         _lineAt = t.elapsedMs;
+        if (_set.buzz && !_locked) (widget.onBuzz ?? HapticFeedback.vibrate)();
         _speak(text);
       },
     );
@@ -501,6 +528,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _sub?.cancel(); // stops the foreground service
     _sub = null;
     if (mounted) setState(() => _phase = _Phase.done);
+    // a finished run is kept without a question
+    if (mounted && widget.day != null && _tracker!.targetTimeMs != null && !_tracker!.vehicle) _save(quiet: true);
   }
 
   Future<void> _confirmStop() async {
@@ -548,7 +577,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     return t.toSession(startedAt: _startedAt!, exam: widget.exam, gender: widget.gender, targetSec: _target.seconds, marks: marks, passed: passed);
   }
 
-  void _save() {
+  void _save({bool quiet = false}) {
     if (_saved) return;
     final run = _session();
     final prevBest = bestExamTimeMs(_history, widget.exam, widget.gender, run.targetMeters);
@@ -566,7 +595,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _history = [..._history, run];
     });
     HapticFeedback.lightImpact();
-    pToast(context, s.t('run_saved'), lift: 56);
+    if (!quiet) pToast(context, s.t('run_saved'), lift: 56);
   }
 
   /// Back to the start: the first page if it opened this one.
@@ -617,7 +646,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                   const SizedBox(width: 8),
                 ],
               ),
-        body: live ? body : PageBack(child: SafeArea(top: !head, child: body)),
+        body: live ? body : PageBack(stadium: true, child: SafeArea(top: !head, child: body)),
       ),
     ));
   }
@@ -711,6 +740,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         onPauseResume: _pauseResume,
         onStop: _confirmStop,
         onReset: _askReset,
+        locked: _locked,
       );
 
   Widget _splitsCard(List<int> splits, double splitMeters, {(double, int)? partial}) {
@@ -773,6 +803,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final reached = t.targetTimeMs != null;
     final ride = t.vehicle;
     final sc = reached && !ride ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
+    if (sc != null && widget.day != null) return _result(t, r, sc);
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(PS.edge, 10, PS.edge, 10), children: [
@@ -857,6 +888,60 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                 const SizedBox(width: 10),
                 Expanded(child: PButton(label: s.t('save'), icon: Icons.check, onPressed: _save)),
               ]),
+      ),
+    ]);
+  }
+
+  Future<void> _enter(EventRule e) async {
+    await widget.onEnterEvent?.call(e);
+    if (mounted) setState(() {});
+  }
+
+  /// A finished run: the time and its marks first, then today's test, then the two ways on. The details lie below.
+  Widget _result(RunTracker t, EventRule r, EventScore sc) {
+    final day = widget.day!(), run = _session();
+    final share = day.complete ? widget.onShareDay : (widget.onShareRun == null ? null : () => widget.onShareRun!(run));
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), children: [
+          GoldHead(_runTitle, key: const ValueKey('rw_done_title'), size: 21),
+          const SizedBox(height: 8),
+          ResultLcd(s: s, ms: t.targetTimeMs!, score: _locked ? null : sc),
+          if (!_locked) ...[
+            const SizedBox(height: 10),
+            RunBandBoxes(s: s, rule: r, strip: true, lit: runBandIndex(sc)),
+            if (sc.tip != null && sc.tip!.kind != TipKind.margin)
+              Padding(padding: const EdgeInsets.only(top: 6), child: Text(tipText(s, sc.tip!), textAlign: TextAlign.center, style: wRow.copyWith(color: PC.text.pg))),
+          ],
+          const SizedBox(height: 12),
+          TestBoard(s: s, day: day, onEnter: _enter, locked: _locked, onLocked: widget.pro?.onPro),
+          if (widget.onProgress != null)
+            LineRow(
+                key: const ValueKey('rw_progress'),
+                icon: _locked ? Icons.lock_rounded : Icons.insights_rounded,
+                color: WC.blue,
+                label: s.t('see_progress'),
+                height: 44,
+                line: true,
+                end: LineRow.next,
+                onTap: widget.onProgress),
+          const SizedBox(height: 12),
+          if (!_locked) ...[
+            for (final card in [_lapsCard(t), _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs))])
+              if (card is! SizedBox) ...[card, SizedBox(height: PS.gap)],
+            Text(s.t('route'), style: pH3.copyWith(color: Plain.title(PC.text.pg))),
+            const SizedBox(height: 4),
+            SizedBox(height: 300, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),
+            const SizedBox(height: 4),
+            Text(s.t('gps_note'), style: pSmall.copyWith(color: PC.muted.pg)),
+            const SizedBox(height: 10),
+          ],
+          Text('${s.t('cool_title')}: ${s.t('cool_walk')}', key: const ValueKey('rw_cool'), style: wSmall.copyWith(color: PC.text.pg)),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: ResultActions(s: s, onShare: share, next: _locked ? null : day.next, onEnter: _enter),
       ),
     ]);
   }

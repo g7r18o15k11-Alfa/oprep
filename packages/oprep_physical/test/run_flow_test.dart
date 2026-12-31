@@ -70,7 +70,9 @@ class Host {
   late final s = PStrings(lang);
   int ms = 0;
   double meters = 0;
-  bool bar = true;
+  bool bar = true, board = false;
+  ProGate? pro;
+  String? player;
 
   Future<void> open() async {
     t.view.physicalSize = Size(w * 3, h * 3);
@@ -89,6 +91,11 @@ class Host {
           region: region,
           lang: lang,
           showAppBar: bar,
+          board: board,
+          pro: pro,
+          playerName: player,
+          onShareReport: board ? (_, _) {} : null,
+          onPetTestSaved: (e) => set(() => pet = [...pet, e]),
           now: DateTime(2026, 12, 31),
           petHistory: pet,
           runHistory: runs,
@@ -149,6 +156,12 @@ class Host {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 100));
   }
+}
+
+/// The picture behind the pages is read from the disk.
+Future<void> art(WidgetTester t) async {
+  await t.runAsync(() => precacheImage(PageBack.stadiumArt, t.element(find.byType(Scaffold).first)));
+  await t.pump();
 }
 
 Future<void> shot(String n) async {
@@ -261,7 +274,7 @@ void main() {
     await p.end();
     final q = Host(t)..pet = _log;
     await q.open();
-    await q.tap(_key('rd_progress'));
+    await openProgress(t);
     await t.pump(const Duration(seconds: 1));
     await shot('progress_open');
     await q.end();

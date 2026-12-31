@@ -153,3 +153,50 @@ class _GuideButtonState extends State<GuideButton> {
     );
   }
 }
+
+/// हर पन्ने पर ऊपर दाएँ, एक ही जगह: "गाइड बंद" / "गाइड चालू"। एक टैप, याद रहता है; दौड़ का कोच इससे चुप नहीं होता।
+class GuideSwitch extends StatelessWidget {
+  const GuideSwitch(this.id, {super.key});
+  final String id;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context), on = st.sound;
+    final label = on ? st.s('गाइड बंद', 'Guide off') : st.s('गाइड चालू', 'Guide on');
+    void flip() {
+      if (on) hush();
+      st.setSound(!on);
+      if (!on) unawaited(Guide.instance.play(id, st.lang));
+    }
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: flip,
+      child: GestureDetector(
+        key: const ValueKey('guide_switch'),
+        behavior: HitTestBehavior.opaque,
+        onTap: flip,
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: Container(
+              height: 32,
+              margin: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: const ShapeDecoration(
+                shape: ChamferShape(cut: 7, side: BorderSide(color: G.gold2, width: 1.2)),
+                gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [G.s2, G.s1]),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(on ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 18, color: G.gold1.pg),
+                const SizedBox(width: 5),
+                Text(label, style: tSmall.copyWith(fontSize: 14, fontWeight: FontWeight.w700, color: G.text.pg)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
