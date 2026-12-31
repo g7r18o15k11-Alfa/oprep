@@ -21,15 +21,15 @@
       "mode": "live",
       "name": "ALFA गुरुकुल",
       "package": "in.alfaacademy.oprep.gurukul",
-      "version": "0.7.1",
-      "versionCode": 128,
+      "version": "0.7.2",
+      "versionCode": 129,
       "date": "31 दिसंबर 2026",
       "dateISO": "2026-12-31",
-      "bytes": 91856677,
-      "sha256": "3883deccf057c62f6ed8ff743d5141540b30bd7a7307d4cb11d5709f32c1a9ab",
+      "bytes": 91877273,
+      "sha256": "4e3cae7d2598640d594adddffafed74366d5d919efbb50f2969e4a9483a715fb",
       "minAndroid": "7",
-      "file": "ALFA-Gurukul-0.7.1.apk",
-      "url": "https://63a72b86-30dc-41f5-942c-c4bd8ccdd004.usrfiles.com/archives/0d8e50_737cfa820e7947e1b0ef2fdb870ae595.apk?dn=ALFA-Gurukul-0.7.1.apk",
+      "file": "ALFA-Gurukul-0.7.2.apk",
+      "url": "https://63a72b86-30dc-41f5-942c-c4bd8ccdd004.usrfiles.com/archives/0d8e50_71a75631007b4bd8bb49c96eb9123513.apk?dn=ALFA-Gurukul-0.7.2.apk",
       "icon": "https://static.wixstatic.com/media/0d8e50_9e3e63bda5cb40b0b5c30bcc6718b0db~mv2.png"
     }
   ]
