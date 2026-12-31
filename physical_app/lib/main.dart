@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_physical/oprep_physical.dart' show PStrings;
 import 'package:oprep_style/oprep_style.dart';
 
 import 'app_state.dart';
@@ -11,6 +12,7 @@ import 'voice.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  PStrings.brand = ('ALFA फ़िज़िकल', 'ALFA Physical'); // रिपोर्ट, दौड़ के चित्र और सूचना पर OPrep की जगह यही नाम
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(AlfaPhysical(st: await AppState.create()));
 }

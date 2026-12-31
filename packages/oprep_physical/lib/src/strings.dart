@@ -6,7 +6,15 @@ class PStrings {
 
   bool get en => lang == 'en';
 
-  String t(String key) => (en ? _en[key] : _hi[key]) ?? _hi[key] ?? key;
+  /// The host app's own name (Hindi, English), shown wherever the texts say "OPrep": report, run card, run notice.
+  /// null = OPrep itself.
+  static (String, String)? brand;
+
+  String t(String key) {
+    final v = (en ? _en[key] : _hi[key]) ?? _hi[key] ?? key;
+    final b = brand;
+    return b == null || !v.contains('OPrep') ? v : v.replaceAll('OPrep', en ? b.$2 : b.$1);
+  }
 
   String f(String key, Map<String, Object> args) {
     var s = t(key);
