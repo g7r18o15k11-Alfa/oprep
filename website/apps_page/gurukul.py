@@ -96,6 +96,7 @@ s = re.sub(r'<main.*?</main>', lambda m: MAIN, s, flags=re.S)
 # पन्ने की स्क्रिप्ट: नाम, कदम, और तस्वीरें न हों तो उनका हिस्सा नहीं
 i = s.rindex('<script>\n(function () {'); js = s[i:]
 js = js.replace('live = true', f'live = {"true" if LIVE else "false"}').replace('live = false', f'live = {"true" if LIVE else "false"}')
+js = js.replace('इंस्टॉल के 5 कदम देखें', 'इंस्टॉल के 6 कदम देखें')
 js = js.replace('OPrep अभी केवल', 'गुरुकुल अभी केवल').replace('"यह नमूना है, फ़ाइल अभी नहीं उतरेगी। चालू होने पर डाउनलोड यहीं से शुरू होगा।"', '"डाउनलोड बहुत जल्द यहीं से चालू होगा।"')
 if not IMG: js = js.replace('  var row = $("#row");', '  var row = $("#row"); if (!row) return;')
 s = s[:i] + js
@@ -105,6 +106,8 @@ G = '<a href="/gurukul" aria-current="page">'
 s, n1 = re.subn(r'(<nav class="topnav".*?<a href="/oprep">ऐप डाउनलोड</a>)', lambda m: m[1] + G + 'गुरुकुल</a>', s, count=1, flags=re.S)
 s, n2 = re.subn(r'(<a href="/oprep">📱 ऐप डाउनलोड</a>)', lambda m: m[1] + G + '🎓 ALFA गुरुकुल</a>', s)
 s, n3 = re.subn(r'(<nav class="ft3-n".*?<a href="/oprep">ऐप डाउनलोड</a>)', lambda m: m[1] + G + 'ALFA गुरुकुल</a>', s, count=1, flags=re.S)
+for x in ('🎓 ALFA गुरुकुल</a>', '>ALFA गुरुकुल</a>'):
+    s = s.replace(x, x + '<a href="/physical">' + ('🏃 ' if '🎓' in x else '') + 'ALFA Physical</a>')
 assert (n1, n2, n3) == (1, 1, 1), (n1, n2, n3)
 assert 'OPrep इंस्टॉल' not in s and 'direct-v' not in s and '@gmail' not in s
 O = H/'out/gurukul'; O.mkdir(parents=True, exist_ok=True)

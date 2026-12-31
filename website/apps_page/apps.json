@@ -31,6 +31,49 @@
       "file": "ALFA-Gurukul-0.7.2.apk",
       "url": "https://63a72b86-30dc-41f5-942c-c4bd8ccdd004.usrfiles.com/archives/0d8e50_71a75631007b4bd8bb49c96eb9123513.apk?dn=ALFA-Gurukul-0.7.2.apk",
       "icon": "https://static.wixstatic.com/media/0d8e50_9e3e63bda5cb40b0b5c30bcc6718b0db~mv2.png"
+    },
+    {
+      "id": "physical",
+      "mode": "live",
+      "name": "ALFA Physical",
+      "package": "in.alfaacademy.physical",
+      "version": "1.1.0",
+      "versionCode": 2,
+      "date": "31 दिसंबर 2026",
+      "dateISO": "2026-12-31",
+      "bytes": 28183399,
+      "sha256": "3f79305c74c0f7f62a290f4b997acc38137eb193387c9d2d8412e55f492ca966",
+      "minAndroid": "7",
+      "file": "ALFA-Physical-1.1.0.apk",
+      "url": "https://63a72b86-30dc-41f5-942c-c4bd8ccdd004.usrfiles.com/archives/0d8e50_16fbd68e3e944ffc8fa2d0619e719360.apk?dn=ALFA-Physical-1.1.0.apk",
+      "icon": "https://static.wixstatic.com/media/0d8e50_8da8f2b477b5426eb737dd3f4d8bd9fa~mv2.png",
+      "shots": [
+        [
+          "https://static.wixstatic.com/media/0d8e50_2f8eba35de99474a9a10cd977ea62f13~mv2.webp",
+          "परीक्षा और लक्ष्य चुनिए",
+          "बिहार पुलिस सिपाही, लक्ष्य 5:00 और दौड़ शुरू करने का बटन"
+        ],
+        [
+          "https://static.wixstatic.com/media/0d8e50_5ae758c856e446919ce427de9d0275e9~mv2.webp",
+          "दौड़ते समय अनुमानित अंक",
+          "400 मीटर पर कोच की सलाह और 50 में 40 अंक का अनुमान"
+        ],
+        [
+          "https://static.wixstatic.com/media/0d8e50_a88a0054748b4aac8df5b9098d56d12f~mv2.webp",
+          "डिजिटल घड़ी",
+          "डिजिटल स्टॉपवॉच में समय, चक्कर और दूरी"
+        ],
+        [
+          "https://static.wixstatic.com/media/0d8e50_a3c747414a6f41f49ee6c97100451cd9~mv2.webp",
+          "ट्रैक वाली घड़ी",
+          "400 मीटर ट्रैक पर धावक की जगह"
+        ],
+        [
+          "https://static.wixstatic.com/media/0d8e50_fd59797369e443c89540272dbcc99ac8~mv2.webp",
+          "पूरा नतीजा",
+          "दौड़ का समय, अनुमानित अंक और हर चक्कर का समय"
+        ]
+      ]
     }
   ]
 }
