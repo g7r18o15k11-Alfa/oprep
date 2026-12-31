@@ -211,7 +211,7 @@ public class Bub extends Service {
         pick();
     }
     /** कीबोर्ड हमारा है पर सामने नहीं आया: कोई लिखने वाला बॉक्स चुना ही नहीं है */
-    private void later(int ms) { ui.postDelayed(() -> { if (wants() && chosen() && (WriterIme.live == null || !WriterIme.live.isInputViewShown())) toast("अब उस बॉक्स को छुएँ जिसमें लिखना है।"); }, ms); }
+    private void later(int ms) { ui.postDelayed(() -> { if (wants() && chosen() && (WriterIme.live == null || !WriterIme.live.isInputViewShown() || !WriterIme.live.boxed())) toast("अब उस बॉक्स को छुएँ जिसमें लिखना है।"); }, ms); }
 
     /** Android कीबोर्ड की सूची केवल उसी को दिखाने देता है जिसकी खिड़की पर ध्यान (focus) हो: इसलिए पल भर की एक अदृश्य खिड़की */
     private void pick() {

@@ -57,6 +57,13 @@ API = int(sh("getprop ro.build.version.sdk"))
 W, HH = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
 sh(f"am broadcast -n {PKG}/.TestRx --es base http://10.0.2.2:8792/w/v1"); sh("settings put secure show_ime_with_hard_keyboard 1")
 say("Android", sh("getprop ro.build.version.release"), W, HH)
+# 0 emulator को जमने दो: अपना launcher अटका हो तो उसका संदेश हटाओ
+calm = 0
+for _ in range(12):
+    sh("input keyevent 3"); time.sleep(5); f = sh("dumpsys window displays | grep mCurrentFocus")
+    if "Not Responding" in f: tap("Wait", 2)
+    elif "auncher" in f: calm += 1
+    if calm >= 3: break
 # 1 शर्तें
 main(); g = seen("शुरू करें", 20); time.sleep(1); shot("01_shart")
 check("शर्त माने बिना बटन बंद", g and [x for x in g if x[0] == "शुरू करें"][0][3].get("enabled") == "false")

@@ -94,13 +94,18 @@ public class WriterIme extends InputMethodService implements Panel.Host {
     }
     /** तैरते बटन से चुनने पर Android कभी-कभी कीबोर्ड बदलता है पर दिखाता नहीं; तब ख़ुद सामने आना */
     void rise() { if (live == this && Bub.wants() && !isInputViewShown() && Build.VERSION.SDK_INT >= 28) requestShowSelf(0); }
+    /** बिना प्रकार वाला "बॉक्स": अक्सर तैरते बटन की अदृश्य खिड़की या home screen, जो पल भर में असली बॉक्स को जगह देती है। वही टिका रहे (जैसे टर्मिनल ऐप) तभी चुना काम यहीं खुले। */
+    private void late() {
+        EditorInfo e = getCurrentInputEditorInfo();
+        if (live == this && isInputViewShown() && e != null && !boxed() && e.fieldId > 0 && !getPackageName().equals(e.packageName) && Bub.wants()) mode(Bub.take().equals("mic"));
+    }
     boolean boxed() { EditorInfo e = getCurrentInputEditorInfo(); return e != null && e.inputType != InputType.TYPE_NULL; }
 
     @Override public void onStartInputView(EditorInfo e, boolean again) {
         super.onStartInputView(e, again);
-        boolean ghost = e.inputType == InputType.TYPE_NULL && getPackageName().equals(e.packageName);      // तैरते बटन की अदृश्य खिड़की, असली बॉक्स नहीं
         Bub.shade(true);
-        String want = ghost ? null : Bub.take();
+        String want = boxed() ? Bub.take() : null;
+        if (!boxed() && Bub.wants()) Api.UI.postDelayed(this::late, 900);
         String f = e.packageName + "|" + e.fieldId + "|" + e.inputType;
         if (panel != null && !f.equals(field)) panel.open();   // उसी बॉक्स पर लौटे तो बना हुआ जवाब बना रहे
         field = f;

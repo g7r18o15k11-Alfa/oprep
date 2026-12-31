@@ -26,7 +26,8 @@ def nodes():
         if "dumped" in sh("uiautomator dump /sdcard/u.xml"):
             r = []
             for m in re.finditer(r"<node [^>]*>", adb("exec-out", "cat", "/sdcard/u.xml")):
-                g = dict(re.findall(r'([\w-]+)="([^"]*)"', m[0])); r.append((g.get("text", ""), g.get("content-desc", ""), list(map(int, re.findall(r"-?\d+", g.get("bounds", "0 0 0 0"))))))
+                g = {k: a or b for k, a, b in re.findall(r"""([\w-]+)=(?:"([^"]*)"|'([^']*)')""", m[0])};       # पाठ में " हो तो uiautomator एकल उद्धरण लगाता है
+                r.append((g.get("text", ""), g.get("content-desc", ""), list(map(int, re.findall(r"-?\d+", g.get("bounds", "0 0 0 0"))))))
             return r
         time.sleep(.7)
     return []
