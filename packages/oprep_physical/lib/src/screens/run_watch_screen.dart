@@ -634,7 +634,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             ? null
             : pAppBar(
                 context,
-                _phase == _Phase.done || _run == null ? s.t('rw_title') : examName(s, widget.exam),
+                _phase == _Phase.done || _run == null ? s.t(widget.day == null || _phase != _Phase.done ? 'rw_title' : 'tb_result') : examName(s, widget.exam),
                 actions: [
                   ?widget.guideAction,
                   if (_phase != _Phase.done && _run != null) ...[
@@ -701,6 +701,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       },
       now: _now,
       counting: counting,
+      track: _set.track,
+      onTrack: widget.day == null ? null : (x) => _setSettings(_set.copyWith(track: x)),
     );
     final page = CustomScrollView(slivers: [
       SliverPadding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), sliver: SliverFillRemaining(hasScrollBody: false, child: pad)),
@@ -741,6 +743,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         onStop: _confirmStop,
         onReset: _askReset,
         locked: _locked,
+        onFinish: widget.day == null ? null : _tracker!.finishByHand,
       );
 
   Widget _splitsCard(List<int> splits, double splitMeters, {(double, int)? partial}) {
@@ -803,7 +806,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final reached = t.targetTimeMs != null;
     final ride = t.vehicle;
     final sc = reached && !ride ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
-    if (sc != null && widget.day != null) return _result(t, r, sc);
+    if (sc != null && widget.day != null) return _result(t, r, _byGps ? PetEngine.scoreEvent(r, t.gpsTimeMs! / 1000) : sc);
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(PS.edge, 10, PS.edge, 10), children: [
@@ -892,6 +895,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     ]);
   }
 
+  /// After a finish by hand: the result by GPS instead of the runner's own line.
+  bool _byGps = false;
+
   Future<void> _enter(EventRule e) async {
     await widget.onEnterEvent?.call(e);
     if (mounted) setState(() {});
@@ -906,7 +912,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), children: [
           GoldHead(_runTitle, key: const ValueKey('rw_done_title'), size: 21),
           const SizedBox(height: 8),
-          ResultLcd(s: s, ms: t.targetTimeMs!, score: _locked ? null : sc),
+          if (t.byHand && t.gpsTimeMs != null) ...[
+            FinishPick(s: s, handMs: t.elapsedMs, gpsMs: t.gpsTimeMs!, gap: (t.distance - t.targetMeters).round(), gps: _byGps, onPick: (x) => setState(() => _byGps = x)),
+            const SizedBox(height: 10),
+          ],
+          ResultLcd(s: s, ms: _byGps ? t.gpsTimeMs! : t.targetTimeMs!, score: _locked ? null : sc),
           if (!_locked) ...[
             const SizedBox(height: 10),
             RunBandBoxes(s: s, rule: r, strip: true, lit: runBandIndex(sc)),

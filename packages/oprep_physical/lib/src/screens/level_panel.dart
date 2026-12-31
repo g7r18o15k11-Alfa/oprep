@@ -87,7 +87,7 @@ class _LevelPanelState extends State<LevelPanel> {
   }
 
   Widget _tile(String key, String big, String small, IconData icon, List<Color> colors) => Container(
-        height: 78,
+        height: 46 + 32 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
         decoration: ShapeDecoration(
           shape: const ChamferShape(cut: 11),
           gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
@@ -105,6 +105,7 @@ class _LevelPanelState extends State<LevelPanel> {
               ]),
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(child: PFit(Text(big, style: numStyle(30, color: const Color(0xFFFFFFFF)).copyWith(shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 2))])))),
+                if (small.isNotEmpty) const SizedBox(width: 8),
                 if (small.isNotEmpty) Text(small, style: numStyle(18, color: const Color(0xFFFFF0A8))),
               ]),
             ]),

@@ -57,7 +57,13 @@ class ReadyPad extends StatelessWidget {
     this.pro,
     this.now,
     this.counting = false,
+    this.track = false,
+    this.onTrack,
   });
+
+  /// Measured track (the runner presses finish) or open road (GPS finishes); no [onTrack] = no choice shown.
+  final bool track;
+  final ValueChanged<bool>? onTrack;
   final PStrings s;
   final PetExam exam;
   final PetGender gender;
@@ -154,9 +160,13 @@ class ReadyPad extends StatelessWidget {
         key: const ValueKey('rd_free'),
         onTap: p.onPro,
         child: SizedBox(
-          height: 36,
+          height: 44,
           child: Center(
-            child: PFit(
+            child: Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: ShapeDecoration(color: const Duo(0xE60A1024, 0xE6FFF9E6, 0xFFFFFFFF).pg, shape: SlantBorder(slant: 7, side: BorderSide(color: WC.boxLine.pg, width: 1))),
+              child: PFit(
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(p.locked ? Icons.lock_rounded : Icons.workspace_premium_rounded, size: 20, color: G.gold1),
                 const SizedBox(width: 5),
@@ -166,7 +176,7 @@ class ReadyPad extends StatelessWidget {
                 LineRow.next,
               ]),
               alignment: Alignment.center,
-            ),
+            )),
           ),
         ),
       );
@@ -203,6 +213,14 @@ class ReadyPad extends StatelessWidget {
           Expanded(child: _tile(t, _tones[i % _tones.length])),
         ],
       ])),
+      if (onTrack case final f?) ...[
+        const SizedBox(height: 4),
+        quiet(Row(children: [
+          Expanded(child: PlaceBtn(key: const ValueKey('rd_road'), icon: Icons.satellite_alt_rounded, label: s.t('rd_road'), on: !track, onTap: () => f(false))),
+          const SizedBox(width: 6),
+          Expanded(child: PlaceBtn(key: const ValueKey('rd_track'), icon: Icons.stadium_rounded, label: s.t('rd_track'), on: track, onTap: () => f(true))),
+        ])),
+      ],
       if (pro case final p? when p.locked || p.freeLeft != null) quiet(_free(p)),
       const SizedBox(height: 8),
       Expanded(

@@ -36,5 +36,5 @@ export 'src/screens/side_panel.dart' show PanelItem;
 export 'src/screens/workouts_screen.dart' show WorkoutsScreen;
 export 'src/services.dart';
 export 'src/strings.dart' show PStrings;
-export 'src/theme.dart' show physicalTheme, PC;
+export 'src/theme.dart' show physicalTheme, themed, pAppBar, PC;
 export 'src/workouts.dart';

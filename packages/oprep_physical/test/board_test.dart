@@ -2,6 +2,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
+import 'package:oprep_physical/src/screens/coach_report_screen.dart';
+import 'package:oprep_physical/src/screens/measure_screen.dart';
+import 'package:oprep_physical/src/screens/pain_check_screen.dart';
+import 'package:oprep_physical/src/screens/practice_screen.dart';
 import 'package:oprep_physical/src/screens/test_board.dart';
 
 import 'run_flow_test.dart' hide main;
@@ -44,6 +48,8 @@ void main() {
       await x.start();
       await x.go(700, 5.2);
       neat(t, 'दौड़');
+      expect(t.widget<ActionBtn>(key('rw_finish')).onTap, isNull, reason: 'आख़िरी चौथाई से पहले फ़िनिश बंद');
+      expect(key('rw_pause'), findsNothing, reason: 'स्क्रीन लॉक');
       await shot('${id}_2_live');
       await x.go(1620, 5.2);
       await t.pump(const Duration(seconds: 1));
@@ -60,6 +66,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       await t.pump(const Duration(milliseconds: 400));
       await t.ensureVisible(key('rw_progress'));
+      await t.pump();
       await x.tap(key('rw_progress'));
       expect(key('pr_level'), findsOneWidget);
       neat(t, 'प्रगति');
@@ -67,6 +74,70 @@ void main() {
       await x.end();
     });
   }
+
+  testWidgets('ख़ुद फ़िनिश: समय छात्र का, GPS का फ़र्क़ साथ; स्लाइड से ही रुकता है', (t) async {
+    final x = await host(t, left: 2);
+    await x.start();
+    await x.go(700, 5.2);
+    await t.drag(key('rw_slide'), const Offset(60, 0), warnIfMissed: false);
+    await t.pump();
+    expect(key('rw_pause'), findsNothing, reason: 'छोटी स्लाइड से नहीं खुलता');
+    final knob = t.getTopLeft(key('rw_slide')) + const Offset(30, 24);
+    await t.dragFrom(knob, const Offset(320, 0));
+    await t.pump();
+    expect(key('rw_pause'), findsOneWidget);
+    await t.pump(const Duration(seconds: 9));
+    expect(key('rw_pause'), findsNothing, reason: 'अपने-आप फिर लॉक');
+    await x.go(1556, 5.2);
+    await shot('hand_1_live');
+    final ms = x.tracker.elapsedMs;
+    await x.tap(key('rw_finish'));
+    await t.pump(const Duration(seconds: 1));
+    expect(x.runs.single.targetTimeMs, ms);
+    expect(key('rw_pick'), findsOneWidget);
+    neat(t, 'चुनाव');
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    await shot('hand_2_result_clean');
+    await x.tap(key('fp_gps'));
+    neat(t, 'GPS से');
+    await x.end();
+  });
+
+  testWidgets('अभ्यास-दौड़ और ट्रैक नापना', (t) async {
+    for (final (id, w, h, k) in [('', 360.0, 800.0, 1.0), ('small_', 320.0, 640.0, 1.3)]) {
+      t.view.physicalSize = Size(w * 3, h * 3);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      final s = PStrings('hi'), rule = PetEngine.rules(PetExam.sipahi, PetGender.male).run!;
+      for (final (n, page) in [
+        ('practice', PracticeScreen(s: s, exam: PetExam.sipahi, rule: rule, target: RunTarget.choices(PetExam.sipahi, PetGender.male, rule).first)),
+        ('measure_1', MeasureScreen(s: s, accuracy: 4, tracks: const [(name: 'गाँव की सड़क', meters: 1600), (name: 'स्कूल का मैदान', meters: 400)])),
+        (
+          'report',
+          CoachReportScreen(
+            s: s,
+            picked: const {'tired'},
+            runs: [
+              for (final (d, l) in [(12, [74, 79, 88, 80]), (18, [73, 78, 86, 79]), (24, [72, 78, 87, 78]), (30, [72, 77, 85, 76])])
+                RunSession(startedAt: DateTime(2026, 12, d), exam: PetExam.sipahi, gender: PetGender.male, targetMeters: 1609.344, distanceMeters: 1609.344, elapsedMs: 330000, reachedTarget: true, targetTimeMs: 330000, lapsMs: [for (var i = 1; i <= 4; i++) l.take(i).fold(0, (a, b) => a + b) * 1000]),
+            ],
+            advise: (p) => [if (p.contains('tired')) (icon: Icons.favorite_rounded, title: 'एरोबिक बेस बढ़ाइए', text: 'हफ़्ते में छोटी दौड़ के साथ लंबी, आराम वाली दौड़ भी कीजिए।')],
+          )
+        ),
+        ('pain_1', PainCheckScreen(s: s, plan: (_) => (plan: RunPlan.test, text: ''), onGo: (_, _) {})),
+        ('pain_2', PainCheckScreen(key: const ValueKey(2), s: s, plan: (_) => (plan: RunPlan.easy, text: 'हड्डी चेतावनी दे रही है। आज तेज़ दौड़ने से दर्द बढ़ सकता है।'), onGo: (_, _) {}, start: (place: 'shin', stage: PainStage.warm))),
+        ('measure_2', MeasureScreen(s: s, accuracy: 4, walked: 1040, onEnd: () {})),
+      ]) {
+        await t.pumpWidget(MaterialApp(
+            key: UniqueKey(), debugShowCheckedModeBanner: false, theme: physicalTheme(), builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(k), disableAnimations: true), child: x!), home: page));
+        await art(t);
+        neat(t, n);
+        await shot('$id$n');
+      }
+    }
+  });
 
   testWidgets('फ़्री मोड: घड़ी चलती है, कोच चुप, केवल समय; ताले पर PRO', (t) async {
     final x = await host(t, locked: true);

@@ -1,4 +1,7 @@
 // The game look of the first page: the start button, the player's name plate, the last run.
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
@@ -268,4 +271,171 @@ class ResultLcd extends StatelessWidget {
       ],
     ]);
   }
+}
+
+/// "GPS से" / "नपा ट्रैक": low, embossed, the chosen one gold.
+class PlaceBtn extends StatelessWidget {
+  const PlaceBtn({super.key, required this.icon, required this.label, required this.on, required this.onTap, this.height = 34});
+  final IconData? icon;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = on ? G.onGold.pg : PC.text.pg, shape = SlantBorder(slant: 7, side: BorderSide(color: on ? const Color(0xFFFFF0A8) : WC.boxLine.pg, width: 1.2));
+    return Tap(
+      onTap: onTap,
+      selected: on,
+      label: label,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: height < 44 ? (44 - height) / 2 : 0),
+        child: Container(
+          height: height,
+          decoration: ShapeDecoration(
+            shape: shape,
+            color: !on && (Duo.golden || Plain.on) ? WC.row.pg : null,
+            gradient: on ? const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad) : (Duo.golden || Plain.on ? null : const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A3668), Color(0xFF151C3A)])),
+          ),
+          child: CustomPaint(
+            foregroundPainter: Emboss(shape, depth: 2.5, light: .35, gloss: .05),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: PFit(
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (icon != null) ...[Icon(icon, size: 19, color: ink), const SizedBox(width: 6)],
+                    Text(label, style: wRow.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: ink)),
+                  ]),
+                  alignment: Alignment.center),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two times of one run: the runner's own finish and the one by GPS.
+class FinishPick extends StatelessWidget {
+  const FinishPick({super.key, required this.s, required this.handMs, required this.gpsMs, required this.gap, required this.gps, required this.onPick});
+  final PStrings s;
+  final int handMs, gpsMs;
+
+  /// Metres GPS measured more (+) or less (-) than the exam distance.
+  final int gap;
+  final bool gps;
+  final ValueChanged<bool> onPick;
+
+  @override
+  Widget build(BuildContext context) => Column(key: const ValueKey('rw_pick'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(Icons.satellite_alt_rounded, size: 20, color: G.gold2.pg),
+          const SizedBox(width: 6),
+          Flexible(child: PFit(Text(s.f(gap < 0 ? 'fp_less' : 'fp_more', {'n': '${gap.abs()}'}), style: wRow.copyWith(fontSize: 16, color: PC.text.pg)))),
+        ]),
+        Row(children: [
+          Expanded(child: PlaceBtn(key: const ValueKey('fp_hand'), icon: Icons.sports_score_rounded, label: '${s.t('fp_hand')} ${fmtFinish(handMs / 1000)}', on: !gps, onTap: () => onPick(false))),
+          const SizedBox(width: 6),
+          Expanded(child: PlaceBtn(key: const ValueKey('fp_gps'), icon: null, label: '${s.t('fp_gps')} ${fmtFinish(gpsMs / 1000)}', on: gps, onTap: () => onPick(true))),
+        ]),
+      ]);
+}
+
+/// The running page is locked: a touch stops nothing. "Finish" wakes up in the last quarter; pause, stop and reset come
+/// out with a slide over the whole strip and go away again by themselves.
+class RunGuard extends StatefulWidget {
+  const RunGuard({super.key, required this.s, required this.ready, required this.left, required this.paused, required this.onFinish, required this.buttons});
+  final PStrings s;
+  final bool ready, paused;
+
+  /// Metres until "finish" wakes up.
+  final int left;
+  final VoidCallback onFinish;
+  final Widget buttons;
+  @override
+  State<RunGuard> createState() => _RunGuardState();
+}
+
+class _RunGuardState extends State<RunGuard> {
+  double _x = 0;
+  bool _open = false;
+  Timer? _t;
+
+  void _unlock() {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _open = true;
+      _x = 0;
+    });
+    _t?.cancel();
+    _t = Timer(const Duration(seconds: 8), () {
+      if (mounted) setState(() => _open = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.s;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Opacity(
+        opacity: widget.ready ? 1 : .55,
+        child: ActionBtn(
+            key: const ValueKey('rw_finish'),
+            label: widget.ready ? s.t('rg_finish') : s.f('rg_wait', {'n': '${widget.left < 0 ? 0 : widget.left}'}),
+            icon: Icons.sports_score_rounded,
+            tone: ActTone.green,
+            onTap: widget.ready ? widget.onFinish : null),
+      ),
+      const SizedBox(height: 8),
+      if (_open || widget.paused) widget.buttons else _slide(s),
+    ]);
+  }
+
+  Widget _slide(PStrings s) => LayoutBuilder(builder: (context, b) {
+        const knob = 64.0;
+        final room = b.maxWidth - knob;
+        return Semantics(
+          button: true,
+          label: s.t('rg_slide'),
+          onTap: _unlock,
+          child: Container(
+            key: const ValueKey('rw_slide'),
+            height: 48,
+            decoration: const ShapeDecoration(shape: SlantBorder(slant: 8, side: BorderSide(color: Color(0xFF5B7BE8), width: 1.2)), color: Color(0xF20B1128)),
+            child: Stack(children: [
+              Positioned.fill(
+                left: knob + 6,
+                right: 14,
+                child: Opacity(opacity: (1 - _x / room).clamp(0, 1), child: PFit(Text(s.t('rg_slide'), style: wRow.copyWith(fontSize: 16, color: const Color(0xFFE8EDFF))), alignment: Alignment.center)),
+              ),
+              Positioned(
+                left: _x,
+                top: 0,
+                bottom: 0,
+                width: knob,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragUpdate: (d) => setState(() => _x = (_x + d.delta.dx).clamp(0, room)),
+                  onHorizontalDragEnd: (_) => _x > room * .85 ? _unlock() : setState(() => _x = 0),
+                  onHorizontalDragCancel: () => setState(() => _x = 0),
+                  child: Container(
+                    decoration: const ShapeDecoration(shape: SlantBorder(slant: 8), gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad)),
+                    child: const CustomPaint(
+                      foregroundPainter: Emboss(SlantBorder(slant: 8), depth: 4, light: .6),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_rounded, size: 22, color: Color(0xFF2A1700)), Icon(Icons.keyboard_double_arrow_right_rounded, size: 22, color: Color(0xFF2A1700))]),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        );
+      });
 }

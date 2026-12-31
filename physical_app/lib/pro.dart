@@ -115,7 +115,7 @@ class _ProScreenState extends State<ProScreen> {
         behavior: HitTestBehavior.opaque,
         onTap: pick,
         child: Container(
-          height: 72,
+          height: MediaQuery.sizeOf(context).height > 740 ? 86 : 72,
           decoration: ShapeDecoration(
             shape: shape,
             color: !on && (Duo.golden || Plain.on) ? WC.row.pg : null,
@@ -129,7 +129,7 @@ class _ProScreenState extends State<ProScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
               child: Row(children: [
-                Text(p.food, style: const TextStyle(fontSize: 38, height: 1.1)),
+                Text(p.food, style: const TextStyle(fontSize: 40, height: 1.1, fontFamilyFallback: ['NotoColorEmoji'])),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [

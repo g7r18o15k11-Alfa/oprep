@@ -25,8 +25,9 @@ class LanguageScreen extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (b.maxHeight > 700) const SizedBox(height: 70),
                       const BigTitle(),
-                      SizedBox(height: b.maxHeight > 700 ? 64 : 30),
+                      SizedBox(height: b.maxHeight > 700 ? 56 : 30),
                       const GoldHead('अपनी भाषा चुनिए  |  Choose your language', size: 19),
                       const SizedBox(height: 14),
                       _LangCard(id: 'hi', letter: 'अ', name: 'हिंदी', colors: const [Color(0xFFFFB347), Color(0xFFE0590A), Color(0xFF8A2C00)], onTap: () => st.chooseLang('hi')),
@@ -52,7 +53,7 @@ class BigTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget gold(String t, double size, {String family = 'Mukta', double space = 0}) => Stack(alignment: Alignment.center, children: [
-          Text(t, style: TextStyle(fontFamily: family, fontSize: size, fontWeight: FontWeight.w800, fontVariations: const [FontVariation('wght', 700)], letterSpacing: space, height: 1.12, color: const Color(0xFF5A2E00), shadows: _shadow)),
+          Text(t, style: TextStyle(fontFamily: family, fontSize: size, fontWeight: FontWeight.w800, fontVariations: const [FontVariation('wght', 700)], letterSpacing: space, height: 1.12, color: Plain.on ? const Color(0xFF1457B8) : const Color(0xFF5A2E00), shadows: Plain.on ? null : _shadow)),
           if (!Plain.on)
             ShaderMask(
               blendMode: BlendMode.srcIn,
@@ -69,7 +70,6 @@ class BigTitle extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           gold('ALFA', 34, family: 'SpaceGrotesk', space: 14),
           gold('PET कोच', 68),
-          const Text('Run. Score. Uniform.', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 2, color: Duo(0xFFEAF0FF, 0xFF2B2410, 0xFF17222E))),
         ]),
       ),
     );
@@ -77,8 +77,10 @@ class BigTitle extends StatelessWidget {
 }
 
 class _LangCard extends StatelessWidget {
-  const _LangCard({required this.id, required this.letter, required this.name, required this.colors, required this.onTap});
-  final String id, letter, name;
+  const _LangCard({required this.id, this.letter, this.icon, this.sub, required this.name, required this.colors, required this.onTap});
+  final String id, name;
+  final String? letter, sub;
+  final IconData? icon;
   final List<Color> colors;
   final VoidCallback onTap;
 
@@ -106,17 +108,75 @@ class _LangCard extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 26),
               child: Row(children: [
-                Text(letter, style: const TextStyle(fontFamily: 'Mukta', fontSize: 46, fontWeight: FontWeight.w800, height: 1.2, color: Color(0xFFFFFFFF), shadows: [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)])),
+                if (icon != null) Icon(icon, size: 46, color: const Color(0xFFFFFFFF), shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)]),
+                if (letter != null) Text(letter!, style: const TextStyle(fontFamily: 'Mukta', fontSize: 46, fontWeight: FontWeight.w800, height: 1.2, color: Color(0xFFFFFFFF), shadows: [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)])),
                 const SizedBox(width: 22),
                 Expanded(
-                    child: FittedBox(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    FittedBox(
                         fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(name, style: const TextStyle(fontFamily: 'Mukta', fontSize: 32, fontWeight: FontWeight.w800, height: 1.2, color: Color(0xFFFFFFFF), shadows: [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)])))),
+                        child: Text(name,
+                            style: TextStyle(
+                                fontFamily: 'Mukta', fontSize: sub == null ? 32 : 25, fontWeight: FontWeight.w800, height: 1.2, color: const Color(0xFFFFFFFF), shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)]))),
+                    if (sub != null) FittedBox(fit: BoxFit.scaleDown, child: Text(sub!, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, height: 1.25, color: Color(0xFFFFFFFF)))),
+                  ]),
+                ),
+                const SizedBox(width: 8),
                 const Icon(Icons.arrow_forward_rounded, size: 34, color: Color(0xFFFFFFFF)),
               ]),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// दूसरा पन्ना: किसलिए दौड़ रहे हैं। "रनिंग" वाला रास्ता अगले संस्करण में इसी जगह जुड़ेगा।
+class PathScreen extends StatelessWidget {
+  const PathScreen({super.key, required this.onExam, this.onRunner});
+  final VoidCallback onExam;
+  final VoidCallback? onRunner;
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    return Scaffold(
+      backgroundColor: G.page,
+      body: PageBack(
+        stadium: true,
+        child: SafeArea(
+          child: Stack(children: [
+            const Positioned(right: 10, top: 8, child: GuideSwitch('path')),
+            LayoutBuilder(
+              builder: (context, b) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: b.maxHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      GoldHead(st.s('किसकी तैयारी है?', 'What are you training for?'), size: 28),
+                      const SizedBox(height: 22),
+                      _LangCard(
+                          id: 'exam',
+                          icon: Icons.local_police_rounded,
+                          name: st.s('भर्ती परीक्षा', 'Recruitment exam'),
+                          sub: st.s('सिपाही, दरोगा, SSC GD, होमगार्ड', 'Constable, SI, SSC GD, Home Guard'),
+                          colors: const [Color(0xFF6F92FF), Color(0xFF2647C8), Color(0xFF12226B)],
+                          onTap: onExam),
+                      const SizedBox(height: 16),
+                      _LangCard(
+                          id: 'runner',
+                          icon: Icons.directions_run_rounded,
+                          name: st.s('रनिंग', 'Running'),
+                          sub: st.s('100 मी. से मैराथन तक', '100 m to marathon'),
+                          colors: const [Color(0xFF4FD68A), Color(0xFF168A48), Color(0xFF08401F)],
+                          onTap: onRunner ?? () {}),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ]),
         ),
       ),
     );

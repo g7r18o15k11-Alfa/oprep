@@ -76,6 +76,8 @@ void main() {
       });
 
   testWidgets('चित्र 1080×1920: हर तरह की दौड़', (t) async {
+    PStrings.brand = ('ALFA PET कोच', 'ALFA PET Coach');
+    addTearDown(() => PStrings.brand = null);
     await card(t, 'physical_15a_run_card_sipahi', _sipahi, history: [_earlier, _sipahi]);
     await card(t, 'physical_15b_run_card_homeguard', _run(PetExam.homeguard, m, [80, 80, 81, 83]));
     await card(t, 'physical_15c_run_card_5km', _fiveKm);

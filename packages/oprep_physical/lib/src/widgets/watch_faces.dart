@@ -334,7 +334,7 @@ class _LcdDigits extends CustomPainter {
   final int ms;
   @override
   void paint(Canvas c, Size size) {
-    final x = ms ~/ 100, m = x ~/ 600, s = (x % 600) ~/ 10, two = m > 9;
+    final x = (ms / 100 - 1e-5).ceil(), m = x ~/ 600, s = (x % 600) ~/ 10, two = m > 9; // tenths upwards, like fmtFinish
     // drawn on a 100-high board, then fitted
     final wide = two ? 366.0 : 296.0;
     final k = math.min(size.width / wide, size.height / 104);

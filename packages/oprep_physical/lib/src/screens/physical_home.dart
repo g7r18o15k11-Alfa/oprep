@@ -33,7 +33,10 @@ import 'run_history_screen.dart';
 import 'run_watch_screen.dart';
 import 'settings_sheet.dart';
 import 'side_panel.dart';
+import 'coach_report_screen.dart';
 import 'level_panel.dart';
+import 'practice_screen.dart';
+import 'measure_screen.dart';
 import 'test_board.dart';
 import 'workouts_screen.dart';
 
@@ -428,7 +431,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   /// The result sentence, and the burst when something was really achieved.
   void _announce(PhysicalLog before, PhysicalLog after, Map<PetEvent, num> entered, {double lift = 0}) {
     final line = practiceLine(s, after, entered);
-    pToast(context, line, lift: lift);
+    if (!widget.board) pToast(context, line, lift: lift); // the board says it all
     widget.onAnnounce?.call(line);
     final why = celebrationsFor(before, after, entered);
     if (why.isEmpty) return;
@@ -714,6 +717,8 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             last: _lastRun,
             pro: widget.pro,
             onLast: () => _openProgress(null),
+            track: _set.track,
+            onTrack: widget.board ? (x) => _setSettings(_set.copyWith(track: x)) : null,
           )
         : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (!top) Align(alignment: Alignment.centerRight, child: _tools(menuLast: true)),
@@ -795,6 +800,10 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
     return [
       (id: 'progress', icon: Icons.insights_rounded, color: WC.blue, label: s.t('pn_progress'), open: () => _openProgress(null)),
       if (_rules.available) (id: 'full_test', icon: Icons.edit_note_rounded, color: WC.green, label: s.t('pn_full'), open: _openEntry),
+      if (widget.board && !_locked) ...[
+        (id: 'practice', icon: Icons.timer_rounded, color: WC.red, label: s.t('pc_run'), open: () => _push(PracticeScreen(s: s, exam: _exam, rule: _rules.run, target: _rules.run == null ? null : _target))),
+        (id: 'measure', icon: Icons.straighten_rounded, color: WC.tealBadge, label: s.t('mt_title'), open: () => _push(MeasureScreen(s: s))),
+      ],
       if (events.isNotEmpty)
         (
           id: 'events',
@@ -865,9 +874,15 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         ),
       ));
 
+  // the advice table is still to come; until then the page shows the laps only
+  void _openReport() => _push(CoachReportScreen(
+      s: s, runs: [for (final r in _runs) if (r.exam == _exam && r.gender == widget.gender && r.reachedTarget && !r.vehicle) r]..sort((a, b) => a.startedAt.compareTo(b.startedAt)), advise: (_) => const []));
+
   Widget _progress() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_log.hasData && _rules.run != null) ...[
           LevelPanel(key: const ValueKey('pr_level'), log: _log, s: s, today: _today, run: _rules.run!, target: _target, runs: _runs.where((r) => r.exam == _exam && r.reachedTarget).length),
+          SizedBox(height: PS.gap),
+          LineRow(key: const ValueKey('pr_report'), icon: Icons.record_voice_over_rounded, color: WC.red, label: s.t('cr_title'), height: 46, end: LineRow.next, onTap: _openReport),
           SizedBox(height: PS.gap),
         ],
         for (final e in _boxes) ...[_box(e), SizedBox(height: PS.gap)],

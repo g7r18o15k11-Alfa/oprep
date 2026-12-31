@@ -374,6 +374,26 @@ class RunTracker extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The runner pressed "finish" at the line on the ground: that time counts. GPS keeps its own reading in [gpsTimeMs].
+  bool byHand = false;
+
+  /// The time for the exam distance by GPS after a finish by hand (at the run's own average pace); null = GPS finished it.
+  int? gpsTimeMs;
+
+  /// From here on a press on "finish" is believed.
+  bool get handReady => state == RunState.running && distance >= targetMeters * .75;
+
+  void finishByHand() {
+    if (!handReady) return;
+    final t = elapsedMs;
+    byHand = true;
+    gpsTimeMs = (t * targetMeters / distance).round();
+    _finishedElapsedMs = targetTimeMs = t;
+    state = RunState.finished;
+    onEvent?.call(FinishEvent(t));
+    notifyListeners();
+  }
+
   /// Manual stop (before the exam distance).
   void stop() {
     if (state == RunState.idle || state == RunState.finished) return;

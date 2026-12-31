@@ -13,6 +13,7 @@ import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
+import '../widgets/game.dart';
 import '../widgets/watch_faces.dart';
 import '../widgets/watch_ui.dart';
 import 'home_widgets.dart' show PFit;
@@ -65,7 +66,11 @@ class RunLiveView extends StatelessWidget {
     required this.onStop,
     required this.onReset,
     this.locked = false,
+    this.onFinish,
   });
+
+  /// The runner's own finish; with it the page is locked against touches (see [RunGuard]).
+  final VoidCallback? onFinish;
 
   /// Free mode: the watch and the distance run, marks and coach stay closed.
   final bool locked;
@@ -116,7 +121,19 @@ class RunLiveView extends StatelessWidget {
             // a split screen: the numbers above say more than the bars
             if (h >= 460) ...[SizedBox(height: gap), _left(context), SizedBox(height: gap), _laps()],
             SizedBox(height: gap),
-            Row(children: [
+            if (onFinish == null)
+              _buttons()
+            else
+              RunGuard(s: s, ready: tracker.handReady, left: (tracker.targetMeters * .75 - tracker.distance).ceil(), paused: _paused, onFinish: onFinish!, buttons: _buttons()),
+          ];
+          return Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cols));
+        }),
+      ),
+    );
+    return paper ? ColoredBox(color: const Color(0xFFFFFFFF), child: page) : PageBack(child: page);
+  }
+
+  Widget _buttons() => Row(children: [
               Expanded(
                 flex: 5,
                 child: ActionBtn(
@@ -131,14 +148,7 @@ class RunLiveView extends StatelessWidget {
               Expanded(flex: 6, child: ActionBtn(key: const ValueKey('rw_stop'), tight: true, label: s.t('stop'), icon: Icons.stop_rounded, tone: ActTone.red, onTap: onStop)),
               const SizedBox(width: 7),
               Expanded(flex: 5, child: ActionBtn(key: const ValueKey('rw_reset'), tight: true, label: s.t('rn_reset'), icon: Icons.restart_alt_rounded, tone: ActTone.gold, onTap: onReset)),
-            ]),
-          ];
-          return Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cols));
-        }),
-      ),
-    );
-    return paper ? ColoredBox(color: const Color(0xFFFFFFFF), child: page) : PageBack(child: page);
-  }
+            ]);
 
   // ---- one line of text
 
