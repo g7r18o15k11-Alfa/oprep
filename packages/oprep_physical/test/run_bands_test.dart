@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
+import 'package:oprep_physical/src/run_cue.dart';
 import 'package:oprep_physical/src/run_coach.dart';
 import 'package:oprep_physical/src/screens/band_boxes.dart';
 import 'package:oprep_physical/src/screens/run_live_view.dart';
@@ -40,7 +41,11 @@ class Runner implements RunVoice {
   /// (second, metres, text)
   final said = <(int, double, String)>[];
 
+  /// The countdown's words.
+  final counted = <String>[];
+
   String? coachName;
+  RunSettings settings = const RunSettings();
   Map<String, int> targets = const {};
 
   /// Targets handed back to the host.
@@ -59,7 +64,7 @@ class Runner implements RunVoice {
   @override
   Future<String> init(String lang) async => broken ? throw StateError('no engine') : speaks ?? lang;
   @override
-  Future<void> speak(String text) async => said.add((sec, meters, text));
+  Future<void> speak(String text) async => countdown.contains(text) ? counted.add(text) : said.add((sec, meters, text));
   @override
   Future<void> stop() async {}
 
@@ -70,12 +75,13 @@ class Runner implements RunVoice {
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
+      key: UniqueKey(),
       debugShowCheckedModeBanner: false,
       theme: physicalTheme(),
       builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: true), child: x!),
       home: RunWatchScreen(
           key: UniqueKey(), exam: e, gender: g, region: region, lang: lang, locationSource: src, voice: this, clock: () => Duration(seconds: sec),
-          coachName: coachName, history: history, onShareRun: onShare, onCoachNameChanged: names.add,
+          settings: settings, coachName: coachName, history: history, onShareRun: onShare, onCoachNameChanged: names.add,
           runTargets: targets, onRunTargetChanged: (k, x) => chosen.add((k, x))),
     ));
     await t.pump();
@@ -85,9 +91,7 @@ class Runner implements RunVoice {
   }
 
   Future<void> start([String label = 'दौड़ शुरू करें']) async {
-    await t.tap(find.text(label));
-    await t.pump();
-    await t.pump();
+    await startRun(t, label);
   }
 
   /// Runs until [toMeters] at [speed] m/s (or until the watch stops).
@@ -105,6 +109,7 @@ class Runner implements RunVoice {
   RunWatchScreenState get state => t.state<RunWatchScreenState>(find.byType(RunWatchScreen));
   List<RunBandBox> get boxes => t.widgetList<RunBandBox>(find.byType(RunBandBox)).toList();
   List<String> get lit => [for (final b in boxes) if (b.lit) b.band.result];
+  String get proj => t.widget<Text>(find.byKey(const ValueKey('rw_proj'))).data!;
   String plain(String key) => t.widget<Text>(find.byKey(ValueKey(key))).textSpan!.toPlainText();
 }
 
@@ -119,15 +124,16 @@ Future<void> expectFits(WidgetTester t, String what) async {
       expect(p.didExceedMaxLines, isFalse, reason: '$what: ${p.text.toPlainText()}');
       expect(p.text.toPlainText().contains('…') && !p.text.toPlainText().startsWith('GPS'), isFalse, reason: what);
     }
+    if (what.startsWith('settings')) return; // a sheet above the page
     if (what.startsWith('live')) {
       expect(find.byType(Scrollable), findsNothing, reason: what);
       expect(find.byType(RunLiveView), findsOneWidget, reason: what);
       return;
     }
-    await t.drag(find.byType(ListView), const Offset(0, -250));
+    await t.drag(pageList, const Offset(0, -250));
     await t.pump();
   }
-  await t.drag(find.byType(ListView), const Offset(0, 5000));
+  await t.drag(pageList, const Offset(0, 5000));
   await t.pump(const Duration(seconds: 1));
 }
 
@@ -143,76 +149,75 @@ void main() {
     expect(texts(en, PetExam.sipahi, m).first, 'under 5:00 → 50 marks');
   });
 
-  testWidgets('ready: target with pass time and marks, all boxes, none lit', (t) async {
+  testWidgets('ready: distance, pass time and every target with its marks; the note about estimates is in the settings', (t) async {
     final r = Runner(t);
     await r.open(PetExam.sipahi, m);
-    expect(find.text('दौड़ · 1 मील (1.6 कि.मी.)'), findsOneWidget);
-    expect(find.text('6:00 तक पास · 5:00 से कम = 50 अंक'), findsOneWidget);
-    expect(find.text('आपकी परीक्षा के हिसाब से लाइव फ़ीडबैक मिलेगा'), findsOneWidget);
+    expect(find.text('1 मील · 6:00 तक पास'), findsOneWidget);
+    List<String> tile(int sec) => [for (final x in t.widgetList<Text>(find.descendant(of: find.byKey(ValueKey('rw_target_$sec')), matching: find.byType(Text)))) x.data ?? x.textSpan!.toPlainText()];
+    // full marks need less than five minutes
+    expect([for (final s in [300, 320, 340, 360]) tile(s).join(' ')], ['<5:00 50 अंक', '5:20 40 अंक', '5:40 30 अंक', '6:00 20 अंक']);
+    expect(find.text('अंक अनुमान हैं, GPS कुछ सेकंड आगे-पीछे हो सकता है'), findsNothing);
+    await openSettings(t, feedback: true);
     expect(find.text('अंक अनुमान हैं, GPS कुछ सेकंड आगे-पीछे हो सकता है'), findsOneWidget);
-    expect(find.text('6:00 से ज़्यादा'), findsOneWidget);
-    expect(r.boxes.length, 5);
-    expect(r.lit, isEmpty);
   });
 
   testWidgets('pass/fail exams never mention marks, before, during and after the run', (t) async {
     for (final (e, g, sp) in [(PetExam.daroga, m, 4.0), (PetExam.sscgd, f, 3.0), (PetExam.homeguard, m, 4.2)]) {
       final r = Runner(t);
       await r.open(e, g, h: 2400);
-      expect(r.boxes.length, 2);
       expect(find.textContaining('अंक'), findsNothing);
+      await openSettings(t, feedback: true);
+      expect(find.textContaining('अंक'), findsNothing);
+      await closeSettings(t);
       await r.start();
       await r.run(500, sp);
-      expect(r.lit, ['फ़ेल']); // all three are too slow
-      expect(r.plain('rw_proj_res'), 'फ़ेल (अनुमान)');
-      expect(t.widget<Text>(find.byKey(const ValueKey('rw_gap'))).data, endsWith('सेकंड देर'));
+      expect(r.plain('rw_proj_res'), 'फ़ेल'); // all three are too slow
+      expect(r.proj, matches(r'^\d+:\d\d \(अनुमान\)$'));
+      expect(r.state.cue, RunCue.faster);
       expect(find.textContaining('अंक'), findsNothing);
       await r.run(1700, sp);
       expect(find.text('दौड़ पूरी!'), findsOneWidget);
+      expect(r.boxes.length, 2);
+      expect(r.lit, ['फ़ेल']);
       expect(find.textContaining('अंक'), findsNothing);
       expect(r.said.where((x) => x.$3.contains('अंक')), isEmpty);
     }
   });
 
-  testWidgets('the lit box, the marks and the gap follow the projection; the result keeps its box lit', (t) async {
+  testWidgets('marks and time follow the projection; the result lights its box', (t) async {
     final r = Runner(t);
     await r.open(PetExam.sipahi, m, h: 1200);
     await r.start();
     await r.run(80, 5.5);
-    expect(r.lit, isEmpty);
-    expect(find.text('रफ़्तार नापी जा रही है, अनुमान थोड़ी देर में'), findsOneWidget);
-
+    expect((r.plain('rw_proj_res'), r.proj), ('–/50', '(अनुमान)'));
+    expect(t.widget<Text>(find.byKey(const ValueKey('rw_say'))).data, 'रफ़्तार नापी जा रही है'); // the coach's first line is over
     await r.run(300, 5.5); // 1609 m / 5.5 = 4:53
-    expect(r.lit, ['50 अंक']);
-    expect(find.byKey(const ValueKey('rw_gap')), findsNothing);
+    expect(r.plain('rw_proj_res'), '50/50');
 
     await r.run(700, 5.1);
-    expect(r.lit, ['40 अंक']);
-    final sec = (r.state.tracker!.projectedFinishSec! - 1e-6).ceil();
-    expect(r.plain('rw_proj'), 'इसी रफ़्तार से ${fmtClock(sec)} में पूरा');
-    expect(r.plain('rw_proj_res'), '40 अंक (अनुमान)');
-    expect(t.widget<Text>(find.byKey(const ValueKey('rw_gap'))).data, '${sec - 299} सेकंड तेज़ = 50 अंक');
-
+    expect((r.plain('rw_proj_res'), r.state.cue), ('40/50', RunCue.faster));
     await r.run(1000, 3.4);
-    expect(r.lit, ['फ़ेल']);
+    expect(r.plain('rw_proj_res'), 'फ़ेल');
     await r.run(1700, 5.6);
     final done = r.state.tracker!.targetTimeMs! / 1000;
     expect(r.lit, ['${PetEngine.scoreEvent(PetEngine.rules(PetExam.sipahi, m).run!, done).marks} अंक']);
   });
 
-  testWidgets('shown time, marks and lit box agree for every fraction of a second', (t) async {
+  testWidgets('shown time and marks agree for every fraction of a second', (t) async {
     final r = Runner(t);
     await r.open(PetExam.sipahi, m);
     await r.start();
     final rule = PetEngine.rules(PetExam.sipahi, m).run!;
+    var seen = 0;
     for (var i = 0; i < 280; i++) {
       await r.run(r.meters + 1, 4.55 + 0.45 * math.sin(i / 25));
-      final p = r.state.tracker!.projectedFinishSec;
-      if (p == null) continue;
-      final shown = RegExp(r'(\d+):(\d\d)').firstMatch(r.plain('rw_proj'))!;
+      final shown = RegExp(r'(\d+):(\d\d)').firstMatch(r.proj);
+      if (shown == null) continue;
+      seen++;
       final sc = PetEngine.scoreEvent(rule, int.parse(shown[1]!) * 60 + int.parse(shown[2]!));
-      expect(r.lit, [sc.passed ? '${sc.marks} अंक' : 'फ़ेल']);
+      expect(r.plain('rw_proj_res'), sc.passed ? '${sc.marks}/50' : 'फ़ेल');
     }
+    expect(seen, greaterThan(200));
   });
 
   testWidgets('voice every 200 m: time and marks; none right before the finish; no separate kilometre line', (t) async {
@@ -320,6 +325,7 @@ void main() {
         ..speaks = speaks
         ..broken = broken;
       await r.open(e, g, lang: lang, h: 1600);
+      await openSettings(t, feedback: true);
       expect(said, findsNothing);
       await t.tap(button);
       await t.pump();
@@ -357,20 +363,27 @@ void main() {
     expect(r.said.length, 2);
   });
 
-  testWidgets('home: the run card says that feedback is live', (t) async {
+  testWidgets('home: what the live feedback gives is one fold away in the settings', (t) async {
     t.view.physicalSize = const Size(320 * 3, 640 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     for (final (lang, line, ear) in [
-      ('hi', 'आपकी परीक्षा के हिसाब से लाइव फ़ीडबैक मिलेगा', 'आवाज़ सुनने के लिए ब्लूटूथ ईयरफ़ोन लगा लें'),
-      ('en', "Live feedback by your exam's rules", 'Use Bluetooth earphones to hear the voice'),
+      ('hi', 'लाइव फ़ीडबैक में क्या मिलेगा', 'आवाज़ सुनने के लिए ब्लूटूथ ईयरफ़ोन लगा लें'),
+      ('en', PStrings('en').t('rd_fb'), 'Use Bluetooth earphones to hear the voice'),
     ]) {
       await t.pumpWidget(MaterialApp(
+        key: UniqueKey(),
+        theme: physicalTheme(),
         builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3), disableAnimations: true), child: x!),
-        home: PhysicalHome(key: UniqueKey(), exam: PetExam.sipahi, gender: m, lang: lang, showAppBar: true),
+        home: PhysicalHome(key: UniqueKey(), exam: PetExam.sipahi, gender: m, lang: lang, showAppBar: true, voice: Runner(t)),
       ));
       await t.pumpAndSettle();
+      expect(find.text(ear), findsNothing);
+      await openSettings(t);
       expect(find.text(line), findsOneWidget);
+      expect(find.text(ear), findsNothing);
+      await press(t, find.byKey(const ValueKey('rd_fb_row')));
+      await t.pump();
       expect(find.text(ear), findsOneWidget);
       expect(t.takeException(), isNull);
     }
@@ -383,17 +396,16 @@ void main() {
           final r = Runner(t);
           await r.open(e, g, lang: lang, w: 320, h: 640, scale: 1.3);
           await expectFits(t, 'ready');
-          final test = find.byKey(const ValueKey('rw_voice_test'));
-          await t.scrollUntilVisible(test, 150, scrollable: find.byType(Scrollable).first);
-          await t.ensureVisible(test);
+          await openSettings(t, feedback: true);
+          await press(t, find.byKey(const ValueKey('rw_voice_test')));
           await t.pump();
-          await t.tap(test);
-          await t.pump();
-          await expectFits(t, 'ready, voice tested');
+          expect(find.byKey(const ValueKey('rw_voice_said')), findsOneWidget);
+          await expectFits(t, 'settings, voice tested');
+          await closeSettings(t);
           await r.start(PStrings(lang).t('start_run'));
           await expectFits(t, 'live, no projection');
           await r.run(300, 5.2);
-          expect(r.lit.length, 1);
+          expect(r.proj, matches(r'\d:\d\d'));
           await expectFits(t, 'live');
           await r.run(700, 2.4);
           await expectFits(t, 'live, slow');
@@ -426,14 +438,6 @@ void main() {
     var r = Runner(t);
     await r.open(PetExam.sipahi, m);
     await shot('physical_7a_ghadi_taiyar');
-    final test = find.byKey(const ValueKey('rw_voice_test'));
-    await t.ensureVisible(test);
-    await t.pump();
-    await t.tap(test);
-    await t.pump();
-    await t.drag(find.byType(ListView), const Offset(0, -130));
-    await t.pumpAndSettle();
-    await shot('physical_8f_awaaz_parkhen');
     await r.start();
     await r.run(930, 4.92);
     await shot('physical_7b_ghadi_live');

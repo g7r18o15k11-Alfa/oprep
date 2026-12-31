@@ -5,10 +5,10 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
+import 'package:oprep_physical/src/run_cue.dart';
+import 'package:oprep_physical/src/widgets/watch_ui.dart' show Tap;
 import 'package:oprep_physical/src/run_coach.dart';
-import 'package:oprep_physical/src/screens/home_widgets.dart' show PSlab;
-import 'package:oprep_physical/src/screens/run_live_view.dart';
-import 'package:oprep_style/oprep_style.dart' show Duo, OnPage;
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'run_bands_test.dart' show Runner, expectFits, expectGaps, f, hi, m;
 import 'support.dart';
@@ -80,7 +80,6 @@ List<int> _noisy(int seed, double sd, double Function(double d) speed) {
 void main() {
   setUpAll(loadFonts);
   tearDown(() {
-    RunLiveView.sun = true;
     Duo.light = false;
   });
 
@@ -161,32 +160,37 @@ void main() {
     });
 
     testWidgets('chosen before the run, handed back once, remembered, used by the coach', (t) async {
+      bool? on(int sec) => t.widget<Tap>(_key('rw_target_$sec')).selected;
+      Future<String> band() async {
+        await openSettings(t, feedback: true);
+        final x = t.widget<Text>(_key('rw_target_band')).data!;
+        await closeSettings(t);
+        return x;
+      }
+
       final r = Runner(t);
       await r.open(PetExam.sipahi, m, h: 1800);
-      expect(t.widget<PSlab>(_key('rw_target_300')).selected, isTrue);
-      expect(t.widget<PSlab>(_key('rw_target_320')).label, '5:20 · 40 अंक');
-      expect(t.widget<Text>(_key('rw_target_band')).data, 'हर 400 मीटर 70 से 75 सेकंड में');
-      expect(t.widget<Text>(_key('rw_target_200')).data, 'हर 200 मीटर 35 से 37 सेकंड में');
+      expect([on(300), on(320), on(340), on(360)], [true, false, false, false]);
+      expect(await band(), 'लक्ष्य 5:00 · हर 400 मीटर 70 से 75 सेकंड में');
       await t.tap(_key('rw_target_340'));
       await t.pump();
       await t.tap(_key('rw_target_340'));
       await t.pump();
       expect(r.chosen, [('sipahi_male', 340)]);
-      expect(t.widget<PSlab>(_key('rw_target_300')).selected, isFalse);
-      expect(t.widget<PSlab>(_key('rw_target_340')).selected, isTrue);
-      expect(t.widget<Text>(_key('rw_target_band')).data, 'हर 400 मीटर 79 से 85 सेकंड में');
+      expect([on(300), on(320), on(340), on(360)], [false, false, true, false]);
+      expect(await band(), 'लक्ष्य 5:40 · हर 400 मीटर 79 से 85 सेकंड में');
       await r.start();
       await r.run(420, 200 / 41); // 5:30: inside 39.5–42 for 5:40
       expect(r.said.last.$3, endsWith('30 अंक। लय ठीक है।'));
-      expect(t.widget<Text>(_key('rw_lap_goal')).textSpan!.toPlainText(), 'लैप 79–85 से');
-      expect(find.text('लक्ष्य 5:40'), findsOneWidget);
+      expect(r.state.cue, RunCue.onPace); // the screen says the same
+      expect(t.widget<Text>(_key('rw_left')).data, '${fmtClock(340 - r.sec)}.0');
       // the next time the watch opens
       final again = Runner(t)..targets = const {'sipahi_male': 340, 'homeguard_male': 330};
       await again.open(PetExam.sipahi, m, h: 1800);
-      expect(t.widget<PSlab>(_key('rw_target_340')).selected, isTrue);
+      expect(on(340), isTrue);
       await again.open(PetExam.homeguard, m, h: 1800);
-      expect(t.widget<PSlab>(_key('rw_target_330')).selected, isTrue);
-      expect(t.widget<PSlab>(_key('rw_target_330')).label, '5:30');
+      expect(on(330), isTrue);
+      expect(find.descendant(of: _key('rw_target_330'), matching: find.text('5:30')), findsOneWidget);
     });
   });
 
@@ -458,24 +462,21 @@ void main() {
     expect('$out', file.readAsStringSync());
   });
 
-  testWidgets('live and result: exam name, lap line in the band\'s colour, laps; "धूप" is the usual look', (t) async {
-    expect(RunLiveView.sun, isTrue);
-    RunLiveView.sun = false;
+  testWidgets('live and result: distance, coach line, cue by the band, laps; "धूप" is the usual look', (t) async {
+    expect(const RunSettings().sun, isTrue);
     final r = Runner(t);
+    r.settings = const RunSettings(sun: false);
     await r.open(PetExam.sipahi, m);
     await r.start();
-    String text(String k) => t.widget<Text>(_key(k)).textSpan!.toPlainText();
-    Color color(String k) => t.widget<Text>(_key(k)).style!.color!;
-    expect(t.widget<Text>(_key('rw_exam')).data, 'बिहार पुलिस सिपाही · 1 मील');
-    expect(text('rw_lap_last'), '–');
+    RunCue cue() => r.state.cue;
+    expect(t.widget<Text>(_key('rw_exam')).data, '1 मील');
+    expect(t.widget<Text>(_key('rw_say')).data, 'दौड़ शुरू।');
     await r.run(450, 400 / 72);
-    expect((text('rw_lap_last'), color('rw_lap_last')), ('36 से', PC.green.pg));
-    expect(text('rw_lap_goal'), 'लैप 70–75 से');
-    expect(text('rw_lap_now'), fmtClock(r.state.tracker!.lapElapsedMs / 1000));
+    expect(cue(), RunCue.onPace);
     await r.run(850, 400 / 60);
-    expect((text('rw_lap_last'), color('rw_lap_last')), ('30 से', PC.yellow.pg));
+    expect(cue(), RunCue.slower);
     await r.run(1250, 400 / 90);
-    expect((text('rw_lap_last'), color('rw_lap_last')), ('45 से', PC.redText.pg));
+    expect(cue(), RunCue.faster);
     t.view.physicalSize = const Size(360 * 3, 2400 * 3);
     await r.run(_end, 400 / 72);
     expect(t.widget<Text>(_key('rw_done_title')).data, 'बिहार पुलिस सिपाही · 1 मील');
@@ -496,8 +497,9 @@ void main() {
           await r.start(PStrings(lang).t('start_run'));
           await r.run(500, 4);
           await expectFits(t, 'live ${e.id} $lang');
-          expect(_key('rw_exam'), findsOneWidget);
-          expect(_key('rw_lap_goal'), findsOneWidget);
+          for (final k in ['rw_exam', 'rw_voice', 'rw_left', 'rw_laps_row', 'rw_say']) {
+            expect(_key(k), findsOneWidget);
+          }
           await r.run(_end, 4);
           await expectFits(t, 'done ${e.id} $lang');
         }
@@ -533,7 +535,7 @@ void main() {
     for (final (to, v) in [(400.0, 400 / 67), (800.0, 400 / 72), (1200.0, 400 / 74), (_end, 400 / 79)]) {
       await r.run(to, v);
     }
-    await t.drag(find.byType(ListView), const Offset(0, -330));
+    await t.drag(pageList, const Offset(0, -330));
     await t.pumpAndSettle();
     await golden(find.byType(MaterialApp), 'physical_14d_done_laps');
   });

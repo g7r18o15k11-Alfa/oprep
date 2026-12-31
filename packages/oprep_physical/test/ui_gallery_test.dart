@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/screens/home_widgets.dart' show PSlab;
 import 'package:oprep_physical/src/screens/photo_strip.dart' show PhotoActions, PhotoView;
-import 'package:oprep_physical/src/screens/run_live_view.dart' show RunLiveView;
 import 'package:oprep_physical/src/widgets/celebration.dart' show CelebrationBurst, showCelebration;
 import 'package:oprep_style/oprep_style.dart';
 
@@ -98,7 +97,7 @@ class Stage {
     t.view.devicePixelRatio = 2;
   }
 
-  Future<void> show(Widget home, {bool still = true}) async {
+  Future<void> show(Widget home, {bool still = true, bool open = true}) async {
     size();
     await t.pumpWidget(MaterialApp(
       key: UniqueKey(),
@@ -109,6 +108,7 @@ class Stage {
     ));
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
+    if (open) await openProgress(t);
   }
 
   /// सूची जितनी लंबी है उतनी ऊँची स्क्रीन: पूरा पन्ना एक चित्र में
@@ -116,7 +116,7 @@ class Stage {
     const tall = 9000.0;
     size(tall);
     await t.pumpAndSettle();
-    final list = find.byType(ListView).first, box = t.getRect(list);
+    final list = pageList, box = t.getRect(list);
     var end = box.top;
     for (final e in find.descendant(of: list, matching: find.byWidgetPredicate((w) => w is RichText || w is EditableText || w is DecoratedBox || w is CustomPaint)).evaluate()) {
       final o = e.renderObject! as RenderBox;
@@ -136,8 +136,9 @@ class Stage {
 
   Future<void> tapText(String key) => tap(find.text(s.t(key)).last);
 
-  Widget home({PetExam exam = PetExam.sipahi, PetGender g = m, List<PetTestEntry>? log, List<RunSession>? runs, List<PhotoRef>? photos, bool bar = true}) => PhysicalHome(
+  Widget home({PetExam exam = PetExam.sipahi, PetGender g = m, List<PetTestEntry>? log, List<RunSession>? runs, List<PhotoRef>? photos, bool bar = true, bool chosen = true}) => PhysicalHome(
         exam: exam,
+        examChosen: chosen,
         gender: g,
         lang: lang,
         now: p.today,
@@ -170,7 +171,7 @@ class Stage {
   var meters = 0.0;
   RunTracker get tracker => t.state<RunWatchScreenState>(find.byType(RunWatchScreen)).tracker!;
 
-  Future<void> watch({PetExam exam = PetExam.sipahi, LocationAccess access = LocationAccess.granted, double? acc = 4}) async {
+  Future<void> watch({bool sun = true, WatchLook look = WatchLook.classic, PetExam exam = PetExam.sipahi, LocationAccess access = LocationAccess.granted, double? acc = 4}) async {
     _gps = _Gps(access);
     sec = 0;
     meters = 0;
@@ -180,6 +181,7 @@ class Stage {
       lang: lang,
       locationSource: _gps,
       voice: const SilentRunVoice(),
+      settings: RunSettings(sun: sun, look: look),
       clock: () => Duration(milliseconds: sec * 1000 + (sec == 0 ? 0 : 347)),
       coachName: lang == 'hi' ? 'मनोज' : 'Manoj',
       history: _runs,
@@ -191,9 +193,7 @@ class Stage {
   }
 
   Future<void> start() async {
-    await t.tap(find.text(s.t('start_run')));
-    await t.pump();
-    await t.pump();
+    await startRun(t, s.t('start_run'));
   }
 
   Future<void> go(double to, double speed) async {
@@ -207,9 +207,8 @@ class Stage {
     await t.pump();
   }
 
-  Future<void> live({PetExam exam = PetExam.sipahi, double to = 910, double speed = 5.52, bool sun = true}) async {
-    RunLiveView.sun = sun;
-    await watch(exam: exam);
+  Future<void> live({PetExam exam = PetExam.sipahi, double to = 910, double speed = 5.52, bool sun = true, WatchLook look = WatchLook.classic}) async {
+    await watch(exam: exam, sun: sun, look: look);
     await start();
     await go(to, speed);
   }
@@ -246,6 +245,33 @@ class Stage {
 
 /// दृश्य: नाम → मंच सजाना। नाम के आगे का अंक पन्नों का क्रम है।
 final scenes = <String, Future<void> Function(Stage)>{
+  '00_first_open': (x) => x.show(x.home(chosen: false), open: false),
+  '00_ready': (x) => x.show(x.home(), open: false),
+  '00_ready_pass_only': (x) => x.show(x.home(exam: PetExam.daroga), open: false),
+  '00_ready_5km': (x) => x.show(x.home(exam: PetExam.sscgd), open: false),
+  '00_ready_tab': (x) => x.show(Scaffold(body: x.home(bar: false)), open: false),
+  '00_settings': (x) async {
+    await x.show(x.home(), open: false);
+    await openSettings(x.t);
+  },
+  '00_settings_name': (x) async {
+    await x.show(x.home(), open: false);
+    await openSettings(x.t);
+    await x.tap(find.byKey(const ValueKey('rd_name_row')));
+  },
+  '00_settings_look': (x) async {
+    await x.show(x.home(), open: false);
+    await openSettings(x.t);
+    await x.tap(find.byKey(const ValueKey('rd_look_row')));
+  },
+  '00_settings_feedback': (x) async {
+    await x.show(x.home(), open: false);
+    await openSettings(x.t, feedback: true);
+  },
+  '00_menu': (x) async {
+    await x.show(x.home(), open: false);
+    await x.tap(find.byKey(const ValueKey('rd_menu')));
+  },
   '01_home': (x) async {
     await x.show(x.home());
     await x.full();
@@ -317,13 +343,13 @@ final scenes = <String, Future<void> Function(Stage)>{
   },
   '19_celebration': (x) async {
     await x.show(x.home(), still: false);
-    showCelebration(x.t.element(find.byType(ListView)), title: x.s.t('c_record'), sub: eventName(x.s, PetEvent.run));
+    showCelebration(x.t.element(pageList), title: x.s.t('c_record'), sub: eventName(x.s, PetEvent.run));
     await x.t.pump();
     await x.t.pump(const Duration(milliseconds: 330));
   },
   '20_celebration_still': (x) async {
     await x.show(x.home());
-    showCelebration(x.t.element(find.byType(ListView)), title: x.s.t('c_testPass'), sub: examName(x.s, PetExam.sipahi));
+    showCelebration(x.t.element(pageList), title: x.s.t('c_testPass'), sub: examName(x.s, PetExam.sipahi));
     await x.t.pump();
   },
   '21_toast': (x) async {
@@ -360,14 +386,12 @@ final scenes = <String, Future<void> Function(Stage)>{
   },
   '29_watch_voice_test': (x) async {
     await x.watch();
-    await x.full();
+    await openSettings(x.t, feedback: true);
     await x.tap(find.byKey(const ValueKey('rw_voice_test')));
-    await x.full();
   },
   '30_watch_voice_off': (x) async {
     await x.watch();
-    await x.full();
-    await x.tap(find.byKey(const ValueKey('rw_voice_switch')));
+    await x.tap(find.byKey(const ValueKey('rd_voice')));
   },
   '31_denied': (x) async {
     await x.watch(access: LocationAccess.denied);
@@ -379,6 +403,14 @@ final scenes = <String, Future<void> Function(Stage)>{
   '35_live_start': (x) => x.live(to: 60),
   '36_live': (x) => x.live(),
   '37_live_no_sun': (x) => x.live(sun: false),
+  '34_countdown': (x) async {
+    await x.watch();
+    await x.t.tap(find.text(x.s.t('start_run')));
+    await x.t.pump();
+  },
+  '37_live_no_sun_digital': (x) async => x.live(sun: false, look: WatchLook.digital),
+  '37_live_no_sun_track': (x) async => x.live(sun: false, look: WatchLook.track),
+  '37_live_no_sun_racing': (x) async => x.live(sun: false, look: WatchLook.racing),
   '38_live_fail': (x) => x.live(to: 700, speed: 3.6),
   '39_live_paused': (x) async {
     await x.live();
@@ -476,7 +508,7 @@ final scenes = <String, Future<void> Function(Stage)>{
 };
 
 /// निदेशक की तुलना के लिए: हर रूप का नमूना
-const few = ['01_home', '04_home_agniveer', '06_run_open', '08_jump_photos', '14_entry_sheet_value', '16_entry_sheet_sure', '23_test_entry_filled', '25_watch_ready', '36_live', '42_done', '47_history', '53_rules', '56_bmi'];
+const few = ['00_first_open', '00_ready', '00_settings', '00_menu', '01_home', '04_home_agniveer', '06_run_open', '08_jump_photos', '14_entry_sheet_value', '16_entry_sheet_sure', '23_test_entry_filled', '25_watch_ready', '36_live', '42_done', '47_history', '53_rules', '56_bmi'];
 
 Future<void> end(WidgetTester t) async {
   await t.pump(const Duration(seconds: 8));
@@ -488,7 +520,6 @@ void main() {
   setUpAll(loadFonts);
   tearDown(() {
     setLook(Look.dark);
-    RunLiveView.sun = true;
   });
 
   if (autoUpdateGoldenFiles) {
@@ -599,7 +630,7 @@ Future<List<String>> audit(WidgetTester t, String what) async {
       var skip = false;
       e.visitAncestorElements((a) {
         final o = a.widget;
-        if (o is Opacity && o.opacity < 1) skip = true;
+        if (o is Opacity && o.opacity < 1 || o is Visibility && !o.visible) skip = true;
         return !skip;
       });
       // सूची के किनारे पर आधा दबा पाठ

@@ -51,9 +51,13 @@ void main() {
       ..coachName = name
       ..history = history;
     await r.open(e, g, lang: lang, h: 1800);
-    if (!voice) await t.tap(_key('rw_voice_switch'));
-    if (!cheer) await t.tap(_key('rw_cheer_switch'));
-    await t.pump();
+    if (!voice || !cheer) {
+      await openSettings(t);
+      if (!voice) await t.tap(_key('rw_voice_switch'));
+      if (!cheer) await t.tap(_key('rw_cheer_switch'));
+      await t.pump();
+      await closeSettings(t);
+    }
     await r.start(PStrings(lang).t('start_run'));
     for (final (to, v) in legs) {
       await r.run(to, v);
@@ -305,6 +309,7 @@ void main() {
     // off also stops the coach's switch
     final r = Runner(t);
     await r.open(PetExam.sipahi, m, h: 1800);
+    await openSettings(t);
     await t.tap(_key('rw_voice_switch'));
     await t.pump();
     expect(t.widget<PSwitch>(_key('rw_cheer_switch')).onChanged, isNull);
@@ -377,11 +382,16 @@ void main() {
     final r = Runner(t)..coachName = 'मनोज';
     await r.open(PetExam.sipahi, m, h: 1800);
     final field = _key('rw_coach_name');
+    await openSettings(t);
+    await press(t, _key('rd_name_row'));
+    await t.pump();
     expect(t.widget<TextField>(field).controller!.text, 'मनोज');
     await t.enterText(field, 'abcdefghijklmnopqrstuvwxyz');
     expect(t.widget<TextField>(field).controller!.text.length, 20);
     await t.enterText(field, 'रानी');
     expect(r.names, isEmpty); // not on every letter
+    await closeSettings(t);
+    expect(r.names, ['रानी']);
     await r.start();
     expect(r.names, ['रानी']);
     expect(r.said.single.$3, 'रानी, दौड़ शुरू।');
@@ -394,12 +404,11 @@ void main() {
     final names = <String>[];
     await t.pumpWidget(MaterialApp(
       builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: true), child: x!),
-      home: PhysicalHome(exam: PetExam.sipahi, gender: m, lang: 'hi', showAppBar: true, coachName: 'मनोज', onCoachNameChanged: names.add),
+      home: PhysicalHome(exam: PetExam.sipahi, gender: m, lang: 'hi', showAppBar: true, coachName: 'मनोज', onCoachNameChanged: names.add, voice: Runner(t)),
     ));
     await t.pumpAndSettle();
     Future<RunWatchScreen> open() async {
       final start = find.text('दौड़ शुरू करें');
-      await t.scrollUntilVisible(start, 200, scrollable: find.byType(Scrollable).first);
       await t.tap(start);
       await t.pump();
       await t.pump(const Duration(seconds: 1));
@@ -415,20 +424,16 @@ void main() {
     expect((await open()).coachName, 'रानी');
   });
 
-  testWidgets('leaving the watch without a run hands the typed name back', (t) async {
+  testWidgets('closing the settings in any way hands the typed name back, once', (t) async {
     final r = Runner(t);
-    final nav = GlobalKey<NavigatorState>();
-    await t.pumpWidget(MaterialApp(
-      navigatorKey: nav,
-      builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: true), child: x!),
-      home: const SizedBox(),
-    ));
-    nav.currentState!.push(MaterialPageRoute<void>(
-        builder: (_) => RunWatchScreen(exam: PetExam.sipahi, gender: m, lang: 'hi', locationSource: r.src, voice: r, onCoachNameChanged: r.names.add)));
-    await t.pumpAndSettle();
-    await t.scrollUntilVisible(_key('rw_coach_name'), 150, scrollable: find.byType(Scrollable).first);
+    await r.open(PetExam.sipahi, m, h: 1800);
+    await openSettings(t);
+    await press(t, _key('rd_name_row'));
+    await t.pump();
     await t.enterText(_key('rw_coach_name'), ' सीता ');
-    nav.currentState!.pop();
+    await t.tapAt(const Offset(20, 20)); // beside the sheet
+    await t.pumpAndSettle();
+    if (_key('rw_coach_name').evaluate().isNotEmpty) Navigator.of(t.element(_key('rw_coach_name'))).pop();
     await t.pumpAndSettle();
     expect(r.names, ['सीता']);
     expect(t.takeException(), isNull);
@@ -454,8 +459,10 @@ void main() {
         final r = Runner(t)..coachName = 'मनोज';
         await r.open(PetExam.sipahi, m, lang: lang, w: 320, h: 640, scale: 1.3);
         await expectFits(t, 'ready');
+        await openSettings(t);
+        await press(t, _key('rd_name_row'));
+        await t.pump();
         for (final k in ['rw_cheer_switch', 'rw_coach_name']) {
-          await t.scrollUntilVisible(_key(k), 120, scrollable: find.byType(Scrollable).first);
           await t.ensureVisible(_key(k));
           await t.pump();
           final box = t.getRect(_key(k));
@@ -474,7 +481,7 @@ void main() {
     Future<void> shot(String n, {double w = 360, double h = 800, double scale = 1}) async {
       final r = Runner(t)..coachName = 'मनोज';
       await r.open(PetExam.sipahi, m, w: w, h: h, scale: scale);
-      await t.scrollUntilVisible(_key('rw_voice_test'), 100, scrollable: find.byType(Scrollable).first);
+      await openSettings(t, feedback: true);
       await t.pumpAndSettle();
       await golden(find.byType(MaterialApp), n);
     }

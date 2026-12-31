@@ -144,7 +144,7 @@ void main() {
     testWidgets('home sipahi male $lang', (t) async {
       _phone(t, h: 1900);
       final coins = <String>[];
-      await t.pumpWidget(_app(PhysicalHome(
+      await pumpHome(t, _app(PhysicalHome(
         exam: PetExam.sipahi,
         gender: PetGender.male,
         lang: lang,
@@ -156,21 +156,21 @@ void main() {
         onCoins: (c, r) => coins.add(r),
       )));
       await _shot(t, 'home_sipahi_$lang');
-      expect(find.textContaining(lang == 'hi' ? 'कुल 64/100' : 'Total 64/100'), findsOneWidget); // 30 + 17 + 17 (18'7")
+      expect(find.textContaining(lang == 'hi' ? 'कुल 64/100' : 'Total 64/100', skipOffstage: false), findsOneWidget); // 30 + 17 + 17 (18'7")
     });
   }
 
   testWidgets('home daroga female empty hi', (t) async {
     _phone(t);
-    await t.pumpWidget(_app(const PhysicalHome(exam: PetExam.daroga, gender: PetGender.female, lang: 'hi', showAppBar: true, petTestOpen: false)));
+    await pumpHome(t, _app(const PhysicalHome(exam: PetExam.daroga, gender: PetGender.female, lang: 'hi', showAppBar: true, petTestOpen: false)));
     await _shot(t, 'home_daroga_empty_hi');
   });
 
   testWidgets('home ntpc (no PET) + agniveer female (Women MP)', (t) async {
     _phone(t);
-    await t.pumpWidget(_app(const PhysicalHome(exam: PetExam.ntpc, gender: PetGender.male, lang: 'hi', showAppBar: true)));
+    await pumpHome(t, _app(const PhysicalHome(exam: PetExam.ntpc, gender: PetGender.male, lang: 'hi', showAppBar: true)));
     await _shot(t, 'home_ntpc_hi');
-    await t.pumpWidget(_app(const PhysicalHome(exam: PetExam.agniveer, gender: PetGender.female, lang: 'en', showAppBar: true)));
+    await pumpHome(t, _app(const PhysicalHome(exam: PetExam.agniveer, gender: PetGender.female, lang: 'en', showAppBar: true)));
     await _shot(t, 'home_agniveer_female_en');
   });
 
@@ -250,9 +250,7 @@ void main() {
     await _shot(t, 'run_ready_hi');
     expect(src.foreground, isFalse);
 
-    await t.tap(find.text('दौड़ शुरू करें'));
-    await t.pump();
-    await t.pump();
+    await startRun(t, 'दौड़ शुरू करें');
     expect(src.foreground, isTrue);
     // 5.45 m/s for ~170 s → about 920 m
     for (var s = 1; s <= 170; s++) {
@@ -272,7 +270,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(st.tracker!.state, RunState.finished);
-    expect(voice.said.first, 'दौड़ शुरू।');
+    expect(voice.said.take(2), ['तीन', 'दौड़ शुरू।']);
     // the 200 m line covers the kilometre mark; no second line about it
     expect(voice.said.where((x) => x.startsWith('1000 मीटर।')).length, 1);
     expect(voice.said.where((x) => x.contains('किलोमीटर')), isEmpty);
@@ -302,9 +300,8 @@ void main() {
     await t.pump();
     src.ctl.add(_oval(0, acc: 6));
     await t.pump();
-    await t.tap(find.text('Start run'));
     await t.pump();
-    await t.pump();
+    await startRun(t, 'Start run');
     var dist = 0.0;
     for (var s = 1; s <= 260; s++) {
       now = Duration(seconds: s);

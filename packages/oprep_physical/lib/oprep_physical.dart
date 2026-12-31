@@ -18,15 +18,17 @@ export 'src/report/report_pages.dart' show renderReportPages, reportPageWidth, r
 export 'src/report/report_poster.dart' show renderReportPoster, reportPosterWidth, reportPosterHeight;
 export 'src/report/run_card.dart' show buildRunCard;
 export 'src/run_coach.dart' show coachNameOf;
+export 'src/run_settings.dart';
 export 'src/run_target.dart' show RunTarget, PaceZone;
 export 'src/run_tracker.dart';
 export 'src/screens/bmi_screen.dart' show BmiScreen, monthlyWeights;
 export 'src/screens/pet_entry_screen.dart' show PetEntryScreen;
-export 'src/screens/physical_home.dart' show PhysicalHome, petRecords;
+export 'src/screens/physical_home.dart' show PhysicalHome, PhysicalPanel, petRecords;
 export 'src/screens/photo_strip.dart' show PhotoBuilder, photoEvents, showPhotoSourceSheet;
 export 'src/screens/rules_screen.dart' show PetRulesScreen;
 export 'src/screens/run_history_screen.dart' show RunHistoryScreen, RunDetailScreen;
 export 'src/screens/run_watch_screen.dart' show RunWatchScreen, RunWatchScreenState, bestExamTimeMs;
+export 'src/screens/side_panel.dart' show PanelItem;
 export 'src/screens/workouts_screen.dart' show WorkoutsScreen;
 export 'src/services.dart';
 export 'src/strings.dart' show PStrings;

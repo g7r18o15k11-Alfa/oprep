@@ -170,10 +170,10 @@ void main() {
         }
       }
       if (shot != null && i.isEven) await golden(find.byType(MaterialApp), 'hg_${shot}_$i');
-      await t.drag(find.byType(ListView).first, const Offset(0, -220));
+      await t.drag(pageList, const Offset(0, -220));
       await t.pump();
     }
-    await t.drag(find.byType(ListView).first, const Offset(0, 9000));
+    await t.drag(pageList, const Offset(0, 9000));
     await t.pumpAndSettle();
   }
 
@@ -182,7 +182,7 @@ void main() {
       testWidgets('320×640, अक्षर 1.3, ${g.id} $lang: पन्ना, हर ग्राफ़, नियम, BMI, पूरा टेस्ट', (t) async {
         small(t);
         final s = PStrings(lang), shot = lang == 'hi' ? g.id : null;
-        await t.pumpWidget(app(Scaffold(
+        await pumpHome(t, app(Scaffold(
             body: PhysicalHome(exam: hg, gender: g, lang: lang, now: now, petHistory: sample(g), onPetTestDeleted: (_) {}, onShareReport: (_, _) {}))));
         await walk(t, shot: shot);
         expect(find.text(s.t('exam_homeguard')), findsOneWidget);
@@ -190,12 +190,12 @@ void main() {
           for (final id in ['total', for (final e in PetEngine.rules(hg, g).events) e.event.id]) {
             final head = find.byKey(ValueKey('ph_striphead_homeguard_$id'));
             Future<void> tap(Finder b) async {
-              await t.drag(find.byType(ListView).first, const Offset(0, 9000));
+              await t.drag(pageList, const Offset(0, 9000));
               await t.pumpAndSettle();
               await t.scrollUntilVisible(b, 150, scrollable: find.byType(Scrollable).first);
               await t.ensureVisible(b);
               await t.pumpAndSettle();
-              await t.tap(b);
+              await press(t, b);
               await t.pumpAndSettle();
             }
 
@@ -221,23 +221,23 @@ void main() {
   testWidgets('गोले की नाप फ़ीट और इंच में भरती है', (t) async {
     small(t);
     final saved = <PetTestEntry>[];
-    await t.pumpWidget(app(Scaffold(body: PhysicalHome(exam: hg, gender: m, lang: 'hi', now: now, onPetTestSaved: saved.add))));
+    await pumpHome(t, app(Scaffold(body: PhysicalHome(exam: hg, gender: m, lang: 'hi', now: now, onPetTestSaved: saved.add))));
     final strip = find.byKey(const ValueKey('ph_striphead_homeguard_shot_put'));
     await t.scrollUntilVisible(strip, 150, scrollable: find.byType(Scrollable).first);
     await t.ensureVisible(strip);
     await t.pumpAndSettle();
-    await t.tap(strip);
+    await press(t, strip);
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('नतीजा लिखें'));
     await t.pumpAndSettle();
-    await t.tap(find.text('नतीजा लिखें'));
+    await press(t, find.text('नतीजा लिखें'));
     await t.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(2));
     await t.enterText(find.byType(TextField).at(0), '17');
     await t.enterText(find.byType(TextField).at(1), '1');
     await t.pump();
     expect(find.text('2/5 (अनुमान)', findRichText: true), findsOneWidget);
-    await t.tap(find.text('सहेजें'));
+    await press(t, find.text('सहेजें'));
     await t.pumpAndSettle();
     expect(saved.single.results.shotPutInches, ftIn(17, 1));
     final head = find.byKey(ValueKey('ph_evhead_${PetExam.homeguard.id}_${PetEvent.shotPut.id}'));

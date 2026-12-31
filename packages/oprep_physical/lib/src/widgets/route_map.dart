@@ -111,9 +111,9 @@ double scaleBarMeters(double max) {
 }
 
 /// The run's path, drawn without any map or network: thick line, start flag, a mark every 100 m, where the runner
-/// is now, scale and north. Used live and on the result page. In the light theme the page is dark, so the map is too (`.pg`).
+/// is now, scale and north. Shown on the result page and in the history. In the light theme the page is dark, so the map is too (`.pg`).
 class RouteMap extends StatefulWidget {
-  const RouteMap({super.key, required this.route, this.meters, required this.s, this.live = false, this.header, this.emptyText, this.framed = true});
+  const RouteMap({super.key, required this.route, this.meters, required this.s, this.emptyText});
 
   /// May be the tracker's own growing list.
   final List<List<double>> route;
@@ -122,24 +122,13 @@ class RouteMap extends StatefulWidget {
   final List<double>? meters;
   final PStrings s;
 
-  /// Pulses the position dot (not when the phone asks for no animations).
-  final bool live;
-
-  /// Chips along the top, in a strip of their own that the path never enters ([headerHeight]).
-  final Widget? header;
   final String? emptyText;
-
-  /// Cut corners and a border; false = edge to edge.
-  final bool framed;
-
-  static const headerHeight = 48.0;
 
   @override
   State<RouteMap> createState() => RouteMapState();
 }
 
-class RouteMapState extends State<RouteMap> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+class RouteMapState extends State<RouteMap> {
   List<List<double>>? _route;
   int _len = -1;
   List<double>? _last;
@@ -148,8 +137,6 @@ class RouteMapState extends State<RouteMap> with SingleTickerProviderStateMixin 
   /// Exposed for tests: rebuilt only when the route has changed.
   @visibleForTesting
   RouteShape get shape => _shape;
-  @visibleForTesting
-  bool get pulsing => _pulse.isAnimating;
 
   void _sync() {
     final r = widget.route;
@@ -162,45 +149,35 @@ class RouteMapState extends State<RouteMap> with SingleTickerProviderStateMixin 
   }
 
   @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     _sync();
-    final pulse = widget.live && _shape.drawable && !MediaQuery.disableAnimationsOf(context);
-    if (pulse && !_pulse.isAnimating) _pulse.repeat();
-    if (!pulse && _pulse.isAnimating) _pulse.reset();
-    final top = widget.header == null ? 0.0 : RouteMap.headerHeight;
     final text = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     final s = widget.s;
     const shape = ChamferShape(cut: 10);
-    Widget map = ColoredBox(
+    final map = ColoredBox(
       color: PC.card2.pg,
       child: Stack(fit: StackFit.expand, children: [
         RepaintBoundary(
-          child: CustomPaint(painter: _MapPainter(_shape, top, text, Plain.on, s.t('rm_north'), (m) => m < 1000 ? '${m.round()} ${s.t('m')}' : '${(m / 1000).round()} ${s.t('km')}')),
+          child: CustomPaint(painter: _MapPainter(_shape, text, Plain.on, s.t('rm_north'), (m) => m < 1000 ? '${m.round()} ${s.t('m')}' : '${(m / 1000).round()} ${s.t('km')}')),
         ),
         if (_shape.drawable)
-          RepaintBoundary(child: CustomPaint(painter: _HerePainter(_shape, top, Plain.on, _pulse, pulse)))
+          RepaintBoundary(child: CustomPaint(painter: _HerePainter(_shape, Plain.on)))
         else
           Padding(
-            padding: EdgeInsets.fromLTRB(20, top, 20, _bottomStrip),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, _bottomStrip),
             child: Center(child: Text(widget.emptyText ?? s.t('rm_wait'), textAlign: TextAlign.center, style: pBody.copyWith(fontSize: 17, color: PC.text.pg))),
           ),
-        if (widget.header != null) Positioned(left: 0, right: 0, top: 0, height: RouteMap.headerHeight, child: widget.header!),
       ]),
     );
-    if (widget.framed) {
-      map = DecoratedBox(
+    return Semantics(
+      container: true,
+      label: s.t('rm_label'),
+      child: DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: PC.line.pg, width: 1.2))),
         child: ClipPath(clipper: const ShapeBorderClipper(shape: shape), child: map),
-      );
-    }
-    return Semantics(container: true, label: s.t('rm_label'), child: map);
+      ),
+    );
   }
 }
 
@@ -419,9 +396,8 @@ class RouteDrawing {
 }
 
 class _MapPainter extends CustomPainter {
-  _MapPainter(this.shape, this.top, this.text, this.light, this.north, this.scaleLabel);
+  _MapPainter(this.shape, this.text, this.light, this.north, this.scaleLabel);
   final RouteShape shape;
-  final double top;
   final TextScaler text;
   final bool light;
   final String north;
@@ -429,29 +405,25 @@ class _MapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      RouteDrawing(shape, look: RouteLook.screen(light: light), top: top, text: text, north: north, scaleLabel: scaleLabel).paint(canvas, size);
+      RouteDrawing(shape, look: RouteLook.screen(light: light), text: text, north: north, scaleLabel: scaleLabel).paint(canvas, size);
 
   @override
   bool shouldRepaint(covariant _MapPainter old) =>
-      !identical(old.shape, shape) || old.top != top || old.text != text || old.light != light || old.north != north;
+      !identical(old.shape, shape) || old.text != text || old.light != light || old.north != north;
 }
 
-/// Where the runner is: a dot with an arrow in the running direction. Its own layer, so that the pulse never
-/// redraws the path.
+/// Where the runner is: a dot with an arrow in the running direction.
 class _HerePainter extends CustomPainter {
-  _HerePainter(this.shape, this.top, this.light, this.pulse, this.pulsing) : super(repaint: pulse);
+  _HerePainter(this.shape, this.light);
   final RouteShape shape;
-  final double top;
-  final bool light, pulsing;
-  final Animation<double> pulse;
+  final bool light;
 
   /// सफ़ेद में रास्ता नीला है, इसलिए धावक का निशान काला
   static Color get _dot => Plain.on ? Plain.ink : G.cyan.pg;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final o = RouteFit(shape, _pathArea(size, top)).map(shape.points.last.dx, shape.points.last.dy);
-    if (pulsing) canvas.drawCircle(o, 9 + 15 * pulse.value, Paint()..color = _dot.withValues(alpha: .45 * (1 - pulse.value)));
+    final o = RouteFit(shape, _pathArea(size, 0)).map(shape.points.last.dx, shape.points.last.dy);
     if (shape.heading case final h?) {
       final d = Offset(h.dx, -h.dy), side = Offset(-d.dy, d.dx);
       final tip = o + d * 19, a = o + d * 9 + side * 7, b = o + d * 9 - side * 7;
@@ -472,5 +444,5 @@ class _HerePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _HerePainter old) =>
-      !identical(old.shape, shape) || old.top != top || old.light != light || old.pulsing != pulsing;
+      !identical(old.shape, shape) || old.light != light;
 }

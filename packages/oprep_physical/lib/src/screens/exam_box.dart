@@ -37,7 +37,11 @@ class ExamBox extends StatefulWidget {
     required this.onOpenRun,
     this.onShare,
     this.photos = const PhotoActions(),
+    this.show,
   });
+
+  /// Open this event's strip; a new object opens it again.
+  final ({PetEvent event})? show;
 
   final PhysicalLog log;
   final PStrings s;
@@ -78,7 +82,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
   static const _totalStrip = 'total';
 
   /// खुली पट्टी: स्पर्धा की id या [_totalStrip]; null = सब बंद
-  String? _strip;
+  late String? _strip = widget.show?.event.id;
   bool _week = false, _bars = true, _all = false;
 
   // स्क्रोल से बाहर जाने पर भी ग्राफ़ का चुनाव बना रहे
@@ -90,6 +94,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     super.didUpdateWidget(old);
     // डिब्बा हर बार सब पट्टियाँ बंद लेकर खुले, ताकि पूरी परीक्षा एक नज़र में दिखे
     if (!widget.open || old.selected != widget.selected) _strip = null;
+    if (!identical(old.show, widget.show)) _strip = widget.show?.event.id ?? _strip;
   }
 
   void _toggle(String id, BuildContext strip) {
@@ -142,9 +147,9 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       child: PFit(Text.rich(
         key: ValueKey('ph_head_${log.exam.id}'),
         TextSpan(children: [
-          // चुनी परीक्षा का नाम ऊपर वाली पट्टी पर है; खुले डिब्बे का नतीजा "कुल" वाली पट्टी पर: दोबारा नहीं लिखते
+          // खुले डिब्बे का नतीजा "कुल" वाली पट्टी पर: दोबारा नहीं लिखते
           TextSpan(
-              text: s.t(widget.selected && widget.open ? 'b_mine' : 'exam_short_${log.exam.id}'),
+              text: s.t('exam_short_${log.exam.id}'),
               style: pH3.copyWith(color: Plain.title(widget.selected ? PC.lime : PC.text))),
           TextSpan(text: ' · ${day == null ? s.t('b_none') : fmtDate(s, day)}', style: pSmall),
           if (day != null && !widget.open) TextSpan(text: ' · $verdict', style: numStyle(nRow, color: color)),

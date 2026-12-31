@@ -229,7 +229,7 @@ class PNote extends StatelessWidget {
 
 /// पन्ने का शीर्ष। पीछे वाला तीर हो तो शीर्षक उसके पास, न हो तो सूची की सीध में ([PS.edge])।
 AppBar pAppBar(BuildContext context, String title, {List<Widget>? actions, bool back = true}) => AppBar(
-      title: Text(title),
+      title: FittedBox(fit: BoxFit.scaleDown, child: Text(title)),
       titleSpacing: back && (ModalRoute.of(context)?.impliesAppBarDismissal ?? false) ? 0 : PS.edge,
       automaticallyImplyLeading: back,
       actions: actions,
@@ -333,34 +333,6 @@ class PSwitch extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// चलते काम की पट्टी: तिरछे सिरे, रंग प्रगति के साथ लाल → पीला → हरा → आसमानी। [paper] = धूप वाला सफ़ेद पन्ना।
-class PProgress extends StatelessWidget {
-  const PProgress({super.key, required this.value, this.height = 8, this.paper = false});
-  final double value, height;
-  final bool paper;
-
-  @override
-  Widget build(BuildContext context) {
-    final v = value.clamp(0.0, 1.0);
-    final Duo c = v >= 1 ? G.cyan : (v >= .66 ? PC.green : (v >= .33 ? const Duo(0xFFFACC15, 0xFFB98200, 0xFFB98200) : PC.red)); // plain-ok: प्रगति के चार रंग
-    final color = !paper ? c.pg : Color(Plain.on ? c.white : c.lite);
-    return Semantics(
-      value: '${(v * 100).round()}%',
-      child: SizedBox(
-        height: height,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(color: paper ? const Color(0xFFD9DCE4) : PC.line.pg, shape: const SlantBorder(slant: 4)), // plain-ok
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: v,
-            child: v == 0 ? null : DecoratedBox(decoration: ShapeDecoration(color: color, shape: const SlantBorder(slant: 4))),
           ),
         ),
       ),

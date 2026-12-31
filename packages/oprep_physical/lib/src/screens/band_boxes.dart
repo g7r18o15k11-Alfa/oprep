@@ -9,23 +9,6 @@ import '../strings.dart';
 import '../theme.dart';
 import 'home_widgets.dart' show PFit;
 
-/// Rich text from a strings.dart template: `{key}` places are replaced by [parts], the rest keeps the base style.
-TextSpan templateSpan(String template, Map<String, TextSpan> parts) {
-  final out = <InlineSpan>[];
-  template.splitMapJoin(
-    RegExp(r'\{(\w+)\}'),
-    onMatch: (m) {
-      out.add(parts[m[1]] ?? TextSpan(text: m[0]));
-      return '';
-    },
-    onNonMatch: (t) {
-      if (t.isNotEmpty) out.add(TextSpan(text: t));
-      return '';
-    },
-  );
-  return TextSpan(children: out);
-}
-
 /// One result box: a band of the exam's rule, or everything short of the last band ([fail]).
 class RunBand {
   const RunBand({required this.template, this.time = '', required this.result, this.fail = false});
@@ -69,18 +52,15 @@ List<RunBand> runBands(PStrings s, EventRule rule) {
 /// Index in [runBands] of the box that [score] falls in.
 int runBandIndex(EventScore score) => score.bandIndex ?? score.rule.bands.length;
 
-/// All result boxes: big (before the run) or one compact row ([strip], during and after the run).
+/// All result boxes: big (before the run) or one compact row ([strip], after the run).
 class RunBandBoxes extends StatelessWidget {
-  const RunBandBoxes({super.key, required this.s, required this.rule, this.lit, this.strip = false, this.paper = false});
+  const RunBandBoxes({super.key, required this.s, required this.rule, this.lit, this.strip = false});
   final PStrings s;
   final EventRule rule;
 
   /// The box to light up; null = none.
   final int? lit;
   final bool strip;
-
-  /// धूप वाला सफ़ेद पन्ना: डार्क थीम में भी डिब्बे हल्के
-  final bool paper;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +72,7 @@ class RunBandBoxes extends StatelessWidget {
             ? PC.greenText
             : (i == 0 ? G.cyan : (rule.bands[i].marks / rule.maxMarks >= .6 ? PC.greenText : PC.yellowText));
     Widget box(int i, _BoxLook look) =>
-        RunBandBox(grade: grade(i), paper: paper, key: ValueKey('rw_band_$i'), band: bands[i], lit: lit == i, dim: lit != null && lit != i, look: look);
+        RunBandBox(grade: grade(i), key: ValueKey('rw_band_$i'), band: bands[i], lit: lit == i, dim: lit != null && lit != i, look: look);
     Widget row(List<Widget> boxes, double gap) => IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (i, b) in boxes.indexed) ...[if (i > 0) SizedBox(width: gap), Expanded(child: b)],
@@ -124,9 +104,9 @@ const _longText = 19;
 enum _BoxLook { big, line, strip }
 
 class RunBandBox extends StatelessWidget {
-  const RunBandBox({super.key, required this.band, required this.lit, required this.dim, required this._look, this.grade = PC.text, this.paper = false});
+  const RunBandBox({super.key, required this.band, required this.lit, required this.dim, required this._look, this.grade = PC.text});
   final RunBand band;
-  final bool lit, dim, paper;
+  final bool lit, dim;
   final Color grade;
   final _BoxLook _look;
 
@@ -134,17 +114,16 @@ class RunBandBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final fail = band.fail;
     final Color fg, resultFg, edge;
-    Color on(Duo c) => paper && !Duo.light ? Color(c.lite) : c;
     if (lit) {
       fg = resultFg = fail ? Colors.white : G.onGold;
       edge = fail ? PC.red : G.gold1;
     } else if (dim) {
-      fg = resultFg = on(PC.muted);
-      edge = on(PC.line);
+      fg = resultFg = PC.muted;
+      edge = PC.line;
     } else {
-      fg = on(PC.text);
-      resultFg = _look == _BoxLook.strip ? (fail ? on(PC.redText) : fg) : grade;
-      edge = fail ? on(PC.red) : on(PC.line);
+      fg = PC.text;
+      resultFg = _look == _BoxLook.strip ? (fail ? PC.redText : fg) : grade;
+      edge = fail ? PC.red : PC.line;
     }
     final words = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, color: fg, height: 1.15);
     // तय ऊँचाई: सब डिब्बों की पंक्तियाँ सीध में, और सिकुड़ने पर भी नाप पक्की
@@ -198,7 +177,7 @@ class RunBandBox extends StatelessWidget {
             ? OpLinear(
                 begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: fail ? const [G.danger2, Duo(0xFFB01722, 0xFFB01722, 0xFFC02020)] : const [G.goldA, G.goldB])
             : null,
-        color: Plain.on && lit ? (fail ? Plain.red : Plain.blue) : fail && !dim ? on(PC.redBg) : (paper && !Duo.light ? const Color(0xFFFFFFFF) : null),
+        color: Plain.on && lit ? (fail ? Plain.red : Plain.blue) : fail && !dim ? PC.redBg : null,
         pad: switch (_look) {
           _BoxLook.big => const EdgeInsets.fromLTRB(10, 5, 10, 5),
           _BoxLook.line => const EdgeInsets.fromLTRB(12, 5, 12, 5),

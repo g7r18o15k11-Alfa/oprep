@@ -34,12 +34,6 @@ class PFit extends StatelessWidget {
       );
 }
 
-/// दो बराबर आधे। दोनों में पंक्तियों की ऊँचाई तय है, इसलिए बिना नापे सीध में रहते हैं।
-Widget pPair(Widget a, Widget? b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(child: a),
-      if (b != null) ...[const SizedBox(width: 8), Expanded(child: b)],
-    ]);
-
 /// अंक का रंग: फ़ेल लाल → पीला → हरा → पूरे अंक आसमानी (केवल-पास वाली परीक्षा: लाल/हरा)।
 Color gradeColor(EventScore e) {
   if (!e.entered) return PC.faint;

@@ -10,7 +10,6 @@ import 'package:oprep_physical/src/format.dart';
 import 'package:oprep_physical/src/run_coach.dart';
 import 'package:oprep_physical/src/screens/band_boxes.dart';
 import 'package:oprep_physical/src/screens/home_widgets.dart' show RunShareButton;
-import 'package:oprep_physical/src/screens/run_live_view.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'support.dart';
@@ -72,7 +71,6 @@ void main() {
   setUpAll(loadFonts);
   tearDown(() {
     Duo.light = Duo.simple = false;
-    RunLiveView.sun = true;
   });
 
   group('असली दौड़', () {
@@ -182,7 +180,6 @@ void main() {
         phone(t);
         Duo.light = theme != 'dark';
         Duo.simple = theme == 'white';
-        RunLiveView.sun = sun;
         final src = _Source(), voice = _Voice(), coins = <String>[], records = <PhysicalRecord>[];
         var now = Duration.zero;
         RunSession? saved;
@@ -192,6 +189,7 @@ void main() {
           lang: 'hi',
           locationSource: src,
           voice: voice,
+          settings: RunSettings(sun: sun),
           clock: () => now,
           history: [_run(1, 330)],
           onShareRun: (_) {},
@@ -209,16 +207,16 @@ void main() {
         fix(0);
         await t.pump();
         await t.pump();
-        await t.tap(find.text('दौड़ शुरू करें'));
-        await t.pump();
-        await t.pump();
+        await startRun(t, 'दौड़ शुरू करें');
         final tracker = t.state<RunWatchScreenState>(find.byType(RunWatchScreen)).tracker!;
         for (var s = 1; tracker.state == RunState.running; s++) {
           fix(s);
           await t.pump(const Duration(milliseconds: 1));
           if (s == 100) {
             expect(find.text(_hi.t('rw_vehicle')), findsOneWidget);
-            expect(find.byKey(const ValueKey('rw_proj')), findsNothing);
+            expect(t.widget<Text>(find.byKey(const ValueKey('rw_proj'))).data, '(अनुमान)', reason: 'no time, no marks');
+            expect(t.widget<Text>(find.byKey(const ValueKey('rw_proj_res'))).textSpan!.toPlainText(), '–/50');
+            expect(find.byKey(const ValueKey('rw_cue_none')), findsOneWidget);
             await golden(find.byType(MaterialApp), 'vehicle_live_${theme}_$sun');
           }
         }
