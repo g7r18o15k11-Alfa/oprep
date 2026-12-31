@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true">
+        <activity android:name=".ShotActivity" android:exported="true" />
+        <receiver android:name=".TestRx" android:exported="true"><intent-filter><action android:name="aiw.TEST" /></intent-filter></receiver>
+        <activity android:name=".TestActivity" android:exported="true" android:taskAffinity="aiw.other" android:process=":other" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:windowSoftInputMode="stateHidden|adjustNothing" />
+    </application>
+</manifest>

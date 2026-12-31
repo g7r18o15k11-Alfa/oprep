@@ -1,0 +1,3 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="in.alfaacademy.bolo.MainActivity" android:supportsSwitchingToNextInputMethod="true">
+    <subtype android:label="बोलकर लिखना" android:imeSubtypeLocale="hi_IN" android:imeSubtypeMode="voice" android:overridesImplicitlyEnabledSubtype="true" />
+</input-method>
