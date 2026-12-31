@@ -146,10 +146,10 @@ void main() {
   testWidgets('ready: target with pass time and marks, all boxes, none lit', (t) async {
     final r = Runner(t);
     await r.open(PetExam.sipahi, m);
-    expect(find.text('लक्ष्य 1 मील (1.6 कि.मी.)'), findsOneWidget);
+    expect(find.text('दौड़ · 1 मील (1.6 कि.मी.)'), findsOneWidget);
     expect(find.text('6:00 तक पास · 5:00 से कम = 50 अंक'), findsOneWidget);
     expect(find.text('आपकी परीक्षा के हिसाब से लाइव फ़ीडबैक मिलेगा'), findsOneWidget);
-    expect(find.text('अंक अभ्यास का अनुमान हैं · फ़ोन का GPS कुछ सेकंड आगे-पीछे हो सकता है'), findsOneWidget);
+    expect(find.text('अंक अनुमान हैं, GPS कुछ सेकंड आगे-पीछे हो सकता है'), findsOneWidget);
     expect(find.text('6:00 से ज़्यादा'), findsOneWidget);
     expect(r.boxes.length, 5);
     expect(r.lit, isEmpty);

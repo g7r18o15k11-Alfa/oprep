@@ -220,7 +220,7 @@ void main() {
     await t.enterText(fields.at(0), '5');
     await t.enterText(fields.at(1), '52');
     await t.enterText(fields.at(2), '8');
-    await t.tap(find.text('Yes').first);
+    await t.tap(find.text('Pass').first);
     await t.pump();
     await _shot(t, 'entry_agniveer_en');
   });

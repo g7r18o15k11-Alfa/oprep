@@ -164,7 +164,7 @@ class _RunLiveViewState extends State<RunLiveView> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(color: look.bg, border: Border(top: BorderSide(color: G.gold2.pg, width: 1.5))),
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              padding: const EdgeInsets.fromLTRB(PS.edge, 4, PS.edge, 6),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Expanded(child: LayoutBuilder(builder: (context, c) => _numbers(_plan(c.maxHeight, ts, sun), look, ts))),
                 _buttons(),
@@ -200,7 +200,7 @@ class _RunLiveViewState extends State<RunLiveView> {
               Flexible(
                 flex: 5,
                 child: PFit(PTag('${fmtDistance(s, t.distance)} / ${fmtDistance(s, t.targetMeters)}',
-                    key: const ValueKey('rw_dist_total'), fg: Colors.white, bg: G.blue)),
+                    key: const ValueKey('rw_dist_total'), fg: Colors.white, bg: Color(G.blue.lite))),
               ),
             ]),
           ),
@@ -211,6 +211,7 @@ class _RunLiveViewState extends State<RunLiveView> {
             // always gold, so it reads as a button; a tick shows that sunlight mode is on
             icon: RunLiveView.sun ? Icons.check_circle_rounded : Icons.wb_sunny_rounded,
             height: 32,
+            touch: 44,
             selected: true,
             onTap: () => setState(() => RunLiveView.sun = !RunLiveView.sun),
           ),
@@ -236,7 +237,7 @@ class _RunLiveViewState extends State<RunLiveView> {
         const SizedBox(height: _gap),
       ],
       if (p.strip) ...[
-        RunBandBoxes(s: s, rule: widget.rule, strip: true, lit: sc == null ? null : runBandIndex(sc)),
+        RunBandBoxes(s: s, rule: widget.rule, strip: true, paper: look.sun, lit: sc == null ? null : runBandIndex(sc)),
         const SizedBox(height: _gap),
       ],
       if (p.stats) ...[
@@ -252,11 +253,7 @@ class _RunLiveViewState extends State<RunLiveView> {
         ),
         const SizedBox(height: _gap),
       ],
-      ClipRRect(
-        borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी plain-ok
-        child: LinearProgressIndicator(
-            value: t.progress, minHeight: _bar, backgroundColor: look.sun ? look.text.withValues(alpha: .2) : PC.line.pg, color: look.good),
-      ),
+      PProgress(value: t.progress, height: _bar, paper: look.sun),
       const SizedBox(height: _gap),
     ]);
   }
@@ -277,7 +274,7 @@ class _RunLiveViewState extends State<RunLiveView> {
           ),
         ),
       ),
-      if (paused) PTag(s.t('paused'), key: const ValueKey('rw_paused'), fg: PC.yellowText, bg: PC.yellowBg),
+      if (paused) ...[const SizedBox(width: 8), PTag(s.t('paused'), key: const ValueKey('rw_paused'), fg: G.onGold, bg: G.goldB)],
     ]);
   }
 
@@ -374,11 +371,11 @@ class _RunLiveViewState extends State<RunLiveView> {
           maxLines: 2,
           fontSize: 16,
           kind: OpBtnKind.accent,
-          color: paused ? Color(PC.green.lite) : G.blue,
+          color: paused ? Color(PC.green.lite) : Color(G.blue.lite),
           onTap: widget.onPauseResume,
         ),
       ),
-      const SizedBox(width: 12),
+      const SizedBox(width: 10),
       Expanded(
         child: OpBtn(
             key: const ValueKey('rw_stop'),
@@ -386,7 +383,8 @@ class _RunLiveViewState extends State<RunLiveView> {
             icon: Icons.stop_rounded,
             maxLines: 2,
             fontSize: 16,
-            kind: OpBtnKind.danger,
+            kind: OpBtnKind.accent,
+            color: G.danger2,
             onTap: widget.onStop),
       ),
     ]);

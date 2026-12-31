@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
 import '../strings.dart';
 import '../theme.dart';
+import 'home_widgets.dart' show PFit, gradeColor, totalColor;
 
 /// Score summary: total (scored exams) or pass/fail, per-event rows, improvement tips.
 class PetScoreCard extends StatelessWidget {
@@ -20,32 +22,36 @@ class PetScoreCard extends StatelessWidget {
     final failed = sc.failed;
     final Widget headline;
     if (sc.scored) {
-      headline = Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('${sc.total}', style: numStyle(44, color: failed.isEmpty ? PC.lime : PC.redText)),
-        Padding(padding: const EdgeInsets.only(bottom: 6, left: 4), child: Text('/ ${sc.maxTotal}', style: numStyle(20, color: PC.muted))),
+      headline = Row(children: [
+        Expanded(
+          child: PFit(Text.rich(TextSpan(children: [
+            TextSpan(text: '${sc.total}', style: numStyle(36, color: totalColor(sc))),
+            TextSpan(text: ' / ${sc.maxTotal}', style: numStyle(nLead, color: PC.muted)),
+          ]))),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: Align(alignment: Alignment.centerRight, child: _status(sc))),
+        _status(sc),
       ]);
     } else {
       headline = Row(children: [Expanded(child: Text(s.t('qualifying_only'), style: pSmall)), const SizedBox(width: 8), _status(sc)]);
     }
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (header != null) ...[Text(header!, style: pSmall), const SizedBox(height: 4)],
+        if (header != null) Text(header!, style: pH3.copyWith(color: Plain.title(PC.lime))),
         headline,
         if (sc.scored && sc.rules.meritByPet) Text(s.t('merit_by_pet'), style: pSmall),
         if (!sc.complete && sc.failed.isEmpty) Text(s.t('incomplete_note'), style: pSmall.copyWith(color: PC.yellowText)),
         if (failed.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(s.f('failed_in', {'events': failed.map((e) => eventName(s, e.event)).join(', ')}),
-              style: const TextStyle(fontFamily: 'Mukta', fontSize: 14, fontWeight: FontWeight.w700, color: PC.redText)),
+              style: pH3.copyWith(color: PC.redText)),
           if (sc.scored) Text(s.f('other_marks', {'n': sc.total}), style: pSmall),
         ],
-        const SizedBox(height: 10),
+        const SizedBox(height: 4),
         for (final e in sc.events) _EventRow(e: e, s: s),
         if (showTips && sc.tips.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(s.t('tips_title'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 14, fontWeight: FontWeight.w800, color: PC.lime)),
+          const SizedBox(height: 6),
+          Text(s.t('tips_title'), style: pH3.copyWith(color: Plain.title(PC.lime))),
           const SizedBox(height: 4),
           for (final t in sc.tips.take(3))
             Padding(
@@ -54,7 +60,7 @@ class PetScoreCard extends StatelessWidget {
                 Icon(t.kind == TipKind.toPass ? Icons.priority_high : Icons.trending_up,
                     size: 18, color: t.kind == TipKind.toPass ? PC.redText : PC.lime),
                 const SizedBox(width: 6),
-                Expanded(child: Text(tipText(s, t), style: pBody.copyWith(fontSize: 15))),
+                Expanded(child: Text(tipText(s, t), style: pBody)),
               ]),
             ),
         ],
@@ -88,7 +94,7 @@ class _EventRow extends StatelessWidget {
     }
     final marginTip = e.tip != null && e.tip!.kind == TipKind.margin ? tipText(s, e.tip!) : null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -96,7 +102,7 @@ class _EventRow extends StatelessWidget {
             Text(fmtEventValue(s, e.event, e.value, wholeFeet: e.rule.wholeFeet) + (marginTip != null ? ' · $marginTip' : ''), style: pSmall),
           ]),
         ),
-        Text(right, style: numStyle(18, color: !e.entered ? PC.faint : (e.passed ? PC.lime : PC.redText))),
+        Text(right, style: numStyle(17, color: gradeColor(e))),
       ]),
     );
   }
@@ -114,12 +120,11 @@ class SanityQuestion extends StatelessWidget {
         key: const ValueKey('ph_sanity'),
         border: PC.yellow,
         color: PC.yellowBg,
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        padding: const EdgeInsets.fromLTRB(12, 7, 12, 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(s.t('q_right'), style: pH2.copyWith(color: PC.yellowText), textAlign: TextAlign.center),
           for (final (r, v) in values)
-            Text('${eventName(s, r.event)} ${fmtEventValue(s, r.event, v, wholeFeet: r.wholeFeet)}', style: pBody.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
-          const SizedBox(height: 4),
+            Text('${eventName(s, r.event)} ${fmtEventValue(s, r.event, v, wholeFeet: r.wholeFeet)}', style: pH3, textAlign: TextAlign.center),
           Row(children: [
             Expanded(child: PButton(label: s.t('q_fix'), outline: true, onPressed: onFix)),
             const SizedBox(width: 10),

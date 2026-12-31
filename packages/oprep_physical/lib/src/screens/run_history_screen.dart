@@ -8,8 +8,8 @@ import '../physical_log.dart';
 import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../widgets/charts.dart';
-import 'home_widgets.dart' show PSlab, RunShareButton;
+import '../widgets/route_map.dart';
+import 'home_widgets.dart' show PSlab, RunShareButton, gradeColor;
 import 'run_watch_screen.dart' show bestExamTimeMs;
 
 /// Saved GPS runs of one exam (this gender) with personal bests. Opens on [exam]; when other exams have runs too, chips
@@ -51,19 +51,23 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
       if (p != null && r.distanceMeters >= 400 && (bestPace == null || p < bestPace)) bestPace = p;
     }
     return themed(Scaffold(
-      appBar: AppBar(title: Text(s.t('run_history'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+      appBar: pAppBar(context, s.t('run_history')),
+      body: ListView(padding: PS.page, children: [
             if (exams.length == 1)
               Text(examName(s, exam), style: pH2.copyWith(color: Plain.title(PC.text.pg)))
             else
               Wrap(spacing: 6, children: [
                 for (final e in exams) PSlab(label: s.t('exam_short_${e.id}'), selected: e == exam, onTap: () => setState(() => exam = e)),
               ]),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             if (mine.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40),
-                child: Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted.pg)),
+                padding: const EdgeInsets.symmetric(vertical: 32),
+                child: Column(children: [
+                  Icon(Icons.directions_run_rounded, size: 40, color: PC.muted.pg),
+                  const SizedBox(height: 6),
+                  Text(s.t('no_runs'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.muted.pg)),
+                ]),
               )
             else ...[
               PBox(
@@ -73,9 +77,10 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                   _best(s.t('best_pace'), fmtPace(s, bestPace)),
                 ]),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: PS.gap),
               for (final r in mine) ...[
                 PBox(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RunDetailScreen(run: r, lang: lang, onShareRun: widget.onShareRun))),
                   child: Row(children: [
                     Expanded(
@@ -85,14 +90,15 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(fmtClockMs(r.reachedTarget ? r.targetTimeMs! : r.elapsedMs), style: numStyle(20)),
+                      Text(fmtClockMs(r.reachedTarget ? r.targetTimeMs! : r.elapsedMs), style: numStyle(18)),
                       if (verdict(r) case final v?)
                         Text(v.passed ? (v.rule.scored ? s.f('marks_n', {'n': v.marks}) : s.t('pass')) : s.t('fail'),
-                            style: pSmall.copyWith(color: v.passed ? PC.lime : PC.redText)),
+                            style: pSmall.copyWith(fontWeight: FontWeight.w800, color: gradeColor(v))),
                     ]),
+                    const Icon(Icons.chevron_right_rounded, color: PC.muted),
                   ]),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: PS.tight),
               ],
             ],
           ]),
@@ -100,10 +106,10 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
   }
 
   Widget _best(String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(children: [
-          Expanded(child: Text(label, style: pBody.copyWith(fontSize: 15))),
-          Text(value, style: numStyle(18, color: PC.lime)),
+          Expanded(child: Text(label, style: pBody)),
+          Text(value, style: numStyle(17, color: PC.lime)),
         ]),
       );
 }
@@ -122,35 +128,38 @@ class RunDetailScreen extends StatelessWidget {
     final s = PStrings(lang);
     final durs = splitDurations(run.splitsMs);
     return themed(Scaffold(
-      appBar: AppBar(title: Text(fmtDate(s, run.startedAt))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      appBar: pAppBar(context, fmtDate(s, run.startedAt)),
+      body: ListView(padding: PS.page, children: [
         PBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(examName(s, run.exam), style: pH3),
             Text(run.reachedTarget ? s.f('finish_time', {'dist': fmtDistance(s, run.targetMeters)}) : s.t('not_reached'), style: pSmall),
-            Text(fmtClockMs(run.reachedTarget ? run.targetTimeMs! : run.elapsedMs), style: numStyle(40)),
+            Text(fmtClockMs(run.reachedTarget ? run.targetTimeMs! : run.elapsedMs), style: numStyle(38)),
             Text('${fmtDistance(s, run.distanceMeters)} · ${s.t('pace_avg')} ${fmtPace(s, run.paceSecPerKm)}', style: pSmall),
-            if (onShareRun case final share?) ...[const SizedBox(height: 6), RunShareButton(s: s, onTap: () => share(run))],
+            if (onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(run))],
           ]),
         ),
-        const SizedBox(height: 12),
-        if (durs.isNotEmpty)
+        SizedBox(height: PS.gap),
+        if (durs.isNotEmpty) ...[
           PBox(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(s.t('splits'), style: pSmall),
+              Text(s.t('splits'), style: pH3.copyWith(color: Plain.title(PC.text))),
               for (var i = 0; i < durs.length; i++)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(children: [
-                    Expanded(child: Text(s.f('split_n', {'n': i + 1}), style: pBody.copyWith(fontSize: 15))),
-                    Text(fmtClock(durs[i] / 1000), style: numStyle(16)),
+                    Expanded(child: Text(s.f('split_n', {'n': i + 1}), style: pBody)),
+                    Text(fmtClock(durs[i] / 1000), style: numStyle(nRow)),
                   ]),
                 ),
             ]),
           ),
-        const SizedBox(height: 12),
-        Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
-        const SizedBox(height: 6),
-        RouteView(route: run.route, height: 260, scaleLabel: (m) => fmtDistance(s, m)),
+          SizedBox(height: PS.gap),
+        ],
+        Text(s.t('route'), style: pH3.copyWith(color: Plain.title(PC.text.pg))),
+        const SizedBox(height: 4),
+        // वही नक़्शा जो दौड़ पूरी होने पर दिखा था: 100-100 मीटर के निशान, शुरू का झंडा, पैमाना
+        SizedBox(height: 280, child: RouteMap(route: run.route, meters: run.routeMeters, s: s, emptyText: s.t('rm_none'))),
       ]),
     ));
   }

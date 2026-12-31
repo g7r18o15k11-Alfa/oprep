@@ -46,7 +46,8 @@ void size(WidgetTester t, double w, double h) {
 Finder strip(PetEvent e, [PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_striphead_${x.id}_${e.id}'));
 Finder totalStrip([PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_striphead_${x.id}_total'));
 String evText(WidgetTester t, PetEvent e, [PetExam x = PetExam.sipahi]) =>
-    t.widget<Text>(find.byKey(ValueKey('ph_evhead_${x.id}_${e.id}'))).textSpan!.toPlainText();
+    // खाने (नाम, नाप, अंक) एक सीध में: बाएँ से दाएँ पढ़े जाते हैं
+    t.widgetList<Text>(find.descendant(of: find.byKey(ValueKey('ph_evhead_${x.id}_${e.id}')), matching: find.byType(Text))).map((w) => w.data ?? w.textSpan!.toPlainText()).join(' · ');
 String totalText(WidgetTester t, [PetExam x = PetExam.sipahi]) => t.widget<Text>(total(x)).textSpan!.toPlainText();
 Finder opened([PetExam x = PetExam.sipahi]) => find.byKey(ValueKey('ph_open_${x.id}'));
 
@@ -305,14 +306,15 @@ void main() {
           entry(10, PetExam.agniveer, m, const PetResults(pullUps: 8)),
         ],
       )));
-      expect(headText(t, PetExam.sipahi), 'बिहार पुलिस सिपाही · 20 नव · 82/100');
+      expect(headText(t, PetExam.sipahi), 'मेरी प्रगति · 20 नव');
+      expect(totalText(t), startsWith('कुल 82/100'));
       expect(headText(t, PetExam.sscgd), 'SSC GD · 21 नव · फ़ेल');
       expect(headText(t, PetExam.daroga), 'बिहार पुलिस दारोगा · 12 नव · पास');
       expect(headText(t, PetExam.agniveer), 'अग्निवीर GD · 10 नव · अधूरा');
       expect(find.byKey(const ValueKey('ph_trend_sipahi_1')), findsOneWidget);
       expect(find.byKey(const ValueKey('ph_trend_sscgd_-1')), findsOneWidget);
       expect(find.byKey(const ValueKey('ph_trend_daroga_1')), findsNothing); // एक ही अभ्यास: तीर नहीं
-      expect(t.getSize(header(PetExam.sscgd)).height, 44);
+      expect(t.getSize(header(PetExam.sscgd)).height, inInclusiveRange(32, 38));
       // केवल चुनी परीक्षा खुली, उसकी सब पट्टियाँ बंद
       expect(totalStrip(), findsOneWidget);
       expect(find.byType(ProgressGraph), findsNothing);
@@ -396,7 +398,7 @@ void main() {
       final h = [for (final d in [9, 16, 23]) entry(d, PetExam.daroga, m, PetResults(runSeconds: 400.0 - d))];
       await t.pumpWidget(page(const ValueKey(1), h.sublist(0, 2)));
       await openStrip(t, strip(PetEvent.run, PetExam.daroga));
-      expect(find.text('अभी डेटा कम है (2 अभ्यास) — 3 अभ्यास के बाद ग्राफ़ बनेगा'), findsOneWidget);
+      expect(find.text('ग्राफ़ 3 अभ्यास के बाद बनेगा (2 हो गया)'), findsOneWidget);
       expect(find.descendant(of: find.byType(ProgressGraph), matching: find.text('6:31')), findsOneWidget); // अब तक की नापें दिखती हैं
       expect(find.byKey(const ValueKey('ph_graph_line')), findsNothing);
       await t.pumpWidget(page(const ValueKey(2), h));
@@ -404,7 +406,7 @@ void main() {
       expect(find.byKey(const ValueKey('ph_graph_line')), findsOneWidget);
       await t.tap(find.text('पिछला हफ़्ता'));
       await t.pump();
-      expect(find.textContaining('(1 अभ्यास)'), findsOneWidget);
+      expect(find.textContaining('(1 हो गया)'), findsOneWidget);
     });
 
     testWidgets('केवल-पास वाली परीक्षा: पास/फ़ेल, अंक नहीं, "कुल" की पट्टी खुलती नहीं', (t) async {
@@ -529,7 +531,7 @@ void main() {
       ProgressGraph graph() => t.widget(find.byType(ProgressGraph));
       double y(Finder x) => t.getTopLeft(x).dy;
       expect([y(totalStrip()), y(strip(PetEvent.run)), y(strip(PetEvent.highJump)), y(strip(PetEvent.shotPut))], orderedEquals([
-        for (final (i, _) in [1, 2, 3, 4].indexed) y(totalStrip()) + i * 50,
+        for (final (i, _) in [1, 2, 3, 4].indexed) y(totalStrip()) + i * 40,
       ]));
       await t.tap(totalStrip());
       await t.pumpAndSettle();
@@ -766,7 +768,7 @@ void main() {
       await t.enterText(find.byType(TextField).at(0), '4');
       await t.enterText(find.byType(TextField).at(1), '8');
       await t.pump();
-      expect(find.text('21/25'), findsOneWidget);
+      expect(find.text('21/25 (अनुमान)', findRichText: true), findsOneWidget);
       await t.tap(find.text('सहेजें'));
       await t.pumpAndSettle();
       expect(saved.single.date, DateTime(2026, 11, 23));

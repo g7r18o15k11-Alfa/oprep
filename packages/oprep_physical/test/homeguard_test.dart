@@ -236,11 +236,12 @@ void main() {
     await t.enterText(find.byType(TextField).at(0), '17');
     await t.enterText(find.byType(TextField).at(1), '1');
     await t.pump();
-    expect(find.text('2/5'), findsOneWidget);
+    expect(find.text('2/5 (अनुमान)', findRichText: true), findsOneWidget);
     await t.tap(find.text('सहेजें'));
     await t.pumpAndSettle();
     expect(saved.single.results.shotPutInches, ftIn(17, 1));
-    expect(find.textContaining('गोला फेंक · 17 फ़ीट 1 इंच · 2/5', findRichText: true), findsOneWidget);
+    final head = find.byKey(ValueKey('ph_evhead_${PetExam.homeguard.id}_${PetEvent.shotPut.id}'));
+    expect([for (final w in t.widgetList<Text>(find.descendant(of: head, matching: find.byType(Text)))) w.data], ['गोला फेंक', '17 फ़ीट 1 इंच', '2/5']);
     await t.pump(const Duration(seconds: 5));
   });
 }

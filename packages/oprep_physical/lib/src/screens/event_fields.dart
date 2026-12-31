@@ -68,10 +68,13 @@ class EventFields {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
           textAlign: TextAlign.center,
-          style: numStyle(22),
+          style: numStyle(nLead),
           decoration: InputDecoration(labelText: label),
         ),
       );
+
+  /// कितने खाने हैं (1 या 2)
+  int get boxes => event == PetEvent.pullUps || event == PetEvent.shotPut && wholeFeet ? 1 : 2;
 
   Widget row(PStrings s, {bool autofocus = false}) {
     final (l1, l2) = switch (event) {
@@ -82,7 +85,7 @@ class EventFields {
     };
     return Row(children: [
       _num(_a, l1, autofocus),
-      if (l2 != null) ...[const SizedBox(width: 12), _num(_b, l2, false)],
+      if (l2 != null) ...[const SizedBox(width: 8), _num(_b, l2, false)],
     ]);
   }
 }

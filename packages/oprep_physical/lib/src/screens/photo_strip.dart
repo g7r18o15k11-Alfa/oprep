@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 import 'package:oprep_style/plain.dart';
@@ -86,10 +87,10 @@ class PhotoDiary extends StatelessWidget {
   Widget build(BuildContext context) {
     final photos = _sorted();
     return Column(key: ValueKey('ph_photos_${log.exam.id}_${rule.event.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(padding: const EdgeInsets.only(left: 6, bottom: 4), child: Text(s.t('ph_title'), style: pBody.copyWith(fontWeight: FontWeight.w800, color: Plain.title(PC.text)))),
+      Padding(padding: const EdgeInsets.only(left: 6, bottom: 4), child: Text(s.t('ph_title'), style: pH3.copyWith(color: Plain.title(PC.text)))),
       if (photos.length >= 2) ...[_compare(context, photos.last, photos.first), const SizedBox(height: 8)],
       SizedBox(
-        height: 136,
+        height: 124,
         child: ListView(scrollDirection: Axis.horizontal, children: [
           _AddTile(label: s.t('ph_add'), onTap: () => actions.onAdd!(log.exam, rule.event)),
           for (final p in photos)
@@ -133,7 +134,7 @@ class PhotoDiary extends StatelessWidget {
         Expanded(child: AspectRatio(aspectRatio: .86, child: _tile(context, now, tag: s.t('ph_now'), gold: true))),
       ]),
       const SizedBox(height: 6),
-      Text(line, key: const ValueKey('ph_compare_line'), textAlign: TextAlign.center, style: pBody.copyWith(fontWeight: FontWeight.w800, color: color)),
+      Text(line, key: const ValueKey('ph_compare_line'), textAlign: TextAlign.center, style: pH3.copyWith(color: color)),
     ]);
   }
 }
@@ -187,7 +188,10 @@ class _PhotoTile extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
         child: DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: ShapeDecoration(shape: ChamferShape(cut: 9, side: BorderSide(color: gold ? G.gold2 : PC.line, width: 2))),
@@ -253,7 +257,7 @@ class _AddTile extends StatelessWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               const Icon(Icons.add_a_photo_rounded, color: PC.lime, size: 28),
               const SizedBox(height: 6),
-              PFit(Text(label, style: pBody.copyWith(fontSize: 15, fontWeight: FontWeight.w800)), alignment: Alignment.center),
+              PFit(Text(label, style: pH3), alignment: Alignment.center),
             ]),
           ),
         ),
@@ -281,7 +285,7 @@ class _PhotoViewState extends State<PhotoView> {
   Widget build(BuildContext context) {
     final s = widget.s, a = widget.actions, p = widget.photo;
     return themed(Scaffold(
-      appBar: AppBar(title: Text('${eventName(s, p.event)} · ${fmtDate(s, p.date)}')),
+      appBar: pAppBar(context, '${eventName(s, p.event)} · ${fmtDate(s, p.date)}'),
       body: SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
@@ -291,11 +295,11 @@ class _PhotoViewState extends State<PhotoView> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(PS.edge, 6, PS.edge, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(_valueText(s, widget.rule, widget.value),
-                  textAlign: TextAlign.center, style: widget.value == null ? pBody.copyWith(color: PC.muted.pg) : numStyle(24, color: Plain.title(PC.lime.pg))),
-              const SizedBox(height: 6),
+                  textAlign: TextAlign.center, style: widget.value == null ? pBody.copyWith(color: PC.muted.pg) : numStyle(22, color: Plain.title(PC.lime.pg))),
+              const SizedBox(height: 4),
               if (_asking) ...[
                 Text(s.t('ph_delete_q'), textAlign: TextAlign.center, style: pBody.copyWith(color: PC.text.pg)),
                 const SizedBox(height: 4),
@@ -305,9 +309,10 @@ class _PhotoViewState extends State<PhotoView> {
                   Expanded(
                     child: PButton(
                       label: s.t('pl_delete'),
-                      outline: true,
+                      icon: Icons.delete_outline_rounded,
                       danger: true,
                       onPressed: () {
+                        HapticFeedback.mediumImpact();
                         Navigator.of(context).pop();
                         a.onDelete!(p);
                       },

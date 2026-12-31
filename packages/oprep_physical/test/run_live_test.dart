@@ -10,7 +10,7 @@ import 'package:oprep_physical/src/screens/run_live_view.dart';
 import 'package:oprep_physical/src/screens/home_widgets.dart' show PSlab;
 import 'package:oprep_physical/src/theme.dart' show PC, PTag;
 import 'package:oprep_physical/src/widgets/route_map.dart';
-import 'package:oprep_style/oprep_style.dart' show Duo, G, OpBtn, OpBtnKind, OnPage;
+import 'package:oprep_style/oprep_style.dart' show Duo, G, OpBtn, OnPage;
 
 import 'support.dart';
 
@@ -346,14 +346,14 @@ void main() {
         expect(t.widget<Text>(_key(k)).style!.color, PC.green.pg, reason: k);
       }
       expect(t.widget<PTag>(_key('rw_gps')).bg, PC.green);
-      expect(t.widget<PTag>(_key('rw_dist_total')).bg, G.blue);
+      expect(t.widget<PTag>(_key('rw_dist_total')).bg, Color(G.blue.lite));
       expect(t.widget<PSlab>(_key('rw_sun')).selected, isTrue); // हमेशा सुनहरा
-      expect(t.widget<OpBtn>(_key('rw_pause')).color, G.blue);
-      expect(t.widget<OpBtn>(_key('rw_stop')).kind, OpBtnKind.danger);
+      expect(t.widget<OpBtn>(_key('rw_pause')).color, Color(G.blue.lite));
+      expect(t.widget<OpBtn>(_key('rw_stop')).color, G.danger2);
       await t.tap(_key('rw_pause'));
       await t.pump();
       expect(t.widget<OpBtn>(_key('rw_pause')).label, 'फिर चलाएँ');
-      expect(t.widget<OpBtn>(_key('rw_pause')).color, isNot(G.blue));
+      expect(t.widget<OpBtn>(_key('rw_pause')).color, Color(PC.green.lite));
       expect(t.takeException(), isNull);
     }
     Duo.light = false;
@@ -404,7 +404,7 @@ void main() {
     await r.open(PetExam.sipahi, PetGender.male, h: 1200);
     await t.tap(find.text('ख़त्म करें'));
     await t.pumpAndSettle();
-    await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('ख़त्म करें')));
+    await t.tap(find.descendant(of: _key('rw_stop_ask'), matching: find.text('ख़त्म करें')));
     await t.pumpAndSettle();
     expect(find.text('इस दौड़ में रास्ता नहीं बना'), findsOneWidget);
     expect(find.text('GPS से रास्ता यहाँ बनेगा'), findsNothing);

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_physical/oprep_physical.dart';
+import 'package:oprep_physical/src/theme.dart' show PSwitch;
 import 'package:oprep_physical/src/run_coach.dart';
 import 'package:oprep_style/oprep_style.dart' show Duo;
 
@@ -306,8 +307,8 @@ void main() {
     await r.open(PetExam.sipahi, m, h: 1800);
     await t.tap(_key('rw_voice_switch'));
     await t.pump();
-    expect(t.widget<Switch>(_key('rw_cheer_switch')).onChanged, isNull);
-    expect(t.widget<Switch>(_key('rw_cheer_switch')).value, isFalse);
+    expect(t.widget<PSwitch>(_key('rw_cheer_switch')).onChanged, isNull);
+    expect(t.widget<PSwitch>(_key('rw_cheer_switch')).value, isFalse);
   });
 
   testWidgets('a crawling runner hears the safety line once and no push until the pace is back', (t) async {

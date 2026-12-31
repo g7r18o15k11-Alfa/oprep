@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/plain.dart';
 
@@ -9,6 +10,7 @@ import '../practice_result.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'event_fields.dart';
+import 'home_widgets.dart' show PFit, PSlab;
 import 'pet_widgets.dart';
 
 /// Full PET self-test entry — open on any day.
@@ -83,11 +85,11 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
   void _save({bool confirmed = false}) {
     final r = _results();
     if (r == null) {
-      pToast(context, s.t('invalid'));
+      pToast(context, s.t('invalid'), ok: false);
       return;
     }
     if (rules.events.every((e) => r.valueOf(e.event) == null)) {
-      pToast(context, s.t('nothing_entered'));
+      pToast(context, s.t('nothing_entered'), ok: false);
       return;
     }
     if (!confirmed) {
@@ -98,38 +100,42 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
         return;
       }
     }
+    HapticFeedback.lightImpact();
     final now = _date;
     widget.onSave(PetTestEntry(
         date: DateTime(now.year, now.month, now.day), exam: widget.exam, gender: widget.gender, region: widget.region, results: r));
     Navigator.of(context).maybePop();
   }
 
+  /// एक स्पर्धा = एक पंक्ति: बाएँ नाम, दाएँ खाने। छोटे फ़ोन या बड़े अक्षर पर खाने नाम के नीचे।
   Widget _eventField(EventRule r) {
-    final title = Row(children: [
-      Text(eventName(s, r.event), style: pH2.copyWith(color: Plain.title(PC.text))),
-      const SizedBox(width: 8),
-      Expanded(child: Text(r.implementKey == null ? '' : s.t(r.implementKey!), style: pSmall, textAlign: TextAlign.end)),
+    final name = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      PFit(Text(eventName(s, r.event), style: pH3.copyWith(color: Plain.title(PC.text)))),
+      if (r.implementKey != null) PFit(Text(s.t(r.implementKey!), style: pSmall.copyWith(height: 1.2))),
     ]);
-    final Widget input;
-    if (r.boolean) {
-      input = Row(children: [
-        Text(s.t('passed_q'), style: pBody),
-        const SizedBox(width: 12),
-        PChoice(label: s.t('yes'), selected: _bools[r.event] == true, onTap: () => setState(() => _bools[r.event] = true)),
-        const SizedBox(width: 8),
-        PChoice(label: s.t('no'), selected: _bools[r.event] == false, onTap: () => setState(() => _bools[r.event] = false)),
-      ]);
-    } else {
-      final row = _fields[r.event]!.row(s);
-      input = !r.wholeFeet
-          ? row
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              row,
-              const SizedBox(height: 6),
-              Text(s.t('note_shot_whole_feet'), style: pSmall),
-            ]);
-    }
-    return PBox(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [title, const SizedBox(height: 10), input]));
+    void pick(bool v) => setState(() => _bools[r.event] = v);
+    final fields = r.boolean ? null : _fields[r.event]!;
+    return PBox(
+      padding: const EdgeInsets.fromLTRB(12, 10, 10, 7),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        LayoutBuilder(builder: (context, c) {
+          final narrow = c.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 270;
+          if (fields != null && narrow) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [name, const SizedBox(height: 8), fields.row(s)]);
+          return Row(children: [
+            Expanded(child: name),
+            const SizedBox(width: 8),
+            if (fields != null)
+              SizedBox(width: fields.boxes * 84 + (fields.boxes - 1) * 8, child: fields.row(s))
+            else ...[
+              SizedBox(width: 68, child: PSlab(label: s.t('pass'), selected: _bools[r.event] == true, expand: true, onTap: () => pick(true))),
+              const SizedBox(width: 4),
+              SizedBox(width: 68, child: PSlab(label: s.t('fail'), selected: _bools[r.event] == false, expand: true, onTap: () => pick(false))),
+            ],
+          ]);
+        }),
+        if (r.wholeFeet) Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t('note_shot_whole_feet'), style: pSmall)),
+      ]),
+    );
   }
 
   @override
@@ -139,20 +145,18 @@ class _PetEntryScreenState extends State<PetEntryScreen> {
     final preview = res == null ? null : PetEngine.score(widget.exam, widget.gender, res, region: widget.region);
     final anyEntered = res != null && rules.events.any((e) => res.valueOf(e.event) != null);
     return themed(Scaffold(
-      appBar: AppBar(title: Text(s.t('entry_title'))),
+      appBar: pAppBar(context, s.t('entry_title')),
       body: !rules.available
           ? Padding(padding: const EdgeInsets.all(16), child: PNote(s.t(rules.unavailableKey!)))
-          : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+          : ListView(padding: PS.page, children: [
               Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pH2.copyWith(color: Plain.title(PC.text.pg))),
-              Text(s.f('entry_date', {'d': fmtDate(s, d)}), style: pSmall.copyWith(color: PC.muted.pg)),
+              Text('${fmtDate(s, d)} · ${s.t('entry_hint')}', style: pSmall.copyWith(color: PC.muted.pg)),
               const SizedBox(height: 6),
-              Text(s.t('entry_hint'), style: pSmall.copyWith(color: PC.muted.pg)),
-              const SizedBox(height: 12),
-              for (final r in rules.events) ...[_eventField(r), const SizedBox(height: 10)],
-              PNote(s.t('honest_note'), icon: Icons.verified_outlined),
-              const SizedBox(height: 12),
+              for (final r in rules.events) ...[_eventField(r), const SizedBox(height: PS.tight)],
+              Text(s.t('honest_note'), style: pSmall.copyWith(color: PC.muted.pg)),
+              SizedBox(height: PS.gap),
               if (preview != null && anyEntered) PetScoreCard(score: preview, s: s, header: s.t('live_score')),
-              const SizedBox(height: 16),
+              SizedBox(height: PS.gap),
               if (_odd.isEmpty || res == null)
                 PButton(label: s.t('save'), icon: Icons.check, onPressed: _save)
               else

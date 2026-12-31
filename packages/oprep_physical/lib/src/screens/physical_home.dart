@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/plain.dart';
 import 'package:oprep_style/oprep_style.dart' show DropArrow, G;
@@ -306,31 +307,15 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       _change(day, rule.event, v);
       _rebuildLog();
     });
+    HapticFeedback.lightImpact();
     pToast(context, s.t('pl_edited'));
   }
 
   Future<void> _confirmDelete(DateTime day, String what, VoidCallback delete) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => themed(Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Column(key: const ValueKey('ph_delete'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.f('pl_delete_q', {'d': fmtDate(s, day)}), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
-            const SizedBox(height: 4),
-            Text(what, style: pBody.copyWith(fontSize: 15, color: PC.muted)),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: PButton(label: s.t('pl_keep'), outline: true, onPressed: () => Navigator.of(c).pop(false))),
-              const SizedBox(width: 10),
-              Expanded(child: PButton(label: s.t('pl_delete'), outline: true, danger: true, onPressed: () => Navigator.of(c).pop(true))),
-            ]),
-          ]),
-        ),
-      )),
-    );
-    if (yes != true || !mounted) return;
+    final yes = await pConfirm(context,
+        key: const ValueKey('ph_delete'), title: s.f('pl_delete_q', {'d': fmtDate(s, day)}), body: what, no: s.t('pl_keep'), yes: s.t('pl_delete'), icon: Icons.delete_outline_rounded);
+    if (!yes || !mounted) return;
+    HapticFeedback.mediumImpact();
     setState(() {
       delete();
       _rebuildLog();
@@ -387,11 +372,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(s.t('choose_exam'), style: pH2.copyWith(color: Plain.title(PC.text))),
         const SizedBox(height: 6),
-        for (final x in _exams)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: PSlab(label: examName(s, x), selected: x == _exam, expand: true, onTap: () => Navigator.of(c).pop(x)),
-          ),
+        for (final x in _exams) PSlab(label: examName(s, x), selected: x == _exam, icon: x == _exam ? Icons.check_rounded : null, expand: true, onTap: () => Navigator.of(c).pop(x)),
       ]),
     );
     if (e != null && mounted) _setExam(e);
@@ -410,7 +391,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
           (ReportFormat.pdf, Icons.picture_as_pdf_rounded, 'rp_pdf'),
         ]) ...[
           PButton(label: s.t(key), icon: icon, outline: f != ReportFormat.png, onPressed: () => Navigator.of(c).pop(f)),
-          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text(s.t('${key}_sub'), textAlign: TextAlign.center, style: pSmall)),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text(s.t('${key}_sub'), textAlign: TextAlign.center, style: pSmall)),
         ],
       ]),
     );
@@ -479,7 +460,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   @override
   Widget build(BuildContext context) {
     final r = _rules;
-    final gap = SizedBox(height: Plain.on ? 6 : 10);
+    final gap = SizedBox(height: PS.gap);
     // the selected exam first, then every other exam with practice, newest practice first
     final others = [for (final l in _logs.values) if (l.exam != _exam && l.hasData) l]..sort((a, b) => b.lastDay!.compareTo(a.lastDay!));
     final boxes = [if (r.available) _exam, for (final l in others) l.exam];
@@ -501,8 +482,8 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         Text(s.t('health_line'), style: pSmall.copyWith(color: PC.muted.pg), textAlign: TextAlign.center),
       ],
     ];
-    final list = ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(12, 10, 12, 24), children: children);
-    return themed(widget.showAppBar ? Scaffold(appBar: AppBar(title: Text(s.t('physical'))), body: list) : Material(color: Duo.golden ? Colors.transparent : PC.page, child: list));
+    final list = ListView(controller: _scroll, padding: PS.page, children: children);
+    return themed(widget.showAppBar ? Scaffold(appBar: pAppBar(context, s.t('physical')), body: list) : Material(color: Duo.golden ? Colors.transparent : PC.page, child: list));
   }
 
   Widget _box(PetExam e) {
@@ -541,10 +522,10 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       child: PBox(
         key: const ValueKey('ph_exam'),
         border: G.gold2,
-        padding: Plain.on ? const EdgeInsets.fromLTRB(12, 2, 10, 2) : const EdgeInsets.fromLTRB(12, 6, 10, 6),
+        padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
         onTap: many ? _pickExam : null,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
+          constraints: BoxConstraints(minHeight: PS.strip),
           child: Row(children: [
             Expanded(child: PFit(Text(examName(s, _exam), style: pH2.copyWith(color: Plain.title(PC.lime))))),
             const SizedBox(width: 8),
@@ -562,22 +543,18 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   Widget _runHero(EventRule run) {
     final best = _log.bestRun;
     final sc = best == null ? null : PetEngine.scoreEvent(run, best);
-    final target = [
-      s.f('h_pass', {'t': bandText(s, run, run.passBand)}),
-      if (run.scored) s.f('h_full', {'t': bandText(s, run, run.bands.first)}),
-    ].join(' · ');
+    final target = passLine(s, run);
     return PBox(
       border: G.gold2,
-      padding: Plain.on ? const EdgeInsets.fromLTRB(10, 6, 10, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(Icons.directions_run_rounded, color: Plain.title(PC.lime), size: 24),
+          Icon(Icons.directions_run_rounded, color: Plain.title(PC.lime), size: 22),
           const SizedBox(width: 6),
           Expanded(
             child: PFit(Text([eventName(s, PetEvent.run), if (run.implementKey != null) s.t(run.implementKey!)].join(' · '), style: pH2.copyWith(color: Plain.title(PC.text)))),
           ),
         ]),
-        const SizedBox(height: 2),
         if (best == null)
           Text(s.t('h_no_run'), style: pSmall)
         else
@@ -586,15 +563,15 @@ class _PhysicalHomeState extends State<PhysicalHome> {
             const SizedBox(width: 8),
             Text(fmtRun(best), style: numStyle(30)),
             const SizedBox(width: 10),
-            Text(verdictText(s, sc!), style: pH2.copyWith(color: gradeColor(sc))),
+            Text(verdictText(s, sc!), style: numStyle(nLead, color: gradeColor(sc))),
+            Text(' ${s.t('est_tag')}', style: pSmall),
           ])),
-        PFit(Text(target, style: pBody.copyWith(fontSize: 14.5))),
-        const SizedBox(height: 4),
-        // सफ़ेद में ▶ वाला बटन हरा होता है; यहाँ शीर्षक हरा है, इसलिए दौड़ता आदमी (नीला बटन)
-        PButton(label: s.t('start_run'), icon: Plain.on ? Icons.directions_run_rounded : Icons.play_arrow_rounded, onPressed: _openRun),
-        const SizedBox(height: 4),
-        Text(s.t('rw_live_fb'), textAlign: TextAlign.center, style: pSmall.copyWith(color: PC.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
+        PFit(Text(target, style: pBody)),
         const SizedBox(height: 2),
+        // सफ़ेद में ▶ वाला बटन हरा होता है; यहाँ शीर्षक हरा है, इसलिए दौड़ता आदमी (नीला बटन)
+        PButton(label: s.t('start_run'), icon: Icons.play_arrow_rounded, onPressed: _openRun),
+        const SizedBox(height: 2),
+        Text(s.t('rw_live_fb'), textAlign: TextAlign.center, style: pSmall),
         EarphoneLine(s, center: true),
       ]),
     );
@@ -626,10 +603,10 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     }
     return PBox(
       onTap: _openBmi,
-      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
       child: Row(children: [
         const Icon(Icons.monitor_weight_outlined, color: PC.lime),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(s.t('bmi_title'), style: pBody),

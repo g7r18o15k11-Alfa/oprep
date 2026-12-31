@@ -1,7 +1,7 @@
 import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
-import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+import 'package:flutter/services.dart' show HapticFeedback, LengthLimitingTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show G;
 
@@ -17,7 +17,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/route_map.dart';
 import 'band_boxes.dart';
-import 'home_widgets.dart' show EarphoneLine, PFit, PSlab, RunShareButton;
+import 'home_widgets.dart' show EarphoneLine, PFit, PSlab, RunShareButton, gradeColor;
 import 'run_history_screen.dart';
 import 'run_live_view.dart';
 
@@ -229,6 +229,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _phase = _Phase.live;
       _saved = false;
     });
+    HapticFeedback.mediumImpact();
     t.start();
     if (_lastFix != null) t.addFix(_lastFix!);
     _listen(foreground: true);
@@ -269,22 +270,29 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 
   Widget _voiceCard() => PBox(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+        padding: PS.card,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Icon(Icons.record_voice_over, color: PC.muted),
-            const SizedBox(width: 10),
-            Expanded(child: Text(s.t('voice'), style: pBody.copyWith(fontSize: 15))),
-            Switch(key: const ValueKey('rw_voice_switch'), value: _voiceOn, onChanged: _setVoice),
+            Icon(Icons.record_voice_over_rounded, size: 20, color: _voiceOn ? PC.lime : PC.muted),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.t('voice'), style: pBody),
+                Text(s.t('voice_sub'), style: pSmall.copyWith(height: 1.2)),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            PSwitch(key: const ValueKey('rw_voice_switch'), label: s.t('voice'), value: _voiceOn, onChanged: _setVoice),
           ]),
           Row(children: [
-            Icon(Icons.campaign_rounded, color: _voiceOn ? PC.muted : PC.faint),
-            const SizedBox(width: 10),
-            Expanded(child: Text(s.t('rw_cheer'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint))),
-            Switch(key: const ValueKey('rw_cheer_switch'), value: _voiceOn && _cheerOn, onChanged: _voiceOn ? (on) => setState(() => _cheerOn = on) : null),
+            Icon(Icons.campaign_rounded, size: 20, color: _voiceOn ? PC.lime : PC.faint),
+            const SizedBox(width: 8),
+            Expanded(child: Text(s.t('rw_cheer'), style: pBody.copyWith(color: _voiceOn ? null : PC.faint))),
+            const SizedBox(width: 8),
+            PSwitch(key: const ValueKey('rw_cheer_switch'), label: s.t('rw_cheer'), value: _voiceOn && _cheerOn, onChanged: _voiceOn ? (on) => setState(() => _cheerOn = on) : null),
           ]),
           const SizedBox(height: 4),
-          Text(s.t('rw_coach_name'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint)),
+          Text(s.t('rw_coach_name'), style: pBody.copyWith(color: _voiceOn ? null : PC.faint)),
           const SizedBox(height: 4),
           TextField(
             key: const ValueKey('rw_coach_name'),
@@ -294,7 +302,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             textInputAction: TextInputAction.done,
             textCapitalization: TextCapitalization.words,
             inputFormatters: [LengthLimitingTextInputFormatter(_coachNameMax)],
-            decoration: InputDecoration(isDense: true, hintText: s.t('rw_coach_name_hint'), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+            decoration: InputDecoration(hintText: s.t('rw_coach_name_hint')),
             onEditingComplete: () {
               _commitName();
               FocusScope.of(context).unfocus();
@@ -304,12 +312,12 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               FocusScope.of(context).unfocus();
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           EarphoneLine(s),
           Text(s.t('rw_one_ear'), style: pSmall),
           const SizedBox(height: 2),
           PSlab(key: const ValueKey('rw_voice_test'), label: s.t('rw_voice_test'), icon: Icons.volume_up_rounded, expand: true, onTap: _voiceOn ? _testVoice : null),
-          if (_tested case final x?) Text(x, key: const ValueKey('rw_voice_said'), style: pBody.copyWith(fontSize: 14.5)),
+          if (_tested case final x?) Text(x, key: const ValueKey('rw_voice_said'), style: pBody),
         ]),
       );
 
@@ -338,22 +346,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final t = _tracker!;
     final reached = t.targetTimeMs != null;
     if (!reached) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => themed(AlertDialog(
-          title: Text(s.t('stop_q'), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
-          content: Text(s.t('stop_body'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: PC.muted)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
-            FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: Plain.on ? Plain.white : G.hi),
-                onPressed: () => Navigator.pop(c, true),
-                child: Text(s.t('stop'))),
-          ],
-        )),
-      );
-      if (ok != true) return;
+      final ok = await pConfirm(context,
+          key: const ValueKey('rw_stop_ask'), title: s.t('stop_q'), body: s.t('stop_body'), no: s.t('cancel'), yes: s.t('stop'), icon: Icons.stop_rounded);
+      if (!ok) return;
     }
+    HapticFeedback.mediumImpact();
     t.stop();
     _finish();
   }
@@ -387,7 +384,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _saved = true;
       _history = [..._history, run];
     });
-    pToast(context, s.t('run_saved'));
+    HapticFeedback.lightImpact();
+    pToast(context, s.t('run_saved'), lift: 56);
   }
 
   void _reset() {
@@ -425,13 +423,12 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         if (popped) _commitName();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(s.t('rw_title')),
-          automaticallyImplyLeading: _phase != _Phase.live,
+        appBar: pAppBar(
+          context,
+          s.t('rw_title'),
+          back: _phase != _Phase.live,
           actions: [
             if (widget.guideAction != null && _phase != _Phase.live) widget.guideAction!,
-            // while running it is on the map
-            if (_phase == _Phase.ready) Padding(padding: const EdgeInsets.only(right: 12), child: _gpsChip()),
           ],
         ),
         body: SafeArea(top: false, child: body),
@@ -441,14 +438,22 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   Widget _noRun() {
     final key = _rules.unavailableKey ?? 'no_run_exam';
-    return Padding(padding: const EdgeInsets.all(16), child: PNote(s.t(key)));
+    return Padding(padding: PS.page, child: PNote(s.t(key)));
   }
 
-  Widget _gpsChip() {
-    final f = _lastFix;
-    if (f == null) return PTag(s.t('gps_searching').split('…').first, fg: PC.yellowText, bg: PC.yellowBg);
-    final good = f.accuracy <= 25;
-    return PTag('GPS ±${f.accuracy.round()} ${s.t('m')}', fg: good ? PC.greenText : PC.yellowText, bg: good ? PC.greenBg : PC.yellowBg);
+  /// GPS का हाल, ठीक शुरू वाले बटन के ऊपर: हमेशा दिखे, और बताए कि बटन क्यों बंद है। दौड़ते समय यह नक़्शे पर है।
+  Widget _gpsLine() {
+    final f = _lastFix, ready = f != null && f.accuracy <= 25;
+    return Row(key: const ValueKey('rw_gps_line'), mainAxisAlignment: MainAxisAlignment.center, children: [
+      Icon(ready ? Icons.gps_fixed_rounded : Icons.gps_not_fixed_rounded, size: 17, color: (ready ? PC.greenText : PC.yellowText).pg),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          f == null ? s.t('gps_searching').replaceFirst('…', ':') : s.f(ready ? 'gps_ready' : 'gps_weak', {'m': f.accuracy.round()}),
+          style: pSmall.copyWith(fontWeight: FontWeight.w800, color: (ready ? PC.greenText : PC.yellowText).pg),
+        ),
+      ),
+    ]);
   }
 
   Widget _blocked() {
@@ -466,20 +471,28 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           PButton(label: s.t('allow_location'), icon: Icons.my_location, onPressed: () => _check(prompt: true)),
         ]),
     };
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      _targetCard(),
-      const SizedBox(height: 16),
+    return ListView(padding: PS.page, children: [
+      // पहले वही जो अभी करना है
       PBox(
+        border: PC.orange,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Icon(Icons.location_off, size: 40, color: PC.orange),
-          const SizedBox(height: 8),
-          Text(msg, style: pBody, textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Text(s.t('perm_why'), style: pSmall, textAlign: TextAlign.center),
-          for (final a in actions) ...[const SizedBox(height: 10), a],
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.location_off_rounded, size: 24, color: PC.orange),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(msg, style: pH3),
+                Text(s.t('perm_why'), style: pSmall),
+              ]),
+            ),
+          ]),
+          if (actions.isNotEmpty) const SizedBox(height: 4),
+          ...actions,
         ]),
       ),
-      const SizedBox(height: 16),
+      SizedBox(height: PS.gap),
+      _targetCard(),
+      SizedBox(height: PS.gap),
       ..._bandSection(),
     ]);
   }
@@ -491,11 +504,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       if (r.scored) s.f('rw_goal_full', {'t': bandText(s, r, r.bands.first), 'm': r.bands.first.marks}),
     ].join(' · ');
     return PBox(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+      padding: PS.card,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pSmall),
-        PFit(Text(s.f('rw_goal', {'d': s.t(r.implementKey!)}), style: numStyle(23, color: Plain.title(PC.lime)).copyWith(height: 1.3))),
-        PFit(Text(goal, style: pH2)),
+        PFit(Text(s.f('rw_goal', {'d': s.t(r.implementKey!)}), style: numStyle(22, color: Plain.title(PC.lime)).copyWith(height: 1.3))),
+        PFit(Text(goal, style: pBody)),
       ]),
     );
   }
@@ -514,18 +527,17 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     String band(String key, double window) =>
         s.f(key, {'a': _target.coachSec(window).round(), 'b': _target.evenSec(window).round()});
     return PBox(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+      padding: PS.card,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('rw_target'), style: pBody.copyWith(fontSize: 15)),
+        Text(s.t('rw_target'), style: pBody),
         for (var i = 0; i < all.length; i += per)
           Row(children: [
             for (final (j, t) in all.skip(i).take(per).indexed) ...[
-              if (j > 0) const SizedBox(width: 8),
+              if (j > 0) const SizedBox(width: 6),
               Expanded(
                 child: PSlab(
                   key: ValueKey('rw_target_${t.seconds}'),
                   label: [fmtClock(t.seconds), if (t.marks case final n?) s.f('marks_n', {'n': n})].join(' · '),
-                  height: 36,
                   expand: true,
                   selected: t.seconds == _target.seconds,
                   onTap: () => _setTarget(t),
@@ -533,8 +545,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               ),
             ],
           ]),
-        const SizedBox(height: 4),
-        Text(band('rw_target_band', 400), key: const ValueKey('rw_target_band'), style: pBody.copyWith(fontSize: 15)),
+        const SizedBox(height: 2),
+        Text(band('rw_target_band', 400), key: const ValueKey('rw_target_band'), style: pBody),
         Text(band('rw_target_200', 200), key: const ValueKey('rw_target_200'), style: pSmall),
       ]),
     );
@@ -545,13 +557,13 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final r = _run!;
     return [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.graphic_eq_rounded, size: 20, color: G.gold2.pg),
+        Icon(Icons.graphic_eq_rounded, size: 18, color: G.gold2.pg),
         const SizedBox(width: 6),
-        Expanded(child: Text(s.t('rw_live_fb'), style: pBody.copyWith(fontSize: 15, height: 1.25, color: PC.text.pg))),
+        Expanded(child: Text(s.t('rw_live_fb'), style: pBody.copyWith(height: 1.25, color: PC.text.pg))),
       ]),
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       RunBandBoxes(s: s, rule: r),
-      const SizedBox(height: 6),
+      const SizedBox(height: 4),
       Text(s.t(r.scored ? 'rw_est_marks' : 'rw_est_pass'), style: pSmall.copyWith(color: PC.muted.pg)),
       if (r.noteKey != null) Text(s.t(r.noteKey!), style: pSmall.copyWith(color: PC.yellowText.pg)),
     ];
@@ -563,57 +575,44 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final best = bestExamTimeMs(_history, widget.exam, widget.gender, _run!.distanceMeters!);
     return Column(children: [
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(PS.edge, 10, PS.edge, 10), children: [
           _targetCard(),
-          const SizedBox(height: 10),
+          SizedBox(height: PS.gap),
           _targetChoice(),
-          const SizedBox(height: 10),
+          SizedBox(height: PS.gap),
           ..._bandSection(),
-          const SizedBox(height: 12),
-          PBox(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Icon(ready ? Icons.gps_fixed : Icons.gps_not_fixed, color: ready ? PC.green : PC.yellow),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    f == null
-                        ? s.t('gps_searching')
-                        : (ready ? s.f('gps_ready', {'m': f.accuracy.round()}) : s.f('gps_weak', {'m': f.accuracy.round()})),
-                    style: pBody,
-                  ),
-                ),
-              ]),
-            ]),
-          ),
-          const SizedBox(height: 12),
+          SizedBox(height: PS.gap),
           _voiceCard(),
-          const SizedBox(height: 12),
-          PNote(s.t('screen_off_note'), icon: Icons.screen_lock_portrait),
-          const SizedBox(height: 12),
+          SizedBox(height: PS.gap),
           PBox(
             onTap: _openHistory,
+            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
             child: Row(children: [
-              const Icon(Icons.history, color: PC.lime),
-              const SizedBox(width: 10),
+              const Icon(Icons.history_rounded, size: 20, color: PC.lime),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t('run_history'), style: pBody),
+                  Text(s.t('run_history'), style: pH3),
                   if (best != null) Text(s.f('best_time', {'t': fmtClockMs(best.round())}), style: pSmall),
                 ]),
               ),
-              const Icon(Icons.chevron_right, color: PC.muted),
+              const Icon(Icons.chevron_right_rounded, color: PC.muted),
             ]),
           ),
+          SizedBox(height: PS.gap),
+          Text(s.t('screen_off_note'), textAlign: TextAlign.center, style: pSmall.copyWith(color: PC.muted.pg)),
         ]),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: PButton(
+        padding: PS.foot,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _gpsLine(),
+          PButton(
           label: ready ? s.t('start_run') : s.t('gps_searching').split('…').first,
           icon: Icons.play_arrow_rounded,
           onPressed: ready ? _start : null,
-        ),
+          ),
+        ]),
       ),
     ]);
   }
@@ -661,8 +660,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (rows.isEmpty) return const SizedBox.shrink();
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('splits'), style: pSmall),
-        const SizedBox(height: 4),
+        Text(s.t('splits'), style: pH3.copyWith(color: Plain.title(PC.text))),
+        const SizedBox(height: 2),
         ...rows,
       ]),
     );
@@ -675,9 +674,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     return PBox(
       key: const ValueKey('rw_laps'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('rw_laps'), style: pBody.copyWith(fontSize: 15)),
+        Text(s.t('rw_laps'), style: pH3.copyWith(color: Plain.title(PC.text))),
         Text(runTargetLine(s, _target), style: pSmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         for (final (i, ms) in laps.indexed)
           switch (_target.zone(ms, RunTarget.lapMeters)) {
             final z => _splitRow(s.f('rw_lap_n', {'n': i + 1}), fmtClock(ms / 1000), s.t(_zoneWord(z)), color: paceZoneColor(z)),
@@ -690,11 +689,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   static String _zoneWord(PaceZone z) => switch (z) { PaceZone.inside => 'rw_lap_in', PaceZone.faster => 'rw_lap_fast', PaceZone.slower => 'rw_lap_slow' };
 
   Widget _splitRow(String a, String b, String c, {Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(children: [
-          Expanded(child: Text(a, style: pBody.copyWith(fontSize: 15))),
-          SizedBox(width: 70, child: Text(b, style: numStyle(16, color: color ?? PC.text), textAlign: TextAlign.end)),
-          SizedBox(width: 110, child: Text(c, style: numStyle(14, color: color ?? PC.muted), textAlign: TextAlign.end)),
+          Expanded(child: Text(a, style: pBody)),
+          SizedBox(width: 70, child: PFit(Text(b, style: numStyle(nRow, color: color ?? PC.text)), alignment: Alignment.centerRight)),
+          SizedBox(width: 104, child: c.isEmpty ? null : PFit(Text(c, style: pSmall.copyWith(fontWeight: FontWeight.w800, color: color ?? PC.muted)), alignment: Alignment.centerRight)),
         ]),
       );
 
@@ -705,28 +704,32 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final sc = reached ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
     return Column(children: [
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(PS.edge, 10, PS.edge, 10), children: [
           PBox(
+            border: G.gold2,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? PC.greenText : PC.yellowText)),
               Text(_runTitle, key: const ValueKey('rw_done_title'), style: pBody),
-              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? Plain.title(PC.lime) : PC.yellowText)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               if (reached) ...[
                 Text(s.f('finish_time', {'dist': s.t(r.implementKey!)}), style: pSmall),
+                // समय सबसे बड़ा, उसके सामने नतीजा उसी के रंग में
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: Align(alignment: Alignment.centerLeft, child: PFit(Text(fmtClockMs(t.targetTimeMs!), style: numStyle(48))))),
-                  const SizedBox(width: 8),
-                  if (!sc!.passed)
-                    PTag(s.t('fail'), fg: PC.redText, bg: PC.redBg)
-                  else if (r.scored)
-                    PTag(s.f('marks_n', {'n': sc.marks}), fg: PC.bg, bg: PC.lime)
-                  else
-                    PTag(s.t('pass'), fg: PC.greenText, bg: PC.greenBg),
+                  Expanded(flex: 7, child: PFit(Text(fmtClockMs(t.targetTimeMs!), style: numStyle(46)))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 3,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      PFit(Text(!sc!.passed ? s.t('fail') : (r.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass')), style: numStyle(26, color: gradeColor(sc))),
+                          alignment: Alignment.centerRight),
+                      PFit(Text(s.t('est_tag'), style: pSmall), alignment: Alignment.centerRight),
+                    ]),
+                  ),
                 ]),
                 const SizedBox(height: 6),
                 RunBandBoxes(s: s, rule: r, strip: true, lit: runBandIndex(sc)),
                 const SizedBox(height: 4),
-                if (sc.tip != null && sc.tip!.kind != TipKind.margin) Text(tipText(s, sc.tip!), style: pBody.copyWith(fontSize: 15)),
+                if (sc.tip != null && sc.tip!.kind != TipKind.margin) Text(tipText(s, sc.tip!), style: pBody),
               ] else
                 Row(children: [
                   _stat(s.t('distance'), fmtDistance(s, t.distance), color: PC.lime),
@@ -734,51 +737,49 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                 ]),
               const SizedBox(height: 6),
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),
-              if (widget.onShareRun case final share?) ...[const SizedBox(height: 6), RunShareButton(s: s, onTap: () => share(_session()))],
+              if (widget.onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(_session()))],
             ]),
           ),
           if (reached) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: PS.gap),
             PBox(
               key: const ValueKey('rw_cool'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(s.t('cool_title'), style: pH2),
+                Text(s.t('cool_title'), style: pH3.copyWith(color: Plain.title(PC.text))),
+                Text(s.t('cool_walk'), style: pBody),
                 const SizedBox(height: 4),
-                Text(s.t('cool_walk'), style: pBody.copyWith(fontSize: 15)),
-                const SizedBox(height: 6),
                 Text(s.t('cool_then'), style: pSmall),
                 for (var i = 1; i <= 5; i++)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: 2),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('$i. ', style: pBody.copyWith(fontSize: 15, color: PC.green)),
-                      Expanded(child: Text(s.t('cool_$i'), style: pBody.copyWith(fontSize: 15))),
+                      Text('$i. ', style: pBody.copyWith(color: PC.green)),
+                      Expanded(child: Text(s.t('cool_$i'), style: pBody)),
                     ]),
                   ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(s.t('cool_water'), style: pSmall),
               ]),
             ),
           ],
-          const SizedBox(height: 12),
-          _lapsCard(t),
-          const SizedBox(height: 12),
-          _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)),
-          const SizedBox(height: 12),
-          Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
-          const SizedBox(height: 6),
+          // ख़ाली कार्ड अपने साथ ख़ाली जगह न छोड़े
+          for (final card in [_lapsCard(t), _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs))])
+            if (card is! SizedBox) ...[SizedBox(height: PS.gap), card],
+          SizedBox(height: PS.gap),
+          Text(s.t('route'), style: pH3.copyWith(color: Plain.title(PC.text.pg))),
+          const SizedBox(height: 4),
           SizedBox(height: 320, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(s.t('gps_note'), style: pSmall.copyWith(color: PC.muted.pg)),
         ]),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: PS.foot,
         child: _saved
             ? PButton(label: s.t('done'), onPressed: _reset)
             : Row(children: [
                 Expanded(child: PButton(label: s.t('discard'), outline: true, onPressed: _reset)),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(child: PButton(label: s.t('save'), icon: Icons.check, onPressed: _save)),
               ]),
       ),
