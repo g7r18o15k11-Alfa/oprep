@@ -48,7 +48,12 @@ def now(): return sh("settings get secure default_input_method")
 def main(): sh(f"am start -n {PKG}/.MainActivity"); time.sleep(2)
 def other(b="PLAIN"): sh("input keyevent 3"); sh("am force-stop com.none"); sh(f"am start -f 0x10008000 -n {PKG}/.TestActivity"); time.sleep(2); tap(b, src=nodes); time.sleep(.8)
 def mpage():
-    main(); w = next((w for w in ("माइक और चाबी तैयार", "अपनी चाबी डालें", "माइक और अपनी चाबी") if scroll_to(w)), ""); tap(w, src=nodes); time.sleep(1.5)
+    main()
+    for _ in range(10):
+        n = [x for w in ("माइक और चाबी तैयार", "अपनी चाबी डालें", "माइक और अपनी चाबी ›") for x in nodes() if w in x[0] and x[2][3] - x[2][1] > 20 and x[2][3] < HH - 60]
+        if n: a, b, c, d = n[0][2]; sh(f"input tap {(a+c)//2} {(b+d)//2}"); break
+        sh(f"input swipe {W//2} {int(HH*.7)} {W//2} {int(HH*.45)} 400"); time.sleep(.6)
+    time.sleep(1.5)
 def bub(t=8): n = [x for x in find("AI Writer बटन", t)]; return n[0][2] if n else None
 def chuno(w):      # तैरता बटन → विकल्प
     if now() != OLD: sh(f"ime set {OLD}"); time.sleep(1.2)
