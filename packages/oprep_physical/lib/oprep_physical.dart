@@ -6,6 +6,7 @@ library;
 
 export 'src/bmi.dart'
     show Bmi, BmiCategory, BmiMethod, BmiResult, ArmyWeightStandard, BodyStandards, BodyStandardRow;
+export 'src/clip_voice.dart' show ClipRunVoice, ClipPlayer;
 export 'src/format.dart' show fmtClock, fmtFinish, fmtFtIn, fmtFeet, fmtDistance, fmtPace, tipText, examName, eventName, bandText;
 export 'src/models.dart';
 export 'src/pet_engine.dart';

@@ -1,0 +1,12 @@
+# The running coach's recorded Hindi voice
+
+- `plan.py` → `clips.json`: every clip, as the coach writes it (`text`) and as the model reads it (`say`).
+- `generate.py`: records what is missing into `assets/coach/hi/` and writes `manifest.json`. Run it again to go on after a
+  quota stop (the free tier gave 10 requests a day, 24 clips each). Another tone: `--voice`, `--style`, `--model`, `--force` with `--only`,
+  or a new `--out` folder. `--recut` cuts the saved answers again without a request.
+- `samples.sh <folder>`: MP3s joined by the app's own code. Names are not in them: the phone says the name.
+- `flutter test test/coach_clips_test.dart`: every sentence of the coach = its clips. After a change of a `v_…` text in
+  `strings.dart` this test names the sentence; add the clip in `plan.py` and record it.
+
+No name and nothing about a student is ever sent: only the texts of `clips.json`.
+English has no clips; the phone's voice reads it.

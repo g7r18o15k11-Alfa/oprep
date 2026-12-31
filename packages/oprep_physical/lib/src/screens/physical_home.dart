@@ -65,6 +65,7 @@ class PhysicalHome extends StatefulWidget {
     this.onExamChanged,
     this.now,
     this.coachName,
+    this.recordedCoach = true,
     this.onCoachNameChanged,
     this.runTargets = const {},
     this.onRunTargetChanged,
@@ -82,6 +83,9 @@ class PhysicalHome extends StatefulWidget {
 
   /// What the spoken running coach calls the student; null or empty = no name.
   final String? coachName;
+
+  /// false = the running coach always speaks with the phone's own voice (see [RunWatchScreen.recordedCoach]).
+  final bool recordedCoach;
 
   /// The student changed it on the running watch (may be empty); the host stores it.
   final ValueChanged<String>? onCoachNameChanged;
@@ -409,6 +413,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         onRecord: widget.onRecord,
         guideAction: widget.guideButton?.call('run'),
         coachName: _coachName ?? widget.coachName,
+        recordedCoach: widget.recordedCoach,
         onCoachNameChanged: (n) {
           _coachName = n;
           widget.onCoachNameChanged?.call(n);

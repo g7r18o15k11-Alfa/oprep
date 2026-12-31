@@ -1,5 +1,5 @@
 // The spoken running coach: what is said during a run, and when. Pure logic on top of [RunTracker]; every line is read
-// by the phone's own voice.
+// by the phone's own voice or joined from recorded clips (coach_clips.dart).
 
 import 'dart:math' as math;
 
@@ -69,6 +69,7 @@ class RunCoach {
     this.bestMs,
     this.target,
     this.variant = 0,
+    this.lineMs,
   })  : name = coachNameOf(name),
         _s = PStrings(lang);
 
@@ -90,6 +91,9 @@ class RunCoach {
   /// Which of the equal cues of a quarter comes first (the number of earlier runs), so that a short race does not have
   /// the same few cues every day.
   final int variant;
+
+  /// The real length of a line that will be played from recorded clips; null (or null for a line) = [speechMs].
+  final int? Function(String text)? lineMs;
   final PStrings _s;
 
   /// A status line every this many metres.
@@ -151,6 +155,9 @@ class RunCoach {
 
   static int gapMs(String text, String lang) => math.max(minGapMs, speechMs(text, lang));
 
+  int _ms(String text) => lineMs?.call(text) ?? speechMs(text, lang);
+  int _gapMs(String text) => math.max(minGapMs, _ms(text));
+
   int _freeAtMs = 0;
   _Kind _lastKind = _Kind.other;
   bool _fullSaid = false;
@@ -169,7 +176,7 @@ class RunCoach {
   void start() => _say(name == null ? _s.t('v_start') : _s.f('v_start_name', {'n': name!}));
 
   void _say(String text, [_Kind kind = _Kind.other]) {
-    _freeAtMs = tracker.elapsedMs + gapMs(text, lang);
+    _freeAtMs = tracker.elapsedMs + _gapMs(text);
     _lastKind = kind;
     speak(text);
   }
@@ -225,7 +232,7 @@ class RunCoach {
         _fastWarnings++;
         _fastAt = p.meters;
       }
-      final text = pointText(rule, lang, p, full: !_fullSaid, push: !_crawling, verdict: target == null ? null : _verdict);
+      final text = pointText(rule, lang, p, full: !_fullSaid, push: !_crawling, verdict: target == null ? null : _verdict, ms: _ms);
       _fullSaid = true;
       _pointLevel = _level(sc);
       return _say(text, _Kind.point);
@@ -365,7 +372,8 @@ class RunCoach {
 
   /// [full] = the first one of a run: it says what the numbers are measured from, and nothing else. [push] false = without
   /// the clause at the end. The clause is that of [verdict]; without one (no target) the step to the table's next level.
-  static String pointText(EventRule rule, String lang, CheckpointEvent e, {required bool full, bool push = true, PointVerdict? verdict}) {
+  /// [ms] = the length of a line; without it [speechMs].
+  static String pointText(EventRule rule, String lang, CheckpointEvent e, {required bool full, bool push = true, PointVerdict? verdict, int Function(String text)? ms}) {
     final s = PStrings(lang), p = full ? 'v_p1' : 'v_p2', k = everyMeters.round();
     final sc = projectedScore(rule, e.projectedSec), last = (e.lastMs / 1000).round();
     final args = {'d': e.meters.round(), 'k': k, 's': _seconds(s, last), 't': spokenTime(s, sc.value!)};
@@ -380,10 +388,11 @@ class RunCoach {
     }
     if (verdict.line == null) return status;
     final text = '$status ${verdict.line}';
-    if (sc.passed || speechMs(text, lang) <= maxPointMs(lang)) return text;
+    int length(String x) => ms == null ? speechMs(x, lang) : ms(x);
+    if (sc.passed || length(text) <= maxPointMs(lang)) return text;
     // late by more than a minute at "1200 मीटर": the numbers alone; the advice comes again at the next marks
     final short = '${s.f('v_p2_late_short', {...args, 'x': _seconds(s, sc.tip!.delta)})} ${verdict.line}';
-    return speechMs(short, lang) <= maxPointMs(lang) ? short : status;
+    return length(short) <= maxPointMs(lang) ? short : status;
   }
 
   /// "आवाज़ परखें": the 400 m line of an even run that ends exactly on the first limit that still counts ("5:20 तक").
@@ -412,7 +421,7 @@ class RunCoach {
     final text = _cheers.isOdd && key != _praise ? _named(line) : line;
     // only if it is over before the next 200 m line
     final v = tracker.currentSpeedMps;
-    if (v == null || (slot + everyMeters / 2 - d) / v * 1000 < gapMs(text, lang)) return;
+    if (v == null || (slot + everyMeters / 2 - d) / v * 1000 < _gapMs(text)) return;
     _lastSlot = slot;
     if (key == _rhythm) {
       _rhythmAt = slot;
