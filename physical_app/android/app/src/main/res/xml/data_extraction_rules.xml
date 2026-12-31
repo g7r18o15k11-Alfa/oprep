@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- दौड़ का रास्ता, फ़िज़िकल का रिकॉर्ड और अभ्यास की फ़ोटो फ़ोन में ही: Google backup में कुछ नहीं (पढ़ाई की प्रगति खाते से लौटती है)।
+     एक फ़ोन से दूसरे फ़ोन में सीधे (तार/पास रखकर) डेटा ले जाना छात्र का अपना काम है, वह चलता रहे। -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+</data-extraction-rules>

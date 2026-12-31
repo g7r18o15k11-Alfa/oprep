@@ -38,6 +38,8 @@ class CelebrationBurst extends StatefulWidget {
 }
 
 class _CelebrationBurstState extends State<CelebrationBurst> with SingleTickerProviderStateMixin {
+  /// ऊपर के हिस्से में: नई नाप और ग्राफ़ खुले दिखें
+  static const _at = Alignment(0, -.56);
   late final _c = AnimationController(vsync: this, duration: CelebrationBurst.duration);
   Timer? _timer;
 
@@ -61,24 +63,26 @@ class _CelebrationBurstState extends State<CelebrationBurst> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final banner = _banner();
+    // पन्ना ज़रा मद्धम: सुनहरी पट्टी नीचे के सुनहरे बटन में न घुले
+    Widget dim(double f, Widget child) => ColoredBox(color: Colors.black.withValues(alpha: .58 * f), child: child);
     return IgnorePointer(
       child: widget.still
-          ? Align(alignment: const Alignment(0, -.3), child: banner)
+          ? dim(1, Align(alignment: _at, child: banner))
           : AnimatedBuilder(
               animation: _c,
               child: banner,
               builder: (_, child) {
                 final t = _c.value;
-                final pop = Curves.easeOutBack.transform((t / .22).clamp(0.0, 1.0));
+                final pop = Curves.easeOutBack.transform((t / .2).clamp(0.0, 1.0));
                 final fade = 1 - ((t - .82) / .18).clamp(0.0, 1.0);
-                return CustomPaint(
+                return dim(math.min(fade, (t / .1).clamp(0.0, 1.0)), CustomPaint(
                   key: const ValueKey('ph_burst'),
                   painter: _BurstPainter(t),
                   child: Align(
-                    alignment: const Alignment(0, -.3),
-                    child: Opacity(opacity: fade, child: Transform.scale(scale: .5 + .5 * pop, child: child)),
+                    alignment: _at,
+                    child: Opacity(opacity: fade, child: Transform.scale(scale: .7 + .3 * pop, child: child)),
                   ),
-                );
+                ));
               },
             ),
     );
@@ -90,18 +94,23 @@ class _CelebrationBurstState extends State<CelebrationBurst> with SingleTickerPr
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              shape: const SlantBorder(slant: 14),
-              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.goldGrad),
-              shadows: [OpGlow(color: G.goldB.withValues(alpha: .45), blurRadius: 24)],
+              shape: SlantBorder(slant: 12, side: BorderSide(color: Plain.on ? Plain.greenInk : const Color(0xFFFFF3C4), width: 1.5)), // plain-ok
+              gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: G.headGrad),
+              shadows: [const OpGlow(color: G.headLip, offset: Offset(0, 3)), OpGlow(color: Colors.black.withValues(alpha: .5), blurRadius: 18, offset: const Offset(0, 6))],
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(30, 10, 30, 10),
+              padding: const EdgeInsets.fromLTRB(22, 8, 26, 8),
               child: Material(
                 type: MaterialType.transparency,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  FittedBox(child: Text(widget.title, style: pH1.copyWith(color: G.onGold))),
-                  if (widget.sub != null)
-                    FittedBox(child: Text(widget.sub!, style: pBody.copyWith(color: G.onGold, fontWeight: FontWeight.w800))),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.emoji_events_rounded, size: 32, color: G.onGold),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(widget.title, style: pH1.copyWith(color: G.onGold, height: 1.15))),
+                      if (widget.sub != null) FittedBox(fit: BoxFit.scaleDown, child: Text(widget.sub!, style: pH3.copyWith(color: G.onGold, height: 1.2))),
+                    ]),
+                  ),
                 ]),
               ),
             ),
@@ -117,11 +126,11 @@ class _BurstPainter extends CustomPainter {
   static final _bits = () {
     final r = math.Random(7);
     return [
-      for (var i = 0; i < 90; i++)
+      for (var i = 0; i < 64; i++)
         (
           angle: r.nextDouble() * 2 * math.pi,
           speed: .35 + r.nextDouble() * .65,
-          size: 5 + r.nextDouble() * 7,
+          size: 5 + r.nextDouble() * 6,
           spin: (r.nextDouble() - .5) * 14,
           color: const [G.goldA, G.goldB, Duo(0xFF22C1E8, 0xFF22C1E8, 0xFF1457B8), Duo(0xFF2ECC71, 0xFF2ECC71, 0xFF157A3C), Duo(0xFFFF4D4D, 0xFFFF4D4D, 0xFFC62828), Color(0xFFFFFFFF)][i % 6],
         ),
@@ -130,30 +139,24 @@ class _BurstPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final o = Offset(size.width / 2, size.height * .35);
-    final reach = size.shortestSide * .75;
+    final o = Offset(size.width / 2, size.height * .22);
+    final reach = size.shortestSide * .7;
     final out = Curves.easeOutCubic.transform(t);
     final alpha = 1 - ((t - .6) / .4).clamp(0.0, 1.0);
 
-    // धमाके की लहर
-    if (t < .45) {
-      final k = t / .45;
-      canvas.drawCircle(
-          o,
-          reach * Curves.easeOut.transform(k),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 10 * (1 - k) + 1
-            ..color = G.goldA.withValues(alpha: .6 * (1 - k)));
-    }
-    // किरणें
-    final ray = Paint()
-      ..strokeWidth = 3
-      ..color = G.goldB.withValues(alpha: (.7 * (1 - t * 1.6)).clamp(0.0, 1.0));
-    if (t < .62) {
-      for (var i = 0; i < 16; i++) {
-        final d = Offset.fromDirection(i * math.pi / 8 + .1);
-        canvas.drawLine(o + d * reach * out * .55, o + d * reach * out * .85, ray);
+    // किरणें: नोक पर पतली, पट्टी के पीछे से निकलकर जल्दी मिटती हुई
+    if (t < .5) {
+      final k = t / .5, ray = Paint()..color = G.headB.withValues(alpha: .55 * (1 - k));
+      for (var i = 0; i < 14; i++) {
+        final d = Offset.fromDirection(i * math.pi / 7 + .12), n = Offset(-d.dy, d.dx);
+        final a = o + d * reach * (.3 + .35 * out), b = o + d * reach * (.42 + .5 * out);
+        canvas.drawPath(
+            Path()
+              ..moveTo(a.dx + n.dx * 2.5, a.dy + n.dy * 2.5)
+              ..lineTo(b.dx, b.dy)
+              ..lineTo(a.dx - n.dx * 2.5, a.dy - n.dy * 2.5)
+              ..close(),
+            ray);
       }
     }
     // तिरछे काग़ज़ के टुकड़े, गिरते हुए

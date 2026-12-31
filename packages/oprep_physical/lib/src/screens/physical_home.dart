@@ -1,6 +1,8 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/plain.dart';
-import 'package:oprep_style/oprep_style.dart' show DropArrow, G;
+import 'package:oprep_style/oprep_style.dart';
 
 import '../bmi.dart';
 import '../format.dart';
@@ -10,21 +12,31 @@ import '../pet_rules.dart';
 import '../physical_log.dart';
 import '../practice_result.dart';
 import '../report/report_data.dart' show ReportFormat;
+import '../clip_voice.dart';
+import '../run_settings.dart';
+import '../run_target.dart';
+import '../run_tracker.dart';
+import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/celebration.dart';
+import '../widgets/watch_ui.dart';
 import 'bmi_screen.dart';
 import 'exam_box.dart';
 import 'pet_entry_screen.dart';
 import 'home_widgets.dart';
 import 'photo_strip.dart';
+import 'ready_pad.dart';
 import 'rules_screen.dart';
 import 'run_history_screen.dart';
 import 'run_watch_screen.dart';
+import 'settings_sheet.dart';
+import 'side_panel.dart';
 import 'workouts_screen.dart';
 
-/// The physical tab: exam switch, run hero, one collapsible box per practised exam (total and one strip per event,
-/// each with its graph, marks table and practice list), and links (rules, workouts, BMI, run history, full test).
+/// The physical tab, made for one tap: exam, target, stopwatch, start. "मेरी प्रगति" opens below it with one box per
+/// practised exam (total and one strip per event, each with its graph, marks table and practice list); everything else
+/// (run history, rules, workouts, BMI, full test) is in the side panel.
 ///
 /// Every exam's practice is separate: an entry or GPS run belongs to the exam it was recorded for ([PhysicalLog]).
 ///
@@ -64,11 +76,50 @@ class PhysicalHome extends StatefulWidget {
     this.onExamChanged,
     this.now,
     this.coachName,
+    this.recordedCoach = true,
     this.onCoachNameChanged,
+    this.runTargets = const {},
+    this.onRunTargetChanged,
+    this.onShareRun,
+    this.examChosen = true,
+    this.runSettings = const RunSettings(),
+    this.onRunSettingsChanged,
+    this.panel,
+    this.locationSource,
+    this.voice,
+    this.clock,
   });
+
+  /// false = nobody has chosen an exam yet: the list is open and the run waits for the choice.
+  final bool examChosen;
+
+  /// Voice, encouragement, sunlight, track and watch style; the host stores what the callback hands back.
+  final RunSettings runSettings;
+  final ValueChanged<RunSettings>? onRunSettingsChanged;
+
+  /// A host with its own menu shows the side panel's entries there (then this page has no menu button).
+  final PhysicalPanel? panel;
+
+  /// See [RunWatchScreen]; the page itself uses the source only to have GPS warm before the start.
+  final RunLocationSource? locationSource;
+  final RunVoice? voice;
+  @visibleForTesting
+  final Duration Function()? clock;
+
+  /// Share the picture of one run (see [buildRunCard]); null = no share button on the result and saved-run pages.
+  final ValueChanged<RunSession>? onShareRun;
+
+  /// Chosen target finish times for the running watch, by exam and gender (see [RunWatchScreen.runTargets]).
+  final Map<String, int> runTargets;
+
+  /// The student chose another target there; the host stores it.
+  final void Function(String key, int seconds)? onRunTargetChanged;
 
   /// What the spoken running coach calls the student; null or empty = no name.
   final String? coachName;
+
+  /// false = the running coach always speaks with the phone's own voice (see [RunWatchScreen.recordedCoach]).
+  final bool recordedCoach;
 
   /// The student changed it on the running watch (may be empty); the host stores it.
   final ValueChanged<String>? onCoachNameChanged;
@@ -148,7 +199,7 @@ class PhysicalHome extends StatefulWidget {
   State<PhysicalHome> createState() => _PhysicalHomeState();
 }
 
-class _PhysicalHomeState extends State<PhysicalHome> {
+class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver {
   late PStrings s;
   late PetExam _exam = widget.exam;
   late List<PetTestEntry> _pet;
@@ -159,17 +210,37 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   /// Every exam's own log; the selected exam's is always there.
   late Map<PetExam, PhysicalLog> _logs;
 
-  /// Boxes the student has open. Choosing an exam opens its box and closes the rest.
+  /// Boxes of "मेरी प्रगति" the student has open. Choosing an exam opens its box and closes the rest.
   late Set<PetExam> _open = {_exam};
   final _scroll = ScrollController();
+  final _progressKey = GlobalKey();
+  bool _progress = false;
 
-  /// Changed on the running watch since this page opened (so it also holds when the host does not store it).
+  /// An event strip to open there (from the side panel).
+  ({PetEvent event})? _show;
+
+  /// The exam list is open.
+  late bool _picking = !widget.examChosen;
+
+  /// Changed since this page opened (so it also holds when the host does not store it).
   String? _coachName;
+  final Map<String, int> _runTargets = {};
+  late RunSettings _set = widget.runSettings;
+
+  late final RunLocationSource _src = widget.locationSource ?? const GeolocatorRunSource();
+  RunVoice? _ownVoice;
+
+  /// Only for "आवाज़ परखें" in the settings; the run has its own.
+  RunVoice get _voice => _ownVoice ??= widget.voice ?? ClipRunVoice(recorded: widget.recordedCoach);
 
   PhysicalLog get _log => _logs[_exam]!;
 
   @override
   void dispose() {
+    widget.panel?._home = null;
+    WidgetsBinding.instance.removeObserver(this);
+    _gpsOff();
+    _ownVoice?.stop().ignore();
     _scroll.dispose();
     super.dispose();
   }
@@ -178,11 +249,69 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   void initState() {
     super.initState();
     _sync();
+    widget.panel?._home = this;
+    WidgetsBinding.instance.addObserver(this);
   }
+
+  // ---- GPS while this page is in front: warm for the start, off after two minutes, and it never asks for anything
+
+  StreamSubscription<RunFix>? _gps;
+  Timer? _gpsLimit;
+  RunFix? _fix;
+  DateTime _fixAt = DateTime(0);
+  LocationAccess? _access;
+  bool _visible = false, _away = false;
+
+  bool get _wantsGps => _visible && !_away && (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) == AppLifecycleState.resumed;
+
+  void _gpsOff() {
+    _gps?.cancel();
+    _gps = null;
+    _gpsLimit?.cancel();
+  }
+
+  Future<void> _gpsOn() async {
+    if (_gps != null || !_wantsGps || _rules.run == null) return;
+    final a = await _src.check();
+    if (!mounted) return;
+    setState(() => _access = a);
+    if (a != LocationAccess.granted || _gps != null || !_wantsGps) return;
+    _gps = _src
+        .fixes(foreground: false, notificationTitle: s.t('notif_title'), notificationText: s.t('notif_text'), channelName: s.t('notif_channel'))
+        .listen((f) {
+      final before = _gpsState;
+      _fix = f;
+      _fixAt = DateTime.now();
+      if (mounted && _gpsState != before) setState(() {});
+    }, onError: (_) {
+      _gpsOff();
+      if (mounted) setState(() => _access = LocationAccess.serviceOff);
+    });
+    _gpsLimit = Timer(const Duration(minutes: 2), () {
+      _gpsOff();
+      if (mounted) setState(() => _fix = null);
+    });
+  }
+
+  GpsNow get _gpsState => gpsNow(allowed: _access == LocationAccess.granted, fix: switch (_fix) { final f? => (accuracy: f.accuracy), _ => null });
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // a host keeps hidden tabs alive with their tickers off; a page on top of this one does the same
+    _visible = TickerMode.valuesOf(context).enabled;
+    _visible ? _gpsOn() : _gpsOff();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _wantsGps ? _gpsOn() : _gpsOff();
 
   @override
   void didUpdateWidget(PhysicalHome old) {
     super.didUpdateWidget(old);
+    if (old.panel != widget.panel) widget.panel?._home = this;
+    if (old.runSettings != widget.runSettings) _set = widget.runSettings;
+    if (!old.examChosen && widget.examChosen) _picking = false;
     if (old.exam != widget.exam && widget.exam != _exam) {
       _exam = widget.exam;
       _open = {_exam};
@@ -224,13 +353,17 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   // ------------------------------------------------------------ actions
 
   void _setExam(PetExam e) {
-    if (e == _exam) return;
+    final tell = !widget.examChosen || e != _exam;
     setState(() {
+      _picking = false;
+      if (e == _exam) return;
       _exam = e;
       _open = {e};
+      _show = null;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
-    widget.onExamChanged?.call(e);
+    if (tell) widget.onExamChanged?.call(e);
+    _gpsOn();
   }
 
   void _onTestSaved(PetTestEntry raw) {
@@ -257,9 +390,9 @@ class _PhysicalHomeState extends State<PhysicalHome> {
   }
 
   /// The result sentence, and the burst when something was really achieved.
-  void _announce(PhysicalLog before, PhysicalLog after, Map<PetEvent, num> entered) {
+  void _announce(PhysicalLog before, PhysicalLog after, Map<PetEvent, num> entered, {double lift = 0}) {
     final line = practiceLine(s, after, entered);
-    pToast(context, line);
+    pToast(context, line, lift: lift);
     widget.onAnnounce?.call(line);
     final why = celebrationsFor(before, after, entered);
     if (why.isEmpty) return;
@@ -293,31 +426,15 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       _change(day, rule.event, v);
       _rebuildLog();
     });
+    HapticFeedback.lightImpact();
     pToast(context, s.t('pl_edited'));
   }
 
   Future<void> _confirmDelete(DateTime day, String what, VoidCallback delete) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => themed(Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Column(key: const ValueKey('ph_delete'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s.f('pl_delete_q', {'d': fmtDate(s, day)}), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
-            const SizedBox(height: 4),
-            Text(what, style: pBody.copyWith(fontSize: 15, color: PC.muted)),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: PButton(label: s.t('pl_keep'), outline: true, onPressed: () => Navigator.of(c).pop(false))),
-              const SizedBox(width: 10),
-              Expanded(child: PButton(label: s.t('pl_delete'), outline: true, danger: true, onPressed: () => Navigator.of(c).pop(true))),
-            ]),
-          ]),
-        ),
-      )),
-    );
-    if (yes != true || !mounted) return;
+    final yes = await pConfirm(context,
+        key: const ValueKey('ph_delete'), title: s.f('pl_delete_q', {'d': fmtDate(s, day)}), body: what, no: s.t('pl_keep'), yes: s.t('pl_delete'), icon: Icons.delete_outline_rounded);
+    if (!yes || !mounted) return;
+    HapticFeedback.mediumImpact();
     setState(() {
       delete();
       _rebuildLog();
@@ -368,22 +485,6 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         date: _today, exam: _exam, gender: widget.gender, region: widget.region, results: PetResults.fromValues({rule.event: v})));
   }
 
-  Future<void> _pickExam() async {
-    final e = await showPSheet<PetExam>(
-      context,
-      (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('choose_exam'), style: pH2.copyWith(color: Plain.title(PC.text))),
-        const SizedBox(height: 6),
-        for (final x in _exams)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: PSlab(label: examName(s, x), selected: x == _exam, expand: true, onTap: () => Navigator.of(c).pop(x)),
-          ),
-      ]),
-    );
-    if (e != null && mounted) _setExam(e);
-  }
-
   /// चित्र या PDF? फिर host बनाकर भेजता है।
   Future<void> _share(PetExam e) async {
     final f = await showPSheet<ReportFormat>(
@@ -397,14 +498,57 @@ class _PhysicalHomeState extends State<PhysicalHome> {
           (ReportFormat.pdf, Icons.picture_as_pdf_rounded, 'rp_pdf'),
         ]) ...[
           PButton(label: s.t(key), icon: icon, outline: f != ReportFormat.png, onPressed: () => Navigator.of(c).pop(f)),
-          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text(s.t('${key}_sub'), textAlign: TextAlign.center, style: pSmall)),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text(s.t('${key}_sub'), textAlign: TextAlign.center, style: pSmall)),
         ],
       ]),
     );
     if (f != null && mounted) widget.onShareReport?.call(e, f);
   }
 
-  void _openRun() => _push(RunWatchScreen(
+  // ------------------------------------------------------------ the run
+
+  String get _targetKey => RunTarget.keyOf(_exam, widget.gender);
+  RunTarget get _target => RunTarget.pick(_exam, widget.gender, _rules.run!, _runTargets[_targetKey] ?? widget.runTargets[_targetKey]);
+
+  void _setTarget(String key, int seconds) {
+    setState(() => _runTargets[key] = seconds);
+    widget.onRunTargetChanged?.call(key, seconds);
+  }
+
+  void _setSettings(RunSettings x) {
+    if (x == _set) return;
+    if (_set.voice && !x.voice) _ownVoice?.stop().ignore();
+    setState(() => _set = x);
+    widget.onRunSettingsChanged?.call(x);
+  }
+
+  void _setName(String n) {
+    _coachName = n;
+    widget.onCoachNameChanged?.call(n);
+  }
+
+  Future<void> _openSettings() => showRunSettings(
+        context,
+        s: s,
+        exam: _exam,
+        gender: widget.gender,
+        rule: _rules.run!,
+        target: _target,
+        settings: _set,
+        onChanged: _setSettings,
+        name: coachNameField(_coachName ?? widget.coachName),
+        onName: _setName,
+        voice: _voice,
+      );
+
+  /// One tap: the countdown starts on the next page as soon as GPS is good, at once if it already is.
+  Future<void> _openRun() async {
+    _away = true;
+    _gpsOff();
+    _ownVoice?.stop().ignore();
+    final fresh = _fix != null && DateTime.now().difference(_fixAt).inSeconds < 10;
+    await Navigator.of(context).push(_NoSlide<void>(
+      builder: (_) => RunWatchScreen(
         exam: _exam,
         gender: widget.gender,
         region: widget.region,
@@ -415,10 +559,18 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         onRecord: widget.onRecord,
         guideAction: widget.guideButton?.call('run'),
         coachName: _coachName ?? widget.coachName,
-        onCoachNameChanged: (n) {
-          _coachName = n;
-          widget.onCoachNameChanged?.call(n);
-        },
+        recordedCoach: widget.recordedCoach,
+        onCoachNameChanged: _setName,
+        onShareRun: widget.onShareRun,
+        runTargets: {...widget.runTargets, ..._runTargets},
+        onRunTargetChanged: _setTarget,
+        settings: _set,
+        onSettingsChanged: _setSettings,
+        autoStart: true,
+        firstFix: fresh ? _fix : null,
+        locationSource: widget.locationSource,
+        voice: widget.voice,
+        clock: widget.clock,
         onSaved: (r) {
           final before = _logs[r.exam]!;
           setState(() {
@@ -426,16 +578,22 @@ class _PhysicalHomeState extends State<PhysicalHome> {
             _rebuildLog();
           });
           widget.onRunSaved?.call(r);
-          if (!r.reachedTarget) return;
+          if (!r.reachedTarget || r.vehicle) return;
           // after the watch's own "saved" toast, so the result line is the one that stays
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _announce(before, _logs[r.exam]!, {PetEvent.run: r.targetTimeMs! / 1000});
+            if (mounted) _announce(before, _logs[r.exam]!, {PetEvent.run: r.targetTimeMs! / 1000}, lift: 56); // above the button of the result page
           });
         },
-      ));
+      ),
+    ));
+    if (!mounted) return;
+    _away = false;
+    _fix = null;
+    _gpsOn();
+  }
 
   void _openHistory() =>
-      _push(RunHistoryScreen(runs: _runs, exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang));
+      _push(RunHistoryScreen(runs: _runs, exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang, onShareRun: widget.onShareRun));
 
   void _openBmi() => _push(BmiScreen(
         exam: _exam,
@@ -459,31 +617,182 @@ class _PhysicalHomeState extends State<PhysicalHome> {
 
   @override
   Widget build(BuildContext context) {
-    final r = _rules;
-    final gap = SizedBox(height: Plain.on ? 6 : 10);
-    // the selected exam first, then every other exam with practice, newest practice first
-    final others = [for (final l in _logs.values) if (l.exam != _exam && l.hasData) l]..sort((a, b) => b.lastDay!.compareTo(a.lastDay!));
-    final boxes = [if (r.available) _exam, for (final l in others) l.exam];
-    final children = <Widget>[
+    final r = _rules, run = r.run;
+    final top = widget.showAppBar;
+    // on the picker nothing else can be pressed; the watch waits in the dark
+    final under = run != null
+        ? ReadyPad(
+            s: s,
+            exam: _exam,
+            gender: widget.gender,
+            rule: run,
+            target: _target,
+            onTarget: (t) => _setTarget(_targetKey, t.seconds),
+            look: _set.look,
+            onLook: (x) => _setSettings(_set.copyWith(look: x)),
+            gps: _gpsState,
+            onStart: _picking ? null : _openRun,
+            tools: top ? null : _tools(menuLast: true),
+          )
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (!top) Align(alignment: Alignment.centerRight, child: _tools(menuLast: true)),
+            if (!r.available) ...[
+              const SizedBox(height: 8),
+              PNote(s.t(r.unavailableKey!) + (r.secondary ? ' (${s.t('secondary_src')})' : '')),
+              SizedBox(height: PS.gap),
+              _bmiCard(),
+            ],
+          ]);
+    final first = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (top) _head(),
       _examStrip(),
-      gap,
-      if (!r.available) ...[
-        PNote(s.t(r.unavailableKey!) + (r.secondary ? ' (${s.t('secondary_src')})' : '')),
-        gap,
-        _bmiCard(),
-        gap,
-      ] else ...[
-        if (r.run != null) ...[_runHero(r.run!), gap],
+      const SizedBox(height: 4),
+      Expanded(
+        child: !_picking
+            ? under
+            : Stack(fit: StackFit.expand, children: [
+                IgnorePointer(child: ExcludeSemantics(child: Opacity(opacity: .22, child: under))),
+                Align(alignment: Alignment.topCenter, child: _examList()),
+              ]),
+      ),
+      if (_hasProgress && !_picking) ...[const SizedBox(height: 10), _progressStrip()],
+    ]);
+    final page = CustomScrollView(controller: _scroll, slivers: [
+      SliverPadding(padding: EdgeInsets.fromLTRB(16, top ? 8 : 10, 16, 10), sliver: SliverFillRemaining(hasScrollBody: false, child: first)),
+      if (_progress && _hasProgress && !_picking)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(PS.edge, 0, PS.edge, 24),
+          sliver: SliverToBoxAdapter(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final e in _boxes) ...[_box(e), SizedBox(height: PS.gap)],
+            if (r.available) Text(s.t('health_line'), style: pSmall.copyWith(color: PC.muted.pg), textAlign: TextAlign.center),
+          ])),
+        ),
+    ]);
+    if (!top) return themed(Material(color: Colors.transparent, child: Duo.golden ? page : PageBack(child: page)));
+    return themed(Scaffold(body: PageBack(child: SafeArea(bottom: false, child: page))));
+  }
+
+  /// The selected exam first, then every other exam with practice, newest practice first.
+  List<PetExam> get _boxes {
+    final others = [for (final l in _logs.values) if (l.exam != _exam && l.hasData) l]..sort((a, b) => b.lastDay!.compareTo(a.lastDay!));
+    return [if (_rules.available) _exam, for (final l in others) l.exam];
+  }
+
+  bool get _hasProgress => _boxes.isNotEmpty;
+
+  Widget _head() {
+    final back = Navigator.of(context).canPop();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(children: [
+        back
+            ? SquareBtn(key: const ValueKey('rd_back'), icon: Icons.arrow_back_rounded, label: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop())
+            : _menuBtn(),
+        const SizedBox(width: 10),
+        Expanded(child: PFit(Text(s.t('physical'), style: wTitle.copyWith(fontSize: 22, color: PC.text.pg)))),
+        const SizedBox(width: 8),
+        _tools(menuLast: back),
+      ]),
+    );
+  }
+
+  Widget _menuBtn() => SquareBtn(key: const ValueKey('rd_menu'), icon: Icons.menu_rounded, label: s.t('rd_menu'), gold: true, onTap: _openPanel);
+
+  /// Voice, settings and (where the host has no place for it) the side panel.
+  Widget _tools({required bool menuLast}) => Row(mainAxisSize: MainAxisSize.min, children: [
+        if (_rules.run != null) ...[
+          VoiceBtn(key: const ValueKey('rd_voice'), s: s, on: _set.voice, onChanged: (on) => _setSettings(_set.copyWith(voice: on))),
+          const SizedBox(width: 8),
+          SquareBtn(key: const ValueKey('rd_gear'), icon: Icons.settings_rounded, label: s.t('rd_settings'), onTap: _openSettings),
+        ],
+        if (menuLast && widget.panel == null) ...[
+          const SizedBox(width: 8),
+          SquareBtn(key: const ValueKey('rd_menu'), icon: Icons.apps_rounded, label: s.t('rd_menu'), onTap: _openPanel),
+        ],
+      ]);
+
+  // ---- side panel
+
+  List<PanelItem> _panelItems() {
+    final events = [for (final e in _rules.events) if (e.event != PetEvent.run) e.event];
+    final names = [for (final e in events) eventName(s, e)];
+    return [
+      if (_hasProgress) (id: 'progress', icon: Icons.insights_rounded, color: WC.blue, label: s.t('rd_progress'), open: () => _openProgress(null)),
+      if (events.isNotEmpty)
+        (
+          id: 'events',
+          icon: Icons.height_rounded,
+          color: WC.orange,
+          label: names.length == 1 ? names.single : '${names.take(names.length - 1).join(', ')}${s.t('rd_and')}${names.last}',
+          open: () => _openProgress(events.first),
+        ),
+      (id: 'history', icon: Icons.history_rounded, color: WC.tealBadge, label: s.t('l_history'), open: _openHistory),
+      if (_rules.available) ...[
+        (id: 'rules', icon: Icons.menu_book_rounded, color: WC.violet, label: s.t('l_rules'), open: () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
+        (
+          id: 'workout',
+          icon: Icons.fitness_center_rounded,
+          color: WC.red,
+          label: s.t('l_workout'),
+          open: () => _push(WorkoutsScreen(lang: widget.lang, focus: _log.standing.weakest, events: [for (final e in _rules.events) e.event])),
+        ),
       ],
-      for (final e in boxes) ...[_box(e), gap],
-      if (r.available) ...[
-        _links(),
-        gap,
-        Text(s.t('health_line'), style: pSmall.copyWith(color: PC.muted.pg), textAlign: TextAlign.center),
-      ],
+      (id: 'bmi', icon: Icons.monitor_weight_rounded, color: WC.green, label: s.t('l_bmi'), open: _openBmi),
+      if (_rules.available) (id: 'full_test', icon: Icons.edit_note_rounded, color: WC.blue, label: s.t('l_full_test'), open: _openEntry),
+      if (_rules.run != null) (id: 'settings', icon: Icons.settings_rounded, color: WC.slate, label: s.t('rd_settings'), open: _openSettings),
     ];
-    final list = ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(12, 10, 12, 24), children: children);
-    return themed(widget.showAppBar ? Scaffold(appBar: AppBar(title: Text(s.t('physical'))), body: list) : Material(color: Duo.golden ? Colors.transparent : PC.page, child: list));
+  }
+
+  void _openPanel() => showSidePanel(context, title: s.t('physical'), close: s.t('rd_close'), items: _panelItems());
+
+  /// Opens "मेरी प्रगति" below the watch, with the strip of [event].
+  void _openProgress(PetEvent? event) {
+    setState(() {
+      _picking = false;
+      _progress = true;
+      _open = {..._open, _exam};
+      _show = event == null ? null : (event: event);
+    });
+    _toProgress();
+  }
+
+  void _toProgress() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = _progressKey.currentContext;
+        if (!mounted || c == null) return;
+        Scrollable.ensureVisible(c, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280), curve: Curves.easeOut);
+      });
+
+  Widget _progressStrip() {
+    final l = _log, scored = _rules.available && l.standing.scored;
+    // open: the box below says it
+    final head = !_progress && _rules.available && l.hasData ? headline(s, l) : null;
+    return LineRow(
+      key: _progressKey,
+      icon: Icons.insights_rounded,
+      color: WC.blue,
+      label: s.t('rd_progress'),
+      line: true,
+      fill: scored && l.hasData ? l.standing.total / l.standing.maxTotal : null,
+      onTap: () {
+        setState(() => _progress = !_progress);
+        if (_progress) _toProgress();
+      },
+      end: Row(key: const ValueKey('rd_progress'), mainAxisSize: MainAxisSize.min, children: [
+        if (head != null)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 130),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(TextSpan(children: [
+                TextSpan(text: head.$1, style: numStyle(16, color: head.$2)),
+                TextSpan(text: ' ${s.t('est_tag')}', style: wTiny.copyWith(fontWeight: FontWeight.w400, color: PC.muted)),
+              ])),
+            ),
+          ),
+        LineRow.fold(_progress),
+      ]),
+    );
   }
 
   Widget _box(PetExam e) {
@@ -503,7 +812,7 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       onEdit: _edit,
       onDelete: widget.onPetTestDeleted == null ? null : _deleteEntry,
       onDeleteRun: widget.onRunDeleted == null ? null : _deleteRun,
-      onOpenRun: (r) => _push(RunDetailScreen(run: r, lang: widget.lang)),
+      onOpenRun: (r) => _push(RunDetailScreen(run: r, lang: widget.lang, onShareRun: widget.onShareRun)),
       onShare: widget.onShareReport == null ? null : () => _share(e),
       photos: PhotoActions(
         photos: widget.photos,
@@ -512,90 +821,83 @@ class _PhysicalHomeState extends State<PhysicalHome> {
         onShare: widget.onSharePhoto,
         builder: widget.photoBuilder,
       ),
+      show: selected ? _show : null,
     );
   }
 
   Widget _examStrip() {
-    final many = _exams.any((e) => e != _exam);
-    return Semantics(
-      button: many,
-      child: PBox(
-        key: const ValueKey('ph_exam'),
-        border: G.gold2,
-        padding: Plain.on ? const EdgeInsets.fromLTRB(12, 2, 10, 2) : const EdgeInsets.fromLTRB(12, 6, 10, 6),
-        onTap: many ? _pickExam : null,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
-          child: Row(children: [
-            Expanded(child: PFit(Text(examName(s, _exam), style: pH2.copyWith(color: Plain.title(PC.lime))))),
-            const SizedBox(width: 8),
-            Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-              PTag(s.t('gender_${widget.gender.id}')),
-              if (_exam == PetExam.sscgd) ...[const SizedBox(height: 3), PTag(s.t('region_short_${widget.region.id}'))],
-            ]),
-            if (many) ...[const SizedBox(width: 6), DropArrow(color: PC.lime, animate: !MediaQuery.disableAnimationsOf(context))],
-          ]),
+    final many = _exams.any((e) => e != _exam) || !widget.examChosen;
+    return Tap(
+      key: const ValueKey('ph_exam'),
+      onTap: many ? () => setState(() => _picking = !_picking) : null,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.fromLTRB(16, 0, 10, 0),
+        decoration: ShapeDecoration(
+          gradient: const OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF27346F, 0xFFFFFFFF), Duo(0xFF151C40, 0xFFFFF3CF, 0xFFFFFFFF)]),
+          shape: SlantBorder(slant: 10, side: BorderSide(color: Duo.golden ? G.goldB : G.gold2, width: 1.5)),
         ),
-      ),
-    );
-  }
-
-  Widget _runHero(EventRule run) {
-    final best = _log.bestRun;
-    final sc = best == null ? null : PetEngine.scoreEvent(run, best);
-    final target = [
-      s.f('h_pass', {'t': bandText(s, run, run.passBand)}),
-      if (run.scored) s.f('h_full', {'t': bandText(s, run, run.bands.first)}),
-    ].join(' · ');
-    return PBox(
-      border: G.gold2,
-      padding: Plain.on ? const EdgeInsets.fromLTRB(10, 6, 10, 6) : const EdgeInsets.fromLTRB(12, 10, 12, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Icon(Icons.directions_run_rounded, color: Plain.title(PC.lime), size: 24),
-          const SizedBox(width: 6),
-          Expanded(
-            child: PFit(Text([eventName(s, PetEvent.run), if (run.implementKey != null) s.t(run.implementKey!)].join(' · '), style: pH2.copyWith(color: Plain.title(PC.text)))),
+        child: Row(children: [
+          Expanded(child: PFit(Text(_picking && !widget.examChosen ? s.t('rd_pick') : examName(s, _exam), style: wTitle.copyWith(color: WC.title)))),
+          const SizedBox(width: 8),
+          // the exam's name keeps at least half of the strip
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .4),
+            child: PFit(Row(mainAxisSize: MainAxisSize.min, children: [
+              PTag(s.t('gender_${widget.gender.id}'), bg: const Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8), fg: Colors.white),
+              if (_exam == PetExam.sscgd && !(_picking && !widget.examChosen)) ...[const SizedBox(width: 4), PTag(s.t('region_short_${widget.region.id}'))],
+            ])),
           ),
+          if (many) ...[const SizedBox(width: 6), DropArrow(color: G.gold1, size: 28, open: _picking, animate: !MediaQuery.disableAnimationsOf(context) && !_picking)],
         ]),
-        const SizedBox(height: 2),
-        if (best == null)
-          Text(s.t('h_no_run'), style: pSmall)
-        else
-          PFit(Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(s.t('h_best'), style: pSmall),
-            const SizedBox(width: 8),
-            Text(fmtRun(best), style: numStyle(30)),
-            const SizedBox(width: 10),
-            Text(verdictText(s, sc!), style: pH2.copyWith(color: gradeColor(sc))),
-          ])),
-        PFit(Text(target, style: pBody.copyWith(fontSize: 14.5))),
-        const SizedBox(height: 4),
-        // सफ़ेद में ▶ वाला बटन हरा होता है; यहाँ शीर्षक हरा है, इसलिए दौड़ता आदमी (नीला बटन)
-        PButton(label: s.t('start_run'), icon: Plain.on ? Icons.directions_run_rounded : Icons.play_arrow_rounded, onPressed: _openRun),
-        const SizedBox(height: 4),
-        Text(s.t('rw_live_fb'), textAlign: TextAlign.center, style: pSmall.copyWith(color: PC.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 2),
-        EarphoneLine(s, center: true),
-      ]),
+      ),
     );
   }
 
-  Widget _links() {
-    PSlab link(IconData i, String key, Color tone, VoidCallback f) => PSlab(icon: i, tone: tone, label: s.t(key), expand: true, onTap: f);
-    return Column(children: [
-      pPair(
-        link(Icons.rule_rounded, 'l_rules', G.blue, () => _push(PetRulesScreen(exam: _exam, gender: widget.gender, region: widget.region, lang: widget.lang))),
-        link(Icons.fitness_center_rounded, 'l_workout', G.orange,
-            () => _push(WorkoutsScreen(lang: widget.lang, focus: _log.standing.weakest, events: [for (final e in _rules.events) e.event]))),
-      ),
-      pPair(
-        link(Icons.monitor_weight_outlined, 'l_bmi', G.cyan, _openBmi),
-        link(Icons.history_rounded, 'l_history', G.violet, _openHistory),
-      ),
-      link(Icons.edit_note_rounded, 'l_full_test', G.green, _openEntry),
-    ]);
-  }
+  static IconData _examIcon(PetExam e) => switch (e) {
+        PetExam.sipahi => Icons.local_police_rounded,
+        PetExam.daroga => Icons.military_tech_rounded,
+        PetExam.sscgd => Icons.shield_rounded,
+        PetExam.agniveer => Icons.flag_rounded,
+        PetExam.homeguard => Icons.security_rounded,
+        PetExam.ntpc => Icons.train_rounded,
+      };
+
+  /// Every exam with its real distance and limit.
+  Widget _examList() => Container(
+        key: const ValueKey('rd_exams'),
+        margin: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+        decoration: ShapeDecoration(
+            color: const Duo(0xFF10162E, 0xFFF4EBD3, 0xFFFFFFFF), shape: ChamferShape(cut: 10, side: BorderSide(color: Duo.golden ? G.goldB : G.gold2, width: 1.5))),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, e) in _exams.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: LineRow(
+                key: ValueKey('rd_exam_${e.id}'),
+                icon: _examIcon(e),
+                color: WC.badges[i % WC.badges.length],
+                label: examName(s, e),
+                height: 46,
+                onTap: () => _setExam(e),
+                end: switch (PetEngine.rules(e, widget.gender, region: widget.region).run) {
+                  null => null,
+                  final r => ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 104),
+                      child: PFit(
+                        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Text(runName(s, r), style: wSmall.copyWith(fontWeight: FontWeight.w600, color: WC.title)),
+                          Text(bandText(s, r, r.passBand), style: wTiny.copyWith(fontSize: 13, fontWeight: FontWeight.w400)),
+                        ]),
+                        alignment: Alignment.centerRight,
+                      ),
+                    ),
+                },
+              ),
+            ),
+        ]),
+      );
 
   Widget _bmiCard() {
     String? sub;
@@ -607,10 +909,10 @@ class _PhysicalHomeState extends State<PhysicalHome> {
     }
     return PBox(
       onTap: _openBmi,
-      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
       child: Row(children: [
         const Icon(Icons.monitor_weight_outlined, color: PC.lime),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(s.t('bmi_title'), style: pBody),
@@ -621,6 +923,23 @@ class _PhysicalHomeState extends State<PhysicalHome> {
       ]),
     );
   }
+}
+
+/// The run opens in place, without sliding: it is the same page going on.
+class _NoSlide<T> extends MaterialPageRoute<T> {
+  _NoSlide({required super.builder});
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 120);
+  @override
+  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) => FadeTransition(opacity: animation, child: child);
+}
+
+/// The side panel's entries for a host that shows them in its own menu.
+class PhysicalPanel {
+  _PhysicalHomeState? _home;
+
+  /// Empty while no page is attached.
+  List<PanelItem> get items => switch (_home) { final h? when h.mounted => h._panelItems(), _ => const [] };
 }
 
 /// Personal bests set by [entry] compared with [previous] tests (same exam & gender).

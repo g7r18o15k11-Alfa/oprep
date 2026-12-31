@@ -32,13 +32,12 @@ void main() {
     await _pumps(t);
     expect(find.byKey(const ValueKey('guide_run')), findsNothing, reason: 'फ़िज़िकल का घर-पन्ना नहीं');
     final start = find.text(PStrings('hi').t('start_run'));
-    await t.scrollUntilVisible(start, 200, scrollable: find.byType(Scrollable).first);
     await t.tap(start);
     await _pumps(t);
     expect(find.byType(RunWatchScreen), findsOneWidget);
     expect(find.descendant(of: find.byType(AppBar), matching: find.byKey(const ValueKey('guide_run'))), findsOneWidget);
     expect(asked, ['run']);
     await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 4));
   });
 }

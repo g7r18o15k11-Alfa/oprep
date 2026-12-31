@@ -41,19 +41,17 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
     final sel = _sel != null && evs.contains(_sel) ? _sel! : (evs.isEmpty ? null : evs.first);
     final list = sel == null ? const <Workout>[] : WorkoutLibrary.forEvent(sel);
     return themed(Scaffold(
-      appBar: AppBar(title: Text(s.t('workouts'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      appBar: pAppBar(context, s.t('workouts')),
+      body: ListView(padding: PS.page, children: [
         if (WorkoutLibrary.draft) ...[
           PNote(s.t('draft_banner'), icon: Icons.edit_note, fg: PC.yellowText, bg: PC.yellowBg),
           const SizedBox(height: 12),
         ],
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        Wrap(spacing: 8, runSpacing: 0, children: [
           for (final e in evs) PChoice(label: eventName(s, e), selected: e == sel, onTap: () => setState(() => _sel = e)),
         ]),
-        const SizedBox(height: 14),
-        if (sel != null) Text(s.f('for_event', {'event': eventName(s, sel)}), style: pSmall.copyWith(color: PC.muted.pg)),
-        const SizedBox(height: 6),
-        for (final w in list) ...[_WorkoutCard(w: w, s: s), const SizedBox(height: 12)],
+        const SizedBox(height: 4),
+        for (final w in list) ...[_WorkoutCard(w: w, s: s), SizedBox(height: PS.gap)],
         PNote(WorkoutLibrary.commonSafety.of(widget.lang), icon: Icons.health_and_safety_outlined),
       ]),
     ));
@@ -66,19 +64,19 @@ class _WorkoutCard extends StatelessWidget {
   final PStrings s;
 
   Widget _head(String t, IconData i) => Padding(
-        padding: const EdgeInsets.only(top: 10, bottom: 4),
+        padding: const EdgeInsets.only(top: 8, bottom: 2),
         child: Row(children: [
           Icon(i, size: 18, color: Plain.title(PC.lime)),
           const SizedBox(width: 6),
-          Text(t, style: TextStyle(fontFamily: 'Mukta', fontSize: 14.5, fontWeight: FontWeight.w800, color: Plain.title(PC.lime))),
+          Text(t, style: pH3.copyWith(color: Plain.title(PC.lime))),
         ]),
       );
 
   Widget _bullet(String t) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+        padding: const EdgeInsets.symmetric(vertical: 1),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(padding: EdgeInsets.only(top: 8, right: 8), child: Icon(Icons.circle, size: 6, color: PC.muted)),
-          Expanded(child: Text(t, style: pBody.copyWith(fontSize: 15, fontWeight: FontWeight.w400))),
+          Expanded(child: Text(t, style: pRead)),
         ]),
       );
 
@@ -97,9 +95,9 @@ class _WorkoutCard extends StatelessWidget {
         _head(s.t('main_set'), Icons.fitness_center),
         for (final x in w.main)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
+            padding: const EdgeInsets.symmetric(vertical: 2),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(x.name.of(l), style: pBody.copyWith(fontSize: 15))),
+              Expanded(child: Text(x.name.of(l), style: pBody)),
               const SizedBox(width: 8),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 150),
@@ -108,9 +106,9 @@ class _WorkoutCard extends StatelessWidget {
             ]),
           ),
         _head(s.t('how_often'), Icons.calendar_month),
-        Text(w.frequency.of(l), style: pBody.copyWith(fontSize: 15, fontWeight: FontWeight.w400)),
+        Text(w.frequency.of(l), style: pRead),
         _head(s.t('safety'), Icons.warning_amber_rounded),
-        Text(w.safety.of(l), style: pBody.copyWith(fontSize: 15, fontWeight: FontWeight.w400, color: PC.yellowText)),
+        Text(w.safety.of(l), style: pRead.copyWith(color: PC.yellowText)),
       ]),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show G;
 import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
@@ -21,21 +22,19 @@ class PetRulesScreen extends StatelessWidget {
     final s = PStrings(lang);
     final r = PetEngine.rules(exam, gender, region: region);
     return themed(Scaffold(
-      appBar: AppBar(title: Text(s.t('rules_title'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      appBar: pAppBar(context, s.t('rules_title')),
+      body: ListView(padding: PS.page, children: [
         Text('${examName(s, exam)} · ${s.t('gender_${gender.id}')}', style: pH2.copyWith(color: Plain.title(PC.text.pg))),
         if (exam == PetExam.sscgd) Text(s.t('region_${region.id}'), style: pSmall.copyWith(color: PC.muted.pg)),
-        const SizedBox(height: 8),
         if (!r.available)
           PNote(s.t(r.unavailableKey!) + (r.secondary ? ' (${s.t('secondary_src')})' : ''))
         else ...[
-          if (r.scored) Text(s.f('total_max', {'n': r.maxTotal}), style: numStyle(16, color: PC.lime.pg)),
+          if (r.scored) Text(s.f('total_max', {'n': r.maxTotal}), style: numStyle(17, color: Plain.title(PC.lime.pg))),
           if (r.scored && r.meritByPet) Text(s.t('merit_by_pet'), style: pSmall.copyWith(color: PC.muted.pg)) else if (!r.scored) Text(s.t('qualifying_only'), style: pSmall.copyWith(color: PC.muted.pg)),
-          const SizedBox(height: 12),
-          for (final e in r.events) ...[_EventRules(rule: e, s: s), const SizedBox(height: 12)],
-          for (final k in r.noteKeys) ...[PNote(s.t(k)), const SizedBox(height: 8)],
+          const SizedBox(height: 6),
+          for (final e in r.events) ...[_EventRules(rule: e, s: s), SizedBox(height: PS.gap)],
+          for (final k in r.noteKeys) ...[PNote(s.t(k)), SizedBox(height: PS.gap)],
         ],
-        const SizedBox(height: 8),
         Text('${s.t('source')}:', style: pSmall.copyWith(color: PC.muted.pg)),
         for (final u in r.sources) SelectableText(u, style: pSmall.copyWith(color: PC.faint.pg, fontSize: 12)),
       ]),
@@ -57,23 +56,22 @@ class _EventRules extends StatelessWidget {
           if (rule.scored) PTag(s.f('max_marks', {'n': rule.maxMarks}), fg: PC.lime, bg: PC.limeDark) else PTag(s.t('must_qualify')),
         ]),
         if (rule.implementKey != null) Text(s.t(rule.implementKey!), style: pSmall),
-        const SizedBox(height: 8),
-        if (rule.boolean)
-          Text(s.t('must_qualify'), style: pBody)
-        else ...[
-          for (final b in rule.bands)
+        // गड्ढा/ज़िग-ज़ैग: "पास करना ज़रूरी" ऊपर के निशान पर ही लिखा है
+        if (!rule.boolean) ...[
+          const SizedBox(height: 4),
+          for (final (i, b) in rule.bands.indexed)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsets.symmetric(vertical: 2),
               child: Row(children: [
                 Expanded(child: Text(bandText(s, rule, b), style: pBody)),
-                Text(rule.scored ? s.f('marks_n', {'n': b.marks}) : s.t('pass'), style: numStyle(16, color: PC.lime)),
+                Text(rule.scored ? s.f('marks_n', {'n': b.marks}) : s.t('pass'), style: numStyle(nRow, color: !rule.scored ? PC.greenText : (i == 0 ? G.cyan : (b.marks / rule.maxMarks >= .6 ? PC.greenText : PC.yellowText)))),
               ]),
             ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
+            padding: const EdgeInsets.symmetric(vertical: 2),
             child: Row(children: [
               Expanded(child: Text(rule.zeroBelow ? zeroBandText(s, rule) : s.t('else_fail'), style: pBody.copyWith(color: PC.muted))),
-              Text(rule.zeroBelow ? s.f('marks_n', {'n': 0}) : s.t('fail'), style: numStyle(16, color: rule.zeroBelow ? PC.yellowText : PC.redText)),
+              Text(rule.zeroBelow ? s.f('marks_n', {'n': 0}) : s.t('fail'), style: numStyle(nRow, color: rule.zeroBelow ? PC.yellowText : PC.redText)),
             ]),
           ),
         ],

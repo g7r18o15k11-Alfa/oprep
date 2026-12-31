@@ -115,6 +115,12 @@ abstract class RunVoice {
   Future<void> stop();
 }
 
+/// A voice that knows how long it needs for a line.
+abstract interface class TimedRunVoice implements RunVoice {
+  /// null = not known (the phone's own voice): the coach estimates it.
+  int? lineMs(String text);
+}
+
 /// flutter_tts implementation. Falls back to English if the phone has no Hindi voice. Never throws.
 class TtsRunVoice implements RunVoice {
   TtsRunVoice();
@@ -143,7 +149,23 @@ class TtsRunVoice implements RunVoice {
   Future<void> speak(String text) async {
     if (!_ok) return;
     try {
-      await _tts.speak(text);
+      await _tts.speak(text, focus: true); // music gets quieter, it does not stop
+    } catch (_) {}
+  }
+
+  /// Says [text] (the runner's name before a recorded line) and returns when it is over, at the latest after [max].
+  Future<void> speakAndWait(String text, {Duration max = const Duration(milliseconds: 2200)}) async {
+    if (!_ok) return;
+    final done = Completer<void>(), clock = Stopwatch()..start();
+    void end() => done.isCompleted ? null : done.complete();
+    try {
+      _tts.setCompletionHandler(end);
+      _tts.setCancelHandler(end);
+      _tts.setErrorHandler((_) => end());
+      await _tts.speak(text, focus: true).timeout(max);
+      // a host that set awaitSpeakCompletion (the plugin has one switch for the whole app) has waited already
+      if (clock.elapsedMilliseconds > 350) return;
+      await done.future.timeout(max - clock.elapsed);
     } catch (_) {}
   }
 

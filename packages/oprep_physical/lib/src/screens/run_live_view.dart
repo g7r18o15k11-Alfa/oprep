@@ -1,389 +1,501 @@
 import 'dart:math' as math;
 
-import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show ChamferShape, G, OpBtn, OpBtnKind;
-import 'package:oprep_style/plain.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../format.dart';
-import '../pet_engine.dart';
 import '../pet_rules.dart';
+import '../run_cue.dart';
+import '../run_settings.dart';
+import '../run_target.dart';
+import '../run_track.dart';
 import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../widgets/route_map.dart';
-import 'band_boxes.dart';
-import 'home_widgets.dart' show PFit, PSlab;
+import '../widgets/emboss.dart';
+import '../widgets/watch_faces.dart';
+import '../widgets/watch_ui.dart';
+import 'home_widgets.dart' show PFit;
+import 'ready_pad.dart' show GpsNow, GpsState, runName, watchWords;
 
-/// The window while running: the route on top, the numbers below. Nothing scrolls: a runner cannot scroll.
-/// On a short screen the stats row goes first, then the next-band hint; the clock, the projection and the buttons stay.
-class RunLiveView extends StatefulWidget {
+/// Green inside the lap band, gold when faster, red when slower: on a card.
+Color paceZoneColor(PaceZone z) => switch (z) { PaceZone.inside => PC.green, PaceZone.faster => PC.yellow, PaceZone.slower => PC.redText };
+
+/// "लक्ष्य 5:00 · लैप 70–75 से"
+String runTargetLine(PStrings s, RunTarget t) =>
+    '${s.f('rw_t_goal', {'t': fmtClock(t.seconds)})} · ${s.f('rw_t_lap', {'a': t.coachLapSec, 'b': t.evenLapSec.round()})}';
+
+/// Colours of the running screen. [paper] = "धूप" and the white theme: ink on white stays readable outdoors where a dark
+/// screen only mirrors the sky.
+class RunInk {
+  const RunInk(this.paper);
+  final bool paper;
+  Color get text => paper ? const Color(0xFF0B0D12) : const Color(0xFFF3F5FF);
+  Color get soft => paper ? const Color(0xFF3A4152) : const Color(0xFFB9C1DC);
+  Color get gold => paper ? const Color(0xFF0B0D12) : const Color(0xFFFFE27A);
+  Color get empty => paper ? const Color(0xFFD5DCE6) : const Color(0xFF2B3355);
+  List<Color> get full => paper ? const [Color(0xFF1457B8), Color(0xFF123F86)] : const [Color(0xFFFFE27A), Color(0xFFFFB300)];
+  Color get bad => paper ? const Color(0xFFB01722) : const Color(0xFFFF9A9A);
+  Color get good => paper ? const Color(0xFF0F6B34) : const Color(0xFF7EE2A0);
+  Color get warn => paper ? const Color(0xFF8A3D00) : const Color(0xFFF5D06B);
+}
+
+/// The window while running: watch, marks, cue, time and distance left, laps, one line of the coach. Nothing scrolls and
+/// nothing has to be touched.
+class RunLiveView extends StatelessWidget {
   const RunLiveView({
     super.key,
     required this.s,
+    required this.exam,
     required this.rule,
+    required this.choices,
+    required this.target,
     required this.tracker,
-    required this.score,
-    required this.accuracy,
+    required this.now,
+    required this.reading,
+    required this.cue,
+    required this.look,
+    required this.paper,
+    required this.line,
+    required this.gps,
+    required this.gpsLost,
+    required this.voiceOn,
+    required this.onVoice,
     required this.onPauseResume,
     required this.onStop,
+    required this.onReset,
   });
   final PStrings s;
+
+  /// The exam's name: always on top.
+  final String exam;
   final EventRule rule;
+
+  /// The exam's targets, hardest first (steps of a pass/fail exam).
+  final List<RunTarget> choices;
+  final RunTarget target;
   final RunTracker tracker;
+  final ValueNotifier<WatchNow> now;
+  final RunReading reading;
+  final RunCue cue;
+  final WatchLook look;
+  final bool paper;
 
-  /// Score of the projected finish time; null while the pace is still being measured.
-  final EventScore? score;
+  /// The coach's current line; null = the target instead.
+  final String? line;
+  final GpsNow gps;
+  final bool gpsLost, voiceOn;
+  final ValueChanged<bool> onVoice;
+  final VoidCallback onPauseResume, onStop, onReset;
 
-  /// GPS accuracy (± metres) of the last fix.
-  final double? accuracy;
-  final VoidCallback onPauseResume;
-  final VoidCallback onStop;
-
-  /// "धूप" (sunlight mode): kept until the app closes, not saved.
-  @visibleForTesting
-  static bool sun = false;
-
-  @override
-  State<RunLiveView> createState() => _RunLiveViewState();
-}
-
-/// Colours of the numbers half. Sunlight mode is ink on paper in both themes: a white screen stays readable outdoors
-/// where a dark one only mirrors the sky.
-class _Look {
-  _Look(this.sun);
-  final bool sun;
-  late final Color bg = !sun ? PC.page : (Duo.light ? G.s1 : G.hi);
-  late final Color text = !sun ? PC.text.pg : (Duo.light ? G.hi : G.bg);
-  late final Color soft = sun ? text : PC.muted.pg;
-  late final Color good = sun ? text : Plain.title(PC.lime.pg);
-
-  /// Inside the projection card, which is light in the light theme while the page around it is dark.
-  late final Color cardText = sun ? text : PC.text;
-  late final Color cardGood = sun ? text : Plain.title(PC.lime);
-  late final Color cardBad = sun ? G.danger2 : PC.redText;
-
-  /// The stopwatch: sky blue; ink in sunlight mode, where a light blue would vanish on white.
-  late final Color clock = sun ? text : G.cyan.pg;
-
-  /// The three measured values: green; in sunlight mode the dark green of the light theme, which reads on white.
-  late final Color value = !sun ? PC.green.pg : (Duo.light ? PC.green : Color(PC.green.lite));
-}
-
-/// What fits below the map, and how big.
-class _Plan {
-  const _Plan({required this.size, this.hint = true, this.stats = true, this.strip = true, required this.used});
-  final double size;
-  final bool hint, stats, strip;
-
-  /// Height of everything except the clock.
-  final double used;
-}
-
-class _RunLiveViewState extends State<RunLiveView> {
-  static const _gap = 7.0, _bar = 8.0;
-
-  PStrings get s => widget.s;
-
-  double _projH(TextScaler ts, double size, bool hint) => (ts.scale(35) + ts.scale(33) + (hint ? ts.scale(25) : 0)) * size + 12;
-  double _statsH(TextScaler ts, double size) => (ts.scale(18) + ts.scale(27)) * size;
-  double _stripH(TextScaler ts) => ts.scale(20) + ts.scale(16) + ts.scale(21) + 14;
-
-  _Plan _plan(double height, TextScaler ts, bool sun) {
-    final sizes = [if (sun) 1.18, 1.0, .9, if (ts.scale(1) > 1.2) .8];
-    final clock = sun ? 78.0 : 60.0;
-    _Plan make(double size, bool hint, bool stats, bool strip) => _Plan(
-          size: size,
-          hint: hint,
-          stats: stats,
-          strip: strip,
-          used: _projH(ts, size, hint) + _gap + (strip ? _stripH(ts) + _gap : 0) + _bar + _gap + (stats ? _statsH(ts, size) + _gap : 0),
-        );
-    for (final (hint, stats, strip) in const [(true, true, true), (true, false, true), (false, false, true), (false, false, false)]) {
-      for (final size in sizes) {
-        final p = make(size, hint, stats, strip);
-        if (p.used + clock <= height) return p;
-      }
-    }
-    return make(sizes.last, false, false, false);
-  }
+  RunInk get ink => RunInk(paper);
+  bool get _paused => tracker.state == RunState.paused;
 
   @override
   Widget build(BuildContext context) {
-    final sun = RunLiveView.sun;
-    final look = _Look(sun);
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.3,
-      child: LayoutBuilder(builder: (context, c) {
-        final ts = MediaQuery.textScalerOf(context);
-        // a very short window (split screen) gives its height to the numbers
-        final need = 64 + _projH(ts, 1, false) + _bar + 2 * _gap + 72;
-        var map = math.min(c.maxHeight * (sun ? .39 : (c.maxHeight < 620 ? .4 : .45)), c.maxHeight - need);
-        if (map < 130) map = 0;
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (map > 0) SizedBox(height: map, child: _map()),
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(color: look.bg, border: Border(top: BorderSide(color: G.gold2.pg, width: 1.5))),
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(child: LayoutBuilder(builder: (context, c) => _numbers(_plan(c.maxHeight, ts, sun), look, ts))),
-                _buttons(),
-              ]),
-            ),
-          ),
-        ]);
-      }),
-    );
-  }
-
-  Widget _map() {
-    final t = widget.tracker;
-    final acc = widget.accuracy;
-    final good = acc != null && acc <= 25;
-    return RouteMap(
-      route: t.route,
-      meters: t.routeMeters,
-      s: s,
-      live: t.state == RunState.running,
-      framed: false,
-      header: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-        child: Row(children: [
-          Expanded(
-            child: Row(children: [
-              Flexible(
-                flex: 3,
-                child: PFit(PTag('GPS ${acc == null ? '–' : '±${acc.round()}'} ${s.t('m')}',
-                    key: const ValueKey('rw_gps'), fg: PC.bg, bg: good ? PC.green : PC.yellow)),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
+    final page = CustomPaint(
+      key: const ValueKey('rw_edge'),
+      painter: CueEdge(cue, paper: paper),
+      child: SafeArea(
+        child: LayoutBuilder(builder: (context, b) {
+          final h = b.maxHeight, tile = h >= 720 ? 116.0 : (h >= 600 ? 96.0 : 76.0), gap = h >= 720 ? 12.0 : (h >= 600 ? 8.0 : 5.0);
+          final cols = [
+            _head(),
+            SizedBox(height: gap),
+            Expanded(child: _watch()),
+            SizedBox(height: gap),
+            _Say(_status(), color: _statusColor, icon: _statusIcon),
+            SizedBox(height: gap),
+            SizedBox(height: tile, child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: _marks(tile)), const SizedBox(width: 8), SizedBox(width: 80, child: _cueTile())])),
+            // a split screen: the numbers above say more than the bars
+            if (h >= 460) ...[SizedBox(height: gap), _left(context), SizedBox(height: gap), _laps()],
+            SizedBox(height: gap),
+            Row(children: [
+              Expanded(
                 flex: 5,
-                child: PFit(PTag('${fmtDistance(s, t.distance)} / ${fmtDistance(s, t.targetMeters)}',
-                    key: const ValueKey('rw_dist_total'), fg: Colors.white, bg: G.blue)),
+                child: ActionBtn(
+                    key: const ValueKey('rw_pause'),
+                    tight: true,
+                    label: s.t(_paused ? 'resume' : 'pause'),
+                    icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                    tone: _paused ? ActTone.green : ActTone.blue,
+                    onTap: onPauseResume),
               ),
+              const SizedBox(width: 7),
+              Expanded(flex: 6, child: ActionBtn(key: const ValueKey('rw_stop'), tight: true, label: s.t('stop'), icon: Icons.stop_rounded, tone: ActTone.red, onTap: onStop)),
+              const SizedBox(width: 7),
+              Expanded(flex: 5, child: ActionBtn(key: const ValueKey('rw_reset'), tight: true, label: s.t('rn_reset'), icon: Icons.restart_alt_rounded, tone: ActTone.gold, onTap: onReset)),
             ]),
-          ),
-          const SizedBox(width: 8),
-          PSlab(
-            key: const ValueKey('rw_sun'),
-            label: s.t('rw_sun'),
-            // always gold, so it reads as a button; a tick shows that sunlight mode is on
-            icon: RunLiveView.sun ? Icons.check_circle_rounded : Icons.wb_sunny_rounded,
-            height: 32,
-            selected: true,
-            onTap: () => setState(() => RunLiveView.sun = !RunLiveView.sun),
-          ),
-        ]),
+          ];
+          return Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cols));
+        }),
       ),
     );
+    return paper ? ColoredBox(color: const Color(0xFFFFFFFF), child: page) : PageBack(child: page);
   }
 
-  Widget _numbers(_Plan p, _Look look, TextScaler ts) {
-    final t = widget.tracker;
-    final sc = widget.score;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Expanded(child: _clock(look)),
-      SizedBox(height: _projH(ts, p.size, p.hint), child: _projection(p, look, ts)),
-      const SizedBox(height: _gap),
-      if (p.strip) ...[
-        RunBandBoxes(s: s, rule: widget.rule, strip: true, lit: sc == null ? null : runBandIndex(sc)),
-        const SizedBox(height: _gap),
-      ],
-      if (p.stats) ...[
-        SizedBox(
-          height: _statsH(ts, p.size),
-          child: Row(children: [
-            _stat('rw_stat_dist', s.t('distance'), fmtDistance(s, t.distance), p, look, ts),
-            const SizedBox(width: 10),
-            _stat('rw_stat_left', s.t('remaining'), fmtDistance(s, t.remainingMeters), p, look, ts),
-            const SizedBox(width: 10),
-            _stat('rw_stat_pace', s.t('pace_now'), fmtPace(s, t.currentPaceSecPerKm), p, look, ts),
-          ]),
-        ),
-        const SizedBox(height: _gap),
-      ],
-      ClipRRect(
-        borderRadius: BorderRadius.circular(99), // oval-ok: प्रगति-पट्टी plain-ok
-        child: LinearProgressIndicator(
-            value: t.progress, minHeight: _bar, backgroundColor: look.sun ? look.text.withValues(alpha: .2) : PC.line.pg, color: look.good),
-      ),
-      const SizedBox(height: _gap),
-    ]);
-  }
+  // ---- one line of text
 
-  Widget _clock(_Look look) {
-    final t = widget.tracker;
-    final paused = t.state == RunState.paused;
-    return Row(children: [
-      Expanded(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 150),
-            child: SizedBox.expand(
-              child: FittedBox(
-                child: _LiveClock(tracker: t, color: paused ? look.soft : look.clock),
-              ),
+  String _status() => tracker.vehicle
+      ? s.t('rw_vehicle')
+      : gpsLost
+          ? s.t('rn_gps_lost')
+          : line ?? (tracker.distance < 100 ? s.t('rn_measuring') : lapGoal(s, target));
+  Color get _statusColor => tracker.vehicle ? ink.bad : (gpsLost ? ink.warn : ink.text);
+  IconData get _statusIcon => tracker.vehicle ? Icons.directions_car_rounded : (gpsLost ? Icons.gps_off_rounded : (line == null ? Icons.flag_rounded : Icons.campaign_rounded));
+
+  // ---- what is being run: exam, distance, target
+
+  Widget _head() => SizedBox(
+        height: 40,
+        child: DecoratedBox(
+          decoration: const ShapeDecoration(
+            gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2F49A8), Color(0xFF14204F)]),
+            shape: SlantBorder(slant: 9),
+            shadows: [OpGlow(color: Color(0x8C000000), offset: Offset(0, 3), blurRadius: 3)],
+          ),
+          child: CustomPaint(
+            painter: const Emboss(SlantBorder(slant: 9)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
+              child: Row(children: [
+                Expanded(
+                    flex: 6,
+                    child: PFit(Text(exam, key: const ValueKey('rw_exam'), style: wRow.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: const Color(0xFFFFE27A))))),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 5,
+                  child: PFit(
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(runName(s, rule), key: const ValueKey('rw_dist'), style: wRow.copyWith(color: const Color(0xFFFFFFFF))),
+                        const SizedBox(width: 10),
+                        const Icon(Icons.flag_rounded, size: 20, color: Color(0xFFFFE27A)),
+                        const SizedBox(width: 3),
+                        Text(fmtClock(target.seconds), key: const ValueKey('rw_goal'), style: numStyle(19, color: const Color(0xFFFFFFFF))),
+                      ]),
+                      alignment: Alignment.centerRight),
+                ),
+              ]),
             ),
           ),
         ),
-      ),
-      if (paused) PTag(s.t('paused'), key: const ValueKey('rw_paused'), fg: PC.yellowText, bg: PC.yellowBg),
-    ]);
-  }
-
-  /// "9 सेकंड तेज़ = 40 अंक"; pass/fail runs: "12 सेकंड बचे" / "8 सेकंड देर". Null in the top band.
-  String? _gapText(EventScore sc) {
-    final tip = sc.tip;
-    if (tip == null) return null;
-    if (widget.rule.scored) return s.f('rw_gap_next', {'d': tip.delta, 'm': sc.marks + tip.gainMarks});
-    return s.f(sc.passed ? 'rw_gap_left' : 'rw_gap_late', {'d': tip.delta});
-  }
-
-  /// The main line: projected finish time and its marks, then the gap to the next band.
-  Widget _projection(_Plan p, _Look look, TextScaler ts) {
-    final sc = widget.score;
-    final bad = sc != null && !sc.passed;
-    final base = pBody.copyWith(fontSize: 17 * p.size, color: look.cardText, fontWeight: look.sun ? FontWeight.w800 : null);
-    final color = bad ? look.cardBad : look.cardGood;
-    Widget line(double height, Widget child) =>
-        SizedBox(height: ts.scale(height) * p.size, child: PFit(child, alignment: Alignment.center));
-    final Widget child;
-    if (sc == null) {
-      child = Center(child: Text(s.t('rw_proj_wait'), key: const ValueKey('rw_proj_wait'), style: base, textAlign: TextAlign.center));
-    } else {
-      final res = bad ? s.t('h_fail') : (widget.rule.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass'));
-      final gap = p.hint ? _gapText(sc) : null;
-      child = Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        line(
-            35,
-            Text.rich(templateSpan(s.t('rw_proj'), {'t': TextSpan(text: fmtClock(sc.value!), style: numStyle(31 * p.size, color: color))}),
-                key: const ValueKey('rw_proj'), style: base)),
-        line(
-            33,
-            Text.rich(templateSpan(s.t('rw_proj_res'), {'r': TextSpan(text: res, style: numStyle(28 * p.size, color: color))}),
-                key: const ValueKey('rw_proj_res'), style: base)),
-        if (gap != null) line(25, Text(gap, key: const ValueKey('rw_gap'), style: pH2.copyWith(fontSize: 18 * p.size, color: look.cardText))),
-      ]);
-    }
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: look.sun ? look.bg : (bad ? PC.redBg : PC.card),
-        shape: ChamferShape(
-            cut: 10,
-            side: BorderSide(
-                color: look.sun ? (bad ? look.cardBad : look.text) : (bad ? PC.red : (sc == null ? PC.line : G.gold2)), width: look.sun ? 2 : 1.2)),
-      ),
-      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: child),
-    );
-  }
-
-  Widget _stat(String key, String label, String value, _Plan p, _Look look, TextScaler ts) => Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(
-              height: ts.scale(18) * p.size,
-              child: PFit(Text(label, style: pSmall.copyWith(fontSize: 13 * p.size, color: look.soft, fontWeight: look.sun ? FontWeight.w800 : null)))),
-          SizedBox(
-            height: ts.scale(27) * p.size,
-            child: PFit(Text.rich(
-              TextSpan(children: [
-                // big digits, small unit
-                TextSpan(text: value.split(' ').first, style: numStyle(24 * p.size, color: look.value)),
-                if (value.contains(' ')) TextSpan(text: value.substring(value.indexOf(' '))),
-              ]),
-              key: ValueKey(key),
-              maxLines: 1,
-              style: pBody.copyWith(fontSize: 14 * p.size, height: 1.1, color: look.value),
-            )),
-          ),
-        ]),
       );
 
-  Widget _buttons() {
-    final paused = widget.tracker.state == RunState.paused;
-    return Row(children: [
-      // filled colours, the same in every theme and in sunlight mode: blue = pause, green = go on, red = finish
-      Expanded(
-        child: OpBtn(
-          key: const ValueKey('rw_pause'),
-          label: paused ? s.t('resume') : s.t('pause'),
-          icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-          maxLines: 2,
-          fontSize: 16,
-          kind: OpBtnKind.accent,
-          color: paused ? Color(PC.green.lite) : G.blue,
-          onTap: widget.onPauseResume,
+  // ---- the watch with GPS, voice and "paused" on it
+
+  Widget _watch() {
+    final c = switch (gps.state) { GpsState.ready => ink.good, GpsState.off => ink.soft, _ => ink.warn };
+    return Stack(children: [
+      Positioned.fill(child: WatchView(key: const ValueKey('rw_watch'), look: look, race: WatchRace.of(target), words: watchWords(s), now: now)),
+      Positioned(
+        left: 0,
+        top: 0,
+        child: Row(key: const ValueKey('rw_gps'), mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 9, height: 9, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+            Text([s.t('rd_gps'), if (gps.m case final m?) '±$m'].join(' '), style: wTiny.copyWith(color: c)),
+          ]),
+      ),
+      Positioned(right: 0, top: 0, child: VoiceBtn(key: const ValueKey('rw_voice'), s: s, on: voiceOn, paper: paper, onChanged: onVoice)),
+      if (_paused)
+        Positioned.fill(
+          child: Center(
+            child: Container(
+              key: const ValueKey('rw_paused'),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              decoration: ShapeDecoration(color: const Color(0xF20A0E1C), shape: ChamferShape(cut: 10, side: BorderSide(color: G.goldB.pg, width: 2))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.pause_rounded, size: 32, color: Color(0xFFFFE27A)),
+                const SizedBox(width: 8),
+                Text(s.t('paused'), style: wTitle.copyWith(color: const Color(0xFFFFFFFF))),
+              ]),
+            ),
+          ),
         ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: OpBtn(
-            key: const ValueKey('rw_stop'),
-            label: s.t('stop'),
-            icon: Icons.stop_rounded,
-            maxLines: 2,
-            fontSize: 16,
-            kind: OpBtnKind.danger,
-            onTap: widget.onStop),
-      ),
     ]);
   }
-}
 
-/// The stopwatch, m:ss.mmm. Only this small widget rebuilds on every frame while the run is on; the map and the rest of
-/// the page keep their own, slower pace. With animations switched off it follows the page (twice a second).
-class _LiveClock extends StatefulWidget {
-  const _LiveClock({required this.tracker, required this.color});
-  final RunTracker tracker;
-  final Color color;
+  // ---- expected result with its steps
 
-  @override
-  State<_LiveClock> createState() => _LiveClockState();
-}
-
-class _LiveClockState extends State<_LiveClock> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => setState(() {}));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
+  Widget _marks(double tile) {
+    final sc = reading.score, scored = rule.scored;
+    final (String big, String small) = sc == null
+        ? ('–', scored ? '/${rule.maxMarks}' : '')
+        : !sc.passed
+            ? (s.t('h_fail'), '')
+            : (scored ? ('${sc.marks}', '/${rule.maxMarks}') : (s.t('pass'), ''));
+    final color = sc == null ? const Color(0xFFFFFFFF) : (sc.passed ? (scored ? const Color(0xFFFFE27A) : const Color(0xFF7EE2A0)) : const Color(0xFFFF9A9A));
+    // easiest step first
+    final steps = [
+      if (scored)
+        for (final b in rule.bands.reversed) (label: '${b.marks}', got: sc != null && sc.passed && sc.marks >= b.marks)
+      else
+        for (final t in choices.reversed) (label: fmtClock(t.seconds), got: sc != null && sc.value! <= t.lastSecond),
+    ];
+    final next = sc == null ? -1 : steps.indexWhere((x) => !x.got), room = tile - 18;
+    return Container(
+      key: const ValueKey('rw_marks'),
+      decoration: const ShapeDecoration(
+        gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF24306A), Color(0xFF131A38)]),
+        shape: ChamferShape(cut: 12, side: BorderSide(color: Color(0xFF5B7BE8), width: 1.2)),
+      ),
+      child: CustomPaint(
+        painter: const Emboss(ChamferShape(cut: 12), depth: 4, gloss: .1),
+        child: Padding(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(
+          child: SizedBox(
+            height: room,
+            child: PFit(Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: big, style: numStyle(sc != null && !sc.passed || !scored ? 40 : 54, color: color).copyWith(shadows: const [Shadow(color: Color(0xCC000000), offset: Offset(0, 3), blurRadius: 2)])),
+                    TextSpan(text: small, style: numStyle(16, color: const Color(0xFFF3F5FF))),
+                  ]),
+                  key: const ValueKey('rw_proj_res')),
+              Text(
+                  sc == null ? s.t('est_tag') : '${fmtClock(sc.value!)} ${s.t('est_tag')}',
+                  key: const ValueKey('rw_proj'),
+                  style: wTiny.copyWith(fontSize: 13, fontWeight: FontWeight.w400, color: const Color(0xFFF3F5FF))),
+            ])),
+          ),
+        ),
+        const SizedBox(width: 6),
+        for (final (i, x) in steps.indexed) ...[
+          if (i > 0) const SizedBox(width: 1),
+          SizedBox(
+            width: scored ? 24 : 34,
+            height: room * (steps.length == 1 ? 1 : .46 + .54 * i / (steps.length - 1)),
+            child: CustomPaint(
+              painter: Bar3D(on: x.got, next: i == next),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(2, 8, 7, 0),
+                child: Align(
+                    alignment: Alignment.topCenter,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(x.label, style: numStyle(15, color: x.got ? const Color(0xFF2A1700) : const Color(0xFFFFFFFF))))),
+              ),
+            ),
+          ),
+        ],
+      ]))),
+    );
   }
 
-  @override
-  void didUpdateWidget(_LiveClock old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  void _sync() {
-    final run = widget.tracker.state == RunState.running && !MediaQuery.disableAnimationsOf(context);
-    if (run && !_ticker.isActive) _ticker.start();
-    if (!run && _ticker.isActive) _ticker.stop();
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ms = widget.tracker.elapsedMs;
-    // digits of one width: the clock does not shake as the milliseconds run
-    final style = numStyle(100, color: widget.color).copyWith(height: 1, fontFeatures: const [FontFeature.tabularFigures()]);
-    return RepaintBoundary(
-      child: Text.rich(
-        TextSpan(children: [
-          TextSpan(text: fmtClock(ms / 1000)),
-          TextSpan(text: fmtMillis(ms), style: const TextStyle(fontSize: 52)),
-        ]),
-        key: const ValueKey('rw_clock'),
-        maxLines: 1,
-        style: style,
+  Widget _cueTile() {
+    final k = cueColor(cue);
+    return Semantics(
+      key: ValueKey('rw_cue_${cue.name}'),
+      label: s.t(switch (cue) { RunCue.faster => 'rn_faster', RunCue.onPace => 'rn_on_pace', RunCue.slower => 'rn_slower', RunCue.none => 'rn_measuring' }),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          gradient: OpLinear(
+              begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(k, const Color(0xFFFFFFFF), .3)!, k, Color.lerp(k, const Color(0xFF000000), .18)!]),
+          shape: ChamferShape(cut: 12, side: paper ? const BorderSide(color: Color(0xFF0B0D12), width: 2) : BorderSide.none),
+          shadows: paper ? null : [OpGlow(color: k.withValues(alpha: .6), blurRadius: 14)],
+        ),
+        child: CustomPaint(painter: const Emboss(ChamferShape(cut: 12), depth: 6, gloss: .3), foregroundPainter: CueSign(cue), child: const SizedBox.expand()),
       ),
     );
   }
+
+  // ---- time and distance left
+
+  Widget _left(BuildContext context) {
+    final part = tracker.progress;
+    return SizedBox(
+      height: 32,
+      child: Row(children: [
+        Icon(Icons.hourglass_bottom_rounded, size: 24, color: ink.gold),
+        const SizedBox(width: 4),
+        SizedBox(
+          width: 88,
+          child: RepaintBoundary(
+              child: ValueListenableBuilder(
+            valueListenable: now,
+            builder: (_, n, _) {
+              final left = target.seconds - n.sec, over = left < 0;
+              return Semantics(
+                label: s.t(over ? 'rn_time_over' : 'rn_time_left'),
+                child: PFit(Text('${over ? '+' : ''}${watchDigits(left.abs())}',
+                    key: const ValueKey('rw_left'), style: numStyle(27, color: over ? ink.bad : ink.text).copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+              );
+            },
+          )),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Semantics(
+            value: '${tracker.distance.round()} / ${tracker.targetMeters.round()} ${s.t('rn_m')}',
+            child: LayoutBuilder(builder: (_, b) {
+              final x = 14 + (b.maxWidth - 28) * part;
+              return Stack(key: const ValueKey('rw_bar'), clipBehavior: Clip.none, alignment: Alignment.centerLeft, children: [
+                Container(height: 14, decoration: ShapeDecoration(color: ink.empty, shape: const SlantBorder(slant: 5))),
+                Positioned(
+                    left: x,
+                    right: 0,
+                    child: Container(height: 14, decoration: ShapeDecoration(gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: ink.full), shape: const SlantBorder(slant: 5)))),
+                Positioned(
+                  left: x - 14,
+                  child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: ShapeDecoration(color: paper ? const Color(0xFF0B0D12) : const Color(0xFFFFFFFF), shape: const ChamferShape(cut: 6)),
+                      child: Icon(Icons.directions_run_rounded, size: 22, color: paper ? const Color(0xFFFFFFFF) : const Color(0xFF14192E))),
+                ),
+              ]);
+            }),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Icon(Icons.sports_score_rounded, size: 28, color: ink.text),
+      ]),
+    );
+  }
+
+  Widget _laps() {
+    final all = lapCount(tracker.targetMeters), track = trackLaps(tracker);
+    final done = math.min(track?.done ?? (tracker.distance / RunTarget.lapMeters).floor(), all);
+    return Semantics(
+      label: s.f('rn_lap_of', {'a': done, 'b': all}),
+      excludeSemantics: true,
+      child: Row(key: const ValueKey('rw_laps_row'), children: [
+        Icon(track == null ? Icons.loop_rounded : (track.corrected ? Icons.task_alt_rounded : Icons.stadium_rounded), size: 24, color: ink.gold),
+        const SizedBox(width: 6),
+        if (all > 4) ...[SizedBox(width: 46, child: PFit(Text('$done/$all', style: numStyle(17, color: ink.text)))), const SizedBox(width: 4)],
+        for (var i = 0; i < all; i++) ...[
+          if (i > 0) SizedBox(width: all > 4 ? 2 : 4),
+          Expanded(
+            child: Container(
+              height: 14,
+              decoration: ShapeDecoration(
+                gradient: i < done ? OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: ink.full) : null,
+                color: i < done ? null : ink.empty,
+                shape: SlantBorder(slant: all > 4 ? 4 : 6),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// "लक्ष्य 5:00 · हर 400 मीटर 70 से 75 सेकंड में"
+String lapGoal(PStrings s, RunTarget t) =>
+    '${s.f('rw_t_goal', {'t': fmtClock(t.seconds)})} · ${s.f('rw_target_band', {'a': t.coachLapSec, 'b': t.evenLapSec.round()})}';
+
+/// At most two lines. A longer line of the coach loses its first sentences: those numbers are on the screen anyway, and
+/// the advice stands at the end.
+class _Say extends StatelessWidget {
+  const _Say(this.text, {required this.color, required this.icon});
+  final String text;
+  final Color color;
+  final IconData icon;
+
+  static const _style = TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, height: 1.3, leadingDistribution: TextLeadingDistribution.even);
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    // measured with everything the page adds to it
+    final style = DefaultTextStyle.of(context).style.merge(_style).copyWith(color: color);
+    return SizedBox(
+      height: scale.scale(39) + 2,
+      child: Row(children: [
+        Icon(icon, size: 22, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: LayoutBuilder(builder: (_, b) {
+            return Text(fitSentences(text, style, scale, b.maxWidth), key: const ValueKey('rw_say'), maxLines: 2, textScaler: scale, style: style);
+          }),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The last sentences of [text] that fit into two lines of [width].
+String fitSentences(String text, TextStyle style, TextScaler scale, double width) {
+  bool fits(String x) {
+    final p = TextPainter(text: TextSpan(text: x, style: style), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 2)..layout(maxWidth: width);
+    final ok = !p.didExceedMaxLines;
+    p.dispose();
+    return ok;
+  }
+
+  final all = RegExp(r'[^।.!?]+[।.!?]*\s*').allMatches(text).map((m) => m[0]!).toList();
+  for (var i = 0; i < all.length; i++) {
+    final x = all.skip(i).join().trim();
+    if (fits(x) || i == all.length - 1) return x;
+  }
+  return text;
+}
+
+/// Light on the edges of the screen in the colour of the cue.
+class CueEdge extends CustomPainter {
+  const CueEdge(this.cue, {required this.paper});
+  final RunCue cue;
+  final bool paper;
+  @override
+  void paint(Canvas c, Size z) {
+    if (cue == RunCue.none) return;
+    final k = cueColor(cue), wide = paper ? 7.0 : 3.0;
+    void side(Rect r, Alignment a, Alignment b) => c.drawRect(
+        r,
+        Paint()
+          ..shader = OpLinear(begin: a, end: b, colors: [k.withValues(alpha: paper ? .75 : .62), k.withValues(alpha: paper ? .22 : .16), k.withValues(alpha: 0)], stops: const [0, .4, 1]).createShader(r));
+    side(Rect.fromLTWH(0, 0, 36, z.height), Alignment.centerLeft, Alignment.centerRight);
+    side(Rect.fromLTWH(z.width - 36, 0, 36, z.height), Alignment.centerRight, Alignment.centerLeft);
+    side(Rect.fromLTWH(0, 0, z.width, 36), Alignment.topCenter, Alignment.bottomCenter);
+    side(Rect.fromLTWH(0, z.height - 36, z.width, 36), Alignment.bottomCenter, Alignment.topCenter);
+    c.drawRect(
+        (Offset.zero & z).deflate(wide / 2),
+        Paint()
+          ..color = k
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = wide);
+  }
+
+  @override
+  bool shouldRepaint(CueEdge o) => o.cue != cue || o.paper != paper;
+}
+
+/// Arrows up = faster, arrows down = slower, tick = keep it, runner = still measuring.
+class CueSign extends CustomPainter {
+  const CueSign(this.cue);
+  final RunCue cue;
+  @override
+  void paint(Canvas c, Size z) {
+    const dark = Color(0xFF1A1206);
+    c.translate(z.width / 2, z.height / 2);
+    c.scale(math.min(z.width / 88, z.height / 128) * 1.06);
+    switch (cue) {
+      case RunCue.none:
+        final p = TextPainter(
+            text: TextSpan(text: String.fromCharCode(Icons.directions_run_rounded.codePoint), style: TextStyle(fontFamily: Icons.directions_run_rounded.fontFamily, fontSize: 60, color: const Color(0xFFFFFFFF))),
+            textDirection: TextDirection.ltr)
+          ..layout();
+        p.paint(c, Offset(-p.width / 2, -p.height / 2));
+        p.dispose();
+      case RunCue.onPace:
+        c.drawPath(
+            Path()..addPolygon(const [Offset(-24, 2), Offset(-7, 19), Offset(25, -17)], false),
+            Paint()
+              ..color = dark
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 12
+              ..strokeJoin = StrokeJoin.miter);
+      case RunCue.faster || RunCue.slower:
+        if (cue == RunCue.slower) c.scale(1, -1);
+        c.translate(0, -3);
+        // two arrows and the trail they leave
+        for (final (y, a) in const [(-46.0, 1.0), (-20.0, 1.0), (6.0, .38)]) {
+          c.drawPath(Path()..addPolygon([Offset(0, y), Offset(29, y + 24), Offset(29, y + 40), Offset(0, y + 16), Offset(-29, y + 40), Offset(-29, y + 24)], true), Paint()..color = dark.withValues(alpha: a));
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(CueSign o) => o.cue != cue;
 }

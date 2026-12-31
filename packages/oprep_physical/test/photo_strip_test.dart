@@ -95,7 +95,7 @@ void main() {
     await t.scrollUntilVisible(head, 150, scrollable: find.byType(Scrollable).first);
     await t.ensureVisible(head);
     await t.pumpAndSettle();
-    await t.tap(head);
+    await press(t, head);
     await t.pumpAndSettle();
   }
 
@@ -105,10 +105,10 @@ void main() {
 
   testWidgets('callback न हो तो हिस्सा नहीं; दौड़ में कभी नहीं', (t) async {
     size(t, 360, 2600);
-    await t.pumpWidget(app(home([photo(13), photo(26)], on: false)));
+    await pumpHome(t, app(home([photo(13), photo(26)], on: false)));
     await open(t);
     expect(find.text('फ़ोटो डायरी'), findsNothing);
-    await t.pumpWidget(app(home([photo(13), photo(26)])));
+    await pumpHome(t, app(home([photo(13), photo(26)])));
     await t.pumpAndSettle();
     expect(section(), findsOneWidget);
     await open(t, PetEvent.run);
@@ -117,21 +117,21 @@ void main() {
 
   testWidgets('0, 1, 3 फ़ोटो: तुलना दो से; नई पहले; केवल इसी स्पर्धा और परीक्षा की', (t) async {
     size(t, 420, 2800);
-    await t.pumpWidget(app(home([photo(20, e: PetEvent.shotPut), photo(20, x: PetExam.daroga)])));
+    await pumpHome(t, app(home([photo(20, e: PetEvent.shotPut), photo(20, x: PetExam.daroga)])));
     await open(t);
     expect(section(), findsOneWidget);
     expect(find.byKey(const ValueKey('ph_add_photo')), findsOneWidget);
     expect(find.byWidgetPredicate((w) => '${w.key}'.contains('ph_photo_')), findsNothing);
     expect(compare, findsNothing);
     expect(find.textContaining('फ़ोटो इसी फ़ोन में रहती है'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('ph_add_photo')));
+    await press(t, find.byKey(const ValueKey('ph_add_photo')));
     expect(added, [(PetExam.sipahi, PetEvent.highJump)]);
 
-    await t.pumpWidget(app(home([photo(13)])));
+    await pumpHome(t, app(home([photo(13)])));
     expect(compare, findsNothing);
     expect(find.byKey(ValueKey('ph_photo_${photo(13).path}')), findsOneWidget);
 
-    await t.pumpWidget(app(home([photo(13), photo(26), photo(21)])));
+    await pumpHome(t, app(home([photo(13), photo(26), photo(21)])));
     await t.pumpAndSettle();
     expect(compare, findsOneWidget);
     expect(line(t), '13 दिन में 5 इंच ज़्यादा');
@@ -144,7 +144,7 @@ void main() {
     size(t, 360, 2800);
     PetTestEntry e(int d, int hj) => PetTestEntry(date: DateTime(2026, 12, d), exam: PetExam.sipahi, gender: m, results: PetResults(highJumpInches: hj));
     Future<void> show(List<PetTestEntry> log, List<PhotoRef> p) async {
-      await t.pumpWidget(app(home(p, log: log)));
+      await pumpHome(t, app(home(p, log: log)));
       await t.pumpAndSettle();
     }
 
@@ -162,26 +162,26 @@ void main() {
 
   testWidgets('पूरी फ़ोटो: शेयर, हटाने से पहले वहीं पूछना', (t) async {
     size(t, 320, 640);
-    await t.pumpWidget(app(home([photo(13), photo(26)]), scale: 1.3));
+    await pumpHome(t, app(home([photo(13), photo(26)]), scale: 1.3));
     await open(t);
     final tile = find.byKey(ValueKey('ph_photo_${photo(26).path}'));
     await t.ensureVisible(tile);
     await t.pumpAndSettle();
-    await t.tap(tile);
+    await press(t, tile);
     await t.pumpAndSettle();
     expect(find.text('ऊँची कूद · 26 दिस'), findsOneWidget);
     expect(find.text('4 फ़ीट 5 इंच'), findsOneWidget);
     await golden(find.byType(MaterialApp), 'P_full');
-    await t.tap(find.text('Drive में सहेजें / शेयर'));
+    await press(t, find.text('Drive में सहेजें / शेयर'));
     expect(shared, [photo(26)]);
-    await t.tap(find.text('फ़ोटो हटाएँ'));
+    await press(t, find.text('फ़ोटो हटाएँ'));
     await t.pumpAndSettle();
-    await t.tap(find.text('रहने दें'));
+    await press(t, find.text('रहने दें'));
     await t.pumpAndSettle();
     expect(deleted, isEmpty);
-    await t.tap(find.text('फ़ोटो हटाएँ'));
+    await press(t, find.text('फ़ोटो हटाएँ'));
     await t.pumpAndSettle();
-    await t.tap(find.text('हटाएँ'));
+    await press(t, find.text('हटाएँ'));
     await t.pumpAndSettle();
     expect(deleted, [photo(26)]);
     expect(find.text('ऊँची कूद · 26 दिस'), findsNothing);
@@ -189,22 +189,22 @@ void main() {
 
   testWidgets('फ़ाइल न मिले: सादी जगह, शेयर नहीं, हटा सकते हैं', (t) async {
     size(t, 360, 900);
-    await t.pumpWidget(app(home([photo(26)], builder: null)));
+    await pumpHome(t, app(home([photo(26)], builder: null)));
     await open(t);
     final tile = find.byKey(ValueKey('ph_photo_${photo(26).path}'));
     await t.ensureVisible(tile);
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await t.pumpAndSettle();
     expect(find.descendant(of: tile, matching: find.byIcon(Icons.image_not_supported_outlined)), findsOneWidget);
-    await t.tap(tile);
+    await press(t, tile);
     await t.pumpAndSettle();
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await t.pumpAndSettle();
     expect(find.textContaining('यह फ़ोटो फ़ोन में नहीं मिली'), findsOneWidget);
     expect(find.text('Drive में सहेजें / शेयर'), findsNothing);
-    await t.tap(find.text('फ़ोटो हटाएँ'));
+    await press(t, find.text('फ़ोटो हटाएँ'));
     await t.pumpAndSettle();
-    await t.tap(find.text('हटाएँ'));
+    await press(t, find.text('हटाएँ'));
     await t.pumpAndSettle();
     expect(deleted, [photo(26)]);
   });
@@ -215,7 +215,7 @@ void main() {
         size(t, 320, 640);
         Duo.light = light;
         addTearDown(() => Duo.light = false);
-        await t.pumpWidget(app(home([photo(13), photo(21), photo(26)], lang: lang), scale: 1.3));
+        await pumpHome(t, app(home([photo(13), photo(21), photo(26)], lang: lang), scale: 1.3));
         for (final e in [PetEvent.shotPut, PetEvent.highJump]) {
           await open(t, e);
           await t.ensureVisible(section(e));
@@ -233,7 +233,7 @@ void main() {
       size(t, 360, 800);
       Duo.light = light;
       addTearDown(() => Duo.light = false);
-      await t.pumpWidget(app(home([photo(13), photo(21), photo(26)])));
+      await pumpHome(t, app(home([photo(13), photo(21), photo(26)])));
       await open(t);
       await t.ensureVisible(section());
       await t.pumpAndSettle();
@@ -244,10 +244,10 @@ void main() {
   testWidgets('शेयर की शीट: दो रास्ते', (t) async {
     for (final (w, h, scale, name) in [(360.0, 800.0, 1.0, 'P_share'), (320.0, 640.0, 1.3, 'P_share_320')]) {
       size(t, w, h);
-      await t.pumpWidget(app(home(const []), scale: scale));
+      await pumpHome(t, app(home(const []), scale: scale));
       await t.scrollUntilVisible(find.text('शेयर'), 150, scrollable: find.byType(Scrollable).first);
       await t.pumpAndSettle();
-      await t.tap(find.text('शेयर'));
+      await press(t, find.text('शेयर'));
       await t.pumpAndSettle();
       expect(find.text('चित्र (PNG)'), findsOneWidget);
       expect(find.text('PDF'), findsOneWidget);
@@ -264,10 +264,10 @@ void main() {
         builder: (c) => Scaffold(body: TextButton(onPressed: () async => got.add(await showPhotoSourceSheet(c, lang: 'hi', date: today)), child: const Text('x')))),
         scale: 1.3));
     for (final l in ['कैमरा', 'गैलरी']) {
-      await t.tap(find.text('x'));
+      await press(t, find.text('x'));
       await t.pumpAndSettle();
       if (l == 'कैमरा') await golden(find.byType(MaterialApp), 'P_source');
-      await t.tap(find.text(l));
+      await press(t, find.text(l));
       await t.pumpAndSettle();
     }
     expect(got, [true, false]);

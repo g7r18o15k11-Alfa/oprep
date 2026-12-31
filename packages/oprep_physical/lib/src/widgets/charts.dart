@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:oprep_style/oprep_style.dart';
 
 import '../theme.dart';
@@ -318,7 +317,7 @@ class _BarPainter extends CustomPainter {
     double xPos(int i) => left + slot * (i + .5);
     final floor = top + h;
     for (var i = 0; i < points.length; i++) {
-      final x = xPos(i), y = math.min(yPos(points[i].y), floor - 2), cut = math.min(barW * .22, floor - y);
+      final x = xPos(i), y = math.min(yPos(points[i].y), floor - 2), cut = Plain.on ? 0.0 : math.min(barW * .22, floor - y);
       // slanted top, like the app's buttons
       canvas.drawPath(
           Path()
@@ -342,16 +341,33 @@ class _BarPainter extends CustomPainter {
       _dashed(canvas, y, left, size.width, r.color);
     }
 
+    // a reference line through a number would strike it out: then every number stands at the foot of its bar instead
+    final lines = [for (final r in refs) yPos(r.value)];
+    double above(int i) => math.min(yPos(points[i].y), floor - 2) - labelH - 2;
+    final inside = lines.any((l) => [for (var i = 0; i < points.length; i++) above(i)].any((y) => l > y - 1 && l < y + labelH + 1)) &&
+        lines.every((l) => l < floor - labelH - 6) &&
+        [for (final p in points) yPos(p.y)].every((y) => y < floor - labelH - 8);
+
     // values and dates: newest first, skipping any that would touch the one already drawn
     var valueLimit = double.infinity, dateLimit = double.infinity;
     String? prev;
     for (var i = points.length - 1; i >= 0; i--) {
-      final v = _text(valueLabel(points[i].y), 12, colors[i], scaler, w: FontWeight.w700);
+      final v = _text(valueLabel(points[i].y), 12, inside ? PC.bg : colors[i], scaler, w: FontWeight.w700);
       final vx = (xPos(i) - v.width / 2).clamp(left, size.width - v.width);
       if (vx + v.width <= valueLimit) {
-        final o = Offset(vx, math.min(yPos(points[i].y), floor - 2) - v.height - 2);
-        canvas.drawRect((o & v.size).inflate(1), Paint()..color = PC.card.withValues(alpha: .85));
-        v.paint(canvas, o);
+        if (inside) {
+          final k = math.min(1.0, (barW - 4) / v.width);
+          canvas
+            ..save()
+            ..translate(xPos(i) - v.width * k / 2, floor - v.height * k - 4)
+            ..scale(k);
+          v.paint(canvas, Offset.zero);
+          canvas.restore();
+        } else {
+          final o = Offset(vx, above(i));
+          canvas.drawRect((o & v.size).inflate(1), Paint()..color = PC.card.withValues(alpha: .85));
+          v.paint(canvas, o);
+        }
         valueLimit = vx - 5;
       }
       if (points[i].label == prev) continue;
@@ -366,109 +382,6 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BarPainter old) => true;
-}
-
-/// Route shape from local metres (x east, y north) — drawn without any map tiles.
-class RouteView extends StatelessWidget {
-  const RouteView({super.key, required this.route, this.height = 200, this.scaleLabel});
-  final List<List<double>> route;
-  final double height;
-
-  /// Formats the scale-bar length (metres) for display.
-  final String Function(double meters)? scaleLabel;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        height: height,
-        width: double.infinity,
-        decoration: const ShapeDecoration(color: PC.card2, shape: ChamferShape(cut: 10, side: BorderSide(color: PC.line))),
-        child: ClipPath(
-          clipper: const ShapeBorderClipper(shape: ChamferShape(cut: 10)),
-          child: CustomPaint(painter: _RoutePainter(List.of(route), scaleLabel)),
-        ),
-      );
-}
-
-class _RoutePainter extends CustomPainter {
-  _RoutePainter(this.route, this.scaleLabel);
-  final List<List<double>> route;
-  final String Function(double)? scaleLabel;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // faint grid for a sense of space
-    final g = Paint()
-      ..color = PC.line.withValues(alpha: 0.5)
-      ..strokeWidth = 1;
-    for (var x = 0.0; x < size.width; x += 24) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), g);
-    }
-    for (var y = 0.0; y < size.height; y += 24) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), g);
-    }
-    if (route.length < 2) return;
-    var minX = route.first[0], maxX = minX, minY = route.first[1], maxY = minY;
-    for (final p in route) {
-      minX = math.min(minX, p[0]);
-      maxX = math.max(maxX, p[0]);
-      minY = math.min(minY, p[1]);
-      maxY = math.max(maxY, p[1]);
-    }
-    const pad = 22.0;
-    // नीचे की पट्टी पैमाने के लिए ख़ाली: रास्ता या बिंदु उस पर कभी न चढ़े
-    final h = size.height - (scaleLabel != null ? 26.0 : 0.0);
-    final spanX = math.max(maxX - minX, 10.0), spanY = math.max(maxY - minY, 10.0);
-    final scale = math.min((size.width - 2 * pad) / spanX, (h - 2 * pad) / spanY);
-    final ox = (size.width - (maxX - minX) * scale) / 2, oy = (h - (maxY - minY) * scale) / 2;
-    Offset map(List<double> p) => Offset(ox + (p[0] - minX) * scale, h - (oy + (p[1] - minY) * scale));
-
-    final path = Path()..moveTo(map(route.first).dx, map(route.first).dy);
-    for (final p in route.skip(1)) {
-      final o = map(p);
-      path.lineTo(o.dx, o.dy);
-    }
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = PC.lime
-          ..strokeWidth = 4
-          ..style = PaintingStyle.stroke
-          ..strokeJoin = StrokeJoin.round
-          ..strokeCap = StrokeCap.round);
-    canvas.drawCircle(map(route.first), 7, Paint()..color = PC.green);
-    canvas.drawCircle(map(route.last), 7, Paint()..color = PC.bg);
-    canvas.drawCircle(map(route.last), 5, Paint()..color = PC.orange);
-
-    // scale bar
-    if (scaleLabel != null) {
-      final target = (size.width * 0.25) / scale; // metres for ~quarter width
-      final nice = _nice(target);
-      final len = nice * scale;
-      final y = size.height - 12;
-      final p = Paint()
-        ..color = PC.muted
-        ..strokeWidth = 2;
-      canvas.drawLine(Offset(12, y), Offset(12 + len, y), p);
-      canvas.drawLine(Offset(12, y - 4), Offset(12, y + 1), p);
-      canvas.drawLine(Offset(12 + len, y - 4), Offset(12 + len, y + 1), p);
-      final tp = TextPainter(
-        text: TextSpan(text: scaleLabel!(nice), style: const TextStyle(fontFamily: 'Mukta', fontSize: 11, color: PC.muted)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(16 + len, y - tp.height + 3));
-    }
-  }
-
-  static double _nice(double v) {
-    final e = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
-    for (final m in [1, 2, 5, 10]) {
-      if (m * e >= v) return m * e;
-    }
-    return 10 * e;
-  }
-
-  @override
-  bool shouldRepaint(covariant _RoutePainter old) => old.route.length != route.length || (route.isNotEmpty && old.route.last != route.last);
 }
 
 /// Horizontal coloured BMI bar with a marker.

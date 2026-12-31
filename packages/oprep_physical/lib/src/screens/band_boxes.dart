@@ -9,23 +9,6 @@ import '../strings.dart';
 import '../theme.dart';
 import 'home_widgets.dart' show PFit;
 
-/// Rich text from a strings.dart template: `{key}` places are replaced by [parts], the rest keeps the base style.
-TextSpan templateSpan(String template, Map<String, TextSpan> parts) {
-  final out = <InlineSpan>[];
-  template.splitMapJoin(
-    RegExp(r'\{(\w+)\}'),
-    onMatch: (m) {
-      out.add(parts[m[1]] ?? TextSpan(text: m[0]));
-      return '';
-    },
-    onNonMatch: (t) {
-      if (t.isNotEmpty) out.add(TextSpan(text: t));
-      return '';
-    },
-  );
-  return TextSpan(children: out);
-}
-
 /// One result box: a band of the exam's rule, or everything short of the last band ([fail]).
 class RunBand {
   const RunBand({required this.template, this.time = '', required this.result, this.fail = false});
@@ -69,7 +52,7 @@ List<RunBand> runBands(PStrings s, EventRule rule) {
 /// Index in [runBands] of the box that [score] falls in.
 int runBandIndex(EventScore score) => score.bandIndex ?? score.rule.bands.length;
 
-/// All result boxes: big (before the run) or one compact row ([strip], during and after the run).
+/// All result boxes: big (before the run) or one compact row ([strip], after the run).
 class RunBandBoxes extends StatelessWidget {
   const RunBandBoxes({super.key, required this.s, required this.rule, this.lit, this.strip = false});
   final PStrings s;
@@ -82,8 +65,14 @@ class RunBandBoxes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bands = runBands(s, rule);
+    // अंक का रंग वही जो सूची में: पूरे = आसमानी, अच्छे = हरा, बाकी = पीला
+    Color grade(int i) => i >= rule.bands.length
+        ? (rule.zeroBelow ? PC.muted : PC.redText)
+        : !rule.scored
+            ? PC.greenText
+            : (i == 0 ? G.cyan : (rule.bands[i].marks / rule.maxMarks >= .6 ? PC.greenText : PC.yellowText));
     Widget box(int i, _BoxLook look) =>
-        RunBandBox(key: ValueKey('rw_band_$i'), band: bands[i], lit: lit == i, dim: lit != null && lit != i, look: look);
+        RunBandBox(grade: grade(i), key: ValueKey('rw_band_$i'), band: bands[i], lit: lit == i, dim: lit != null && lit != i, look: look);
     Widget row(List<Widget> boxes, double gap) => IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (i, b) in boxes.indexed) ...[if (i > 0) SizedBox(width: gap), Expanded(child: b)],
@@ -93,13 +82,13 @@ class RunBandBoxes extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       // छोटा फ़ोन या बड़े अक्षर: एक के नीचे एक
       // या लंबा लिखा ("कम-से-कम 4 फ़ीट 8 इंच")
-      final narrow = c.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 270 || bands.any((b) => b.limitText.length > _longText);
+      final narrow = c.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 270 || bands.any((b) => b.time.isEmpty && b.limitText.length > _halfText);
       final step = narrow ? 1 : 2;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < bands.length; i += step) ...[
-          if (i > 0) SizedBox(height: narrow ? 6 : 8),
+          if (i > 0) const SizedBox(height: PS.tight),
           // अकेला बचा डिब्बा पूरी चौड़ाई में, एक पंक्ति का
-          if (narrow || i + 1 == bands.length) box(i, _BoxLook.line) else row([box(i, _BoxLook.big), box(i + 1, _BoxLook.big)], 8),
+          if (narrow || i + 1 == bands.length) box(i, _BoxLook.line) else row([box(i, _BoxLook.big), box(i + 1, _BoxLook.big)], 6),
         ],
       ]);
     });
@@ -107,14 +96,18 @@ class RunBandBoxes extends StatelessWidget {
 }
 
 /// इससे लंबा लिखा आधी चौड़ाई के डिब्बे में छोटा पड़ जाता है
+const _halfText = 12;
+
+/// एक पंक्ति के डिब्बे में भी ज़्यादा जगह माँगने वाला लिखा
 const _longText = 19;
 
 enum _BoxLook { big, line, strip }
 
 class RunBandBox extends StatelessWidget {
-  const RunBandBox({super.key, required this.band, required this.lit, required this.dim, required this._look});
+  const RunBandBox({super.key, required this.band, required this.lit, required this.dim, required this._look, this.grade = PC.text});
   final RunBand band;
   final bool lit, dim;
+  final Color grade;
   final _BoxLook _look;
 
   @override
@@ -125,12 +118,11 @@ class RunBandBox extends StatelessWidget {
       fg = resultFg = fail ? Colors.white : G.onGold;
       edge = fail ? PC.red : G.gold1;
     } else if (dim) {
-      fg = PC.muted;
-      resultFg = PC.muted;
+      fg = resultFg = PC.muted;
       edge = PC.line;
     } else {
       fg = PC.text;
-      resultFg = fail ? PC.redText : (_look == _BoxLook.strip ? PC.text : PC.lime);
+      resultFg = _look == _BoxLook.strip ? (fail ? PC.redText : fg) : grade;
       edge = fail ? PC.red : PC.line;
     }
     final words = TextStyle(fontFamily: 'Mukta', fontWeight: FontWeight.w700, color: fg, height: 1.15);
@@ -150,13 +142,17 @@ class RunBandBox extends StatelessWidget {
     final Widget child;
     switch (_look) {
       case _BoxLook.big:
-        child = Column(mainAxisAlignment: MainAxisAlignment.center, children: [fit(limit(25, 16), 32), fit(result(27), 35)]);
+        child = Row(children: [
+          Expanded(flex: 11, child: fit(limit(17, 13), 24, Alignment.centerLeft)),
+          const SizedBox(width: 6),
+          Expanded(flex: 8, child: fit(result(17), 24, Alignment.centerRight)),
+        ]);
       case _BoxLook.line:
         child = Row(children: [
           // लंबे लिखे ("15 फ़ीट से ज़्यादा, 16 फ़ीट तक") को ज़्यादा जगह
-          Expanded(flex: band.limitText.length > _longText ? 5 : 3, child: fit(limit(25, 16), 33, Alignment.centerLeft)),
+          Expanded(flex: band.limitText.length > _longText ? 5 : 3, child: fit(limit(17, 14), 24, Alignment.centerLeft)),
           const SizedBox(width: 8),
-          Expanded(flex: 2, child: fit(result(25), 33, Alignment.centerRight)),
+          Expanded(flex: 2, child: fit(result(17), 24, Alignment.centerRight)),
         ]);
       case _BoxLook.strip:
         // संख्या और "से कम / तक" अलग पंक्तियों में, भाषा के क्रम से
@@ -183,8 +179,8 @@ class RunBandBox extends StatelessWidget {
             : null,
         color: Plain.on && lit ? (fail ? Plain.red : Plain.blue) : fail && !dim ? PC.redBg : null,
         pad: switch (_look) {
-          _BoxLook.big => const EdgeInsets.fromLTRB(8, 9, 8, 9),
-          _BoxLook.line => const EdgeInsets.fromLTRB(14, 7, 14, 7),
+          _BoxLook.big => const EdgeInsets.fromLTRB(10, 5, 10, 5),
+          _BoxLook.line => const EdgeInsets.fromLTRB(12, 5, 12, 5),
           _BoxLook.strip => const EdgeInsets.fromLTRB(4, 6, 4, 6),
         },
         child: child,

@@ -40,7 +40,7 @@ String fmtFtInShort(num inches) {
   return i % 12 == 0 ? "${i ~/ 12}'" : "${i ~/ 12}'${i % 12}\"";
 }
 
-/// Whole feet only (`EventRule.wholeFeet`, daroga shot put): inches are dropped, never shown.
+/// Whole feet only (`EventRule.wholeFeet`, shot put): inches are dropped, never shown.
 String fmtFeet(PStrings s, num inches) {
   final ft = (inches / 12).floor();
   return s.en ? '$ft ft' : '$ft फ़ीट';
@@ -76,7 +76,7 @@ String fmtEventValue(PStrings s, PetEvent e, num? v, {bool wholeFeet = false}) {
   if (v == null) return s.t('not_set');
   return switch (e) {
     PetEvent.run => fmtRun(v),
-    PetEvent.shotPut when wholeFeet => fmtFeet(s, v),
+    PetEvent.shotPut when wholeFeet => s.en ? '${v ~/ 12}+ ft' : '${v ~/ 12}+ फ़ीट',
     PetEvent.highJump || PetEvent.longJump || PetEvent.shotPut => fmtFtIn(s, v),
     PetEvent.pullUps => '${v.round()}',
     PetEvent.ditch || PetEvent.zigzag => v >= 1 ? s.t('pass') : s.t('fail'),
@@ -87,6 +87,7 @@ String fmtEventValue(PStrings s, PetEvent e, num? v, {bool wholeFeet = false}) {
 String bandText(PStrings s, EventRule r, Band b) {
   String val(num x) => fmtEventValue(s, r.event, x, wholeFeet: r.wholeFeet);
   final v = val(b.limit);
+  if (r.wholeFeet) return v; // "20+ फ़ीट"
   // "12 से ज़्यादा, 13 फ़ीट तक": पूरा खाँचा, जैसा विज्ञापन में
   if (r.zeroBelow && !b.inclusive && b != r.bands.first) {
     return s.f('band_gt_le', {'a': v, 'b': val(r.bands[r.bands.indexOf(b) - 1].limit)});
@@ -103,7 +104,7 @@ String bandText(PStrings s, EventRule r, Band b) {
 
 /// The 0-marks line of a [EventRule.zeroBelow] event ("4 फ़ीट से कम", "12 फ़ीट तक").
 String zeroBandText(PStrings s, EventRule r) =>
-    s.f(r.passBand.inclusive ? 'band_lt' : 'band_le', {'v': fmtEventValue(s, r.event, r.passBand.limit, wholeFeet: r.wholeFeet)});
+    s.f(r.passBand.inclusive ? 'band_lt' : 'band_le', {'v': r.wholeFeet ? fmtFeet(s, r.passBand.limit) : fmtEventValue(s, r.event, r.passBand.limit)});
 
 /// Human tip, e.g. "दौड़ में 18 सेकंड कम = +10 अंक".
 String tipText(PStrings s, PetTip t) {

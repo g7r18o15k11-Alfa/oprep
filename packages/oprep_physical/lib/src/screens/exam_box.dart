@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
@@ -36,7 +37,11 @@ class ExamBox extends StatefulWidget {
     required this.onOpenRun,
     this.onShare,
     this.photos = const PhotoActions(),
+    this.show,
   });
+
+  /// Open this event's strip; a new object opens it again.
+  final ({PetEvent event})? show;
 
   final PhysicalLog log;
   final PStrings s;
@@ -77,7 +82,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
   static const _totalStrip = 'total';
 
   /// खुली पट्टी: स्पर्धा की id या [_totalStrip]; null = सब बंद
-  String? _strip;
+  late String? _strip = widget.show?.event.id;
   bool _week = false, _bars = true, _all = false;
 
   // स्क्रोल से बाहर जाने पर भी ग्राफ़ का चुनाव बना रहे
@@ -89,6 +94,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     super.didUpdateWidget(old);
     // डिब्बा हर बार सब पट्टियाँ बंद लेकर खुले, ताकि पूरी परीक्षा एक नज़र में दिखे
     if (!widget.open || old.selected != widget.selected) _strip = null;
+    if (!identical(old.show, widget.show)) _strip = widget.show?.event.id ?? _strip;
   }
 
   void _toggle(String id, BuildContext strip) {
@@ -115,7 +121,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     final edge = widget.selected ? G.gold2 : PC.line;
     final content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _header(),
-      if (widget.open) Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 8), child: _body()),
+      if (widget.open) Padding(padding: const EdgeInsets.fromLTRB(6, 0, 6, 6), child: _body()),
     ]);
     return DecoratedBox(
       decoration: ShapeDecoration(
@@ -141,9 +147,12 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       child: PFit(Text.rich(
         key: ValueKey('ph_head_${log.exam.id}'),
         TextSpan(children: [
-          TextSpan(text: s.t('exam_short_${log.exam.id}'), style: pBody.copyWith(fontWeight: FontWeight.w800, color: Plain.title(widget.selected ? PC.lime : PC.text))),
-          TextSpan(text: ' · ${day == null ? s.t('b_none') : fmtDate(s, day)}', style: pSmall.copyWith(fontSize: 14)),
-          if (day != null) TextSpan(text: ' · $verdict', style: pBody.copyWith(fontWeight: FontWeight.w800, color: color)),
+          // खुले डिब्बे का नतीजा "कुल" वाली पट्टी पर: दोबारा नहीं लिखते
+          TextSpan(
+              text: s.t('exam_short_${log.exam.id}'),
+              style: pH3.copyWith(color: Plain.title(widget.selected ? PC.lime : PC.text))),
+          TextSpan(text: ' · ${day == null ? s.t('b_none') : fmtDate(s, day)}', style: pSmall),
+          if (day != null && !widget.open) TextSpan(text: ' · $verdict', style: numStyle(nRow, color: color)),
         ]),
       )),
     );
@@ -153,8 +162,8 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
 
   Widget _body() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _total(),
-        for (final e in log.standing.events) ...[SizedBox(height: Plain.on ? 4 : 6), e.rule.boolean ? _boolRow(e) : _event(e.rule)],
-        const SizedBox(height: 4),
+        for (final e in log.standing.events) ...[const SizedBox(height: PS.tight), e.rule.boolean ? _boolRow(e) : _event(e.rule)],
+        const SizedBox(height: 2),
         if (widget.onChoose != null) PSlab(label: s.t('b_choose'), icon: Icons.flag_rounded, expand: true, onTap: widget.onChoose!),
         if (widget.onShare != null && log.hasData)
           PSlab(key: ValueKey('ph_share_${log.exam.id}'), label: s.t('b_share'), icon: Icons.share_rounded, expand: true, onTap: widget.onShare!),
@@ -213,28 +222,25 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     final ev = r.event, best = log.best(ev);
     final sc = PetEngine.scoreEvent(r, best);
     final open = _strip == ev.id;
-    final sep = TextSpan(text: ' · ', style: pBody.copyWith(color: PC.muted));
     return _stripCard(
       id: ev.id,
       trend: log.eventTrend(ev),
-      line: PFit(Text.rich(
-        key: ValueKey('ph_evhead_${log.exam.id}_${ev.id}'),
-        TextSpan(children: [
-          TextSpan(text: eventName(s, ev), style: pBody.copyWith(fontWeight: FontWeight.w800, color: open ? PC.lime : PC.text)),
-          sep,
-          if (best == null)
-            TextSpan(text: s.t('ev_none'), style: pBody.copyWith(fontSize: 15, color: PC.muted))
-          else ...[
-            TextSpan(text: fmtEventValue(s, ev, best, wholeFeet: r.wholeFeet), style: numStyle(19)),
-            sep,
-            TextSpan(text: verdictText(s, sc), style: numStyle(19, color: gradeColor(sc))),
-          ],
-        ]),
-      )),
+      // नाम, नाप और अंक अपने-अपने खाने में: सब पट्टियों में सीध एक
+      line: Row(key: ValueKey('ph_evhead_${log.exam.id}_${ev.id}'), children: [
+        Expanded(flex: 5, child: PFit(Text(eventName(s, ev), style: pH3.copyWith(color: open ? PC.lime : PC.text)))),
+        const SizedBox(width: 6),
+        if (best == null)
+          Expanded(flex: 9, child: PFit(Text(s.t('ev_none'), style: pBody.copyWith(color: PC.muted)), alignment: Alignment.centerRight))
+        else ...[
+          Expanded(flex: 5, child: PFit(Text(fmtEventValue(s, ev, best, wholeFeet: r.wholeFeet), style: numStyle(17)))),
+          const SizedBox(width: 6),
+          Expanded(flex: 4, child: PFit(Text(verdictText(s, sc), style: numStyle(17, color: gradeColor(sc))), alignment: Alignment.centerRight)),
+        ],
+      ]),
       body: () => [
-        if (widget.selected) ...[_record(r), const SizedBox(height: 4)],
+        if (widget.selected) ...[_record(r), const SizedBox(height: 2)],
         _graph(ev),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         RunBandBoxes(key: ValueKey('ph_bands_${log.exam.id}'), s: s, rule: r),
         if (r.noteKey != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t(r.noteKey!), style: pSmall)),
         if (log.samples(ev).isNotEmpty) ...[const SizedBox(height: 8), _list(r)],
@@ -262,18 +268,18 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
       key: ValueKey('ph_bool_${log.exam.id}_${r.event.id}'),
       padding: const EdgeInsets.only(left: 12),
       child: Row(children: [
-        Expanded(child: PFit(Text(name, style: pBody.copyWith(fontSize: 15)))),
+        Expanded(child: PFit(Text(name, style: pBody))),
         const SizedBox(width: 8),
         if (!widget.selected)
           SizedBox(
-              height: 32,
+              height: PS.strip,
               child: Center(
                   child: Text(e.entered ? verdictText(s, e) : s.t('not_set'),
-                      style: pBody.copyWith(fontWeight: FontWeight.w800, color: gradeColor(e)))))
+                      style: pH3.copyWith(color: gradeColor(e)))))
         else ...[
-          SizedBox(width: 72, child: PSlab(label: s.t('pass'), selected: e.entered && e.passed, expand: true, onTap: () => widget.onBool(r, true))),
-          const SizedBox(width: 2),
-          SizedBox(width: 72, child: PSlab(label: s.t('h_fail'), selected: e.entered && !e.passed, expand: true, onTap: () => widget.onBool(r, false))),
+          SizedBox(width: 68, child: PSlab(label: s.t('pass'), selected: e.entered && e.passed, expand: true, onTap: () => widget.onBool(r, true))),
+          const SizedBox(width: 4),
+          SizedBox(width: 68, child: PSlab(label: s.t('h_fail'), selected: e.entered && !e.passed, expand: true, onTap: () => widget.onBool(r, false))),
         ],
       ]),
     );
@@ -287,16 +293,16 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
         : s.f('h_need', {'event': eventName(s, e.event), 'd': fmtDelta(s, e.event, e.tip!.delta, wholeFeet: e.rule.wholeFeet)});
     final color = missing.isEmpty || failed.isNotEmpty ? totalColor(sc) : PC.yellowText;
     final open = _strip == _totalStrip;
-    final bold = pBody.copyWith(fontSize: 15.5, height: 1.25, fontWeight: FontWeight.w800);
+    final bold = pH3.copyWith(height: 1.25);
     final fine = missing.isEmpty && failed.isEmpty;
     final parts = [
       if (missing.isEmpty && sc.scored)
-        TextSpan(text: s.f('h_total', {'n': sc.total, 'max': sc.maxTotal}), style: numStyle(21, color: color))
+        TextSpan(text: s.f('h_total', {'n': sc.total, 'max': sc.maxTotal}), style: numStyle(nLead, color: color))
       else if (sc.scored)
         TextSpan(text: s.t('g_total'), style: bold.copyWith(color: open ? PC.lime : PC.text))
       else if (fine)
         TextSpan(text: s.t('pass'), style: pH2.copyWith(color: color)),
-      if (fine) TextSpan(text: s.t('h_estimate'), style: pBody.copyWith(fontSize: 15, color: PC.muted)),
+      if (fine) TextSpan(text: s.t('h_estimate'), style: pBody.copyWith(color: PC.muted)),
       if (missing.isNotEmpty)
         TextSpan(text: s.f('h_missing', {'events': missing.map((e) => eventName(s, e)).join(', ')}), style: bold.copyWith(color: PC.yellowText)),
       if (failed.isNotEmpty) TextSpan(text: s.f('h_failing', {'events': failed.map(need).join(', ')}), style: bold.copyWith(color: PC.redText)),
@@ -340,7 +346,7 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     ]..sort((a, b) => b.$1.compareTo(a.$1));
     final shown = _all ? rows : rows.take(ExamBox.listMax).toList();
     return Column(key: ValueKey('ph_list_${log.exam.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(padding: const EdgeInsets.only(left: 6), child: Text(s.t('pl_title'), style: pBody.copyWith(fontWeight: FontWeight.w800))),
+      Padding(padding: const EdgeInsets.only(left: 6, bottom: 2), child: Text(s.t('pl_title'), style: pH3)),
       for (final (i, r) in shown.indexed) ...[
         if (i > 0) const Divider(height: 1, thickness: 1, color: PC.line),
         switch (r.$2) {
@@ -380,40 +386,40 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
     final sc = PetEngine.scoreEvent(rule, value);
     Widget button(IconData i, String key, Color c, VoidCallback f) => IconButton(
           onPressed: f,
-          icon: Icon(i, size: 20, color: c),
+          icon: Icon(i, size: 19, color: c),
           tooltip: s.t(key),
-          constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+          constraints: BoxConstraints.tightFor(width: _iconW, height: PS.strip),
           padding: EdgeInsets.zero,
-          style: IconButton.styleFrom(shape: const ChamferShape(cut: 6)),
+          style: IconButton.styleFrom(shape: const ChamferShape(cut: 6), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         );
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.only(left: 6),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: Plain.h(44)),
+          constraints: BoxConstraints(minHeight: PS.strip),
           child: Row(children: [
             Expanded(
               flex: 4,
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                PFit(Text(fmtDate(s, date), style: pBody.copyWith(fontSize: 15, height: 1.2))),
+                PFit(Text(fmtDate(s, date), style: pBody.copyWith(height: 1.2))),
                 if (gps) PFit(Text(s.t('pl_gps'), style: pSmall.copyWith(height: 1.2))),
               ]),
             ),
             const SizedBox(width: 6),
             Expanded(
               flex: 6,
-              child: PFit(Text(gps ? fmtFinish(value) : fmtEventValue(s, rule.event, value, wholeFeet: rule.wholeFeet), style: numStyle(17))),
+              child: PFit(Text(gps ? fmtFinish(value) : fmtEventValue(s, rule.event, value, wholeFeet: rule.wholeFeet), style: numStyle(nRow))),
             ),
             const SizedBox(width: 6),
             Expanded(
               flex: 4,
-              child: PFit(Text(verdictText(s, sc), style: numStyle(17, color: gradeColor(sc))), alignment: Alignment.centerRight),
+              child: PFit(Text(verdictText(s, sc), style: numStyle(nRow, color: gradeColor(sc))), alignment: Alignment.centerRight),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 6),
             if (onEdit != null) button(Icons.edit_rounded, 'pl_edit', PC.lime, onEdit)
             // GPS दौड़ सुधरती नहीं: ख़ाली जगह से खाने सीध में रहते हैं
-            else if (onDelete != null) const SizedBox(width: 40),
+            else if (onDelete != null) const SizedBox(width: _iconW),
             if (onDelete != null) button(Icons.delete_outline_rounded, 'pl_delete', PC.redText, onDelete),
           ]),
         ),
@@ -423,6 +429,9 @@ class _ExamBoxState extends State<ExamBox> with AutomaticKeepAliveClientMixin {
 }
 
 const _speed = Duration(milliseconds: 220);
+
+/// सुधारें/हटाएँ के खाने की चौड़ाई (अंगूठे भर)
+const _iconW = 40.0;
 
 /// खुलने वाली पट्टी का शीर्ष (परीक्षा का डिब्बा, कुल, स्पर्धा): एक पंक्ति, रुझान का तीर, और पूरे ऐप वाला चलता तीर।
 class _StripHeader extends StatelessWidget {
@@ -447,9 +456,14 @@ class _StripHeader extends StatelessWidget {
         shape: const ChamferShape(cut: 10),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onTap!();
+                },
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: Plain.on ? 34 : 44),
+            constraints: BoxConstraints(minHeight: PS.strip),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
               child: Row(children: [
@@ -459,7 +473,7 @@ class _StripHeader extends StatelessWidget {
                   Icon(
                     t > 0 ? Icons.trending_up_rounded : (t < 0 ? Icons.trending_down_rounded : Icons.trending_flat_rounded),
                     key: ValueKey('${trendKey}_$t'),
-                    size: 21,
+                    size: 19,
                     color: t > 0 ? PC.greenText : (t < 0 ? PC.redText : PC.muted),
                   ),
                 if (onTap != null) ...[

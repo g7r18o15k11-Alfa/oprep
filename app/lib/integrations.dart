@@ -137,6 +137,8 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       onDeletePhoto: (x) => photos.delete(x.withPath(x.path.substring(docs!.length + 1))),
       onSharePhoto: (x) => PhysicalPhotos.share(context, x, st.lang),
       onRunSaved: p.addRun,
+      onShareRun: (r) => PhysicalShare.shareRun(context, r,
+          history: p.runs, studentName: st.profile.name, lang: st.lang, showGender: st.profile.gender != 'T'),
       onRunDeleted: p.removeRun,
       onAnnounce: (line) {
         if (st.soundOn) Speaker.instance.speak(line, st.lang);
@@ -148,6 +150,12 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       // रनिंग कोच इसी नाम से पुकारता है: दौड़ के पन्ने पर लिखा नाम, नहीं तो प्रोफ़ाइल के नाम का पहला शब्द
       coachName: p.coachName ?? (st.profile.name.trim().isEmpty ? null : st.profile.name.trim().split(RegExp(r'\s+')).first),
       onCoachNameChanged: p.setCoachName,
+      runTargets: p.runTargets,
+      onRunTargetChanged: p.setRunTarget,
+      runSettings: p.runSettings,
+      onRunSettingsChanged: p.setRunSettings,
+      // ऐप की परीक्षा में दौड़ है या पहले यहाँ चुनी जा चुकी: सूची अपने-आप नहीं खुलती
+      examChosen: p.petExam != null || exams.contains(st.exam),
       showAppBar: widget.showAppBar,
       // आवाज़ से मार्गदर्शन: रनिंग घड़ी पर 🔊 (पहली बार एक बार अपने-आप)
       guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),

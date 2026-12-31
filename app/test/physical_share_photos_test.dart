@@ -124,6 +124,45 @@ void main() {
     });
   });
 
+  testWidgets('दौड़ के नतीजे का चित्र: फ़ाइल का नाम, असली PNG 1080×1920; शेयर में जाता है; गड़बड़ी पर संदेश', (t) async {
+    final run = RunSession(
+        startedAt: DateTime(2026, 12, 27, 6, 15),
+        exam: PetExam.sipahi,
+        gender: PetGender.male,
+        targetMeters: 1609.344,
+        distanceMeters: 1609.344,
+        elapsedMs: 306420,
+        reachedTarget: true,
+        lapsMs: const [72000, 147000, 226000, 306000],
+        targetSec: 300);
+    await t.runAsync(() async {
+      final png = await PhysicalShare.buildRun(run, history: [run], studentName: 'मनोज कुमार', lang: 'hi');
+      expect(png.path.split('/').last, 'ALFA_Run_sipahi_2026-12-27.png');
+      final b = png.readAsBytesSync();
+      expect(b.take(4), [0x89, 0x50, 0x4E, 0x47]);
+      final bd = ByteData.sublistView(b);
+      expect((bd.getUint32(16), bd.getUint32(20)), (1080, 1920));
+    });
+    late BuildContext ctx;
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (c) {
+      ctx = c;
+      return const SizedBox();
+    }))));
+    Future<void> go() => PhysicalShare.shareRun(ctx, run, history: [run], studentName: '', lang: 'hi');
+    await t.runAsync(go);
+    await t.pump();
+    expect(shared.length, 1);
+    expect((shared.single.$1.single.path.split('/').last, shared.single.$1.single.mimeType, shared.single.$2), ('ALFA_Run_sipahi_2026-12-27.png', 'image/png', PStrings('hi').t('rc_text')));
+    // गड़बड़ी: फ़ोल्डर नहीं मिला → कुछ शेयर नहीं होता, छात्र को संदेश दिखता है
+    PhysicalShare.tempDir = () async => throw const FileSystemException('x');
+    shared.clear();
+    await t.runAsync(go);
+    await t.pump();
+    expect(shared, isEmpty);
+    expect(find.text(PStrings('hi').t('rc_failed')), findsOneWidget);
+    await t.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('पन्ना: शेयर की शीट से PNG; फ़ोटो जोड़ना, रद्द, मना, हटाना, बीच में बंद हुआ कैमरा', (t) async {
     addTearDown(t.view.reset);
     t.view.physicalSize = const Size(360, 3200);
@@ -158,6 +197,7 @@ void main() {
       await real();
     }
 
+    await tap(find.byKey(const ValueKey('rd_progress')));
     await tap(find.byKey(const ValueKey('ph_striphead_sipahi_high_jump')));
     Future<void> add(String from) async {
       await tap(find.byKey(const ValueKey('ph_add_photo')));

@@ -49,7 +49,7 @@ personal best पर (उसी दिन की नाप सुधारने
 | Widget | काम |
 |---|---|
 | `PetEntryScreen(exam, gender, lang, onSave, {region, date})` | साप्ताहिक PET टेस्ट: दौड़ (मिनट+सेकंड), ऊँची/लंबी कूद और गोला (फ़ीट+इंच), पुल-अप, गड्ढा/ज़िग-ज़ैग (हाँ/नहीं); भरते-भरते अनुमानित अंक |
-| `RunWatchScreen(exam, gender, lang, {region, history, onSaved, onCoins, onRecord, coinRules, locationSource, voice})` | GPS रनिंग घड़ी |
+| `RunWatchScreen(exam, gender, lang, {region, history, onSaved, onCoins, onRecord, coinRules, locationSource, voice, recordedCoach})` | GPS रनिंग घड़ी |
 | `RunHistoryScreen(runs, exam, gender, lang)`, `RunDetailScreen(run, lang)` | दौड़ का रिकॉर्ड, bests, splits, रास्ते का आकार |
 | `BmiScreen(exam, gender, lang, {profile, weightLog, onProfileChanged, onWeightSaved, onCoins})` | BMI, परीक्षा के शारीरिक माप, सेना चार्ट, मासिक वज़न ग्राफ़ |
 | `WorkoutsScreen(lang, {focus, events})` | कसरत सुझाव (ड्राफ़्ट) |
@@ -143,3 +143,10 @@ sets/reps, कितनी बार, सावधानी। निदेश�
 `flutter test` — PET इंजन के हर खाँचे की सीमा (+ info.json से cross-check), pace/split/projection/GPS-filter,
 BMI/WHO/सेना चार्ट, JSON, और hi/en में स्क्रीनों के goldens (`test/goldens/`)। goldens दोबारा: `flutter test --update-goldens test/screens_test.dart`
 (fonts `/home/claude/oprep/app/assets/fonts` से लिए जाते हैं)। Test का data केवल fixture है, ऐप में नहीं जाता।
+
+## कोच की रिकॉर्ड की हुई आवाज़
+
+हिन्दी में कोच रिकॉर्ड की हुई क्लिप जोड़कर बोलता है (`packages/oprep_coach_voice/assets/coach/hi/`; जो ऐप `oprep_coach_voice` जोड़े उसी में, बनाने का तरीक़ा `tool/coach_clips/README.md`)। होस्ट को
+कुछ नहीं करना: asset और `audioplayers` पैकेज के साथ आते हैं। नाम फ़ोन की आवाज़ बोलती है। किसी पंक्ति की एक भी क्लिप न हो, भाषा
+अंग्रेज़ी हो या आवाज़ न बजे, तो पूरी पंक्ति फ़ोन की आवाज़ (TTS)। हमेशा फ़ोन की आवाज़: `PhysicalHome(recordedCoach: false)` या
+`RunWatchScreen(recordedCoach: false)`।

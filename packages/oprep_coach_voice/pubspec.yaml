@@ -1,0 +1,12 @@
+name: oprep_coach_voice
+description: "दौड़ के कोच की रिकॉर्ड की हुई हिंदी आवाज़ (केवल फ़ाइलें)। जो ऐप इसे जोड़े उसी की APK में जाती हैं; कोड packages/oprep_physical में, बनाने का औज़ार packages/oprep_physical/tool/coach_clips।"
+publish_to: 'none'
+version: 1.0.0
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  assets:
+    - assets/coach/hi/

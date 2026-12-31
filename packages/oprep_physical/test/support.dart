@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// असली फ़ॉन्ट (Mukta, SpaceGrotesk, आइकन) ताकि नाप और चित्र ऐप जैसे हों।
 Future<void> loadFonts() async {
@@ -22,4 +23,64 @@ Future<void> loadFonts() async {
 Future<void> golden(Finder f, String name) async {
   if (!autoUpdateGoldenFiles && !File('test/goldens/$name.png').existsSync()) return;
   await expectLater(f, matchesGoldenFile('goldens/$name.png'));
+}
+
+/// Shows a page and, if it is the first page with "मेरी प्रगति" closed, opens it: the exam boxes stay one tap away.
+Future<void> pumpHome(WidgetTester t, Widget w) async {
+  await t.pumpWidget(w);
+  await t.pump();
+  await openProgress(t);
+}
+
+Future<void> openProgress(WidgetTester t) async {
+  final strip = find.byKey(const ValueKey('rd_progress'));
+  if (strip.evaluate().isEmpty || find.byWidgetPredicate((w) => w.key.toString().contains('ph_exambox_'), skipOffstage: false).evaluate().isNotEmpty) return;
+  for (var i = 0; i < 3; i++) {
+    await t.pump(const Duration(milliseconds: 300)); // a toast of the page before has gone
+  }
+  await t.ensureVisible(strip);
+  await t.tap(strip);
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 400));
+  await t.pump(const Duration(milliseconds: 400));
+}
+
+/// Brings the thing on the screen, then touches it.
+Future<void> press(WidgetTester t, Finder x) async {
+  if (x.evaluate().isNotEmpty && find.ancestor(of: x.first, matching: find.byType(Scrollable)).evaluate().isNotEmpty) {
+    await t.ensureVisible(x.first);
+    await t.pump();
+  }
+  await t.tap(x);
+}
+
+/// "दौड़ शुरू करें", then a touch on the countdown: the run begins at once.
+Future<void> startRun(WidgetTester t, String label) async {
+  await t.tap(find.text(label));
+  await t.pump();
+  await t.tap(find.byKey(const ValueKey('rw_count')));
+  await t.pump();
+  await t.pump();
+}
+
+/// "तीन, दो, एक" of the countdown, in both languages: not the coach.
+const countdown = ['तीन', 'दो', 'एक', 'Three', 'Two', 'One'];
+
+/// The page's own scrolling list, whatever it is made of.
+final pageList = find.byWidgetPredicate((w) => w is ScrollView).first;
+
+/// Opens the settings sheet from the gear, or closes it.
+Future<void> openSettings(WidgetTester t, {bool feedback = false}) async {
+  await t.tap(find.byKey(const ValueKey('rd_gear')));
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 400));
+  if (feedback) await press(t, find.byKey(const ValueKey('rd_fb_row')));
+  await t.pump();
+}
+
+Future<void> closeSettings(WidgetTester t) async {
+  await press(t, find.descendant(of: find.byKey(const ValueKey('rd_settings_sheet')), matching: find.byIcon(Icons.close_rounded)));
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 400));
+  await t.pump();
 }

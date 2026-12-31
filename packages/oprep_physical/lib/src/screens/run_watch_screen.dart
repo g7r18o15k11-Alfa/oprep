@@ -1,24 +1,34 @@
-import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
-import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show G;
+import 'package:oprep_style/plain.dart';
 
+import '../clip_voice.dart';
 import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
 import '../run_coach.dart';
+import '../run_cue.dart';
+import '../run_settings.dart';
+import '../run_sounds.dart';
+import '../run_target.dart';
+import '../run_track.dart';
 import '../run_tracker.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/route_map.dart';
+import '../widgets/watch_faces.dart';
+import '../widgets/watch_ui.dart';
 import 'band_boxes.dart';
-import 'home_widgets.dart' show EarphoneLine, PFit, PSlab;
-import 'run_history_screen.dart';
+import 'home_widgets.dart' show PFit, RunShareButton, gradeColor;
+import 'ready_pad.dart';
+import 'run_history_screen.dart' show VehicleLabel;
 import 'run_live_view.dart';
+import 'settings_sheet.dart';
 
 /// GPS running watch with the exam's distance, time limit and mark bands.
 ///
@@ -38,11 +48,43 @@ class RunWatchScreen extends StatefulWidget {
     this.coinRules = const PhysicalCoinRules(),
     this.locationSource,
     this.voice,
+    this.recordedCoach = true,
     this.clock,
     this.guideAction,
     this.coachName,
     this.onCoachNameChanged,
+    this.runTargets = const {},
+    this.onRunTargetChanged,
+    this.onShareRun,
+    this.settings = const RunSettings(),
+    this.onSettingsChanged,
+    this.autoStart = false,
+    this.firstFix,
+    this.sounds,
   });
+
+  /// 3-2-1, gun and finish. null = the real ones, or none when a test brings its own [voice].
+  final RunSounds? sounds;
+
+  /// Voice, encouragement, sunlight, track and watch style. Changes are handed back; the host stores them.
+  final RunSettings settings;
+  final ValueChanged<RunSettings>? onSettingsChanged;
+
+  /// Opened by the start button of the first page: the countdown begins by itself as soon as GPS is ready, and the page
+  /// closes when the result is done.
+  final bool autoStart;
+
+  /// A GPS point the first page received a moment ago.
+  final RunFix? firstFix;
+
+  /// Share the picture of this run (the host builds it with buildRunCard); null = no share button.
+  final ValueChanged<RunSession>? onShareRun;
+
+  /// The chosen target finish time in seconds, by [RunTarget.keyOf]; a missing or unknown one = the exam's default.
+  final Map<String, int> runTargets;
+
+  /// The student chose another target; the host stores it under that key.
+  final void Function(String key, int seconds)? onRunTargetChanged;
 
   /// What the spoken coach calls the student (shown and editable before the run). null or empty = no name.
   final String? coachName;
@@ -68,8 +110,11 @@ class RunWatchScreen extends StatefulWidget {
   /// Defaults to [GeolocatorRunSource]. Override in tests.
   final RunLocationSource? locationSource;
 
-  /// Defaults to [TtsRunVoice]. Override in tests.
+  /// Defaults to [ClipRunVoice]. Override in tests.
   final RunVoice? voice;
+
+  /// false = the coach always speaks with the phone's own voice.
+  final bool recordedCoach;
 
   /// Monotonic clock override (tests only).
   @visibleForTesting
@@ -79,58 +124,135 @@ class RunWatchScreen extends StatefulWidget {
   State<RunWatchScreen> createState() => RunWatchScreenState();
 }
 
-enum _Phase { checking, blocked, ready, live, done }
+enum _Phase { checking, blocked, ready, count, live, done }
 
 class RunWatchScreenState extends State<RunWatchScreen> {
   PStrings get s => PStrings(widget.lang);
   late final RunLocationSource _src = widget.locationSource ?? const GeolocatorRunSource();
-  late final RunVoice _voice = widget.voice ?? TtsRunVoice();
+  late final RunVoice _voice = widget.voice ?? ClipRunVoice(recorded: widget.recordedCoach);
+  late final RunSounds _sounds = widget.sounds ?? (widget.voice == null ? AssetRunSounds() : const SilentRunSounds());
   late final ExamPetRules _rules = PetEngine.rules(widget.exam, widget.gender, region: widget.region);
   EventRule? get _run => _rules.run;
+  late RunTarget _target = RunTarget.pick(widget.exam, widget.gender, _run!, widget.runTargets[RunTarget.keyOf(widget.exam, widget.gender)]);
+  late final List<RunTarget> _choices = RunTarget.choices(widget.exam, widget.gender, _run!);
 
   _Phase _phase = _Phase.checking;
   LocationAccess _access = LocationAccess.denied;
   StreamSubscription<RunFix>? _sub;
   RunFix? _lastFix;
   RunTracker? _tracker;
-  Timer? _ticker;
-  Timer? _coolTimer;
-  bool _voiceOn = true;
-
-  /// What "आवाज़ परखें" last spoke (shown below the button).
-  String? _tested;
-  String _voiceLang = 'hi';
+  RunCoach? _coach;
+  late RunSettings _set = widget.settings;
+  late String _coachName = coachNameField(widget.coachName);
+  late List<RunSession> _history = List.of(widget.history);
   DateTime? _startedAt;
   bool _saved = false;
 
-  /// "कोच का हौसला". Like [_voiceOn] it is on again each time this page opens.
-  bool _cheerOn = true;
-  late String _coachName = (widget.coachName ?? '').trim().characters.take(_coachNameMax).toString();
-  late final _nameField = TextEditingController(text: _coachName);
-  static const _coachNameMax = 20;
-  RunCoach? _coach;
-  late List<RunSession> _history = List.of(widget.history);
+  /// What the coach speaks: the phone may have no Hindi voice.
+  late String _voiceLang = widget.lang;
+  bool _voiceReady = false, _autoDone = false;
+
+  /// The voice and the start sounds are loaded: only then may the count begin, or its first seconds are silent.
+  bool _loud = false;
+  Timer? _waitTimer, _loadTimer;
+
+  // ---- the watch on the screen
+  final _now = ValueNotifier(const WatchNow());
+  Timer? _countTimer, _coachTimer, _watchTimer, _coolTimer;
+  AppLifecycleListener? _life;
+  int _countMs = 0;
+  double _meters = 0, _kmh = 0;
+  RunReading _reading = const RunReading();
+  CueKeeper _cue = CueKeeper();
+
+  /// The coach's current line on the screen, and when it was said.
+  String? _line;
+  int _lineAt = 0;
+  bool _gpsLost = false;
+  int _fixAt = 0;
+  static const _lineMs = 14000, _lostMs = 8000, _countFrom = 3;
 
   /// Exposed for tests.
   @visibleForTesting
   RunTracker? get tracker => _tracker;
+  @visibleForTesting
+  ValueNotifier<WatchNow> get watch => _now;
+  @visibleForTesting
+  RunCue get cue => _cue.shown;
 
   @override
   void initState() {
     super.initState();
-    _voiceLang = widget.lang;
-    if (_run != null) _check(prompt: false);
+    if (_run == null) return;
+    _lastFix = widget.firstFix;
+    // a phone where they never load still starts
+    _loadTimer = Timer(const Duration(seconds: 5), _loaded);
+    Future.wait([_sounds.prepare(), if (_set.voice) _initVoice()]).then((_) => _loaded(), onError: (_) => _loaded());
+    _check(prompt: widget.autoStart);
   }
 
   @override
   void dispose() {
-    _coolTimer?.cancel();
-    _ticker?.cancel();
+    for (final t in [_countTimer, _coachTimer, _watchTimer, _coolTimer, _waitTimer, _loadTimer]) {
+      t?.cancel();
+    }
+    _life?.dispose();
     _sub?.cancel();
-    _voice.stop();
-    _nameField.dispose();
+    _voice.stop().ignore();
+    _sounds.dispose().ignore();
+    _now.dispose();
     super.dispose();
   }
+
+  // ---------------------------------------------------------------- voice
+
+  Future<void> _initVoice() async {
+    if (_voiceReady) return;
+    _voiceReady = true;
+    try {
+      // a phone without a working speech engine may never answer
+      _voiceLang = await _voice.init(widget.lang).timeout(const Duration(seconds: 3), onTimeout: () => widget.lang);
+    } catch (_) {}
+  }
+
+  void _speak(String text) {
+    if (_set.voice) _voice.speak(text).ignore();
+  }
+
+  /// The voice button silences these too.
+  void _sound(RunSound x) {
+    if (_set.voice) _sounds.play(x).ignore();
+  }
+
+  void _setSettings(RunSettings x) {
+    if (x == _set) return;
+    final was = _set;
+    setState(() => _set = x);
+    if (was.voice && !x.voice) _voice.stop().ignore();
+    if (x.voice) _initVoice();
+    widget.onSettingsChanged?.call(x);
+  }
+
+  void _setVoice(bool on) => _setSettings(_set.copyWith(voice: on));
+
+  Future<void> _openSettings() => showRunSettings(
+        context,
+        s: s,
+        exam: widget.exam,
+        gender: widget.gender,
+        rule: _run!,
+        target: _target,
+        settings: _set,
+        onChanged: _setSettings,
+        name: _coachName,
+        onName: (n) {
+          _coachName = n;
+          widget.onCoachNameChanged?.call(n);
+        },
+        voice: _voice,
+      );
+
+  // ---------------------------------------------------------------- GPS
 
   Future<void> _check({required bool prompt}) async {
     final a = prompt ? await _src.request() : await _src.check();
@@ -139,7 +261,34 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _access = a;
       _phase = a == LocationAccess.granted ? _Phase.ready : _Phase.blocked;
     });
-    if (a == LocationAccess.granted) _listen(foreground: false);
+    if (a != LocationAccess.granted) return;
+    _listen(foreground: false);
+    _autoStart();
+    _sayWait();
+  }
+
+  void _loaded() {
+    _loadTimer?.cancel();
+    if (!mounted || _loud) return;
+    _loud = true;
+    _autoStart();
+    _sayWait();
+  }
+
+  /// Start was pressed but there is no GPS yet: say so once, or the page seems dead.
+  void _sayWait() {
+    if (!widget.autoStart || _autoDone || !_loud || _phase != _Phase.ready || _waitTimer != null) return;
+    _waitTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted && !_autoDone && _phase == _Phase.ready) _speak(PStrings(_voiceLang).t('rd_gps_wait'));
+    });
+  }
+
+  bool get _fixReady => _lastFix != null && _lastFix!.accuracy <= goodFix;
+
+  void _autoStart() {
+    if (!widget.autoStart || _autoDone || !_loud || _phase != _Phase.ready || !_fixReady) return;
+    _autoDone = true;
+    _begin();
   }
 
   void _listen({required bool foreground}) {
@@ -156,6 +305,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       // Location switched off / permission revoked mid-way.
       _src.check().then((a) {
         if (!mounted || a == LocationAccess.granted) return;
+        _countTimer?.cancel();
         if (_phase == _Phase.live) {
           _tracker?.stop();
           _finish();
@@ -170,42 +320,90 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   void _onFix(RunFix f) {
     _lastFix = f;
-    _tracker?.addFix(f);
-    _coach?.tick();
-    if (mounted) setState(() {});
+    final t = _tracker;
+    if (t != null) {
+      if (f.accuracy <= goodFix) _fixAt = t.elapsedMs;
+      t.addFix(f);
+      _coach?.tick();
+      _read();
+    }
+    if (!mounted) return;
+    setState(() {});
+    _autoStart();
   }
 
-  EventScore _projScore(double seconds) => projectedScore(_run!, seconds);
+  // ---------------------------------------------------------------- countdown and run
 
   int _grade(double seconds) {
-    final r = _run!;
-    final e = _projScore(seconds);
+    final r = _run!, e = projectedScore(r, seconds);
     if (!e.passed) return -1;
     return r.scored ? e.marks : 1;
   }
 
-  Future<void> _start() async {
+  /// Three, two, one. Any touch starts at once.
+  void _begin() {
+    HapticFeedback.mediumImpact();
+    _listen(foreground: true);
+    _countMs = 0;
+    _countTimer?.cancel();
+    final step = _still ? 1000 : 50;
+    void show() {
+      final n = _countFrom - _countMs ~/ 1000;
+      _now.value = WatchNow(count: n, part: _still ? 1 : 1 - (_countMs % 1000) / 1000);
+      if (_countMs % 1000 == 0) {
+        _sound(RunSound.beep);
+        _speak(PStrings(_voiceLang).t('cd_$n'));
+      }
+    }
+
+    setState(() => _phase = _Phase.count);
+    show();
+    _countTimer = Timer.periodic(Duration(milliseconds: step), (_) {
+      _countMs += step;
+      _countMs >= _countFrom * 1000 ? _go() : show();
+    });
+  }
+
+  void _cancelCount() {
+    _countTimer?.cancel();
+    _now.value = const WatchNow();
+    _voice.stop().ignore();
+    if (widget.autoStart) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _phase = _Phase.ready);
+    _listen(foreground: false);
+  }
+
+  /// "दौड़ो!": the clock starts at zero here.
+  void _go() {
+    if (_phase != _Phase.count) return;
+    _countTimer?.cancel();
     final r = _run!;
-    _commitName();
-    _voiceLang = _voiceOn ? await _voice.init(widget.lang) : widget.lang;
-    final t = RunTracker(
-      targetMeters: r.distanceMeters!,
-      checkpointMeters: RunCoach.everyMeters,
-      grade: _grade,
-      onEvent: _onRunEvent,
-      clock: widget.clock,
-    );
+    final t = newRunTracker(rule: r, track: _set.track, grade: _grade, onEvent: _onRunEvent, clock: widget.clock);
     final coach = RunCoach(
       rule: r,
       tracker: t,
       lang: _voiceLang,
       name: _coachName,
-      encourage: _cheerOn,
+      encourage: _set.cheer,
       bestMs: bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!),
+      target: _target,
+      variant: _history.where((x) => x.exam == widget.exam).length,
+      lineMs: switch (_voice) { TimedRunVoice v => v.lineMs, _ => null },
       speak: (text) {
-        if (_voiceOn) _voice.speak(text);
+        // the same words on the screen, also when the voice is off
+        _line = text;
+        _lineAt = t.elapsedMs;
+        _speak(text);
       },
     );
+    _cue = CueKeeper();
+    _reading = const RunReading();
+    _meters = _kmh = 0;
+    _fixAt = 0;
+    _gpsLost = false;
     setState(() {
       _tracker = t;
       _coach = coach;
@@ -213,106 +411,93 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _phase = _Phase.live;
       _saved = false;
     });
+    HapticFeedback.heavyImpact();
+    _sound(RunSound.gun);
     t.start();
     if (_lastFix != null) t.addFix(_lastFix!);
-    _listen(foreground: true);
-    _ticker = Timer.periodic(const Duration(milliseconds: 500), (_) {
+    _coachTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
       coach.tick();
-      if (mounted) setState(() {});
+      _read();
+      final lost = t.state == RunState.running && t.elapsedMs - _fixAt > _lostMs;
+      if (_still || lost != _gpsLost) _show();
+      if (mounted && (_still || lost != _gpsLost)) setState(() => _gpsLost = lost);
     });
     coach.start();
+    // the hands move only while somebody can see them
+    _life = AppLifecycleListener(onHide: _stopHands, onShow: _runHands);
+    _runHands();
   }
 
-  Future<void> _testVoice() async {
-    var lang = widget.lang;
-    try {
-      // a phone without a working speech engine may never answer
-      lang = await _voice.init(widget.lang).timeout(const Duration(seconds: 3), onTimeout: () => widget.lang);
-    } catch (_) {}
-    if (!mounted || !_voiceOn || _phase != _Phase.ready) return;
-    final text = RunCoach.sample(_run!, lang);
-    setState(() => _tested = text);
-    try {
-      await _voice.speak(text);
-    } catch (_) {}
+  bool get _still => MediaQuery.disableAnimationsOf(context);
+
+  void _stopHands() => _watchTimer?.cancel();
+
+  /// 20 steps a second for the sweeping hand and the runner, 10 for digits.
+  void _runHands() {
+    _stopHands();
+    _show();
+    if (_still || _phase != _Phase.live) return;
+    final fine = _set.look == WatchLook.classic || _set.look == WatchLook.track;
+    _watchTimer = Timer.periodic(Duration(milliseconds: fine ? 50 : 100), (_) => _show());
   }
 
-  void _setVoice(bool on) {
+  /// Puts the tracker's state on the watch.
+  void _show() {
+    final t = _tracker;
+    if (t == null || !mounted) return;
+    // GPS moves in jumps of a second; the runner and the needle glide after it
+    _meters = _still ? t.distance : _meters + (t.distance - _meters) * .12;
+    final last = t.windowMs(RunCoach.everyMeters) ?? t.last100Ms, window = t.windowMs(RunCoach.everyMeters) == null ? 100 : RunCoach.everyMeters;
+    final kmh = last == null ? (t.currentSpeedMps ?? 0) * 3.6 : window * 3600 / last;
+    _kmh = _still ? kmh : _kmh + (kmh - _kmh) * .12;
+    final ms = t.elapsedMs;
+    _now.value = WatchNow(sec: ms / 1000, meters: _meters, kmh: _kmh, cue: _cue.shown, count: !_still && ms < 900 ? 0 : null);
+  }
+
+  void _read() {
+    final t = _tracker!;
+    _reading = readRun(t, _run!, _target);
+    _cue.show(_reading.cue, t.elapsedMs);
+    if (_line != null && t.elapsedMs - _lineAt > _lineMs) _line = null;
+    if (_still) _show();
+  }
+
+  void _pauseResume() {
+    final t = _tracker!;
     setState(() {
-      _voiceOn = on;
-      _tested = null;
+      if (t.state == RunState.paused) {
+        t.resume();
+        _fixAt = t.elapsedMs;
+      } else {
+        t.pause();
+        _gpsLost = false;
+      }
+      _coach!.tick();
+      _read();
     });
-    if (!on) _voice.stop().ignore();
+    _show();
   }
-
-  void _commitName() {
-    final name = _nameField.text.trim();
-    if (name == _coachName) return;
-    _coachName = name;
-    widget.onCoachNameChanged?.call(name);
-  }
-
-  Widget _voiceCard() => PBox(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            const Icon(Icons.record_voice_over, color: PC.muted),
-            const SizedBox(width: 10),
-            Expanded(child: Text(s.t('voice'), style: pBody.copyWith(fontSize: 15))),
-            Switch(key: const ValueKey('rw_voice_switch'), value: _voiceOn, onChanged: _setVoice),
-          ]),
-          Row(children: [
-            Icon(Icons.campaign_rounded, color: _voiceOn ? PC.muted : PC.faint),
-            const SizedBox(width: 10),
-            Expanded(child: Text(s.t('rw_cheer'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint))),
-            Switch(key: const ValueKey('rw_cheer_switch'), value: _voiceOn && _cheerOn, onChanged: _voiceOn ? (on) => setState(() => _cheerOn = on) : null),
-          ]),
-          const SizedBox(height: 4),
-          Text(s.t('rw_coach_name'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint)),
-          const SizedBox(height: 4),
-          TextField(
-            key: const ValueKey('rw_coach_name'),
-            controller: _nameField,
-            enabled: _voiceOn,
-            style: pBody.copyWith(color: _voiceOn ? null : PC.faint),
-            textInputAction: TextInputAction.done,
-            textCapitalization: TextCapitalization.words,
-            inputFormatters: [LengthLimitingTextInputFormatter(_coachNameMax)],
-            decoration: InputDecoration(isDense: true, hintText: s.t('rw_coach_name_hint'), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-            onEditingComplete: () {
-              _commitName();
-              FocusScope.of(context).unfocus();
-            },
-            onTapOutside: (_) {
-              _commitName();
-              FocusScope.of(context).unfocus();
-            },
-          ),
-          const SizedBox(height: 10),
-          EarphoneLine(s),
-          Text(s.t('rw_one_ear'), style: pSmall),
-          const SizedBox(height: 2),
-          PSlab(key: const ValueKey('rw_voice_test'), label: s.t('rw_voice_test'), icon: Icons.volume_up_rounded, expand: true, onTap: _voiceOn ? _testVoice : null),
-          if (_tested case final x?) Text(x, key: const ValueKey('rw_voice_said'), style: pBody.copyWith(fontSize: 14.5)),
-        ]),
-      );
 
   void _onRunEvent(RunEvent e) {
+    if (e is FinishEvent && !_tracker!.vehicle) _sound(RunSound.finish);
     _coach!.onEvent(e);
     // let the tracker finish notifying first
     if (e is FinishEvent) {
       scheduleMicrotask(_finish);
+      if (_tracker!.vehicle) return; // no stretching after a ride
       // GPS has stopped at the line; after a walk of a minute and a half the coach reminds once to stretch
       _coolTimer?.cancel();
       _coolTimer = Timer(const Duration(seconds: 90), () {
-        if (mounted && _phase == _Phase.done && _voiceOn) _voice.speak(PStrings(_voiceLang).t('v_cool_stretch'));
+        if (mounted && _phase == _Phase.done) _speak(PStrings(_voiceLang).t('v_cool_stretch'));
       });
     }
   }
 
   void _finish() {
-    _ticker?.cancel();
-    _ticker = null;
+    _coachTimer?.cancel();
+    _stopHands();
+    _life?.dispose();
+    _life = null;
     _sub?.cancel(); // stops the foreground service
     _sub = null;
     if (mounted) setState(() => _phase = _Phase.done);
@@ -322,36 +507,45 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final t = _tracker!;
     final reached = t.targetTimeMs != null;
     if (!reached) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => themed(AlertDialog(
-          title: Text(s.t('stop_q'), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
-          content: Text(s.t('stop_body'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: PC.muted)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
-            FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: Plain.on ? Plain.white : G.hi),
-                onPressed: () => Navigator.pop(c, true),
-                child: Text(s.t('stop'))),
-          ],
-        )),
-      );
-      if (ok != true) return;
+      final ok = await pConfirm(context,
+          key: const ValueKey('rw_stop_ask'), title: s.t('stop_q'), body: s.t('stop_body'), no: s.t('cancel'), yes: s.t('stop'), icon: Icons.stop_rounded);
+      if (!ok || !mounted || t.state == RunState.finished) return; // the line may have been crossed while asking
     }
+    HapticFeedback.mediumImpact();
     t.stop();
     _finish();
+  }
+
+  /// Throws this run away and stands at the start again.
+  Future<void> _askReset() async {
+    final ok = await pConfirm(context,
+        key: const ValueKey('rw_reset_ask'), title: s.t('rn_reset_q'), body: s.t('rn_reset_body'), no: s.t('cancel'), yes: s.t('rn_reset'), icon: Icons.restart_alt_rounded);
+    if (!ok || !mounted || _phase != _Phase.live) return; // the line may have been crossed while asking
+    _voice.stop().ignore();
+    _coachTimer?.cancel();
+    _stopHands();
+    _life?.dispose();
+    _life = null;
+    _now.value = const WatchNow();
+    setState(() {
+      _tracker = null;
+      _coach = null;
+      _line = null;
+      _phase = _Phase.ready;
+    });
+    _listen(foreground: false);
   }
 
   RunSession _session() {
     final t = _tracker!;
     int? marks;
     bool? passed;
-    if (t.targetTimeMs != null) {
+    if (t.targetTimeMs != null && !t.vehicle) {
       final sc = PetEngine.scoreEvent(_run!, t.targetTimeMs! / 1000);
       passed = sc.passed;
       if (_run!.scored) marks = sc.marks;
     }
-    return t.toSession(startedAt: _startedAt!, exam: widget.exam, gender: widget.gender, marks: marks, passed: passed);
+    return t.toSession(startedAt: _startedAt!, exam: widget.exam, gender: widget.gender, targetSec: _target.seconds, marks: marks, passed: passed);
   }
 
   void _save() {
@@ -359,7 +553,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final run = _session();
     final prevBest = bestExamTimeMs(_history, widget.exam, widget.gender, run.targetMeters);
     widget.onSaved?.call(run);
-    if (run.reachedTarget) {
+    if (run.reachedTarget && !run.vehicle) {
       widget.onCoins?.call(widget.coinRules.runFinished, 'run_finished');
       if (prevBest != null && run.targetTimeMs! < prevBest) {
         widget.onRecord?.call(PhysicalRecord(
@@ -371,193 +565,123 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _saved = true;
       _history = [..._history, run];
     });
-    pToast(context, s.t('run_saved'));
+    HapticFeedback.lightImpact();
+    pToast(context, s.t('run_saved'), lift: 56);
   }
 
+  /// Back to the start: the first page if it opened this one.
   void _reset() {
     _coolTimer?.cancel();
+    if (widget.autoStart) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _now.value = const WatchNow();
     setState(() {
       _tracker = null;
       _coach = null;
+      _line = null;
       _phase = _Phase.ready;
       _saved = false;
     });
     _listen(foreground: false);
   }
 
-  void _openHistory() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RunHistoryScreen(runs: _history, exam: widget.exam, gender: widget.gender, region: widget.region, lang: widget.lang),
-    ));
-  }
-
   // ---------------------------------------------------------------- UI
 
   @override
   Widget build(BuildContext context) {
-    final body = switch (_phase) {
-      _ when _run == null => _noRun(),
-      _Phase.checking => const Center(child: CircularProgressIndicator()),
-      _Phase.blocked => _blocked(),
-      _Phase.ready => _ready(),
-      _Phase.live => _live(),
-      _Phase.done => _done(),
-    };
+    final live = _phase == _Phase.live, head = !live && _phase != _Phase.count;
+    final body = _run == null
+        ? _noRun()
+        : switch (_phase) { _Phase.live => _live(), _Phase.done => _done(), _ => _ready() };
     return themed(PopScope<dynamic>(
-      canPop: _phase != _Phase.live,
+      canPop: !live && _phase != _Phase.count,
       onPopInvokedWithResult: (popped, _) {
-        if (popped) _commitName();
+        if (!popped && _phase == _Phase.count) _cancelCount();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(s.t('rw_title')),
-          automaticallyImplyLeading: _phase != _Phase.live,
-          actions: [
-            if (widget.guideAction != null && _phase != _Phase.live) widget.guideAction!,
-            // while running it is on the map
-            if (_phase == _Phase.ready) Padding(padding: const EdgeInsets.only(right: 12), child: _gpsChip()),
-          ],
-        ),
-        body: SafeArea(top: false, child: body),
+        appBar: !head
+            ? null
+            : pAppBar(
+                context,
+                _phase == _Phase.done || _run == null ? s.t('rw_title') : examName(s, widget.exam),
+                actions: [
+                  ?widget.guideAction,
+                  if (_phase != _Phase.done && _run != null) ...[
+                    const SizedBox(width: 6),
+                    VoiceBtn(key: const ValueKey('rd_voice'), s: s, on: _set.voice, onChanged: _setVoice),
+                    const SizedBox(width: 6),
+                    SquareBtn(key: const ValueKey('rd_gear'), icon: Icons.settings_rounded, label: s.t('rd_settings'), onTap: _openSettings),
+                  ],
+                  const SizedBox(width: 8),
+                ],
+              ),
+        body: live ? body : PageBack(child: SafeArea(top: !head, child: body)),
       ),
     ));
   }
 
   Widget _noRun() {
     final key = _rules.unavailableKey ?? 'no_run_exam';
-    return Padding(padding: const EdgeInsets.all(16), child: PNote(s.t(key)));
+    return Padding(padding: PS.page, child: PNote(s.t(key)));
   }
 
-  Widget _gpsChip() {
-    final f = _lastFix;
-    if (f == null) return PTag(s.t('gps_searching').split('…').first, fg: PC.yellowText, bg: PC.yellowBg);
-    final good = f.accuracy <= 25;
-    return PTag('GPS ±${f.accuracy.round()} ${s.t('m')}', fg: good ? PC.greenText : PC.yellowText, bg: good ? PC.greenBg : PC.yellowBg);
+  /// "बिहार पुलिस सिपाही · 1 मील": on the result, so that a shared screenshot says what was run for.
+  String get _runTitle => '${examName(s, widget.exam)} · ${runName(s, _run!)}';
+
+  void _setTarget(RunTarget t) {
+    if (t.seconds == _target.seconds) return;
+    setState(() => _target = t);
+    widget.onRunTargetChanged?.call(RunTarget.keyOf(widget.exam, widget.gender), t.seconds);
   }
+
+  GpsNow get _gps => gpsNow(allowed: _access == LocationAccess.granted, fix: switch (_lastFix) { final f? => (accuracy: f.accuracy), _ => null });
 
   Widget _blocked() {
+    PButton again() => PButton(label: s.t('retry'), outline: true, onPressed: () => _check(prompt: false));
     final (msg, actions) = switch (_access) {
-      LocationAccess.serviceOff => (s.t('gps_off'), [
-          PButton(label: s.t('open_settings'), icon: Icons.settings, onPressed: _src.openLocationSettings),
-          PButton(label: s.t('retry'), outline: true, onPressed: () => _check(prompt: false)),
-        ]),
-      LocationAccess.deniedForever => (s.t('perm_forever'), [
-          PButton(label: s.t('open_settings'), icon: Icons.settings, onPressed: _src.openAppSettings),
-          PButton(label: s.t('retry'), outline: true, onPressed: () => _check(prompt: false)),
-        ]),
+      LocationAccess.serviceOff => (s.t('gps_off'), [PButton(label: s.t('open_settings'), onPressed: _src.openLocationSettings), again()]),
+      LocationAccess.deniedForever => (s.t('perm_forever'), [PButton(label: s.t('open_settings'), onPressed: _src.openAppSettings), again()]),
       LocationAccess.unsupported => (s.t('gps_unsupported'), <Widget>[]),
-      _ => (s.t('perm_denied'), [
-          PButton(label: s.t('allow_location'), icon: Icons.my_location, onPressed: () => _check(prompt: true)),
-        ]),
+      _ => (s.t('perm_denied'), [PButton(label: s.t('allow_location'), icon: Icons.my_location, onPressed: () => _check(prompt: true))]),
     };
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      _targetCard(),
-      const SizedBox(height: 16),
-      PBox(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Icon(Icons.location_off, size: 40, color: PC.orange),
-          const SizedBox(height: 8),
-          Text(msg, style: pBody, textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Text(s.t('perm_why'), style: pSmall, textAlign: TextAlign.center),
-          for (final a in actions) ...[const SizedBox(height: 10), a],
-        ]),
-      ),
-      const SizedBox(height: 16),
-      ..._bandSection(),
-    ]);
-  }
-
-  Widget _targetCard() {
-    final r = _run!;
-    final goal = [
-      s.f('rw_goal_pass', {'t': bandText(s, r, r.passBand)}),
-      if (r.scored) s.f('rw_goal_full', {'t': bandText(s, r, r.bands.first), 'm': r.bands.first.marks}),
-    ].join(' · ');
-    return PBox(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pSmall),
-        PFit(Text(s.f('rw_goal', {'d': s.t(r.implementKey!)}), style: numStyle(23, color: Plain.title(PC.lime)).copyWith(height: 1.3))),
-        PFit(Text(goal, style: pH2)),
-      ]),
-    );
-  }
-
-  /// The exam's time bands as boxes, with what they mean.
-  List<Widget> _bandSection() {
-    final r = _run!;
-    return [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.graphic_eq_rounded, size: 20, color: G.gold2.pg),
-        const SizedBox(width: 6),
-        Expanded(child: Text(s.t('rw_live_fb'), style: pBody.copyWith(fontSize: 15, height: 1.25, color: PC.text.pg))),
-      ]),
-      const SizedBox(height: 8),
-      RunBandBoxes(s: s, rule: r),
-      const SizedBox(height: 6),
-      Text(s.t(r.scored ? 'rw_est_marks' : 'rw_est_pass'), style: pSmall.copyWith(color: PC.muted.pg)),
-      if (r.noteKey != null) Text(s.t(r.noteKey!), style: pSmall.copyWith(color: PC.yellowText.pg)),
-    ];
+    return PopCard(key: const ValueKey('rw_blocked'), icon: Icons.location_off_rounded, text: msg, sub: s.t('perm_why'), actions: actions);
   }
 
   Widget _ready() {
-    final f = _lastFix;
-    final ready = f != null && f.accuracy <= 25;
-    final best = bestExamTimeMs(_history, widget.exam, widget.gender, _run!.distanceMeters!);
-    return Column(children: [
-      Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
-          _targetCard(),
-          const SizedBox(height: 10),
-          ..._bandSection(),
-          const SizedBox(height: 12),
-          PBox(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Icon(ready ? Icons.gps_fixed : Icons.gps_not_fixed, color: ready ? PC.green : PC.yellow),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    f == null
-                        ? s.t('gps_searching')
-                        : (ready ? s.f('gps_ready', {'m': f.accuracy.round()}) : s.f('gps_weak', {'m': f.accuracy.round()})),
-                    style: pBody,
-                  ),
-                ),
-              ]),
-            ]),
-          ),
-          const SizedBox(height: 12),
-          _voiceCard(),
-          const SizedBox(height: 12),
-          PNote(s.t('screen_off_note'), icon: Icons.screen_lock_portrait),
-          const SizedBox(height: 12),
-          PBox(
-            onTap: _openHistory,
-            child: Row(children: [
-              const Icon(Icons.history, color: PC.lime),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t('run_history'), style: pBody),
-                  if (best != null) Text(s.f('best_time', {'t': fmtClockMs(best.round())}), style: pSmall),
-                ]),
-              ),
-              const Icon(Icons.chevron_right, color: PC.muted),
-            ]),
-          ),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: PButton(
-          label: ready ? s.t('start_run') : s.t('gps_searching').split('…').first,
-          icon: Icons.play_arrow_rounded,
-          onPressed: ready ? _start : null,
-        ),
-      ),
+    final gps = _gps, counting = _phase == _Phase.count;
+    final wait = gps.state == GpsState.weak ? s.f('gps_weak', {'m': gps.m!}) : s.t('gps_searching').replaceFirst('…', ':');
+    final pad = ReadyPad(
+      s: s,
+      exam: widget.exam,
+      gender: widget.gender,
+      rule: _run!,
+      target: _target,
+      onTarget: _setTarget,
+      look: _set.look,
+      onLook: (x) => _setSettings(_set.copyWith(look: x)),
+      gps: gps,
+      onStart: _phase == _Phase.ready && _fixReady ? _begin : null,
+      startLabel: _phase == _Phase.ready && !_fixReady ? s.t('gps_searching').split('…').first : null,
+      pop: switch (_phase) {
+        _Phase.blocked => _blocked(),
+        _Phase.ready when widget.autoStart && !_autoDone => PopCard(key: const ValueKey('rw_waiting'), icon: Icons.gps_not_fixed_rounded, color: PC.yellowText, text: wait, sub: s.t('rd_gps_wait')),
+        _Phase.count => SizedBox(height: 52, child: Center(child: PFit(Text(s.t('rd_skip'), style: wRow.copyWith(color: PC.text.pg))))),
+        _ => null,
+      },
+      now: _now,
+      counting: counting,
+    );
+    final page = CustomScrollView(slivers: [
+      SliverPadding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), sliver: SliverFillRemaining(hasScrollBody: false, child: pad)),
     ]);
+    if (!counting) return page;
+    return Semantics(
+      button: true,
+      label: s.t('rd_skip'),
+      child: GestureDetector(key: const ValueKey('rw_count'), behavior: HitTestBehavior.opaque, onTap: _go, child: AbsorbPointer(child: page)),
+    );
   }
 
   Widget _stat(String label, String value, {Color color = PC.text, double size = 26}) => Expanded(
@@ -567,22 +691,27 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         ]),
       );
 
-  Widget _live() {
-    final t = _tracker!;
-    final proj = t.projectedFinishSec;
-    return RunLiveView(
-      s: s,
-      rule: _run!,
-      tracker: t,
-      score: proj == null ? null : _projScore(proj),
-      accuracy: _lastFix?.accuracy,
-      onPauseResume: () => setState(() {
-        t.state == RunState.paused ? t.resume() : t.pause();
-        _coach!.tick();
-      }),
-      onStop: _confirmStop,
-    );
-  }
+  Widget _live() => RunLiveView(
+        s: s,
+        exam: examName(s, widget.exam),
+        rule: _run!,
+        choices: _choices,
+        target: _target,
+        tracker: _tracker!,
+        now: _now,
+        reading: _reading,
+        cue: _cue.shown,
+        look: _set.look,
+        paper: _set.sun || Plain.on,
+        line: _line,
+        gps: _gps,
+        gpsLost: _gpsLost,
+        voiceOn: _set.voice,
+        onVoice: _setVoice,
+        onPauseResume: _pauseResume,
+        onStop: _confirmStop,
+        onReset: _askReset,
+      );
 
   Widget _splitsCard(List<int> splits, double splitMeters, {(double, int)? partial}) {
     final durs = splitDurations(splits);
@@ -601,19 +730,40 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (rows.isEmpty) return const SizedBox.shrink();
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('splits'), style: pSmall),
-        const SizedBox(height: 4),
+        Text(s.t('splits'), style: pH3.copyWith(color: Plain.title(PC.text))),
+        const SizedBox(height: 2),
         ...rows,
       ]),
     );
   }
 
-  Widget _splitRow(String a, String b, String c) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+  /// Every full 400 m lap against the target's lap band, and what is left of the distance.
+  Widget _lapsCard(RunTracker t) {
+    final laps = t.lapsMs, done = laps.length * RunTarget.lapMeters, rest = t.distance - done;
+    if (laps.isEmpty) return const SizedBox.shrink();
+    return PBox(
+      key: const ValueKey('rw_laps'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(s.t('rw_laps'), style: pH3.copyWith(color: Plain.title(PC.text))),
+        Text(runTargetLine(s, _target), style: pSmall),
+        const SizedBox(height: 2),
+        for (final (i, ms) in laps.indexed)
+          switch (_target.zone(ms, RunTarget.lapMeters)) {
+            final z => _splitRow(s.f('rw_lap_n', {'n': i + 1}), fmtClock(ms / 1000), s.t(_zoneWord(z)), color: paceZoneColor(z)),
+          },
+        if (rest > 20) _splitRow('+${fmtDistance(s, rest)}', fmtClock(t.lapElapsedMs / 1000), ''),
+      ]),
+    );
+  }
+
+  static String _zoneWord(PaceZone z) => switch (z) { PaceZone.inside => 'rw_lap_in', PaceZone.faster => 'rw_lap_fast', PaceZone.slower => 'rw_lap_slow' };
+
+  Widget _splitRow(String a, String b, String c, {Color? color}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(children: [
-          Expanded(child: Text(a, style: pBody.copyWith(fontSize: 15))),
-          SizedBox(width: 70, child: Text(b, style: numStyle(16), textAlign: TextAlign.end)),
-          SizedBox(width: 110, child: Text(c, style: numStyle(14, color: PC.muted), textAlign: TextAlign.end)),
+          Expanded(child: Text(a, style: pBody)),
+          SizedBox(width: 70, child: PFit(Text(b, style: numStyle(nRow, color: color ?? PC.text)), alignment: Alignment.centerRight)),
+          SizedBox(width: 104, child: c.isEmpty ? null : PFit(Text(c, style: pSmall.copyWith(fontWeight: FontWeight.w800, color: color ?? PC.muted)), alignment: Alignment.centerRight)),
         ]),
       );
 
@@ -621,30 +771,39 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final t = _tracker!;
     final r = _run!;
     final reached = t.targetTimeMs != null;
-    final sc = reached ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
+    final ride = t.vehicle;
+    final sc = reached && !ride ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
     return Column(children: [
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(PS.edge, 10, PS.edge, 10), children: [
           PBox(
+            border: G.gold2,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? Plain.title(PC.lime) : PC.yellowText)),
-              const SizedBox(height: 6),
-              if (reached) ...[
+              if (ride)
+                VehicleLabel(s, key: const ValueKey('rw_done_vehicle'), style: pH2)
+              else
+                Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? PC.greenText : PC.yellowText)),
+              Text(_runTitle, key: const ValueKey('rw_done_title'), style: pBody),
+              const SizedBox(height: 4),
+              if (sc != null) ...[
                 Text(s.f('finish_time', {'dist': s.t(r.implementKey!)}), style: pSmall),
+                // समय सबसे बड़ा, उसके सामने नतीजा उसी के रंग में
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: Align(alignment: Alignment.centerLeft, child: PFit(Text(fmtClockMs(t.targetTimeMs!), style: numStyle(48))))),
-                  const SizedBox(width: 8),
-                  if (!sc!.passed)
-                    PTag(s.t('fail'), fg: PC.redText, bg: PC.redBg)
-                  else if (r.scored)
-                    PTag(s.f('marks_n', {'n': sc.marks}), fg: PC.bg, bg: PC.lime)
-                  else
-                    PTag(s.t('pass'), fg: PC.greenText, bg: PC.greenBg),
+                  Expanded(flex: 7, child: PFit(Text(fmtClockMs(t.targetTimeMs!), style: numStyle(46)))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 3,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      PFit(Text(!sc.passed ? s.t('fail') : (r.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass')), style: numStyle(26, color: gradeColor(sc))),
+                          alignment: Alignment.centerRight),
+                      PFit(Text(s.t('est_tag'), style: pSmall), alignment: Alignment.centerRight),
+                    ]),
+                  ),
                 ]),
                 const SizedBox(height: 6),
                 RunBandBoxes(s: s, rule: r, strip: true, lit: runBandIndex(sc)),
                 const SizedBox(height: 4),
-                if (sc.tip != null && sc.tip!.kind != TipKind.margin) Text(tipText(s, sc.tip!), style: pBody.copyWith(fontSize: 15)),
+                if (sc.tip != null && sc.tip!.kind != TipKind.margin) Text(tipText(s, sc.tip!), style: pBody),
               ] else
                 Row(children: [
                   _stat(s.t('distance'), fmtDistance(s, t.distance), color: PC.lime),
@@ -652,48 +811,50 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                 ]),
               const SizedBox(height: 6),
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),
+              if (!ride)
+                if (widget.onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(_session()))],
             ]),
           ),
-          if (reached) ...[
-            const SizedBox(height: 12),
+          if (reached && !ride) ...[
+            SizedBox(height: PS.gap),
             PBox(
               key: const ValueKey('rw_cool'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(s.t('cool_title'), style: pH2),
+                Text(s.t('cool_title'), style: pH3.copyWith(color: Plain.title(PC.text))),
+                Text(s.t('cool_walk'), style: pBody),
                 const SizedBox(height: 4),
-                Text(s.t('cool_walk'), style: pBody.copyWith(fontSize: 15)),
-                const SizedBox(height: 6),
                 Text(s.t('cool_then'), style: pSmall),
                 for (var i = 1; i <= 5; i++)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: 2),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('$i. ', style: pBody.copyWith(fontSize: 15, color: PC.green)),
-                      Expanded(child: Text(s.t('cool_$i'), style: pBody.copyWith(fontSize: 15))),
+                      Text('$i. ', style: pBody.copyWith(color: PC.green)),
+                      Expanded(child: Text(s.t('cool_$i'), style: pBody)),
                     ]),
                   ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(s.t('cool_water'), style: pSmall),
               ]),
             ),
           ],
-          const SizedBox(height: 12),
-          _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)),
-          const SizedBox(height: 12),
-          Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
-          const SizedBox(height: 6),
+          // ख़ाली कार्ड अपने साथ ख़ाली जगह न छोड़े
+          for (final card in [if (!ride) _lapsCard(t), _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs))])
+            if (card is! SizedBox) ...[SizedBox(height: PS.gap), card],
+          SizedBox(height: PS.gap),
+          Text(s.t('route'), style: pH3.copyWith(color: Plain.title(PC.text.pg))),
+          const SizedBox(height: 4),
           SizedBox(height: 320, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(s.t('gps_note'), style: pSmall.copyWith(color: PC.muted.pg)),
         ]),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: PS.foot,
         child: _saved
             ? PButton(label: s.t('done'), onPressed: _reset)
             : Row(children: [
                 Expanded(child: PButton(label: s.t('discard'), outline: true, onPressed: _reset)),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(child: PButton(label: s.t('save'), icon: Icons.check, onPressed: _save)),
               ]),
       ),
@@ -706,7 +867,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 int? bestExamTimeMs(List<RunSession> runs, PetExam exam, PetGender gender, double targetMeters) {
   int? best;
   for (final r in runs) {
-    if (r.exam != exam || r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
+    if (r.vehicle || r.exam != exam || r.gender != gender || !r.reachedTarget || r.targetTimeMs == null) continue;
     if ((r.targetMeters - targetMeters).abs() > 1) continue;
     if (best == null || r.targetTimeMs! < best) best = r.targetTimeMs;
   }

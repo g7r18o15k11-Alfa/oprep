@@ -111,9 +111,9 @@ double scaleBarMeters(double max) {
 }
 
 /// The run's path, drawn without any map or network: thick line, start flag, a mark every 100 m, where the runner
-/// is now, scale and north. Used live and on the result page. In the light theme the page is dark, so the map is too (`.pg`).
+/// is now, scale and north. Shown on the result page and in the history. In the light theme the page is dark, so the map is too (`.pg`).
 class RouteMap extends StatefulWidget {
-  const RouteMap({super.key, required this.route, this.meters, required this.s, this.live = false, this.header, this.emptyText, this.framed = true});
+  const RouteMap({super.key, required this.route, this.meters, required this.s, this.emptyText});
 
   /// May be the tracker's own growing list.
   final List<List<double>> route;
@@ -122,24 +122,13 @@ class RouteMap extends StatefulWidget {
   final List<double>? meters;
   final PStrings s;
 
-  /// Pulses the position dot (not when the phone asks for no animations).
-  final bool live;
-
-  /// Chips along the top, in a strip of their own that the path never enters ([headerHeight]).
-  final Widget? header;
   final String? emptyText;
-
-  /// Cut corners and a border; false = edge to edge.
-  final bool framed;
-
-  static const headerHeight = 48.0;
 
   @override
   State<RouteMap> createState() => RouteMapState();
 }
 
-class RouteMapState extends State<RouteMap> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+class RouteMapState extends State<RouteMap> {
   List<List<double>>? _route;
   int _len = -1;
   List<double>? _last;
@@ -148,8 +137,6 @@ class RouteMapState extends State<RouteMap> with SingleTickerProviderStateMixin 
   /// Exposed for tests: rebuilt only when the route has changed.
   @visibleForTesting
   RouteShape get shape => _shape;
-  @visibleForTesting
-  bool get pulsing => _pulse.isAnimating;
 
   void _sync() {
     final r = widget.route;
@@ -162,45 +149,35 @@ class RouteMapState extends State<RouteMap> with SingleTickerProviderStateMixin 
   }
 
   @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     _sync();
-    final pulse = widget.live && _shape.drawable && !MediaQuery.disableAnimationsOf(context);
-    if (pulse && !_pulse.isAnimating) _pulse.repeat();
-    if (!pulse && _pulse.isAnimating) _pulse.reset();
-    final top = widget.header == null ? 0.0 : RouteMap.headerHeight;
     final text = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     final s = widget.s;
     const shape = ChamferShape(cut: 10);
-    Widget map = ColoredBox(
+    final map = ColoredBox(
       color: PC.card2.pg,
       child: Stack(fit: StackFit.expand, children: [
         RepaintBoundary(
-          child: CustomPaint(painter: _MapPainter(_shape, top, text, Plain.on, s.t('rm_north'), (m) => m < 1000 ? '${m.round()} ${s.t('m')}' : '${(m / 1000).round()} ${s.t('km')}')),
+          child: CustomPaint(painter: _MapPainter(_shape, text, Plain.on, s.t('rm_north'), (m) => m < 1000 ? '${m.round()} ${s.t('m')}' : '${(m / 1000).round()} ${s.t('km')}')),
         ),
         if (_shape.drawable)
-          RepaintBoundary(child: CustomPaint(painter: _HerePainter(_shape, top, Plain.on, _pulse, pulse)))
+          RepaintBoundary(child: CustomPaint(painter: _HerePainter(_shape, Plain.on)))
         else
           Padding(
-            padding: EdgeInsets.fromLTRB(20, top, 20, _bottomStrip),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, _bottomStrip),
             child: Center(child: Text(widget.emptyText ?? s.t('rm_wait'), textAlign: TextAlign.center, style: pBody.copyWith(fontSize: 17, color: PC.text.pg))),
           ),
-        if (widget.header != null) Positioned(left: 0, right: 0, top: 0, height: RouteMap.headerHeight, child: widget.header!),
       ]),
     );
-    if (widget.framed) {
-      map = DecoratedBox(
+    return Semantics(
+      container: true,
+      label: s.t('rm_label'),
+      child: DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: PC.line.pg, width: 1.2))),
         child: ClipPath(clipper: const ShapeBorderClipper(shape: shape), child: map),
-      );
-    }
-    return Semantics(container: true, label: s.t('rm_label'), child: map);
+      ),
+    );
   }
 }
 
@@ -213,16 +190,54 @@ Rect _pathArea(Size size, double top) {
   return r.width > 0 && r.height > 0 ? r : Rect.fromCenter(center: size.center(Offset.zero), width: 1, height: 1);
 }
 
-class _MapPainter extends CustomPainter {
-  _MapPainter(this.shape, this.top, this.text, this.light, this.north, this.scaleLabel);
+/// Colours of a drawn route: the screen's theme, or the fixed palette of the result picture.
+class RouteLook {
+  const RouteLook({
+    required this.page,
+    required this.grid,
+    required this.skipped,
+    required this.glow,
+    required this.edge,
+    required this.line,
+    required this.text,
+    required this.start,
+    required this.arrow,
+  });
+
+  /// The map of the running screens.
+  factory RouteLook.screen({required bool light}) => RouteLook(
+        page: PC.card2.pg,
+        grid: PC.line.pg.withValues(alpha: .38),
+        skipped: PC.faint.pg.withValues(alpha: .6),
+        glow: G.gold2.pg,
+        edge: light ? G.goldLip.pg : G.goldB.pg,
+        line: light ? G.goldB.pg : G.goldA.pg,
+        text: PC.text.pg,
+        start: PC.green.pg,
+        arrow: G.gold2.pg,
+      );
+  final Color page, grid, skipped, glow, edge, line, text, start, arrow;
+}
+
+/// Draws the route, its distance marks, start flag, scale and north on any canvas: the screen's [RouteMap] and the
+/// result picture (buildRunCard).
+class RouteDrawing {
+  const RouteDrawing(this.shape, {required this.look, required this.north, required this.scaleLabel, this.top = 0, this.text = TextScaler.noScaling, this.lapsOnly = false});
   final RouteShape shape;
+  final RouteLook look;
+
+  /// Height of the strip along the top that the path never enters.
   final double top;
   final TextScaler text;
-  final bool light;
   final String north;
   final String Function(double meters) scaleLabel;
 
-  @override
+  /// Marks every 400 m only.
+  final bool lapsOnly;
+
+  /// Where the last point of the path lies in a picture of [size].
+  Offset end(Size size) => RouteFit(shape, _pathArea(size, top)).map(shape.points.last.dx, shape.points.last.dy);
+
   void paint(Canvas canvas, Size size) {
     _grid(canvas, size);
     if (!shape.drawable) return;
@@ -256,11 +271,11 @@ class _MapPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
     canvas
-      ..drawPath(skipped, line(PC.faint.pg.withValues(alpha: .6), 1.5))
-      ..drawPath(run, line(G.gold2.pg.withValues(alpha: .16), 17))
-      ..drawPath(run, line(G.gold2.pg.withValues(alpha: .28), 11))
-      ..drawPath(run, line(light ? G.goldLip.pg : G.goldB.pg, 6.5))
-      ..drawPath(run, line(light ? G.goldB.pg : G.goldA.pg, 3.5));
+      ..drawPath(skipped, line(look.skipped, 1.5))
+      ..drawPath(run, line(look.glow.withValues(alpha: .16), 17))
+      ..drawPath(run, line(look.glow.withValues(alpha: .28), 11))
+      ..drawPath(run, line(look.edge, 6.5))
+      ..drawPath(run, line(look.line, 3.5));
 
     _ticks(canvas, size, fit, seen);
     _flag(canvas, fit.map(shape.points.first.dx, shape.points.first.dy));
@@ -269,7 +284,7 @@ class _MapPainter extends CustomPainter {
 
   void _grid(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = PC.line.pg.withValues(alpha: .38)
+      ..color = look.grid
       ..strokeWidth = 1;
     for (var x = 24.0; x < size.width; x += 24) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
@@ -278,7 +293,7 @@ class _MapPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
     }
     // north
-    final tp = _tp(north, 13, PC.text.pg, FontWeight.w800);
+    final tp = _tp(north, 13, look.text, FontWeight.w800);
     final r = Offset(size.width - 14, size.height - _bottomStrip / 2);
     tp.paint(canvas, Offset(r.dx - 9 - tp.width, r.dy - tp.height / 2));
     canvas.drawPath(
@@ -288,7 +303,7 @@ class _MapPainter extends CustomPainter {
           ..lineTo(r.dx, r.dy + 3)
           ..lineTo(r.dx - 6, r.dy + 7)
           ..close(),
-        Paint()..color = G.gold2.pg);
+        Paint()..color = look.arrow);
   }
 
   TextPainter _tp(String t, double size, Color c, FontWeight w, {Paint? stroke}) => TextPainter(
@@ -304,9 +319,10 @@ class _MapPainter extends CustomPainter {
     Offset pos(RouteTick t) => fit.map(t.x, t.y);
     Offset normal(RouteTick t) => Offset(t.dy, t.dx); // screen y is down
     for (final t in shape.ticks) {
+      if (lapsOnly && !t.major) continue;
       final o = pos(t), n = normal(t) * (t.major ? 9 : 6);
       canvas.drawLine(o - n, o + n, Paint()
-        ..color = PC.text.pg
+        ..color = look.text
         ..strokeWidth = t.major ? 3 : 2);
     }
     // labels: 400 m marks first, newest first (on a track every lap passes the same spots); one that finds no
@@ -316,10 +332,10 @@ class _MapPainter extends CustomPainter {
     final here = fit.map(shape.points.last.dx, shape.points.last.dy);
     final taken = [Rect.fromLTRB(start.dx - 8, start.dy - 24, start.dx + 18, start.dy + 8), Rect.fromCircle(center: here, radius: 17)];
     final all = shape.ticks.reversed;
-    final long = shape.length > 2000;
+    final long = lapsOnly || shape.length > 2000;
     for (final t in [...all.where((t) => t.major), if (!long) ...all.where((t) => !t.major)]) {
       final size = t.major ? 14.5 : 12.0, weight = t.major ? FontWeight.w800 : FontWeight.w600;
-      final tp = _tp('${t.meters}', size, PC.text.pg, weight);
+      final tp = _tp('${t.meters}', size, look.text, weight);
       final o = pos(t), n = normal(t);
       final reach = (n.dx.abs() * tp.width + n.dy.abs() * tp.height) / 2 + (t.major ? 12 : 9);
       Rect? best;
@@ -337,12 +353,12 @@ class _MapPainter extends CustomPainter {
       }
       if (best == null) continue;
       taken.add(best);
-      _tp('${t.meters}', size, PC.card2.pg, weight,
+      _tp('${t.meters}', size, look.page, weight,
               stroke: Paint()
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 4
                 ..strokeJoin = StrokeJoin.round
-                ..color = PC.card2.pg)
+                ..color = look.page)
           .paint(canvas, best.topLeft);
       tp.paint(canvas, best.topLeft);
     }
@@ -350,10 +366,10 @@ class _MapPainter extends CustomPainter {
 
   void _flag(Canvas canvas, Offset o) {
     canvas
-      ..drawCircle(o, 7, Paint()..color = PC.card2.pg)
-      ..drawCircle(o, 5, Paint()..color = PC.green.pg)
+      ..drawCircle(o, 7, Paint()..color = look.page)
+      ..drawCircle(o, 5, Paint()..color = look.start)
       ..drawLine(o, o - const Offset(0, 21), Paint()
-        ..color = PC.text.pg
+        ..color = look.text
         ..strokeWidth = 2)
       ..drawPath(
           Path()
@@ -361,44 +377,53 @@ class _MapPainter extends CustomPainter {
             ..lineTo(o.dx + 15, o.dy - 16)
             ..lineTo(o.dx + 1, o.dy - 11)
             ..close(),
-          Paint()..color = PC.green.pg);
+          Paint()..color = look.start);
   }
 
   void _scale(Canvas canvas, Size size, RouteFit fit) {
     final m = scaleBarMeters(size.width * .3 / fit.scale);
     final len = m * fit.scale, y = size.height - _bottomStrip / 2;
     final p = Paint()
-      ..color = PC.text.pg
+      ..color = look.text
       ..strokeWidth = 2;
     canvas
       ..drawLine(Offset(14, y), Offset(14 + len, y), p)
       ..drawLine(Offset(14, y - 5), Offset(14, y + 5), p)
       ..drawLine(Offset(14 + len, y - 5), Offset(14 + len, y + 5), p);
-    final tp = _tp(scaleLabel(m), 12.5, PC.text.pg, FontWeight.w600);
+    final tp = _tp(scaleLabel(m), 12.5, look.text, FontWeight.w600);
     tp.paint(canvas, Offset(20 + len, y - tp.height / 2));
   }
+}
+
+class _MapPainter extends CustomPainter {
+  _MapPainter(this.shape, this.text, this.light, this.north, this.scaleLabel);
+  final RouteShape shape;
+  final TextScaler text;
+  final bool light;
+  final String north;
+  final String Function(double meters) scaleLabel;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      RouteDrawing(shape, look: RouteLook.screen(light: light), text: text, north: north, scaleLabel: scaleLabel).paint(canvas, size);
 
   @override
   bool shouldRepaint(covariant _MapPainter old) =>
-      !identical(old.shape, shape) || old.top != top || old.text != text || old.light != light || old.north != north;
+      !identical(old.shape, shape) || old.text != text || old.light != light || old.north != north;
 }
 
-/// Where the runner is: a dot with an arrow in the running direction. Its own layer, so that the pulse never
-/// redraws the path.
+/// Where the runner is: a dot with an arrow in the running direction.
 class _HerePainter extends CustomPainter {
-  _HerePainter(this.shape, this.top, this.light, this.pulse, this.pulsing) : super(repaint: pulse);
+  _HerePainter(this.shape, this.light);
   final RouteShape shape;
-  final double top;
-  final bool light, pulsing;
-  final Animation<double> pulse;
+  final bool light;
 
   /// सफ़ेद में रास्ता नीला है, इसलिए धावक का निशान काला
   static Color get _dot => Plain.on ? Plain.ink : G.cyan.pg;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final o = RouteFit(shape, _pathArea(size, top)).map(shape.points.last.dx, shape.points.last.dy);
-    if (pulsing) canvas.drawCircle(o, 9 + 15 * pulse.value, Paint()..color = _dot.withValues(alpha: .45 * (1 - pulse.value)));
+    final o = RouteFit(shape, _pathArea(size, 0)).map(shape.points.last.dx, shape.points.last.dy);
     if (shape.heading case final h?) {
       final d = Offset(h.dx, -h.dy), side = Offset(-d.dy, d.dx);
       final tip = o + d * 19, a = o + d * 9 + side * 7, b = o + d * 9 - side * 7;
@@ -419,5 +444,5 @@ class _HerePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _HerePainter old) =>
-      !identical(old.shape, shape) || old.top != top || old.light != light || old.pulsing != pulsing;
+      !identical(old.shape, shape) || old.light != light;
 }

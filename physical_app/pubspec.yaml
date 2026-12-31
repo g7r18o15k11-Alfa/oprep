@@ -1,0 +1,52 @@
+name: alfa_physical
+description: "ALFA Physical: भर्ती परीक्षाओं के फ़िज़िकल टेस्ट का ट्रैकर (ALFA Academy)। packages/oprep_physical का पतला खोल।"
+publish_to: 'none'
+version: 1.1.0+2
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  oprep_physical:
+    path: ../packages/oprep_physical
+  oprep_style:
+    path: ../packages/oprep_style
+  oprep_coach_voice: # कोच की रिकॉर्ड की हुई आवाज़ की फ़ाइलें
+    path: ../packages/oprep_coach_voice
+  shared_preferences: ^2.5.6
+  path_provider: ^2.1.6
+  share_plus: ^13.3.1
+  image_picker: ^1.2.4
+  # सिस्टम Photo Picker (कोई अनुमति नहीं) चालू करने के लिए सीधे नाम से
+  image_picker_android: ^0.8.13+25
+  image_picker_platform_interface: ^2.11.2
+  # बैकअप की फ़ाइल चुनना (सिस्टम का अपना पन्ना, कोई अनुमति नहीं)
+  file_selector: ^1.0.3
+  flutter_tts: ^4.2.5
+  # रनिंग घड़ी का मार्गदर्शन (रिकॉर्ड की हुई आवाज़, assets/voice)
+  audioplayers: ^6.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/voice/hi/
+    - assets/voice/en/
+  fonts:
+    - family: Mukta
+      fonts:
+        - asset: assets/fonts/Mukta-Regular.ttf
+        - asset: assets/fonts/Mukta-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Mukta-ExtraBold.ttf
+          weight: 800
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Variable.ttf

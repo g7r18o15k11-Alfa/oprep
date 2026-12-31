@@ -8,6 +8,7 @@ import '../models.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
+import 'home_widgets.dart' show PFit;
 
 /// BMI (WHO; separate boys/girls charts under 20), exam height–weight standards, monthly weight graph.
 class BmiScreen extends StatefulWidget {
@@ -105,7 +106,7 @@ class _BmiScreenState extends State<BmiScreen> {
   void _logWeight() {
     final w = _weight;
     if (w == null) {
-      pToast(context, s.t('invalid'));
+      pToast(context, s.t('invalid'), ok: false);
       return;
     }
     final now = widget.now ?? DateTime.now();
@@ -118,6 +119,7 @@ class _BmiScreenState extends State<BmiScreen> {
     widget.onWeightSaved?.call(e);
     if (firstThisMonth) widget.onCoins?.call(widget.coinRules.weightLog, 'weight_log');
     _saveProfile();
+    HapticFeedback.lightImpact();
     pToast(context, s.t('weight_saved'));
   }
 
@@ -128,7 +130,7 @@ class _BmiScreenState extends State<BmiScreen> {
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: Text(label, maxLines: 1, style: pSmall.copyWith(color: PC.muted))),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           TextField(
             controller: c,
             keyboardType: TextInputType.numberWithOptions(decimal: decimal),
@@ -137,8 +139,7 @@ class _BmiScreenState extends State<BmiScreen> {
               LengthLimitingTextInputFormatter(maxLen),
             ],
             textAlign: TextAlign.center,
-            style: numStyle(18),
-            decoration: const InputDecoration(isDense: true),
+            style: numStyle(17),
             onEditingComplete: () {
               FocusScope.of(context).unfocus();
               _saveProfile();
@@ -150,13 +151,13 @@ class _BmiScreenState extends State<BmiScreen> {
   @override
   Widget build(BuildContext context) {
     return themed(Scaffold(
-      appBar: AppBar(title: Text(s.t('bmi_title'))),
+      appBar: pAppBar(context, s.t('bmi_title')),
       // दौर 2 (जाँच-रिपोर्ट #19): कॉम्पैक्ट — कम खाली जगह, छोटे अंक, कटे-कोने खाने (theme)
-      body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+      body: ListView(padding: PS.page, children: [
         PBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [_field(_h, s.t('height_cm')), const SizedBox(width: 10), _field(_w, s.t('weight_kg'))]),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Row(children: [
               _field(_ay, s.t('age_y'), decimal: false, maxLen: 2),
               const SizedBox(width: 10),
@@ -164,15 +165,18 @@ class _BmiScreenState extends State<BmiScreen> {
             ]),
           ]),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: PS.gap),
         _result(),
-        const SizedBox(height: 8),
+        SizedBox(height: PS.gap),
         _examStandards(),
-        const SizedBox(height: 8),
+        SizedBox(height: PS.gap),
         _weightCard(),
       ]),
     ));
   }
+
+  /// पूरा लंबा पता नहीं, केवल साइट का नाम
+  static String _host(String url) => Uri.tryParse(url)?.host.isNotEmpty == true ? Uri.parse(url).host : url;
 
   String _catLabel(BmiCategory c) => s.t('cat_${c.name}');
 
@@ -181,7 +185,7 @@ class _BmiScreenState extends State<BmiScreen> {
     if (h == null || w == null) return PNote(s.t('enter_hw'));
     final r = Bmi.classify(weightKg: w, heightCm: h, gender: widget.gender, ageMonths: _ageMonths);
     final color = switch (r.category) {
-      BmiCategory.normal => Plain.on ? Plain.greenInk : PC.lime,
+      BmiCategory.normal => PC.greenText,
       BmiCategory.overweight || BmiCategory.underweight || BmiCategory.thinness => PC.yellowText,
       BmiCategory.obesity => PC.redText,
     };
@@ -194,32 +198,36 @@ class _BmiScreenState extends State<BmiScreen> {
     } else {
       cuts = const [18.5, 25, 30];
     }
-    colors = Plain.on ? const [Color(0xFF7FA3DA), Plain.green, Plain.edge, Plain.red] : const [PC.yellow, PC.lime, PC.orange, PC.red]; // plain-ok: कम / सामान्य / ज़्यादा / मोटापा अलग दिखें
+    colors = Plain.on ? const [Color(0xFF7FA3DA), Plain.green, Plain.edge, Plain.red] : const [PC.yellow, PC.green, PC.orange, PC.red]; // plain-ok: कम / सामान्य / ज़्यादा / मोटापा अलग दिखें
     final am = _ageMonths;
     final sex = s.t(widget.gender == PetGender.male ? 'boys' : 'girls');
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('your_bmi'), style: pSmall),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(fmtNum(r.bmi), style: numStyle(34, color: color)),
-          const SizedBox(width: 10),
-          Padding(padding: const EdgeInsets.only(bottom: 6), child: PTag(_catLabel(r.category), fg: PC.bg, bg: color)),
+        Row(children: [
+          Expanded(
+            child: PFit(Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(s.t('your_bmi'), style: pH3.copyWith(color: Plain.title(PC.text))),
+              const SizedBox(width: 10),
+              Text(fmtNum(r.bmi), style: numStyle(32, color: color)),
+            ])),
+          ),
+          const SizedBox(width: 8),
+          PTag(_catLabel(r.category), fg: PC.bg, bg: color),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         BmiGauge(value: r.bmi, cuts: cuts, colors: colors),
-        const SizedBox(height: 8),
-        Text(s.f('normal_range', {'a': fmtNum(lo), 'b': fmtNum(hi)}), style: pBody.copyWith(fontSize: 15)),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
+        Text(s.f('normal_range', {'a': fmtNum(lo), 'b': fmtNum(hi)}), style: pBody),
+        const SizedBox(height: 2),
         Text(
           r.method == BmiMethod.whoTeen
               ? s.f('method_teen', {'sex': sex, 'age': s.f('age_fmt', {'y': am! ~/ 12, 'm': am % 12})})
               : s.t('method_adult'),
           style: pSmall,
         ),
-        const SizedBox(height: 4),
-        Text(s.t('bmi_disclaimer'), style: pSmall.copyWith(color: PC.faint)),
-        Text('${s.t('source')}: WHO — ${r.method == BmiMethod.whoTeen ? Bmi.whoTeenSource : Bmi.whoAdultSource}',
-            style: pSmall.copyWith(color: PC.faint, fontSize: 11.5)),
+        Text(s.t('bmi_disclaimer'), style: pSmall),
+        Text('${s.t('source')}: ${_host(r.method == BmiMethod.whoTeen ? Bmi.whoTeenSource : Bmi.whoAdultSource)}',
+            style: pSmall.copyWith(color: PC.faint, fontSize: 12)),
       ]),
     );
   }
@@ -231,7 +239,7 @@ class _BmiScreenState extends State<BmiScreen> {
     // Army chart (official, Agniveer notification para 3.2)
     if (exam == PetExam.agniveer && widget.gender == PetGender.male) {
       children.add(_armyCard());
-      children.add(const SizedBox(height: 12));
+      children.add(SizedBox(height: PS.gap));
     }
     final std = BodyStandards.forExam(exam, widget.gender);
     if (std != null) children.add(_standardsCard(std));
@@ -266,13 +274,13 @@ class _BmiScreenState extends State<BmiScreen> {
                 'max': fmtNum(row.maxKg),
                 'age': row.ageBand == '17-20' ? '17–20' : '20–30',
               }),
-              style: pBody.copyWith(fontSize: 15)),
+              style: pBody),
           const SizedBox(height: 6),
           Align(alignment: Alignment.centerLeft, child: status),
         ],
         const SizedBox(height: 6),
         Text(s.t('army_note'), style: pSmall),
-        Text('${s.t('source')}: ${ArmyWeightStandard.source}', style: pSmall.copyWith(color: PC.faint, fontSize: 11.5)),
+        Text('${s.t('source')}: ${_host(ArmyWeightStandard.source)}', style: pSmall.copyWith(color: PC.faint, fontSize: 12)),
       ]),
     );
   }
@@ -283,14 +291,14 @@ class _BmiScreenState extends State<BmiScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(s.f('exam_standards', {'exam': examName(s, widget.exam)}), style: pH2.copyWith(color: Plain.title(PC.text))),
         if (std.secondary) Text('(${s.t('secondary_src')})', style: pSmall.copyWith(color: PC.yellowText)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         for (final r in std.rows)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
+            padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t(r.groupKey), style: pBody.copyWith(fontSize: 15)),
+                  Text(s.t(r.groupKey), style: pBody),
                   Text(
                     [
                       if (r.heightCm != null) '${s.t('std_height')} ${_fmtStd(r.heightCm)} ${s.t('u_cm')}',
@@ -307,9 +315,8 @@ class _BmiScreenState extends State<BmiScreen> {
         const SizedBox(height: 4),
         for (final k in std.noteKeys) Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.t(k), style: pSmall)),
         const SizedBox(height: 4),
-        // पूरा लंबा पता नहीं — सिर्फ़ साइट का नाम (समीक्षा दौर 3)
-        Text('${s.t('source')}: ${Uri.tryParse(std.source)?.host.isNotEmpty == true ? Uri.parse(std.source).host : std.source}',
-            style: pSmall.copyWith(color: PC.faint, fontSize: 11.5)),
+        Text('${s.t('source')}: ${_host(std.source)}',
+            style: pSmall.copyWith(color: PC.faint, fontSize: 12)),
       ]),
     );
   }
@@ -333,15 +340,16 @@ class _BmiScreenState extends State<BmiScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(s.t('weight_log'), style: pH2.copyWith(color: Plain.title(PC.text))),
         Text(s.t('monthly_hint'), style: pSmall),
-        const SizedBox(height: 10),
+        const SizedBox(height: 4),
         if (months.length < 2)
-          Text(s.t('weight_need2'), style: pSmall.copyWith(color: PC.faint))
+          Text(s.t('weight_need2'), style: pSmall)
         else
           LineChartView(
             points: [for (final m in months) ChartPoint(s.month(m.$1.month), m.$2)],
-            yLabel: (v) => v.toStringAsFixed(1),
+            yLabel: (v) => _fmt(v),
+            steps: const [.5, 1, 2, 5, 10, 20],
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
         PButton(label: s.t('log_weight'), icon: Icons.monitor_weight_outlined, outline: true, onPressed: _logWeight),
       ]),
     );

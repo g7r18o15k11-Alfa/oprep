@@ -188,8 +188,12 @@ class RunSession {
     this.splitsMs = const [],
     this.splitMeters = 1000,
     this.route = const [],
+    this.routeMeters = const [],
+    this.lapsMs = const [],
+    this.targetSec,
     this.marks,
     this.passed,
+    this.vehicle = false,
   });
 
   final DateTime startedAt;
@@ -212,9 +216,21 @@ class RunSession {
   /// Route as metres east/north of the start point (no map tiles needed).
   final List<List<double>> route;
 
+  /// Distance run at each point of [route]; empty in runs saved before the result card.
+  final List<double> routeMeters;
+
+  /// Cumulative elapsed time at each full 400 m lap; empty in runs saved before the result card.
+  final List<int> lapsMs;
+
+  /// The target finish time the student ran for (RunTarget.seconds); null in runs saved before the result card.
+  final int? targetSec;
+
   /// Marks for the exam run at `targetTimeMs` (scored exams), null otherwise.
   final int? marks;
   final bool? passed;
+
+  /// Ridden, not run (RunTracker.vehicleRules): kept in the history, but no marks, no best, no chart, no sharing.
+  final bool vehicle;
 
   String get id => startedAt.millisecondsSinceEpoch.toString();
 
@@ -233,8 +249,12 @@ class RunSession {
         'splits_ms': splitsMs,
         'split_m': splitMeters,
         'route': [for (final p in route) [double.parse(p[0].toStringAsFixed(1)), double.parse(p[1].toStringAsFixed(1))]],
+        if (routeMeters.isNotEmpty) 'route_m': [for (final m in routeMeters) m.round()],
+        if (lapsMs.isNotEmpty) 'laps_ms': lapsMs,
+        if (targetSec != null) 'target_s': targetSec,
         if (marks != null) 'marks': marks,
         if (passed != null) 'passed': passed,
+        if (vehicle) 'vehicle': true,
       };
 
   factory RunSession.fromJson(Map<String, dynamic> j) => RunSession(
@@ -252,8 +272,12 @@ class RunSession {
           for (final p in (j['route'] as List? ?? const []))
             [((p as List)[0] as num).toDouble(), (p[1] as num).toDouble()]
         ],
+        routeMeters: [for (final x in (j['route_m'] as List? ?? const [])) (x as num).toDouble()],
+        lapsMs: [for (final x in (j['laps_ms'] as List? ?? const [])) (x as num).toInt()],
+        targetSec: (j['target_s'] as num?)?.toInt(),
         marks: (j['marks'] as num?)?.toInt(),
         passed: j['passed'] as bool?,
+        vehicle: j['vehicle'] == true,
       );
 }
 
