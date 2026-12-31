@@ -5,6 +5,7 @@
 // सुरक्षा-नियम: firebase/tests/live.test.mjs (emulator)। Cloud Function का हिसाब: firebase/functions/src/duel.test.ts।
 import 'dart:async';
 import 'dart:io';
+import 'support/test_fonts.dart';
 import 'dart:math';
 
 // fake_async flutter_test के साथ आता है (pubspec में अलग से नहीं जोड़ा — निदेशक pubspec ख़ुद बदलते हैं)
@@ -267,6 +268,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Widget _app(AppState st, Widget home, {bool layer = false}) => AppScope(
@@ -975,6 +977,31 @@ void main() {
         expect(find.text(st.s.t('lv_unavailable')), findsOneWidget);
         expect(db.docs['duel/${_b}_$_a']!['state'], 'expired');
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/v36/${lang}_wait_expired.png'));
+        await t.runAsync(svc.close);
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 1));
+      });
+
+      testWidgets('$lang इंतज़ार-शीट बंद होते समय सूचना आए तो नीचे का पन्ना न हटे', (t) async {
+        _phone(t);
+        final (st, svc) = await me(t, lang);
+        const f = FriendRow(uid: _a, username: 'aarav_kne', status: 'ok');
+        await t.runAsync(() async => expect(await svc.send(f: f, draft: _mathDraft()), isNull));
+        await t.pumpWidget(_app(st, const Scaffold(body: Text('home'))));
+        navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: LiveWaitSheet(friend: f))));
+        await _settle(t, 6);
+        expect(find.byType(LiveWaitSheet), findsOneWidget);
+        navigatorKey.currentState!.pop();
+        await t.pump(const Duration(milliseconds: 20));
+        expect(find.byType(LiveWaitSheet), findsOneWidget);
+        await t.runAsync(() async {
+          await svc.cancel();
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        expect(svc.cur?.state, 'cancelled');
+        await _settle(t, 10);
+        expect(find.byType(LiveWaitSheet), findsNothing);
+        expect(find.text('home'), findsOneWidget);
         await t.runAsync(svc.close);
         await t.pumpWidget(const SizedBox());
         await t.pump(const Duration(seconds: 1));

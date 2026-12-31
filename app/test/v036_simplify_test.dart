@@ -12,6 +12,7 @@ import 'package:oprep/screens/home.dart';
 import 'package:oprep/screens/onboarding.dart';
 import 'package:oprep/screens/progress.dart';
 import 'package:oprep/screens/room.dart';
+import 'package:oprep/screens/shell.dart';
 import 'package:oprep/screens/study.dart';
 import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/today/today_tasks.dart';
@@ -50,14 +51,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('engine: करंट अफ़ेयर्स मिशन का काम', () {
-    testWidgets('caToday → ज़रूरी काम "ca" (PET आख़िर में ही)', (t) async {
+    testWidgets('करंट अफ़ेयर्स पहला, मॉक टेस्ट आख़िरी; अंक खुला हो तो ज़रूरी', (t) async {
       final st = await seeded(t);
       final now = DateTime(2026, 12, 7, 9);
-      final items = buildMission(now, st.progress, petExam: true, physicalReady: true, caToday: true);
+      final items = buildMission(now, st.progress, caReady: true);
       final ca = items.firstWhere((i) => i.id == 'ca');
       expect(ca.optional, false);
-      expect(items.last.id, 'pet');
-      expect(buildMission(now, st.progress, petExam: true, physicalReady: true).any((i) => i.id == 'ca'), false);
+      expect(items.first.id, 'ca');
+      expect(items.last.id, 'paper');
+      expect(buildMission(now, st.progress).first.optional, true);
       await teardown(t);
     });
   });
@@ -68,19 +70,22 @@ void main() {
         phone(t);
         final st = await seeded(t, lang: lang);
         await pumpTab(t, st, const TodayTab());
-        for (final k in ['home_header', 'study_today', 'home_mission', 'mission_list', 'home_avatar', 'home_name']) {
+        for (final k in ['study_today', 'home_mission', 'mission_list']) {
           expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
+        }
+        // निदेशक (दूसरा फ़ीडबैक भाग 2): नाम/अवतार/सिक्के वाली पट्टी अब HomeShell की साझा PlayerBar में — पन्ने में दोहराई नहीं
+        for (final k in ['home_header', 'home_avatar', 'home_name']) {
+          expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
         }
         // दूसरे घरों में गए
         for (final k in ['tile_ca', 'tile_jobs', 'tile_pet', 'home_exam_badge', 'home_weekly_mock']) {
           expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
         }
         expect(find.byType(CampusCard), findsNothing);
-        // क्रम: नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़…; करंट अफ़ेयर्स का काम मौजूद (अंक है)
+        // क्रम (निदेशक, 25 दिसं): ग़लतियाँ सबसे ऊपर → नोट्स → वन-लाइनर → करंट अफ़ेयर्स → क्विज़…; करंट अफ़ेयर्स का काम मौजूद (अंक है)
         expect(st.feeds.ca, isNotNull);
         final order = missionOrder(t);
-        expect(order.first, 'notes');
-        expect(order.indexOf('ol'), lessThan(order.indexOf('ca')));
+        expect(order.where(const {'ca', 'fix', 'room', 'ol', 'quiz', 'paper'}.contains), ['ca', if (st.mission(st.exam).any((m) => m.id == 'fix')) 'fix', 'room', 'ol', 'quiz', 'paper'], reason: 'निदेशक का क्रम, 27 दिसं');
         expect(order, contains('ca'));
         // v0.3.8: सारे काम हमेशा दिखते हैं (पूरा हुआ क्विज़ भी), कोई तह नहीं
         expect(find.byKey(const ValueKey('mission_quiz')), findsOneWidget);
@@ -93,7 +98,9 @@ void main() {
     testWidgets('नाम · @username हेडर में', (t) async {
       phone(t);
       final st = await seeded(t);
-      await pumpTab(t, st, const TodayTab());
+      // नाम-पट्टी अब HomeShell की साझा PlayerBar में
+      await t.pumpWidget(app(st, const HomeShell()));
+      await settle(t);
       // v0.3.7: पहली पंक्ति नाम, दूसरी @username (अलग Text)
       final txt = [for (final w in t.widgetList<Text>(find.descendant(of: find.byKey(const ValueKey('home_name')), matching: find.byType(Text)))) w.data ?? ''].join(' ');
       expect(txt, contains('आरव कुमार'));
@@ -113,26 +120,6 @@ void main() {
       }
       expect(st.progress.tasksToday, contains('ca'));
       expect(st.mission().firstWhere((m) => m.id == 'ca').done, true);
-      await teardown(t);
-    });
-
-    testWidgets('रविवार: आज का साप्ताहिक मॉक "आज के ख़ास काम" में', (t) async {
-      phone(t);
-      final st = await seeded(t);
-      st.clock.set(DateTime(2026, 12, 6, 10)); // रविवार
-      await pumpTab(t, st, const TodayTab());
-      expect(find.byKey(const ValueKey('mission_mock')), findsOneWidget);
-      expect(find.text(st.s.t('t8_extra_tasks')), findsOneWidget);
-      await teardown(t);
-    });
-
-    testWidgets('सोमवार (सिपाही): PET का काम; NTPC में नहीं', (t) async {
-      phone(t);
-      final st = await seeded(t);
-      st.clock.set(DateTime(2026, 12, 7, 10)); // सोमवार
-      expect(st.mission().any((m) => m.id == 'pet'), true);
-      st.currentExam = 'ntpc';
-      expect(st.mission('ntpc').any((m) => m.id == 'pet'), false);
       await teardown(t);
     });
 
@@ -226,23 +213,19 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('स्टडी रूम: क़दम 1 समय · क़दम 2 एक पंक्ति (शीट में बदलें) · आँकड़े नहीं', (t) async {
+    testWidgets('स्टडी रूम (दौर 2): क़दम 1 विषय-टॉपिक · क़दम 2 क्या पढ़ेंगे · घड़ी नीचे · आँकड़े/किताब-पंक्ति नहीं', (t) async {
       phone(t);
       final st = await seeded(t);
       await pumpTab(t, st, const RoomTab());
       expect(find.byKey(const ValueKey('room_step1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('room_choice')), findsOneWidget);
+      expect(find.byKey(const ValueKey('room_step2')), findsOneWidget);
       expect(find.byKey(const ValueKey('topic_card')), findsNothing);
       expect(find.text(st.s.t('study_stats')), findsNothing);
-      await t.tap(find.byKey(const ValueKey('room_choice')));
-      await settle(t);
-      await t.tap(find.byKey(const ValueKey('room_kind_ol')));
-      await settle(t);
-      expect(st.studyFinder[st.exam]?['kind'], 'ol');
-      await t.tap(find.byKey(const ValueKey('room_choice_ok')));
-      await settle(t);
-      await t.scrollUntilVisible(find.byKey(const ValueKey('room_self_row')), 300);
-      expect(find.byKey(const ValueKey('room_self_row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('room_self_row')), findsNothing);
+      final y1 = t.getTopLeft(find.byKey(const ValueKey('room_step1'))).dy;
+      final y2 = t.getTopLeft(find.byKey(const ValueKey('room_step2'))).dy;
+      final y3 = t.getTopLeft(find.byKey(const ValueKey('room_clock'))).dy;
+      expect(y1 < y2 && y2 < y3, isTrue, reason: 'क्रम: विषय → क्या पढ़ेंगे → स्टॉप-वॉच');
       await teardown(t);
     });
 
@@ -250,7 +233,11 @@ void main() {
       phone(t);
       final st = await seeded(t);
       ProgressTab.tipsEnabled = false;
-      addTearDown(() => ProgressTab.tipsEnabled = true);
+      ProgressTab.debugOpenAll = true; // दौर 2: "महीना · अब तक" अब ढहने वाले स्टडी-टाइम खंड में
+      addTearDown(() {
+        ProgressTab.tipsEnabled = true;
+        ProgressTab.debugOpenAll = false;
+      });
       await pumpTab(t, st, const ProgressTab());
       expect(find.text(st.s.t('avatar_shop')), findsNothing);
       await t.scrollUntilVisible(find.byKey(const ValueKey('pg_month_all')), 300);

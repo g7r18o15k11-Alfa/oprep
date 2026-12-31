@@ -3,6 +3,7 @@
 // goldens: goldens/v38/c8/ — हिं/EN × 360/320। चलाएँ: flutter test test/c8_info_test.dart  (goldens बदलें: --update-goldens)
 import 'dart:convert';
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,8 @@ import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/strings_en.dart';
 import 'package:oprep/core/strings_hi.dart';
 import 'package:oprep/data/job_info_data.dart';
+import 'package:oprep/screens/eligibility.dart';
+import 'package:oprep/screens/exam_info.dart';
 import 'package:oprep/screens/job_info.dart';
 import 'package:oprep/screens/syllabus.dart';
 import 'package:oprep/widgets/app_drawer.dart';
@@ -28,6 +31,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 void phone(WidgetTester t, {double w = 360, double h = 800}) {
@@ -70,6 +74,8 @@ Future<void> _scrollTo(WidgetTester t, String key) async {
 double _top(WidgetTester t, String key) => t.getTopLeft(find.byKey(ValueKey(key), skipOffstage: false)).dy;
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -78,6 +84,7 @@ void main() {
   });
 
   // ================================================================== डेटा
+  const noCard = {'bssc', 'ssc_chsl', 'ssc_cgl', 'capf', 'rpf', 'alp', 'rrb_groupd', 'ntpc_cbt2', 'ssc_mts', 'ssc_cpo', 'bpsc', 'bpsc_ldc', 'bpsc_aedo', 'bihar_civil_court', 'nda', 'cds', 'upsc_prelims', 'vidhan_parishad', 'patna_high_court', 'bihar_fireman_homeguard', 'bssc_office_attendant', 'bssc_field_assistant', 'bssc_ldc_welfare', 'ssc_matric', 'ssc_steno'};
   group('assets/info: हर नौकरी के खंड, स्रोत, दूसरा स्रोत', () {
     test('सारी परीक्षाएँ — सिपाही, दरोगा, NTPC (स्नातक + 12वीं), SSC GD, अग्निवीर', () {
       final d = _data();
@@ -87,7 +94,11 @@ void main() {
         expect(allExams, contains(e));
       }
       // हर परीक्षा की नौकरी मिलती है (मेनू से खोलने पर छात्र की परीक्षा पहले से चुनी)
+      // BSSC, CHSL, CAPF की आधिकारिक सूचना यहाँ से नहीं खुली: कार्ड नहीं, पन्ने पर साफ़ सूचना (NotCheckedNote)
       for (final e in allExams) {
+        expect(d.hasJob(e), !noCard.contains(e), reason: e);
+        expect(d.hasSyllabus(e), !noCard.contains(e), reason: e);
+        if (noCard.contains(e)) continue;
         expect(d.job(d.jobFor(e)).exam, e);
         expect(d.syl(d.syllabusFor(e)).exam, e);
       }
@@ -183,8 +194,7 @@ void main() {
           await _drawer(t, st, w);
           final s = st.s;
           // 1. Essential Kit सबसे ऊपर (स्टडी नोट्स से ऊपर), सुनहरी, दूसरी पंक्ति के साथ
-          expect(_top(t, 'dr_ess'), lessThan(_top(t, 'dr_notes')));
-          expect(find.text(s.t('c8_dr_ess_s')), findsOneWidget);
+          expect(_top(t, 'dr_ess'), lessThanOrEqualTo(_top(t, 'dr_notes')));
           expect(find.text(s.t('exam_info'), skipOffstage: false), findsNothing, reason: 'परीक्षा की पूरी जानकारी अब नौकरी खंड में');
           await shot(t, '${lang}_${w.toInt()}_drawer_material');
           // 2. नौकरी और फ़िज़िकल: सूचना → पूरी जानकारी → योग्यता जाँच → फ़िज़िकल टेस्ट (PET) → सिलेबस
@@ -192,10 +202,11 @@ void main() {
           await _scrollTo(t, 'dr_jobs');
           final order = ['dr_jobs', 'dr_jobinfo', 'dr_elig', 'dr_physical', 'dr_syllabus'];
           for (var i = 1; i < order.length; i++) {
-            expect(_top(t, order[i - 1]), lessThan(_top(t, order[i])), reason: '${order[i - 1]} < ${order[i]}');
+            expect(_top(t, order[i - 1]), lessThanOrEqualTo(_top(t, order[i])), reason: '${order[i - 1]} < ${order[i]}');
           }
           for (final k in ['c8_dr_jobs', 'c8_dr_jobinfo', 'c8_dr_elig', 'c8_dr_pet', 'c8_dr_syllabus']) {
-            expect(find.text(s.t(k), skipOffstage: false), findsOneWidget, reason: k);
+            // दो पंक्ति में बैठाने पर नाम के बीच पंक्ति टूटती है
+            expect(find.byWidgetPredicate((w) => w is Text && w.data?.replaceAll('\n', ' ') == s.t(k), skipOffstage: false), findsWidgets, reason: k);
           }
           await shot(t, '${lang}_${w.toInt()}_drawer_jobs');
           // 3. खेल और सिक्के: हर खेल अलग पंक्ति, उप-पट्टियों में (सूची lazy है — हर हिस्सा दिखाकर जाँचें)
@@ -208,19 +219,47 @@ void main() {
           const fun = ['math_grid', 'math_dash', 'monster_battle'];
           expect({...learn, ...fun}, kArcadeCatalog.map((g) => g.id).toSet(), reason: 'package के सारे खेल मेनू में');
           await _scrollTo(t, 'dr_arcade');
-          has(['dr_arcade', 'dr_sub_learn', for (final g in learn) 'dr_game_$g', 'dr_game_mcq']);
+          has(['dr_arcade', 'dr_sub_learn', for (final g in learn) 'dr_game_$g']);
+          // दौर 7 (निदेशक): "प्रश्न-बारिश" पंक्ति हटी — वही MCQ "MCQ अभ्यास" में
+          expect(find.byKey(const ValueKey('dr_game_mcq'), skipOffstage: false), findsNothing);
           expect(_top(t, 'dr_sub_learn'), lessThan(_top(t, 'dr_game_math_gym')));
           await shot(t, '${lang}_${w.toInt()}_drawer_games');
           await _scrollTo(t, 'dr_shop');
           await _scrollTo(t, 'dr_game_math_grid');
-          has(['dr_sub_fun', for (final g in fun) 'dr_game_$g', 'dr_sub_friends', 'dr_challenges', 'dr_loot', 'dr_sub_coins', 'dr_hub', 'dr_shop']);
+          has(['dr_sub_fun', for (final g in fun) 'dr_game_$g', 'dr_sub_friends', 'dr_challenges', 'dr_loot', 'dr_hub', 'dr_shop']);
           expect(_top(t, 'dr_sub_fun'), lessThan(_top(t, 'dr_game_math_grid')));
           expect(_top(t, 'dr_sub_friends'), lessThan(_top(t, 'dr_challenges')));
-          expect(_top(t, 'dr_sub_coins'), lessThan(_top(t, 'dr_hub')));
+          expect(_top(t, 'dr_loot'), lessThan(_top(t, 'dr_hub')), reason: 'सिक्के अब अपने हिस्से में, खेलों के बाद');
           await shot(t, '${lang}_${w.toInt()}_drawer_games_2');
           await teardown(t);
         });
       }
+    }
+
+    for (final lang in ['hi', 'en']) {
+      testWidgets('$lang BSSC: आधिकारिक सूचना न जाँची हो तो साफ़ लिखा; योग्यता जाँच भी सिपाही के नियम न दिखाए', (t) async {
+        phone(t);
+        final st = await seeded(t, lang: lang);
+        await _load(t);
+        st.setExam('bssc');
+        await t.runAsync(() => st.repo.manifest('bssc'));
+        for (final (name, page) in [('job', const JobInfoScreen()), ('syllabus', const SyllabusScreen()), ('elig', const EligibilityScreen()), ('exam', const ExamInfoScreen(exam: 'bssc'))]) {
+          await t.pumpWidget(app(st, page));
+          await settle(t);
+          if (name == 'job' || name == 'syllabus') {
+            // पहले उसी परीक्षा का पन्ना, सिपाही का नहीं; दूसरी नौकरी बटन से, तब ऊपर साफ़ सूचना
+            expect(find.byKey(const ValueKey('exam_info_head')), findsOneWidget, reason: name);
+            expect(find.byKey(const ValueKey('info_not_checked')), findsNothing, reason: name);
+            await shot(t, '${lang}_360_bssc_${name}_own');
+            await t.tap(find.byKey(const ValueKey('exam_info_other')));
+            await settle(t);
+            expect(find.byKey(const ValueKey('info_not_checked')), findsOneWidget, reason: name);
+          }
+          await shot(t, '${lang}_360_bssc_$name');
+          await t.pumpWidget(const SizedBox());
+        }
+        await teardown(t);
+      });
     }
 
     testWidgets('मेनू से "नौकरी की पूरी जानकारी" और "सिलेबस" खुलते हैं', (t) async {

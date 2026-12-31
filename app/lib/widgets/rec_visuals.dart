@@ -6,6 +6,7 @@
 //  • RecTopBar (खेल): लाल बिंदु + समय · रोकें · बंद करें; RecFloatingBar (ऐप-वीडियो): खिसकाने लायक छोटा controller
 //  • RecStrip: "@username · ज़िला · OPrep · oprep.in" (promo: "Powered by ALFA Academy · Enquiry: 9955150786")
 //  • TouchRings: उँगली जहाँ छुए वहाँ चमकता घेरा (ट्यूटोरियल के लिए)
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -18,24 +19,29 @@ import '../core/record_prefs.dart';
 import '../core/recorder.dart';
 import '../screens/friends.dart' show friendAvatar;
 import 'common.dart';
+import 'package:oprep_style/oprep_style.dart' show SlantBorder;
 
 /// एक theme के रंग
 class RecStyle {
-  const RecStyle({required this.bg, required this.accent, required this.accent2, required this.ink});
+  const RecStyle({required this.bg, required this.accent, required this.accent2, required this.ink, this.redHead = false});
   final List<Color> bg;
   final Color accent, accent2;
 
   /// चमकीली पट्टी पर गहरा अक्षर
   final Color ink;
 
+  /// सफ़ेद थीम में शीर्षक हरा होता है (नीला कभी नहीं); "आग" वाले रूप में लाल
+  final bool redHead;
+  Color get head => Plain.title(accent, bad: redHead);
+
   static RecStyle of(RecTheme t) => switch (t) {
-        RecTheme.gold => const RecStyle(bg: [Color(0xFF231A06), Color(0xFF0B0E14)], accent: C.gold, accent2: C.goldLight, ink: Color(0xFF1A1205)),
-        RecTheme.neon => const RecStyle(bg: [Color(0xFF120A2E), Color(0xFF05040F)], accent: Color(0xFF22D3EE), accent2: Color(0xFFE879F9), ink: Color(0xFF041218)),
-        RecTheme.fire => const RecStyle(bg: [Color(0xFF2E0E04), Color(0xFF0C0503)], accent: Color(0xFFFF7A1A), accent2: Color(0xFFFFD166), ink: Color(0xFF1F0A02)),
-        RecTheme.police => const RecStyle(bg: [Color(0xFF08183A), Color(0xFF030814)], accent: Color(0xFF3B82F6), accent2: Color(0xFFDCE8FF), ink: Color(0xFF030B1C)),
+        RecTheme.gold => const RecStyle(bg: [Duo(0xFF231A06, 0xFFFAF2E1, 0xFFFFFFFF), Duo(0xFF0B0E14, 0xFFFFFDF6, 0xFFFFFFFF)], accent: Duo(0xFFF5C451, 0xFF875800, 0xFF157A3C), accent2: Duo(0xFFFFE6A3, 0xFF6B4500, 0xFF1457B8), ink: Duo(0xFF1A1205, 0xFFFFFFFF, 0xFFFFFFFF)),
+        RecTheme.neon => const RecStyle(bg: [Duo(0xFF120A2E, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF05040F, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF22D3EE, 0xFF096876, 0xFF1457B8), accent2: Duo(0xFFE879F9, 0xFFA208B9, 0xFF157A3C), ink: Duo(0xFF041218, 0xFFE0F2FA, 0xFFFFFFFF)),
+        RecTheme.fire => const RecStyle(bg: [Duo(0xFF2E0E04, 0xFFFBE6E0, 0xFFFDEBEA), Duo(0xFF0C0503, 0xFFF8E7E2, 0xFFFDEBEA)], accent: Duo(0xFFFF7A1A, 0xFF9A4304, 0xFFC62828), accent2: Duo(0xFFFFD166, 0xFF7C5803, 0xFF1457B8), ink: Duo(0xFF1F0A02, 0xFFFBE7E0, 0xFFFFFFFF), redHead: true),
+        RecTheme.police => const RecStyle(bg: [Duo(0xFF08183A, 0xFFFFFDF6, 0xFFFFFFFF), Duo(0xFF030814, 0xFFF3ECDA, 0xFFF3F6FA)], accent: Duo(0xFF3B82F6, 0xFF3B82F6, 0xFF123F86), accent2: Duo(0xFFDCE8FF, 0xFF3A425E, 0xFF157A3C), ink: Duo(0xFF030B1C, 0xFFFFFDF6, 0xFFFFFFFF)),
       };
 
-  LinearGradient get shine => LinearGradient(colors: [accent, accent2, accent]);
+  LinearGradient get shine => OpLinear(colors: [accent, accent2, accent]);
 }
 
 // ============================================================ पृष्ठभूमि (theme के हिसाब से, t = 0…1)
@@ -54,6 +60,10 @@ class _BackdropPainter extends CustomPainter {
   final double t;
   @override
   void paint(Canvas canvas, Size s) {
+    if (Plain.on) {
+      canvas.drawRect(Offset.zero & s, Paint()..color = Plain.white);
+      return;
+    }
     final st = RecStyle.of(theme);
     final rect = Offset.zero & s;
     canvas.drawRect(rect, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, s.height), st.bg));
@@ -61,7 +71,7 @@ class _BackdropPainter extends CustomPainter {
     switch (theme) {
       case RecTheme.gold:
         // धीमी घूमती सुनहरी किरणें
-        for (var i = 0; i < 12; i++) {
+        for (var i = 0; i < (Plain.on ? 0 : 12); i++) {
           final a = i * math.pi / 6 + t * .6;
           final r = s.longestSide;
           final p = Path()
@@ -111,7 +121,7 @@ class _BackdropPainter extends CustomPainter {
           canvas.drawPath(p, Paint()..color = col.withValues(alpha: .07));
         }
     }
-    canvas.drawCircle(c, s.shortestSide * .42, Paint()..shader = ui.Gradient.radial(c, s.shortestSide * .42, [st.accent.withValues(alpha: .22), st.accent.withValues(alpha: 0)]));
+    if (!Plain.on) canvas.drawCircle(c, s.shortestSide * .42, Paint()..shader = ui.Gradient.radial(c, s.shortestSide * .42, [st.accent.withValues(alpha: .22), st.accent.withValues(alpha: 0)]));
   }
 
   @override
@@ -131,12 +141,12 @@ class ShineText extends StatelessWidget {
         blendMode: BlendMode.srcIn,
         shaderCallback: (r) {
           final x = (t * 1.6 - .3).clamp(0.0, 1.0);
-          return LinearGradient(
-            colors: [style.accent, style.accent, Colors.white, style.accent2, style.accent],
+          return OpLinear(
+            colors: [style.head, style.head, Duo.light ? style.head : Colors.white, Plain.on ? style.head : style.accent2, style.head],
             stops: [0, (x - .15).clamp(0.0, 1.0), x, (x + .15).clamp(0.0, 1.0), 1],
           ).createShader(r);
         },
-        child: Text(text, textAlign: TextAlign.center, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: ts(size, w: w, c: Colors.white, h: 1.15)),
+        child: Text(text, textAlign: TextAlign.center, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: ts(size, w: w, c: C.hi, h: 1.15)),
       );
 }
 
@@ -152,7 +162,7 @@ class QrBox extends StatelessWidget {
         width: size,
         height: size,
         padding: EdgeInsets.all(size * .07),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: opRadius(10)),
         child: CustomPaint(painter: _QrPainter(data)),
       );
 }
@@ -166,7 +176,7 @@ class _QrPainter extends CustomPainter {
     final img = _cache[data] ??= QrImage(QrCode(payload: QrPayload.fromString(data), errorCorrectLevel: QrErrorCorrectLevel.medium));
     final n = img.moduleCount;
     final m = s.shortestSide / n;
-    final p = Paint()..color = const Color(0xFF0B0E14);
+    final p = Paint()..color = const Color(0xFF0B0E14); // plain-ok: QR हमेशा काला, वरना स्कैन नहीं होता
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         if (img.isDark(r, c)) canvas.drawRect(Rect.fromLTWH(c * m, r * m, m + .3, m + .3), p);
@@ -192,7 +202,11 @@ class RecIntroData {
     this.line = '',
     this.level = 0,
     this.equipped = const [],
+    this.photo = false,
   });
+
+  /// अपनी फ़ोटो दिखाएँ? (18+ और पहचान दिखाना चुना हो; वरना कार्टून)
+  final bool photo;
   final RecMode mode;
   final RecTheme theme;
 
@@ -262,7 +276,7 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
         const SizedBox(height: 18),
         _appear(win(t, .15, .45), Text('OPrep', style: ts(64, w: FontWeight.w800, c: st.accent2, h: 1))),
         const SizedBox(height: 18),
-        _appear(win(t, .35, .6), Text(alfaPowered, key: const ValueKey('ri_powered'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: Colors.white, h: 1.2))),
+        _appear(win(t, .35, .6), Text(alfaPowered, key: const ValueKey('ri_powered'), textAlign: TextAlign.center, style: ts(26, w: FontWeight.w800, c: C.hi, h: 1.2))),
         const SizedBox(height: 10),
         _appear(win(t, .45, .7), _EnquiryPill(style: st, big: true)),
         if (d.line.isNotEmpty) ...[const SizedBox(height: 18), _appear(win(t, .6, .85), _LineBand(text: d.line, style: st))],
@@ -276,8 +290,8 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-                shape: BoxShape.circle, border: Border.all(color: st.accent, width: 3), boxShadow: [BoxShadow(color: st.accent.withValues(alpha: .55), blurRadius: 26)]),
-            child: friendAvatar(d.level, d.equipped, 140),
+                shape: BoxShape.circle, border: Border.all(color: st.accent, width: 3), boxShadow: [OpGlow(color: st.accent.withValues(alpha: .55), blurRadius: 26)]), // oval-ok: गोल अवतार (वीडियो-परिचय)
+            child: friendAvatar(d.level, d.equipped, 140, mine: d.photo),
           ),
         ),
         const SizedBox(height: 14),
@@ -287,7 +301,7 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
               Container(
                 key: const ValueKey('ri_username'),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                decoration: BoxDecoration(gradient: st.shine, borderRadius: BorderRadius.circular(10), boxShadow: [BoxShadow(color: st.accent.withValues(alpha: .5), blurRadius: 18)]),
+                decoration: BoxDecoration(gradient: st.shine, borderRadius: opRadius(10), boxShadow: [OpGlow(color: st.accent.withValues(alpha: .5), blurRadius: 18)]),
                 child: Text(app ? s.f('ri_app_by', {'u': d.identity}) : d.identity,
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(app ? 24 : 34, w: FontWeight.w800, c: st.ink, h: 1.15)),
               )),
@@ -299,7 +313,7 @@ class _RecIntroState extends State<RecIntro> with SingleTickerProviderStateMixin
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.place_rounded, color: st.accent2, size: 24),
                 const SizedBox(width: 4),
-                Flexible(child: Text(d.place, key: const ValueKey('ri_place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w700, c: Colors.white))),
+                Flexible(child: Text(d.place, key: const ValueKey('ri_place'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w700, c: C.hi))),
               ])),
         ],
         if (d.examGame.isNotEmpty) ...[
@@ -342,7 +356,7 @@ class _LineBand extends StatelessWidget {
           color: style.accent.withValues(alpha: .14),
           shape: ChamferBorder(cut: 10, gradient: neonEdge(style.accent), width: 1.6),
         ),
-        child: Text('“$text”', textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w800, c: Colors.white, h: 1.3)),
+        child: Text('“$text”', textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(22, w: FontWeight.w800, c: C.hi, h: 1.3)),
       );
 }
 
@@ -354,7 +368,7 @@ class _EnquiryPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         key: const ValueKey('ri_enquiry'),
         padding: EdgeInsets.symmetric(horizontal: big ? 16 : 10, vertical: big ? 8 : 4),
-        decoration: BoxDecoration(color: style.accent, borderRadius: BorderRadius.circular(999)),
+        decoration: ShapeDecoration(color: style.accent, shape: const SlantBorder(slant: 6)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.call_rounded, color: style.ink, size: big ? 22 : 15),
           const SizedBox(width: 6),
@@ -451,11 +465,11 @@ class _ResultCard extends StatelessWidget {
           child: Container(
             margin: const EdgeInsets.all(4),
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
-            decoration: ShapeDecoration(color: const Color(0xCC0B0E14), shape: ChamferBorder(cut: 8, gradient: neonEdge(c), width: 1.4)),
+            decoration: ShapeDecoration(color: const Duo(0xCC0B0E14, 0xFFFFFDF6, 0xCCFFFFFF), shape: ChamferBorder(cut: 8, gradient: neonEdge(c), width: 1.4)),
             child: Column(children: [
               Icon(icon, color: c, size: 28),
               const SizedBox(height: 2),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(value, maxLines: 1, style: numStyle(30, color: Colors.white))),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(value, maxLines: 1, style: numStyle(30, color: C.hi))),
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, c: C.muted, w: FontWeight.w700)),
             ]),
           ),
@@ -487,7 +501,7 @@ class _CtaCard extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       ShineText(s.t(d.mode == RecMode.game ? 'ro_beat_me' : (promo ? 'ro_promo_head' : 'ro_app_head')), style: st, size: promo ? 26 : 32, t: t, maxLines: 3),
       const SizedBox(height: 8),
-      Text(s.t(d.mode == RecMode.game ? 'ro_download_play' : 'ro_download'), textAlign: TextAlign.center, style: ts(19, w: FontWeight.w700, c: Colors.white, h: 1.3)),
+      Text(s.t(d.mode == RecMode.game ? 'ro_download_play' : 'ro_download'), textAlign: TextAlign.center, style: ts(19, w: FontWeight.w700, c: C.hi, h: 1.3)),
       const SizedBox(height: 14),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         const QrBox(size: 132),
@@ -504,13 +518,13 @@ class _CtaCard extends StatelessWidget {
       Text('OPrep · ALFA Academy', style: ts(18, w: FontWeight.w800, c: st.accent)),
       const SizedBox(height: 8),
       if (promo) ...[
-        Text(alfaPowered, key: const ValueKey('ro_powered'), textAlign: TextAlign.center, style: ts(24, w: FontWeight.w800, c: Colors.white, h: 1.2)),
+        Text(alfaPowered, key: const ValueKey('ro_powered'), textAlign: TextAlign.center, style: ts(24, w: FontWeight.w800, c: C.hi, h: 1.2)),
         const SizedBox(height: 8),
         _EnquiryPill(style: st, big: true),
       ] else
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(alfaLine, key: const ValueKey('ro_alfa_line'), maxLines: 1, style: ts(15, w: FontWeight.w700, c: Colors.white, h: 1.3)),
+          child: Text(alfaLine, key: const ValueKey('ro_alfa_line'), maxLines: 1, style: ts(15, w: FontWeight.w700, c: C.hi, h: 1.3)),
         ),
     ]);
   }
@@ -521,6 +535,9 @@ class _CtaCard extends StatelessWidget {
 /// ऊपर की सुनहरी पट्टी की ऊँचाई (खेल-रिकॉर्डिंग में ऐप की सामग्री इतना नीचे खिसकती है — HUD नहीं ढकता)
 const recTopBarHeight = 46.0;
 
+/// चेहरे का खाना पट्टी के अंदर हो तब (27 दिसं 2026): दो पंक्ति की पट्टी, दाईं ओर कैमरा
+const recTopBarDocked = 84.0;
+
 /// नीचे की पट्टी की ऊँचाई: सामान्य (दो पंक्तियाँ: पहचान · ज़िला · oprep.in / Powered by ALFA Academy) / promo
 double recStripHeight(RecMode m) => m == RecMode.promo ? 40 : 38;
 
@@ -528,8 +545,8 @@ double recStripHeight(RecMode m) => m == RecMode.promo ? 40 : 38;
 const recFrameWidth = 3.0;
 
 /// सुनहरी पट्टी का भराव
-const recGold = LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight, C.gold], stops: [0, .35, .7, 1]);
-const recInk = Color(0xFF1A1205);
+const recGold = OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8)], stops: [0, .35, .7, 1]);
+const recInk = Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF);
 
 /// लाल बिंदु (icon, emoji नहीं) — धड़कता; रुकने पर पीला ⏸
 class RecDot extends StatefulWidget {
@@ -563,7 +580,7 @@ class _RecDotState extends State<RecDot> with SingleTickerProviderStateMixin {
       ? Icon(Icons.pause_circle_filled_rounded, color: C.yellow, size: widget.size + 2)
       : FadeTransition(
           opacity: Tween(begin: .45, end: 1.0).animate(_a),
-          child: Icon(Icons.fiber_manual_record_rounded, color: const Color(0xFFFF3B3B), size: widget.size),
+          child: Icon(Icons.fiber_manual_record_rounded, color: const Duo(0xFFFF3B3B, 0xFFFF3B3B, 0xFFC62828), size: widget.size),
         );
 }
 
@@ -577,11 +594,13 @@ class _Clock extends StatelessWidget {
     final s = AppScope.of(context).s;
     final warn = rc.warned && !rc.paused;
     final txt = rc.state == RecState.saving
-        ? s.t('rec_saving')
+        ? (rc.savingPercent == null ? s.t('rec_saving') : s.f('rec_saving_p', {'p': rc.savingPercent!}))
         : rc.paused
             ? s.f('rec_paused_at', {'t': mmss(rc.elapsed)})
-            : '${mmss(rc.elapsed)} / ${mmss(rc.maxSeconds)}';
-    return Text(txt, key: const ValueKey('rec_clock'), maxLines: 1, style: numStyle(size, color: rc.paused || warn ? const Color(0xFF8A1010) : recInk));
+            : rc.long
+                ? mmss(rc.elapsed)
+                : '${mmss(rc.elapsed)} / ${mmss(rc.maxSeconds)}';
+    return Text(txt, key: const ValueKey('rec_clock'), maxLines: 1, style: numStyle(size, color: rc.paused || warn ? const Duo(0xFF8A1010, 0xFF8A1010, 0xFFC02020) : recInk));
   }
 }
 
@@ -602,8 +621,8 @@ class _BarBtn extends StatelessWidget {
         label: label,
         excludeSemantics: true,
         child: Material(
-          color: fill ?? const Color(0xFF1B1408),
-          shape: StadiumBorder(side: BorderSide(color: fill == null ? recInk : const Color(0xFF7A0E0E), width: 1.4)),
+          color: fill ?? const Duo(0xFF1B1408, 0xFFF7F0E3, 0xFFF3F6FA),
+          shape: SlantBorder(slant: 6, side: BorderSide(color: fill == null ? recInk : const Duo(0xFF7A0E0E, 0xFFF6C1C1, 0xFFFDEBEA), width: 1.4)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -613,7 +632,7 @@ class _BarBtn extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(icon, color: color, size: small ? 17 : 20),
                 const SizedBox(width: 4),
-                Text(label, maxLines: 1, style: ts(small ? 12.5 : 14, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                Text(label, maxLines: 1, style: ts(small ? 12.5 : 14, w: FontWeight.w800, c: fill == null ? C.hi : Colors.white, h: 1.1)),
               ]),
             ),
           ),
@@ -623,43 +642,81 @@ class _BarBtn extends StatelessWidget {
 
 /// खेल-रिकॉर्डिंग की ऊपर वाली सुनहरी पट्टी: ● समय · [⏸ रोकें] [■ बंद करें]
 class RecTopBar extends StatelessWidget {
-  const RecTopBar({super.key, required this.rc, required this.onStop});
+  const RecTopBar({super.key, required this.rc, required this.onStop, this.docked = false, this.onCamera});
   final RecordingController rc;
   final VoidCallback onStop;
+
+  /// चेहरे का खाना इसी पट्टी के दाएँ सिरे पर बैठा है
+  final bool docked;
+
+  /// कैमरा बंद हो तो उसे चालू करने का बटन (null = बटन नहीं)
+  final VoidCallback? onCamera;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     final saving = rc.state == RecState.saving;
+    final clock = <Widget>[
+      Container(
+        padding: const EdgeInsets.all(2),
+        decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle), // oval-ok: REC-बिंदु
+        child: RecDot(paused: rc.paused, size: 13),
+      ),
+      const SizedBox(width: 7),
+      Expanded(child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: _Clock(rc: rc, size: 16))),
+    ];
+    final buttons = <Widget>[
+      if (onCamera != null) ...[CamButton(onTap: onCamera!), const SizedBox(width: 6)],
+      _BarBtn(
+        key: const ValueKey('rec_pause'),
+        icon: rc.paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+        label: s.t(rc.paused ? 'rec_resume' : 'rec_pause'),
+        color: rc.paused ? C.easy : C.yellow,
+        onTap: rc.paused ? rc.resume : rc.pause,
+      ),
+      const SizedBox(width: 6),
+      _BarBtn(key: const ValueKey('rec_stop'), icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Duo(0xFFD92B2B, 0xFFD92B2B, 0xFFC62828), onTap: onStop),
+    ];
     return Material(
       key: const ValueKey('rec_bar'),
       type: MaterialType.transparency,
       child: Container(
-        height: recTopBarHeight,
+        height: docked ? recTopBarDocked : recTopBarHeight,
         decoration: const BoxDecoration(
           gradient: recGold,
-          border: Border(bottom: BorderSide(color: Color(0xFF7A5A12), width: 1.4)),
+          border: Border(bottom: BorderSide(color: Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF1457B8), width: 1.4)),
         ),
-        padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
-        child: Row(children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle),
-            child: RecDot(paused: rc.paused, size: 13),
-          ),
-          const SizedBox(width: 7),
-          Expanded(child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: _Clock(rc: rc, size: 16))),
-          if (!saving) ...[
-            _BarBtn(
-              key: const ValueKey('rec_pause'),
-              icon: rc.paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              label: s.t(rc.paused ? 'rec_resume' : 'rec_pause'),
-              color: rc.paused ? C.easy : C.yellow,
-              onTap: rc.paused ? rc.resume : rc.pause,
-            ),
-            const SizedBox(width: 6),
-            _BarBtn(key: const ValueKey('rec_stop'), icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Color(0xFFD92B2B), onTap: onStop),
-          ],
-        ]),
+        padding: docked ? const EdgeInsets.fromLTRB(10, 5, recTopBarDocked + 6, 5) : const EdgeInsets.fromLTRB(10, 5, 8, 5),
+        child: docked
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Row(children: clock)),
+                if (!saving) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(children: buttons)),
+              ])
+            : Row(children: [...clock, if (!saving) ...buttons]),
+      ),
+    );
+  }
+}
+
+/// रिकॉर्डिंग के बीच कैमरा फिर चालू करने का छोटा बटन
+class CamButton extends StatelessWidget {
+  const CamButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context).s;
+    return Semantics(
+      button: true,
+      label: s.t('rec_cam_on'),
+      excludeSemantics: true,
+      child: Material(
+        color: const Duo(0xFF1B1408, 0xFFF7F0E3, 0xFFF3F6FA),
+        shape: const SlantBorder(slant: 6, side: BorderSide(color: recInk, width: 1.4)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('rec_cam_on'),
+          onTap: onTap,
+          child: const SizedBox(width: 40, height: 34, child: Icon(Icons.videocam_off_rounded, color: C.yellow, size: 20)),
+        ),
       ),
     );
   }
@@ -668,7 +725,8 @@ class RecTopBar extends StatelessWidget {
 /// ऐप-वीडियो का छोटा, खिसकाने लायक controller (सुनहरा — Flutter की एक ही surface में है, इसलिए वीडियो
 /// से छिपाया नहीं जा सकता; छोटा रखा है)
 class RecFloatingBar extends StatelessWidget {
-  const RecFloatingBar({super.key, required this.rc, required this.onStop});
+  const RecFloatingBar({super.key, required this.rc, required this.onStop, this.onCamera});
+  final VoidCallback? onCamera;
   final RecordingController rc;
   final VoidCallback onStop;
   @override
@@ -681,19 +739,20 @@ class RecFloatingBar extends StatelessWidget {
         key: const ValueKey('rec_float'),
         type: MaterialType.transparency,
         child: Container(
-          decoration: const ShapeDecoration(gradient: recGold, shape: StadiumBorder(side: BorderSide(color: Color(0xFF7A5A12), width: 1.4))),
+          decoration: const ShapeDecoration(gradient: recGold, shape: SlantBorder(slant: 8, side: BorderSide(color: Duo(0xFF7A5A12, 0xFF7A5A12, 0xFF1457B8), width: 1.4))),
           padding: const EdgeInsets.fromLTRB(4, 3, 4, 3),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.drag_indicator_rounded, color: recInk, size: 16),
             Container(
               padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: recInk, shape: BoxShape.circle), // oval-ok: REC-बिंदु
               child: RecDot(paused: rc.paused, size: 11),
             ),
             const SizedBox(width: 5),
             _Clock(rc: rc, size: 13),
             if (!saving) ...[
               const SizedBox(width: 5),
+              if (onCamera != null) ...[CamButton(onTap: onCamera!), const SizedBox(width: 4)],
               _BarBtn(
                 key: const ValueKey('rec_pause'),
                 small: true,
@@ -703,7 +762,7 @@ class RecFloatingBar extends StatelessWidget {
                 onTap: rc.paused ? rc.resume : rc.pause,
               ),
               const SizedBox(width: 4),
-              _BarBtn(key: const ValueKey('rec_stop'), small: true, icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Color(0xFFD92B2B), onTap: onStop),
+              _BarBtn(key: const ValueKey('rec_stop'), small: true, icon: Icons.stop_rounded, label: s.t('rec_stop'), color: Colors.white, fill: const Duo(0xFFD92B2B, 0xFFD92B2B, 0xFFC62828), onTap: onStop),
             ],
           ]),
         ),
@@ -729,13 +788,13 @@ class RecStrip extends StatelessWidget {
       return Container(
         key: const ValueKey('rec_strip_promo'),
         height: recStripHeight(mode),
-        color: const Color(0xE60B0E14),
+        color: const Duo(0xE60B0E14, 0xFFFFFDF6, 0xE6FFFFFF),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [C.goldDeep, C.gold, C.goldLight]), borderRadius: BorderRadius.circular(6)),
-            child: Text('OPrep', style: ts(13, w: FontWeight.w800, c: const Color(0xFF1A1205), h: 1.1)),
+            decoration: BoxDecoration(gradient: const OpLinear(colors: [Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8)]), borderRadius: opRadius(6)),
+            child: Text('OPrep', style: ts(13, w: FontWeight.w800, c: const Duo(0xFF1A1205, 0xFF1A1205, 0xFFFFFFFF), h: 1.1)),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -743,7 +802,7 @@ class RecStrip extends StatelessWidget {
               alignment: Alignment.centerLeft,
               fit: BoxFit.scaleDown,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(alfaPowered, style: ts(12.5, w: FontWeight.w800, c: Colors.white, h: 1.15)),
+                Text(alfaPowered, style: ts(12.5, w: FontWeight.w800, c: C.hi, h: 1.15)),
                 Text(alfaEnquiry, style: ts(12.5, w: FontWeight.w800, c: C.goldLight, h: 1.15)),
               ]),
             ),
@@ -757,12 +816,12 @@ class RecStrip extends StatelessWidget {
     return Container(
       key: const ValueKey('rec_watermark'),
       height: recStripHeight(mode),
-      decoration: const BoxDecoration(color: Color(0xE60B0E14), border: Border(top: BorderSide(color: Color(0x99F5C451)))),
+      decoration: const BoxDecoration(color: Duo(0xE60B0E14, 0xFFFFFDF6, 0xE6FFFFFF), border: Border(top: BorderSide(color: Duo(0x99F5C451, 0x99795707, 0x991457B8)))),
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(parts.join(' · '), key: const ValueKey('rec_strip_line1'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, w: FontWeight.w800, c: C.goldLight, h: 1.15)),
-        Text(alfaPowered, key: const ValueKey('rec_strip_powered'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, w: FontWeight.w700, c: Colors.white, h: 1.15)),
+        Text(alfaPowered, key: const ValueKey('rec_strip_powered'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, w: FontWeight.w700, c: C.hi, h: 1.15)),
       ]),
     );
   }
@@ -840,8 +899,8 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..color = C.gold.withValues(alpha: .9 * a)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 3));
-      canvas.drawCircle(p, 9 * (1 - k * .5), Paint()..color = Colors.white.withValues(alpha: .35 * a));
+        ..maskFilter = Plain.on ? null : const MaskFilter.blur(BlurStyle.solid, 3));
+      canvas.drawCircle(p, 9 * (1 - k * .5), Paint()..color = C.hi.withValues(alpha: .35 * a));
     }
   }
 

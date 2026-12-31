@@ -1,0 +1,92 @@
+{
+ "exam": "bpsc",
+ "name_hi": "BPSC संयुक्त प्रतियोगी परीक्षा",
+ "name_en": "BPSC Combined Competitive Exam",
+ "checked": "2026-12-26",
+ "basis": "72वीं परीक्षा की तारीख़, समय और विकल्प E का नियम आयोग की सूचना से, बाकी दूसरे स्रोतों से। असली पेपर: 60–62वीं (2017) से 71वीं (2025) तक के 11।",
+ "source": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "किसी भी विषय में स्नातक।",
+    "source_url": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "1 अगस्त 2026 के अनुसार कम से कम 20, 21 या 22 वर्ष (पद के अनुसार)। अधिकतम: सामान्य पुरुष 37; सामान्य महिला और पिछड़ा/अत्यंत पिछड़ा वर्ग 40; SC/ST 42 वर्ष।",
+    "source_url": "https://pwonlyias.com/bpsc-age-limit/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "प्रारंभिक और मुख्य परीक्षा में दौड़ नहीं होती। DSP जैसे वर्दी वाले पदों के लिए शारीरिक मापदंड अलग से हैं; सूचना में देखें।",
+   "source_url": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+   "secondary": true,
+   "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 150,
+     "marks": 150,
+     "duration_min": 120,
+     "sections": {
+      "सामान्य अध्ययन (एक पेपर)": 150
+     }
+    },
+    "source_url": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 1 अंक, ग़लत उत्तर पर 1/3 अंक कटता है।",
+    "source_url": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "option_e": {
+    "value": "आयोग की 1 मई 2026 की सूचना: अब हर प्रश्न में पाँच विकल्प हैं और E का अर्थ है \"प्रयास नहीं किया गया\"। प्रश्न छोड़ना हो तो E भरना ज़रूरी है; पाँचों ख़ाली छोड़े तो भी 1/3 अंक कटेगा।",
+    "source_url": "https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/Kaagaz_20260502_160639877178_BPSC-20260502-zjmn51.pdf",
+    "checked": "2026-12-26"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "एकीकृत 72वीं संयुक्त (प्रारंभिक) परीक्षा 17 जनवरी 2027 को, दोपहर 12:00 से 2:00 बजे तक (आयोग की 22 दिसंबर 2026 की सूचना)। आवेदन 31 मई 2026 तक चले थे; पहले तय 26 जुलाई 2026 की परीक्षा टल गई थी।",
+    "source_url": "https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/Important-Notice-Integrated-72nd-Pre-CCE-Exam_BPSC-20261222-3umnvi.pdf",
+    "checked": "2026-12-26"
+   },
+   "posts": {
+    "value": "72वीं में 1,186 पद। पहले 1,230 थे; ईख पदाधिकारी के 44 पद हटाए गए।",
+    "source_url": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://bpsc.bihar.gov.in",
+   "source_url": "https://bpsc.bihar.gov.in"
+  }
+ },
+ "conflicts": [
+  "विकल्प: 60वीं से 68वीं तक के पेपरों में पाँच विकल्प छपे थे, 69वीं से 71वीं तक चार; अब फिर पाँच (E = प्रयास नहीं किया गया)। हम हर असली पेपर वैसा ही दिखाते हैं जैसा छपा था।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 150,
+   "marks_per_q": 1,
+   "duration_min": 120,
+   "negative": 0.3333333333333333,
+   "stage_hi": "प्रारंभिक परीक्षा",
+   "stage_en": "Prelims",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1/3 अंक कटेगा। असली परीक्षा में छोड़े प्रश्न पर विकल्प E भरना ज़रूरी है, पाँचों ख़ाली रहे तो 1/3 अंक कटेगा; यहाँ छोड़ा प्रश्न E माना जाता है",
+   "negative_note_en": "1/3 mark deducted per wrong answer. In the real exam you must mark option E to skip a question; leaving all five blank costs 1/3 mark. Here a skipped question counts as E",
+   "source_url": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+   "negative_source_url": "https://news.careers360.com/bpsc-72nd-cce-prelims-2026-registration-starts-for-1186-posts-eligibility-age-limit-selection-process-pattern-vacancy-details",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

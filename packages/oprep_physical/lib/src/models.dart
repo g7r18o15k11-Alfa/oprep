@@ -1,12 +1,14 @@
 // Data models. The host app owns storage: every model has toJson/fromJson.
 
-/// Exams supported by OPrep. `id` matches the folder name in `content/<exam>/`.
+/// Exams with a physical page. `id` matches the folder name in `content/<exam>/`, except [homeguard]: it is not a
+/// study exam of the app (no content folder), only a choice on the physical page.
 enum PetExam {
   sipahi('sipahi'),
   daroga('daroga'),
   sscgd('sscgd'),
   agniveer('agniveer'),
-  ntpc('ntpc');
+  ntpc('ntpc'),
+  homeguard('homeguard');
 
   const PetExam(this.id);
   final String id;
@@ -66,15 +68,32 @@ class PetResults {
   final double? runSeconds;
   final int? highJumpInches;
   final int? longJumpInches;
-  /// Stored in inches for JSON backward compatibility ('sp_in'). New entries are whole feet × 12;
-  /// old entries with inches are floored to whole feet when scored or shown (director's rule).
+  /// Inches. Exams with `EventRule.wholeFeet` (daroga) enter whole feet × 12, and old entries with inches
+  /// are floored when scored or shown; Sipahi and Home Guard entries keep their inches.
   final int? shotPutInches;
 
-  /// Whole feet counted for the shot put.
+  /// Whole feet part of the shot put (what daroga counts).
   int? get shotPutFeet => shotPutInches == null ? null : shotPutInches! ~/ 12;
   final int? pullUps;
   final bool? ditchPassed;
   final bool? zigzagPassed;
+
+  /// Reverse of [valueOf]: event → value (bool events: ≥1 = passed).
+  factory PetResults.fromValues(Map<PetEvent, num> v) => PetResults(
+        runSeconds: v[PetEvent.run]?.toDouble(),
+        highJumpInches: v[PetEvent.highJump]?.toInt(),
+        longJumpInches: v[PetEvent.longJump]?.toInt(),
+        shotPutInches: v[PetEvent.shotPut]?.toInt(),
+        pullUps: v[PetEvent.pullUps]?.toInt(),
+        ditchPassed: v[PetEvent.ditch] == null ? null : v[PetEvent.ditch]! >= 1,
+        zigzagPassed: v[PetEvent.zigzag] == null ? null : v[PetEvent.zigzag]! >= 1,
+      );
+
+  /// [other]'s entered events win; everything else stays as it was.
+  PetResults merge(PetResults other) =>
+      PetResults.fromValues({for (final e in PetEvent.values) e: ?(other.valueOf(e) ?? valueOf(e))});
+
+  PetResults withoutRun() => PetResults.fromValues({for (final e in PetEvent.values) if (e != PetEvent.run) e: ?valueOf(e)});
 
   /// Numeric value of an event (bool events → 1/0), or null when not entered.
   num? valueOf(PetEvent e) => switch (e) {
@@ -117,6 +136,7 @@ class PetTestEntry {
     required this.gender,
     required this.results,
     this.region = PetRegion.general,
+    this.runAt,
   });
 
   final DateTime date;
@@ -125,12 +145,23 @@ class PetTestEntry {
   final PetRegion region;
   final PetResults results;
 
+  /// When the run time was entered (null in old entries) — orders it against GPS runs of the same day.
+  final DateTime? runAt;
+
+  PetTestEntry withResults(PetResults r, {DateTime? runAt}) =>
+      PetTestEntry(date: date, exam: exam, gender: gender, region: region, results: r, runAt: runAt ?? this.runAt);
+
+  /// Same day's entry with [other]'s measurements laid over this one's.
+  PetTestEntry mergedWith(PetTestEntry other) =>
+      withResults(results.merge(other.results), runAt: other.results.runSeconds == null ? null : other.runAt);
+
   Map<String, dynamic> toJson() => {
         'date': _day(date),
         'exam': exam.id,
         'gender': gender.id,
         if (region != PetRegion.general) 'region': region.id,
         'results': results.toJson(),
+        if (runAt != null) 'run_at': runAt!.toIso8601String(),
       };
 
   factory PetTestEntry.fromJson(Map<String, dynamic> j) => PetTestEntry(
@@ -139,6 +170,7 @@ class PetTestEntry {
         gender: PetGender.fromId(j['gender'] as String),
         region: PetRegion.fromId(j['region'] as String?),
         results: PetResults.fromJson((j['results'] as Map).cast<String, dynamic>()),
+        runAt: DateTime.tryParse('${j['run_at']}'),
       );
 }
 
@@ -294,6 +326,32 @@ class PhysicalRecord {
         previous: j['previous'] as num?,
         date: DateTime.parse(j['date'] as String),
       );
+}
+
+/// The student's own photo of a jump or throw. It belongs to the practice day [date] of [event] in [exam].
+class PhotoRef {
+  const PhotoRef({required this.exam, required this.event, required this.date, required this.path});
+  final PetExam exam;
+  final PetEvent event;
+  final DateTime date;
+
+  /// The image file. The package needs an absolute path; the host may store a relative one ([withPath]).
+  final String path;
+
+  PhotoRef withPath(String path) => PhotoRef(exam: exam, event: event, date: date, path: path);
+
+  Map<String, dynamic> toJson() => {'exam': exam.id, 'event': event.id, 'date': _day(date), 'path': path};
+  factory PhotoRef.fromJson(Map<String, dynamic> j) => PhotoRef(
+        exam: PetExam.fromId(j['exam'] as String),
+        event: PetEvent.fromId(j['event'] as String),
+        date: DateTime.parse(j['date'] as String),
+        path: j['path'] as String,
+      );
+
+  @override
+  bool operator ==(Object other) => other is PhotoRef && other.path == path && other.exam == exam && other.event == event && other.date == date;
+  @override
+  int get hashCode => Object.hash(path, exam, event, date);
 }
 
 /// Coin amounts the package suggests to the host through `onCoins`. The host may pass its own.

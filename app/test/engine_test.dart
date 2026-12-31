@@ -21,6 +21,7 @@ import 'package:oprep/engine/mission.dart';
 import 'package:oprep/engine/paper.dart';
 import 'package:oprep/engine/progress.dart';
 import 'package:oprep/engine/schedule.dart';
+import 'package:oprep_physical/oprep_physical.dart' show PStrings;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Question q(String id, {String s = 'bio', String? t, String? c, int a = 0}) =>
@@ -158,22 +159,42 @@ void main() {
       final s = await store();
       final coins = CoinLedger(s, clock);
       final p = Progress(s, clock, coins);
-      var items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
-      expect(items.map((i) => i.id), ['notes', 'ol', 'quiz', 'paper', 'room', 'arcade']);
-      for (final t in ['quiz', 'paper', 'room', 'arcade']) {
-        p.markTask(t);
-      }
+      var items = buildMission(clock.now(), p);
+      const six = ['ca', 'ess', 'room', 'ol', 'quiz', 'paper'];
+      expect(items.map((i) => i.id), six, reason: 'निदेशक के 6, इसी क्रम में (28 दिसं)');
+      expect(items.where((i) => i.optional).map((i) => i.id), ['ca', 'ess'], reason: 'सामग्री अभी खुली नहीं = बोनस नहीं रुकता');
+      items = buildMission(clock.now(), p, caReady: true, essentialsToday: 7);
+      expect(items.map((i) => i.id), six);
+      expect(items.any((i) => i.optional), false);
+      expect(items[1].progress, 7);
+      p.markTask('quiz');
       p.readByDay['2026-12-02'] = ['sipahi|a', 'sipahi|b'];
       p.olByDay['2026-12-02'] = 50;
-      items = buildMission(clock.now(), p, petExam: true, physicalReady: true);
-      expect(items.every((i) => i.done), true);
+      items = buildMission(clock.now(), p);
+      expect(items.singleWhere((i) => i.id == 'room').done, true, reason: '2 नोट्स = स्टडी नोट्स वाला मिशन पूरा');
+      settleMission(items, p);
+      expect(coins.byReason['mission'], null, reason: 'मॉक टेस्ट बाकी = सब पूरे नहीं');
+      p.markTask('paper');
+      items = buildMission(clock.now(), p);
       settleMission(items, p);
       settleMission(items, p);
       expect(coins.byReason['mission'], CoinRules.missionAll);
-      // सोमवार: PET काम
-      clock.set(DateTime(2026, 11, 30, 10));
-      expect(buildMission(clock.now(), p, petExam: true, physicalReady: true).last.id, 'pet');
-      expect(buildMission(clock.now(), p, petExam: false, physicalReady: true).any((i) => i.id == 'pet'), false);
+      // हफ़्ते के केवल 3; ग़लती न हो तो तीसरा इनाम नहीं रोकता; Coin Loot = मैच + वीडियो शेयर
+      var week = buildWeek(p, loot: true, hasMistakes: true);
+      expect(week.map((i) => i.id), ['pyq', 'loot', 'wfix']);
+      expect(buildWeek(p, loot: false, hasMistakes: true).map((i) => i.id), ['pyq', 'wfix'], reason: '18 से कम: दोस्ती बंद');
+      final c0 = coins.earned;
+      expect(p.markWeek('loot', lootMatch, target: weekLootSteps), false);
+      expect(p.markWeek('loot', lootMatch, target: weekLootSteps), false, reason: 'दूसरा मैच शेयर की जगह नहीं लेता');
+      expect(p.markWeek('loot', lootShare, target: weekLootSteps), true);
+      expect(coins.earned, c0 + CoinRules.weekTask);
+      p.markWeek('pyq', 'x');
+      settleWeek(buildWeek(p, loot: true, hasMistakes: true), p);
+      expect(p.weeksWon, 0);
+      week = buildWeek(p, loot: true, hasMistakes: false);
+      settleWeek(week, p);
+      settleWeek(week, p);
+      expect(p.weeksWon, 1);
     });
   });
 
@@ -288,13 +309,6 @@ void main() {
       r.returned();
       expect(r.status, RoomStatus.red);
       expect(r.active, false);
-      // ब्रेक ज़ोन: 1 घंटे में 1 बार
-      expect(r.openBreak(), true);
-      expect(r.openBreak(), false);
-      clock.advance(const Duration(minutes: 59));
-      expect(r.breakLockLeft()!.inSeconds, 60);
-      clock.advance(const Duration(minutes: 1, seconds: 1));
-      expect(r.breakLockLeft(), isNull);
     });
   });
 
@@ -377,7 +391,10 @@ void main() {
       final missing = <String>{};
       for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final m in re.allMatches(f.readAsStringSync())) {
-          if (!stringsHi.containsKey(m.group(1))) missing.add('${m.group(1)} (${f.path})');
+          final k = m.group(1)!;
+          // lib/physical फ़िज़िकल पैकेज के पाठ (PStrings) भी लेता है; वहाँ न मिली key ख़ुद लौटती है
+          final inPhysical = f.path.contains('/physical/') && const PStrings('hi').t(k) != k;
+          if (!stringsHi.containsKey(k) && !inPhysical) missing.add('$k (${f.path})');
         }
       }
       // गतिशील keys
@@ -388,7 +405,7 @@ void main() {
         for (var i = 1; i <= 3; i++) 'df_$i',
         for (final l in ['beginner', 'intermediate', 'advanced']) ...['lv_$l', 'lv_${l}_s', 'lv_${l}_short'],
         for (final k in ['exams', 'name', 'dob', 'gender', 'category', 'domicile', 'education', 'height', 'chest', 'weight']) ...['f_$k', 'why_$k'],
-        for (final r in ['study5', 'study', 'note', 'ol', 'quiz', 'paper', 'mock', 'mistake', 'task', 'mission', 'star', 'boss', 'bonus2x', 'physical', 'arcade_unlock', 'arcade_energy', 'ess_card', 'ess_deck', 'ess_unlock']) 'coin_r_$r',
+        for (final r in ['week_task', 'week', 'study5', 'study', 'note', 'ol', 'quiz', 'paper', 'mock', 'mistake', 'task', 'mission', 'star', 'boss', 'bonus2x', 'physical', 'arcade_unlock', 'arcade_energy', 'ess_card', 'ess_deck', 'ess_unlock']) 'coin_r_$r',
         for (final g in genders) 'g_$g',
         for (final c in categories) 'cat_$c',
         for (final d in domicileStates) 'st_$d',

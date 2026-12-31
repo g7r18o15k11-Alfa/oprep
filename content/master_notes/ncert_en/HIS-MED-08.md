@@ -33,7 +33,7 @@ First, understand which dynasty the Mughals came from, how they got this name, a
 > **💡 Trick to remember the sequence**
 > - **Ba-Hu-A-Ja-Sha-Au** = Babur, Humayun, Akbar, Jahangir, Shah Jahan, Aurangzeb. 'Third Akbar, fourth Jahangir, fifth Shah Jahan' is asked directly.
 
-## 2. Babur: founder of the Mughal empire
+## 2. Babur: founder of the Mughal empire (1526–1530)
 
 Babur was a prince who fled from Fergana, established a foothold in Kabul, won Panipat, and established Mughal rule in Delhi-Agra.
 
@@ -68,7 +68,7 @@ Babur was a prince who fled from Fergana, established a foothold in Kabul, won P
 > - Standard answer: Babur was **12** years old when he ascended the throne of Fergana. In some examinations, **11** years has also been recorded based on solar calculation.
 > - Babur was called **Badshah**, not 'Sultan'; gunpowder and arches-domes were already in use in India before his arrival — what was new was the **effective use of artillery in warfare** and the **establishment of the Timurid dynasty**.
 
-## 3. Humayun: loss and recovery of the empire
+## 3. Humayun: loss and recovery of the empire (1530–40, 1555–56)
 
 Humayun was Babur's eldest son; the ambition of his brothers and the strength of Sher Khan forced him to Iran, but he regained the kingdom by returning to Delhi in 1555.
 
@@ -94,7 +94,7 @@ Humayun was Babur's eldest son; the ambition of his brothers and the strength of
 - **Trick for chronological questions**: Humayun's wars: **Devra/Daurah (1532) → Chausa (1539) → Kannauj (1540) → Sirhind (1555)**. Chanderi (1528) → Chausa (1539) → Kannauj (1540) → Talikota (1565) is also a sequence of the same pattern. Sequence between 1526–1556: Ghaghra → Kalinjar → Chausa → Akbar's birth. (UPPSC 2017, UPPSC 2016, BPSC 1996)
 - Correct order of Mughal rulers: **Humayun → Akbar → Jahangir → Shah Jahan**. Bilgram (Kannauj) 1540 and Dharmat 1658; Dohariya 1532, Machhiwara 1555 and Rakshasi-Tangadi 1565. Also remember: **Chausa** = Humayun vs Sher Khan, **Ghaghra** = Babur vs Afghans of Bihar-Bengal, **Talikota** = Vijayanagara vs Deccan Sultanates. (Bihar Police SI 2002)
 
-## 4. Akbar: early years, Bairam Khan and expansion
+## 4. Akbar: early years, Bairam Khan and expansion (1556–1605)
 
 Akbar became Badshah at the age of 13; in the initial years, Bairam Khan ran the administration and then in three phases, Akbar expanded the empire to the Hindu Kush.
 
@@ -197,7 +197,7 @@ Open discussions on religion, the policy of *sulh-i-kul* (absolute peace), chron
 
 - **King-vs-Contemporary**: Haldighati = Akbar; Bilgram = Humayun; Khusrau's rebellion = Jahangir; Khanwa = Babur. Such matching questions are asked repeatedly. (UPPSC 2012)
 
-## 8. Jahangir: Nur Jahan, revolts and the English
+## 8. Jahangir: Nur Jahan, revolts and the English (1605–1627)
 
 During Jahangir's reign, Nur Jahan influenced the court, princes rebelled, and English envoys reached the Mughal court for the first time.
 
@@ -233,7 +233,7 @@ During Jahangir's reign, Nur Jahan influenced the court, princes rebelled, and E
 - **Jahangir: Title and permission**: Standard answer: Jahangir means **'Seizer of the World'**; in some exams, 'World Conqueror' is also found written. (SSC FCI Assistant 2012)
 - The title given to Hawkins is **'English Khan'**; some Hindi books mention 'Firangi Khan'. (UPPSC 2013)
 
-## 9. Shah Jahan: splendour, architecture and the new capital
+## 9. Shah Jahan: splendour, architecture and the new capital (1628–1658)
 
 Shah Jahan's time is considered the peak of Mughal architecture and courtly splendor, but the loss of Qandahar and the war of succession among his sons made its end tragic.
 
@@ -263,7 +263,7 @@ Shah Jahan's time is considered the peak of Mughal architecture and courtly sple
 
 - **Shah Jahan: Four points**: Capital Agra → Delhi (Shahjahanabad); Peacock Throne; abolished Sijda; 'King of Builders'. The war after this is of succession. (Bihar Police Constable 2024, SSC Stenographer 2017, CHSL 2014 +3)
 
-## 10. War of succession among Shah Jahan's sons
+## 10. War of succession among Shah Jahan's sons (1657–59)
 
 In 1657-58, a power struggle broke out between the sons of Shah Jahan; Aurangzeb won and imprisoned his father in the Agra Fort.
 
@@ -282,7 +282,7 @@ In 1657-58, a power struggle broke out between the sons of Shah Jahan; Aurangzeb
 > **💡 Sequence of the War of Succession**
 > - **B-Dh-Sa-De** = Bahadurpur → Dharmat → Samugarh → Deorai. The first three in **1658**, the last in **1659**. 'Khajwa' may also appear in questions, but it comes towards the end in this sequence.
 
-## 11. Aurangzeb: Deccan wars, policies and the empire at its peak
+## 11. Aurangzeb: Deccan wars, policies and the empire at its peak (1658–1707)
 
 Aurangzeb expanded the Mughal Empire to its largest area, but long wars in the Deccan and numerous rebellions drained his resources.
 

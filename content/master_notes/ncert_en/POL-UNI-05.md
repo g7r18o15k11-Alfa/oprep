@@ -20,7 +20,7 @@ First, understand what constitutes Parliament and who presides over both Houses.
 
 | Point | Lok Sabha | Rajya Sabha |
 |---|---|---|
-| Total members (standard value) | **545** | **245** (233 elected + 12 nominated) |
+| Total members (standard value) | **543** elected (before 2020 **545** with 2 nominated) | **245** (233 elected + 12 nominated) |
 | Presiding officer | **Speaker** | **Chairman** (Vice-President) |
 | Who elects members | Directly by the people, from constituencies | Elected members of state legislative assemblies |
 | No-confidence motion | Can be introduced; if passed, the Council of Ministers must resign | No authority |
@@ -176,7 +176,7 @@ First the complete chronological list, then the facts to be asked related to eac
 Finally, the areas where students slip the most, and a summary of the entire topic in one table.
 
 > **Conflict of Numbers**
-> - Members of Lok Sabha: standard answer **545**; in some exams **543** (elected) is also used. Rajya Sabha: standard answer **245** (233 elected + 12 nominated); in some exams, the current number varies. For this reason, the quorum (one-tenth) is counted as approximately **55** and **25** respectively.
+> - Lok Sabha: now **543** elected members; before 2020 **545** with 2 nominated, which is the answer found in older papers. Rajya Sabha: standard answer **245** (233 elected + 12 nominated); in some exams, the current number varies. For this reason, the quorum (one-tenth) is counted as approximately **55** and **25** respectively.
 > - The delay period for Rajya Sabha in a Money Bill is **14 days**, but this is different from the **six-month** period for an Ordinary Bill; do not confuse the two.
 
 > **Which House Does What**

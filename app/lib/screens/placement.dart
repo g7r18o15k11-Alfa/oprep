@@ -70,7 +70,7 @@ class PlacementScreenState extends State<PlacementScreen> {
     final s = st.s;
     final list = qs;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('pl_title'))),
+      appBar: AppBar(title: BarTitle(s.t('pl_title'))),
       body: list == null
           ? const Loading()
           : list.isEmpty
@@ -112,7 +112,7 @@ class PlacementScreenState extends State<PlacementScreen> {
         child: Container(
           width: 76,
           height: 76,
-          decoration: BoxDecoration(color: levelColor(l).withValues(alpha: .15), shape: BoxShape.circle),
+          decoration: BoxDecoration(color: levelColor(l).withValues(alpha: .15), shape: BoxShape.circle), // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
           child: Icon(levelIcon(l), size: 40, color: levelColor(l)),
         ),
       ),

@@ -1,8 +1,12 @@
+import 'package:oprep_style/plain.dart';
+import 'package:oprep_style/oprep_style.dart' show DropArrow;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../cloud/photo_service.dart';
+import '../cloud/sync_logic.dart' show minAppAge;
 import '../core/app_state.dart';
 import '../core/flavor.dart';
 import '../core/l10n.dart';
@@ -13,10 +17,15 @@ import '../engine/eligibility.dart';
 import '../integrations.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
+import '../widgets/gfx/game.dart' show GameBtn, GameBtnKind, ChamferShape;
+import '../widgets/page_kit.dart';
 import '../widgets/sensitive.dart';
+import '../cloud/cloud_service.dart' show CloudStatus;
 import 'cloud_ui.dart';
+import 'my_profile.dart';
 import 'eligibility.dart';
 import 'placement.dart';
+import 'privacy.dart';
 import 'qfilter_sheet.dart';
 import '../engine/qfilter.dart';
 
@@ -65,6 +74,12 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       toast(context, st.s.t(err));
       return;
     }
+    // login अनिवार्य है और न्यूनतम आयु है (निजता नीति; Play में 18, सीधे APK में 13) — कम आयु पर आगे नहीं बढ़ते
+    final age = draft.ageOn(st.now);
+    if (st.cloud.requireLogin && age != null && age < minAppAge) {
+      toast(context, st.s.t(Flavor.isDirect ? 'ob_under13' : 'ob_under18'));
+      return;
+    }
     go(_minor ? 2 : 4);
   }
 
@@ -78,7 +93,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
       // v0.3.6 (निदेशक): शीर्षक · एक डिब्बे में "क्यों + निजता" · तीन खंड (सुनहरी पट्टी) · वैकल्पिक बंद
       1 => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           if (step == contentStep) ...[const _BrandLangRow(), const SizedBox(height: 10)],
-          Text(s.t('ob_details_t'), style: h1),
+          Text(s.t('ob_details_t'), style: h1.pg),
           const SizedBox(height: 8),
           const _PrivacyLine(),
           const SizedBox(height: 12),
@@ -97,7 +112,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
     // v0.3.6: चरण-गिनती सूची से (पहले "जानकारी" और "अनुमति" दोनों पर 2/4 लिखा था; 18 से कम = 5 चरण)
     final order = [langStep, if (contentStep == 0) 0, 1, if (_minor) 2, 4, 3];
     final n = order.indexOf(step) + 1;
-    final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'));
+    final stepBar = _StepBar(n: n, t: order.length, name: s.t('ob_sn_$step'), inBar: !(step == langStep || step == contentStep));
     // भाषा-चरण और उसके बाद का पहला चरण: बिना AppBar (ऊपर सिर्फ़ चरण-पट्टी); भाषा-चरण पर नीचे का बटन भी नहीं (कार्ड ही बटन)
     final top = step == langStep || step == contentStep;
     return Scaffold(
@@ -126,7 +141,7 @@ class OnboardingFlowState extends State<OnboardingFlow> {
               Padding(
                 key: const ValueKey('ob_need_tick'),
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text(s.t('ob_need_tick'), textAlign: TextAlign.center, style: ts(13.5, c: C.yellowText, w: FontWeight.w700)),
+                child: Text(s.t('ob_need_tick'), textAlign: TextAlign.center, style: ts(13.5, c: C.yellowText.pg, w: FontWeight.w700)),
               ),
             PrimaryButton(
             label: step == 3 ? s.t('ob_start') : s.t('next'),
@@ -157,16 +172,17 @@ class OnboardingFlowState extends State<OnboardingFlow> {
 
 /// "चरण 2/4 · आपकी जानकारी" + खानेदार सुनहरी पट्टी
 class _StepBar extends StatelessWidget {
-  const _StepBar({required this.n, required this.t, required this.name});
+  const _StepBar({required this.n, required this.t, required this.name, this.inBar = false});
+  final bool inBar;
   final int n, t;
   final String name;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Column(key: const ValueKey('ob_stepbar'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: C.text)),
+      Text('${s.f('ob_step', {'n': n, 't': t})} · $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, w: FontWeight.w800, c: inBar ? (Plain.on ? barInk : C.text) : C.text.pg)),
       const SizedBox(height: 5),
-      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: C.goldLight, color2: C.gold, height: 8)),
+      SizedBox(width: 200, child: HudBar(value: n / t, segments: t, color: inBar && Plain.on ? Plain.white : C.goldLight, color2: inBar && Plain.on ? Plain.white : C.gold, height: 8)),
     ]);
   }
 }
@@ -198,9 +214,9 @@ class _PrivacyLineState extends State<_PrivacyLine> {
         const SizedBox(height: 2),
         Row(children: [
           Text(s.t('ob_privacy_more'), style: ts(13, c: C.greenText, w: FontWeight.w800)),
-          Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: C.greenText, size: 18),
+          DropArrow(open: _open, color: C.greenText, size: 18),
         ]),
-        if (_open) ...[const SizedBox(height: 6), Text(s.t('privacy_trial'), style: ts(13.5, c: C.text, h: 1.45))],
+        if (_open) ...[const SizedBox(height: 6), Text(privacyText(s), style: ts(13.5, c: C.text, h: 1.45))],
       ]),
     );
   }
@@ -215,11 +231,11 @@ class _BrandLangRow extends StatelessWidget {
     return Column(key: const ValueKey('ob_brand_lang'), crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Text.rich(
-          const TextSpan(children: [
-            TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+          TextSpan(children: [
+            TextSpan(text: 'O', style: TextStyle(color: Plain.on ? Plain.green : C.gold.pg)),
             TextSpan(text: 'Prep'),
           ]),
-          style: numStyle(30),
+          style: numStyle(30).pg,
         ),
         const Spacer(),
         for (final l in ['hi', 'en']) ...[
@@ -245,11 +261,11 @@ class LanguageStep extends StatelessWidget {
     const hi = S('hi'), en = S('en');
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
       Text.rich(
-        const TextSpan(children: [
-          TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+        TextSpan(children: [
+          TextSpan(text: 'O', style: TextStyle(color: Plain.on ? Plain.green : C.gold.pg)),
           TextSpan(text: 'Prep'),
         ]),
-        style: numStyle(30),
+        style: numStyle(30).pg,
       ),
       const SizedBox(height: 6),
       SectionBox(
@@ -282,10 +298,8 @@ class _LangCard extends StatelessWidget {
     final s = S(lang);
     return Material(
       color: selected ? C.goldBg : C.fieldFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: selected ? C.gold : C.gold.withValues(alpha: .45), width: selected ? 2 : 1.4),
-      ),
+      // दौर 2: गोल (16) नहीं — कटे कोने
+      shape: ChamferShape(cut: 12, side: BorderSide(color: selected ? C.gold : C.gold.withValues(alpha: .45), width: selected ? 2 : 1.4)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('ob_lang_$lang'),
@@ -298,10 +312,10 @@ class _LangCard extends StatelessWidget {
               height: 56,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.goldLight, C.gold, C.goldDeep]),
+                shape: BoxShape.circle, // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
+                gradient: OpLinear(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Duo(0xFFFFE6A3, 0xFFFFE6A3, 0xFF1457B8), Duo(0xFFF5C451, 0xFFF5C451, 0xFF1457B8), Duo(0xFFD99A1E, 0xFFD99A1E, 0xFF1457B8)]),
               ),
-              child: Text(lang == 'hi' ? 'हिं' : 'EN', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
+              child: Text(lang == 'hi' ? 'अ' : 'A', style: ts(20, w: FontWeight.w900, c: C.onGold, h: 1.1)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -332,10 +346,10 @@ class _ExamStep extends StatelessWidget {
       Row(children: [
         Text.rich(
           TextSpan(children: [
-            const TextSpan(text: 'O', style: TextStyle(color: C.gold)),
+            TextSpan(text: 'O', style: TextStyle(color: Plain.on ? Plain.green : C.gold.pg)),
             const TextSpan(text: 'Prep'),
           ]),
-          style: numStyle(30),
+          style: numStyle(30).pg,
         ),
         const Spacer(),
         for (final l in ['hi', 'en']) ...[
@@ -344,7 +358,7 @@ class _ExamStep extends StatelessWidget {
         ],
       ]),
       const SizedBox(height: 4),
-      Text(s.t('app_tagline'), style: const TextStyle(color: C.muted, fontSize: 15)),
+      Text(s.t('app_tagline'), style: TextStyle(color: C.muted.pg, fontSize: 15)),
       const SizedBox(height: 6),
       // v0.3.6: सवाल सुनहरी पट्टी पर, सारे विकल्प उसी डिब्बे में
       SectionBox(
@@ -405,13 +419,35 @@ class _ExamTile extends StatelessWidget {
 /// TODO(firebase): Firebase (Google Cloud, भारत region asia-south1) जुड़ने पर 'privacy_firebase'
 /// वाला संदेश दिखाएँ — तब तक नहीं, क्योंकि अभी कोई server नहीं है।
 class PrivacyNote extends StatelessWidget {
-  const PrivacyNote({super.key});
+  const PrivacyNote({super.key, this.compact = false});
+
+  /// प्रोफ़ाइल पन्ना: एक पंक्ति + "पूरी बात पढ़ें" (समीक्षा 06: नीचे निजता का बहुत लंबा पाठ)
+  final bool compact;
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
+    if (compact) {
+      return InfoBox(
+        key: const ValueKey('privacy_note_compact'),
+        tone: C.green,
+        // दौर 2: नीचे का सादा sheet नहीं — नया "निजता और शर्तें" पन्ना
+        onTap: () => openPrivacy(context),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.lock_rounded, color: C.greenText, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.t('ob_privacy_line'), style: ts(13.5, c: C.text, h: 1.35)),
+              const SizedBox(height: 2),
+              Text('${s.t('ob_privacy_more')} ›', style: ts(13, c: C.greenText, w: FontWeight.w800)),
+            ]),
+          ),
+        ]),
+      );
+    }
     return Box(
       color: C.greenBg,
-      border: const Color(0xFF1F3A28),
+      border: const Duo(0xFF1F3A28, 0xFFE8F3EB, 0xFFE6F4EB),
       padding: const EdgeInsets.all(14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(Icons.lock_rounded, color: C.greenText, size: 22),
@@ -420,7 +456,7 @@ class PrivacyNote extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.t('privacy_t'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.greenText, fontSize: 15)),
             const SizedBox(height: 4),
-            Text(s.t('privacy_trial'), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
+            Text(privacyText(s), style: const TextStyle(color: C.text, fontSize: 14, height: 1.45)),
           ]),
         ),
       ]),
@@ -565,10 +601,11 @@ class ProfileFormState extends State<ProfileForm> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: fieldBox(error: error),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
+            child: DropdownButton<T>(elevation: Plain.on ? 0 : 8, 
               value: value,
               isExpanded: true,
               dropdownColor: C.card,
+              icon: const DropArrow(icon: Icons.arrow_drop_down_rounded, color: C.muted, size: 26),
               hint: Text(hint, style: const TextStyle(color: C.muted)),
               style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: C.text, fontWeight: FontWeight.w600),
               items: [for (final i in items) DropdownMenuItem<T>(value: i, child: Text(label(i)))],
@@ -604,6 +641,7 @@ class ProfileFormState extends State<ProfileForm> {
                   Choice(
                     label: s.t('exam_$e'),
                     selected: p.exams.contains(e),
+                    many: true,
                     onTap: () => setState(() => p.exams.contains(e) ? p.exams.remove(e) : p.exams.add(e)),
                   ),
               ]),
@@ -679,16 +717,16 @@ class ProfileFormState extends State<ProfileForm> {
                 key: const ValueKey('pf_body_toggle'),
                 tooltip: s.t('ob_sec_body'),
                 onPressed: () => setState(() => _bodyOpen = !_bodyOpen),
-                icon: Icon(bodyOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: C.muted),
+                icon: DropArrow(open: bodyOpen, color: C.muted),
               )
             : null,
         child: !bodyOpen
             ? InkWell(
                 key: const ValueKey('pf_body_open'),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: opRadius(10),
                 onTap: () => setState(() => _bodyOpen = true),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: BoxConstraints(minHeight: Plain.h(44)),
                   child: Align(alignment: Alignment.centerLeft, child: Text(s.t('ob_sec_body_open'), style: ts(14.5, w: FontWeight.w800, c: C.physical))),
                 ),
               )
@@ -799,21 +837,21 @@ class _ResultStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
     final s = st.s;
-    return FutureBuilder<List<EligResult>>(
-      future: eligibilityFor(st, draft),
-      builder: (context, snap) {
-        if (!snap.hasData) return const Loading();
-        final rs = snap.data!;
+    // दौर 2 (जाँच-रिपोर्ट #2): पहले `!hasData → Loading()` बिना त्रुटि-शाखा → AsyncBody (लोडिंग / त्रुटि + दोबारा कोशिश)।
+    // ख़ाली सूची पर भी आगे बढ़ने का रास्ता (लॉग-इन कार्ड) बना रहे, इसलिए यहाँ ख़ाली-हालत अलग नहीं।
+    return AsyncBody<List<EligResult>>(
+      id: 'ob_result',
+      load: () => eligibilityFor(st, draft),
+      builder: (context, rs) {
         final n = rs.where((r) => r.eligible).length;
         return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-          Sensitive(child: Text(s.f('ob_hi_name', {'name': draft.name.split(' ').first}), style: h1)),
+          Sensitive(child: Text(s.f('ob_hi_name', {'name': draft.name.split(' ').first}), style: h1.pg)),
           const SizedBox(height: 12),
           EligSummary(count: n, total: rs.length),
-          const SizedBox(height: 8),
-          InfoBox(child: Text(s.t('elig_basis'), style: small)),
-          const SizedBox(height: 12),
-          for (final r in rs) ...[EligCard(r: r), const SizedBox(height: 12)],
-          if (st.cloud.available) ...[
+          const SizedBox(height: 4),
+          KitNote(s.t('elig_basis'), icon: Icons.gavel_rounded),
+          for (final r in rs) EligCard(r: r),
+          if (st.cloud.available && !st.cloud.requireLogin) ...[
             const SizedBox(height: 6),
             OnboardingLoginCard(draft: draft),
           ],
@@ -833,8 +871,8 @@ class OnboardingLoginCard extends StatelessWidget {
     final s = st.s;
     return Box(
       key: const ValueKey('ob_login'),
-      color: const Color(0xFF101A2A),
-      border: const Color(0xFF26406A),
+      color: const Duo(0xFF101A2A, 0xFFFFFDF6, 0xFFFFFFFF),
+      border: const Duo(0xFF26406A, 0xFFCDBF95, 0xFFD5DCE6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(s.t('cl_join_t'), style: h3),
         const SizedBox(height: 2),
@@ -895,6 +933,12 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       toast(context, s.t(err));
       return;
     }
+    // Play वाला रूप केवल 18+: कम आयु वाली जन्मतिथि सहेजते ही ऐप बंद हो जाता, इसलिए पहले बताओ
+    final age = draft.ageOn(st.now);
+    if (!Flavor.isDirect && st.cloud.requireLogin && age != null && age < 18) {
+      toast(context, s.t('ob_under18'));
+      return;
+    }
     final cloud = st.cloud;
     if (cloud.signedIn && _un.text.trim().toLowerCase() != (cloud.username ?? '')) {
       setState(() => _busy = true);
@@ -912,6 +956,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final districtChanged = draft.district != st.profile.district;
     st.updateProfile(draft);
     if (cloud.signedIn && districtChanged) cloud.syncNow(force: true).ignore();
+    PhotoService.of(cloud).syncMine().ignore(); // जन्मतिथि बदलकर 18 से कम हुई: दोस्तों को दिखती फ़ोटो हटे
     if (!mounted) return;
     Navigator.pop(context);
     toast(context, s.t('prof_saved'));
@@ -923,40 +968,31 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final s = st.s;
     final cloud = st.cloud;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('my_profile'))),
-      body: ListView(key: const ValueKey('profile_list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        InfoBox(child: Text(s.t('my_profile_s'), style: small)),
-        // v0.3.6: अवतार + username अपने डिब्बे में
+      // खंड G (फ़ोन-जाँच 3): बीच में बड़ा "MY PROFILE"; ऊपर सज्जा की लाइव झलक + फ़ोटो (केवल इसी फ़ोन में) +
+      // पूर्णता-मीटर + सज्जा-पट्टियाँ; नीचे पहले जैसा username और फ़ॉर्म
+      appBar: const MyProfileBar(),
+      // lazy ListView नहीं: ऊपर सज्जा लंबी है — फ़ॉर्म scroll से बाहर जाकर dispose न हो (भरे खाने/जाँच न खोएँ)
+      body: SingleChildScrollView(
+        key: const ValueKey('profile_list'),
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const MyProfileHero(),
+        const SizedBox(height: 8),
+        MyPhotoRow(onAvatar: () => Navigator.push(context, page(const ShopRoute()))),
+        const SizedBox(height: 8),
+        const ProfileMeter(),
+        const SizedBox(height: 12),
+        const LookCustomizer(),
+        const SizedBox(height: 6),
+        KitNote(s.t('my_profile_s'), icon: Icons.person_outline_rounded),
+        // v0.3.6: username अपने डिब्बे में (अवतार अब ऊपर की झलक में)
         SectionBox(
           key: const ValueKey('prof_identity'),
           title: s.t('prof_identity'),
           icon: Icons.badge_rounded,
           tone: C.games,
+          titleSize: 15,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // अवतार — दुकान में बदलें
-        Row(children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 2)),
-            child: ClipOval(child: Integrations.avatar(level: st.coins.levelIndex, size: 64, equipped: st.coins.equippedSet, animate: false)),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('f_avatar'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.text)),
-              const SizedBox(height: 2),
-              Text(s.t('why_avatar'), style: const TextStyle(fontSize: 13, color: C.faint, height: 1.35)),
-              const SizedBox(height: 6),
-              OutlinedButton.icon(
-                key: const ValueKey('prof_avatar'),
-                onPressed: () => Navigator.push(context, page(const ShopRoute())),
-                icon: const Icon(Icons.checkroom_rounded, size: 18),
-                label: Text(s.t('prof_avatar_btn')),
-              ),
-            ]),
-          ),
-        ]),
-        const SizedBox(height: 14),
         // username — सिर्फ़ खाते के साथ (लीडरबोर्ड/दोस्तों में यही नाम)
         Text(s.t('f_username'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.text)),
         const SizedBox(height: 2),
@@ -972,6 +1008,25 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             decoration: InputDecoration(prefixText: '@', errorText: _unErr, helperText: s.t('prof_username_h')),
           ))
+        else if (cloud.available)
+          // Google से जुड़ें → (पहली बार) username बनाने के कदम; सीधे यहीं से
+          SizedBox(
+            height: Plain.h(46),
+            child: GameBtn(
+              key: const ValueKey('prof_login'),
+              label: s.t(cloud.status == CloudStatus.needsUsername ? 'aaj2_make_username' : 'cl_join'),
+              icon: cloud.status == CloudStatus.needsUsername ? Icons.alternate_email_rounded : Icons.login_rounded,
+              kind: GameBtnKind.dark,
+              color: const Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8),
+              height: Plain.h(40),
+              fontSize: 13.5,
+              expand: false,
+              onTap: () async {
+                await googleLogin(context);
+                if (mounted) setState(() => _un.text = AppScope.read(context).cloud.username ?? '');
+              },
+            ),
+          )
         else
           Text(s.t('prof_username_none'), key: const ValueKey('prof_username_none'), style: small),
           ]),
@@ -979,8 +1034,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         const SizedBox(height: 12),
         ProfileForm(key: _form, profile: draft, showExams: !Flavor.isConstable, showDistrict: true),
         const SizedBox(height: 12),
-        const PrivacyNote(),
-      ]),
+        const PrivacyNote(compact: true),
+      ])),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),

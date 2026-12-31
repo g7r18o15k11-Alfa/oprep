@@ -100,7 +100,7 @@ Long before scientific theories, philosophers had already thought that matter is
 - **Lalitavistara** (biography of Buddha, 2nd century BCE) estimated the size of an atom to be of the order of **10⁻¹⁰ m**, which is close to modern estimates.
 - All these views were merely philosophical speculations. It was only at the end of the 18th century that scientists understood the distinction between elements and compounds, leading to further experiments on these.
 
-## 8. Dalton's Atomic Theory
+## 8. Dalton's Atomic Theory (1808)
 
 The credit for creating the first scientific theory by basing the atom on experiments goes to John Dalton; for this reason, he is called the father of modern atomic theory.
 
@@ -213,7 +213,7 @@ Bohr's model was created to explain spectra, so understand spectra first.
 
 - General formula (**Rydberg**): **ν̄ = 109677 (1/n₁² − 1/n₂²) cm⁻¹**, where n₂ = n₁ + 1, n₁ + 2, …; **109677 cm⁻¹** is the Rydberg constant for hydrogen.
 
-## 13. Bohr's Model of the Hydrogen Atom
+## 13. Bohr's Model of the Hydrogen Atom (1913)
 
 By adding quantization to the Rutherford model, Bohr provided the first quantitative explanation for the stability and line-spectrum of hydrogen.
 

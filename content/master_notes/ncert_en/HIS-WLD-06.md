@@ -43,7 +43,7 @@ After Napoleon's defeat, the great powers of Europe attempted to restore the old
 > **⚠ Congress of Vienna: 1815 or 1814-15?**
 > - Standard answer: The Treaty and system of Vienna is of **1815**; the organiser-chairman of the conference was **Metternich** (Austria). In some exams, the duration of the Congress is also written as **1814-15**. If both are in the options, look at the wording of the question.
 
-## 3. Secret societies and the July Revolution
+## 3. Secret societies and the July Revolution (1815–1830)
 
 Due to repression, nationalists went underground; Mazzini is the most famous name of this period.
 

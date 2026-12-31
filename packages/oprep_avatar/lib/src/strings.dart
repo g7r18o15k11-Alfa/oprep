@@ -18,6 +18,12 @@ class AvatarStrings {
     'equipped': {'hi': 'पहना है', 'en': 'Wearing'},
     'owned': {'hi': 'आपका', 'en': 'Owned'},
     'locked_at': {'hi': '{level} पर खुलेगा', 'en': 'At {level}'},
+    'nc_title': {'hi': 'सिक्के कम हैं', 'en': 'Not enough coins'},
+    'nc_body': {
+      'hi': 'आपके पास अभी इसके लिए पर्याप्त सिक्के नहीं हैं — {n} सिक्के और चाहिए।\nपढ़कर और खेलकर फिर से सिक्के कमाएँ, और दोबारा कोशिश करें।',
+      'en': 'You do not have enough coins for this yet — you need {n} more.\nEarn coins again by studying and playing, then try once more.',
+    },
+    'nc_ok': {'hi': 'ठीक है', 'en': 'OK'},
     'just_more': {'hi': 'बस {n} सिक्के और!', 'en': 'Just {n} more coins!'},
     'earn_more': {'hi': '{level} तक {n} सिक्के और कमाएँ', 'en': 'Earn {n} more coins to reach {level}'},
     'to_level': {'hi': '{level} तक', 'en': 'To {level}'},

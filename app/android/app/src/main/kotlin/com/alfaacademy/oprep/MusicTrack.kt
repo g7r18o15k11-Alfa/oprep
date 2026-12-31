@@ -34,11 +34,17 @@ class MusicTrack(private val ctx: Context) {
 
     fun has(id: String) = styles.containsKey(id)
 
-    /** "silent" | "busy" | "missing" | "ok" */
-    fun play(id: String, gains: FloatArray, volume: Float): String {
+    /**
+     * दूसरे ऐप का गाना: ऐप सामने आते ही (MainActivity.onResume, हमारी कोई आवाज़ शुरू होने से पहले) देखा हुआ। play के समय
+     * isMusicActive नहीं देखते, क्योंकि वह हमारी अपनी घंटी/बोली पर भी true देता है और तब संगीत पूरे राउंड नहीं आता था।
+     */
+    var otherApp = false
+
+    /** "silent" | "busy" | "missing" | "error" | "ok"; force = छात्र ने ख़ुद बटन दबाया (दूसरे गाने के साथ भी बजे) */
+    fun play(id: String, gains: FloatArray, volume: Float, force: Boolean): String {
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         if (am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return "silent"
-        if (!playing && am != null && am.isMusicActive) return "busy"
+        if (!playing && otherApp && !force && am != null && am.isMusicActive) return "busy"
         val l = styles[id] ?: return "missing"
         synchronized(lock) {
             if (current != id || !mixer.loaded) mixer.load(l, gains)
@@ -47,12 +53,14 @@ class MusicTrack(private val ctx: Context) {
             current = id
         }
         paused = false
-        if (!playing) start()
-        try { track?.play() } catch (_: Exception) {}
-        return "ok"
+        // बजाने वाला धागा रुक चुका हो (फ़ोन ने AudioTrack छीन लिया) तो नया
+        if (playing && thread?.isAlive != true) stop().also { current = id }
+        if (!playing && !start()) return "error"
+        try { track?.play() } catch (_: Exception) { return "error" }
+        return if (track?.playState == AudioTrack.PLAYSTATE_PLAYING) "ok" else "error"
     }
 
-    private fun start() {
+    private fun start(): Boolean {
         val min = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val t = try {
             AudioTrack.Builder()
@@ -61,7 +69,8 @@ class MusicTrack(private val ctx: Context) {
                 .setBufferSizeInBytes(maxOf(min * 2, 4096))
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
-        } catch (_: Exception) { return }
+        } catch (_: Exception) { return false }
+        if (t.state != AudioTrack.STATE_INITIALIZED) { t.release(); return false }
         track = t
         playing = true
         try { t.play() } catch (_: Exception) {}
@@ -70,9 +79,11 @@ class MusicTrack(private val ctx: Context) {
             while (playing) {
                 if (paused) { try { Thread.sleep(20) } catch (_: Exception) {}; continue }
                 synchronized(lock) { mixer.render(buf, buf.size) }
-                try { t.write(buf, 0, buf.size) } catch (_: Exception) { break }
+                val n = try { t.write(buf, 0, buf.size) } catch (_: Exception) { break }
+                if (n < 0) break // AudioTrack टूटा: अगला play नया बनाए
             }
         }, "oprep-music").apply { start() }
+        return true
     }
 
     fun setGains(g: FloatArray) = synchronized(lock) { mixer.setTargets(g) }

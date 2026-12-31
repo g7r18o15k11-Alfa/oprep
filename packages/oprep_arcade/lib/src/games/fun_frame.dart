@@ -1,4 +1,6 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import '../core/catalog.dart';
 import '../ui/common.dart';
@@ -17,7 +19,7 @@ class PauseOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = env.s;
     return ColoredBox(
-      color: const Color(0xD90B0E14),
+      color: const Duo(0xD90B0E14, 0xD90B0E14, 0xD9FFFFFF),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -63,7 +65,7 @@ class FunResultOverlay extends StatelessWidget {
     final timeUp = env.timeUp;
     return Stack(
       children: [
-        const Positioned.fill(child: ColoredBox(color: Color(0xE00B0E14))),
+        const Positioned.fill(child: ColoredBox(color: Duo(0xE00B0E14, 0xE00B0E14, 0xE0FFFFFF))),
         Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -135,6 +137,6 @@ class Hearts extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
-    children: [for (var i = 0; i < max; i++) Icon(i < n ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: i < n ? AC.red : AC.faint, size: 24)],
+    children: [for (var i = 0; i < max; i++) Icon(i < n ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: (i < n ? AC.red : AC.faint).pg, size: 24)],
   );
 }

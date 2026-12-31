@@ -146,6 +146,62 @@ void main() {
       expect(drops.length, lessThanOrEqualTo(6));
     });
 
+    test('checkpoint: time of the last 200 m interpolated, pauses excluded, projection at that speed', () {
+      now = Duration.zero;
+      final events = <CheckpointEvent>[];
+      final t = RunTracker(
+          targetMeters: 1600,
+          checkpointMeters: 200,
+          clock: () => now,
+          onEvent: (e) {
+            if (e is CheckpointEvent) events.add(e);
+          })
+        ..start();
+      var d = 0.0, s = 0;
+      void go(double to, double v) {
+        while (d < to) {
+          now = Duration(seconds: ++s);
+          t.addFix(north(d += v));
+        }
+      }
+
+      t.addFix(north(0));
+      go(200, 5);
+      t.pause();
+      s += 60;
+      now = Duration(seconds: s);
+      t.resume();
+      t.addFix(north(d));
+      go(640, 4.3);
+      expect([for (final e in events) e.meters], [200, 400, 600]);
+      expect(events[0].lastMs, closeTo(40000, 30));
+      expect(events[0].projectedSec, closeTo(320, .3));
+      for (final e in events.skip(1)) {
+        expect(e.lastMs / 1000, closeTo(200 / 4.3, .1));
+        expect(e.atMs / 1000, closeTo(40 + (e.meters - 200) / 4.3, .2));
+        expect(e.projectedSec, closeTo(e.atMs / 1000 + (1600 - e.meters) / 4.3, .6));
+      }
+    });
+
+    test('speed now: standing still counts, a lost GPS signal is unknown', () {
+      now = Duration.zero;
+      final t = make(target: 5000)..start();
+      for (var s = 0; s <= 60; s++) {
+        now = Duration(seconds: s);
+        t.addFix(north(4.0 * s));
+        if (s < 20) expect(t.speedNowMps, isNull);
+      }
+      expect(t.speedNowMps, closeTo(4, .1));
+      for (var s = 61; s <= 80; s++) {
+        now = Duration(seconds: s);
+        t.addFix(north(240));
+      }
+      expect(t.speedNowMps, closeTo(0, .1));
+      expect(t.currentSpeedMps, closeTo(4, .1)); // only looks at the points that moved
+      now = const Duration(seconds: 90);
+      expect(t.speedNowMps, isNull);
+    });
+
     test('manual stop before target keeps distance and marks no target time', () {
       final t = make()..start();
       for (var s = 0; s <= 60; s++) {

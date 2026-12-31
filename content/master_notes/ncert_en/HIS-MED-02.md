@@ -224,7 +224,7 @@ The longest dynasty of the Sultanate: largest expansion, boldest experiments (ca
 > - Sequence: **Tax hike in Doab → Transfer of capital → Token currency → Khorasan expedition**. Mnemonic: *'Da-Ra-San-Khu'* (Daab kar-vridhi, Rajdhani-parivartan, Sanketik mudra, Khurasan abhiyan).
 > - Chronology (timeline): Second Battle of Tarain → Assassination of Jalaluddin Khilji → Afghanpur conspiracy → Transfer of capital by Muhammad Tughlaq.
 
-## 7. Sayyid dynasty
+## 7. Sayyid dynasty (1414–1451)
 
 A minor dynasty formed after the weakness of the Tughlaq dynasty and Timur's invasion.
 
@@ -232,7 +232,7 @@ A minor dynasty formed after the weakness of the Tughlaq dynasty and Timur's inv
 - Khizr Khan considered himself a **descendant of Prophet Muhammad**, hence his dynasty was called **'Sayyid'**. **Yahya bin Ahmad Sirhindi** stated in his work that the founder of this dynasty was a descendant of the Prophet. (NTPC 2025, MPPSC 2009)
 - The last ruler of the dynasty is said to be **Alam Shah**; questions on the chronological order of rulers include Ruknuddin (Slave), Mubarak Khan (Khilji), Firoz Shah Tughlaq, and Alam Shah (Sayyid). (UPPSC 2003)
 
-## 8. Lodi dynasty
+## 8. Lodi dynasty (1451–1526)
 
 The last dynasty of the Sultanate. Remember its three Sultans and their identities separately.
 

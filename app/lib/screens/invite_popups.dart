@@ -109,7 +109,7 @@ class FriendInviteBridgeState extends State<FriendInviteBridge> with WidgetsBind
     // पीछे से लौटे: × से बंद किए न्योते भी फिर सामने (अगर अब भी खुले हैं)
     _hidden.clear();
     final st = _st;
-    if (st != null && st.cloud.signedIn) unawaited(TogetherService.of(st.cloud).checkInbox());
+    if (st != null && st.cloud.social) unawaited(TogetherService.of(st.cloud).checkInbox());
     _sync();
   }
 
@@ -132,7 +132,7 @@ class FriendInviteBridgeState extends State<FriendInviteBridge> with WidgetsBind
     final st = _st;
     if (st == null || !mounted) return;
     final want = <String, AttentionItem Function()>{};
-    if (st.cloud.signedIn) {
+    if (st.cloud.social) {
       final live = LiveService.of(st.cloud);
       final busy = live.cur != null && !live.cur!.closed;
       if (!busy) {

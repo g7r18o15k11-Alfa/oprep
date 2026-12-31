@@ -54,7 +54,7 @@ Remember Articles 52 to 62 in order: Office, Executive, Election, Manner, Term, 
 
 The President's election is indirect. Who votes and who does not is asked most frequently.
 
-- The President is elected by an **Electoral College**, which consists of **elected** members of **both Houses of Parliament** (Lok Sabha, Rajya Sabha) and the **State Legislative Assemblies** (**Article 54**). Elected members of the Legislative Assemblies of Delhi and Puducherry are also included. (GD 2023, NTPC 2022, Bihar Police SI 2017 +5)
+- The President is elected by an **Electoral College**, which consists of **elected** members of **both Houses of Parliament** (Lok Sabha, Rajya Sabha) and the **State Legislative Assemblies** (**Article 54**). Elected members of the Legislative Assemblies of Delhi and Puducherry are also included; by the **107th Amendment (2026)** those of Jammu and Kashmir have been added. (GD 2023, NTPC 2022, Bihar Police SI 2017 +5)
 - **Not included:** **Nominated** members of Parliament and Legislative Assemblies, and members of State **Legislative Councils**. (CPO 2017)
 - Method: System of **proportional representation** by means of the **single transferable vote**. To win, one needs **more than 50 percent** of the valid votes polled (quota); **V.V. Giri** was elected based on the counting of second-preference votes. (CPO 2017, SSC FCI Assistant 2012)
 - **Vote value:** In the **2022** election, the value of the vote of **each MP** was **700**.
@@ -69,7 +69,7 @@ The President's election is indirect. Who votes and who does not is asked most f
 |---|---|
 | Elected members of Lok Sabha | **Yes** (GD 2023, NTPC 2022, Bihar Police SI 2017 +5) |
 | Elected members of Rajya Sabha | **Yes** (GD 2023, NTPC 2022, Bihar Police SI 2017 +5) |
-| Elected members of State Legislative Assemblies (including Delhi-Puducherry) | **Yes** |
+| Elected members of State Legislative Assemblies (including Delhi, Puducherry and Jammu and Kashmir) | **Yes** |
 | Nominated members of Parliament or Legislative Assemblies | **No** (CPO 2017) |
 | Members of State Legislative Councils | **No** |
 

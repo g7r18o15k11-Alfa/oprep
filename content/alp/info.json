@@ -1,0 +1,85 @@
+{
+ "exam": "alp",
+ "name_hi": "RRB ALP (सहायक लोको पायलट)",
+ "name_en": "RRB ALP (Assistant Loco Pilot)",
+ "checked": "2026-12-26",
+ "basis": "CEN 01/2026 का CBT-1 पैटर्न और 2018 से नवंबर 2026 तक के 45 असली पेपर।",
+ "source": "https://competition.careers360.com/articles/rrb-alp-2026",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "कक्षा 10 पास के साथ ITI; या इंजीनियरिंग का डिप्लोमा या डिग्री (सूचना में दी शाखाएँ)।",
+    "source_url": "https://competition.careers360.com/articles/rrb-alp-2026",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "18 से 30 वर्ष, 1 जुलाई 2026 के अनुसार। आरक्षित वर्गों को सरकारी नियम से छूट।",
+    "source_url": "https://competition.careers360.com/articles/rrb-alp-2026",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "शारीरिक दक्षता परीक्षा नहीं; पर आँखों की कड़ी मेडिकल जाँच होती है।",
+   "source_url": "https://competition.careers360.com/articles/rrb-alp-2026",
+   "secondary": true,
+   "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 75,
+     "marks": 75,
+     "duration_min": 60
+    },
+    "source_url": "https://competition.careers360.com/articles/rrb-alp-2026",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 1 अंक, ग़लत उत्तर पर 1/3 अंक कटता है।",
+    "source_url": "https://competition.careers360.com/articles/rrb-alp-2026",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "CEN 01/2026 का CBT-1 3 से 5 नवंबर 2026 तक हुआ। उसका रिज़ल्ट हमारी जाँच (26 दिसंबर 2026) में नहीं मिला। CBT-1 के अंक अंतिम चयन में नहीं जुड़ते।",
+    "source_url": "https://www.adda247.com/exams/railway/rrb-alp-cbt-1-exam-date-2026-out/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "posts": {
+    "value": "11,127 पद; एक स्रोत बाद में बढ़कर 14,627 बताता है।",
+    "source_url": "https://www.careerpower.in/blog/rrb-alp-notification-2026",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://www.rrbcdg.gov.in",
+   "source_url": "https://www.rrbcdg.gov.in"
+  }
+ },
+ "conflicts": [
+  "पदों की संख्या: कोई स्रोत 11,127, कोई 14,627 लिखता है।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 75,
+   "marks_per_q": 1,
+   "duration_min": 60,
+   "negative": 0.3333333333333333,
+   "stage_hi": "CBT",
+   "stage_en": "CBT",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1/3 अंक कटेगा",
+   "negative_note_en": "1/3 mark deducted per wrong answer",
+   "source_url": "https://competition.careers360.com/articles/rrb-alp-2026",
+   "negative_source_url": "https://competition.careers360.com/articles/rrb-alp-2026",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

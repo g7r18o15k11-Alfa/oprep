@@ -1,0 +1,198 @@
+[
+ {
+  "id": "daroga-q-000840",
+  "act": "F",
+  "o": [
+   "एक विक्रेता",
+   "कुछ विक्रेता",
+   "दो विक्रेता",
+   "तीन विक्रेता"
+  ],
+  "a_old": 2,
+  "a": 1,
+  "x": "अल्पाधिकार में कुछ (थोड़े) विक्रेता होते हैं।",
+  "xe": "An oligopoly has a few sellers."
+ },
+ {
+  "id": "sipahi-q-004939",
+  "act": "F",
+  "o": [
+   "1999",
+   "2017",
+   "2004",
+   "2001"
+  ],
+  "a_old": 3,
+  "a": 0,
+  "x": "(a) वित्त मंत्री यशवंत सिन्हा ने 27 फ़रवरी 1999 को पहली बार बजट सुबह 11 बजे पेश किया। इससे पहले बजट शाम 5 बजे पेश होता था; यह समय अंग्रेज़ों के ज़माने से चला आ रहा था।",
+  "xe": "Finance Minister Yashwant Sinha presented the Budget at 11 am for the first time on 27 February 1999. Before that it was presented at 5 pm, a timing that dated from the British era."
+ },
+ {
+  "id": "daroga-q-001079",
+  "act": "F",
+  "o": [
+   "उपभोग स्तर",
+   "नि:शेषणीय स्रोत",
+   "सामाजिक साम्य",
+   "अन्तर्पीढ़ीय साम्य"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "(d) सही उत्तर: अन्तर्पीढ़ीय साम्य। सतत विकास अंतर-पीढ़ीय साम्य पर आधारित।",
+  "xe": "(d) Correct answer: Inter-generational equity. Sustainable development is based on inter-generational equity."
+ },
+ {
+  "id": "daroga-mq-013492",
+  "act": "K",
+  "o": [
+   "विजय कुमार चौधरी",
+   "नंदकिशोर यादव",
+   "अवधेश नारायण सिंह",
+   "जीतनराम मांझी"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "नंदकिशोर यादव फ़रवरी 2024 से नवंबर 2025 तक बिहार विधानसभा अध्यक्ष रहे; 2 दिसंबर 2025 से डॉ. प्रेम कुमार अध्यक्ष हैं।",
+  "xe": "Nand Kishore Yadav was Speaker of the Bihar Legislative Assembly from February 2024 to November 2025; Dr. Prem Kumar has been Speaker since 2 December 2025."
+ },
+ {
+  "id": "daroga-mq-052021",
+  "act": "K",
+  "o": [
+   "भूपेन हजारिका सेतु",
+   "महात्मा गाँधी सेतु",
+   "विक्रमशिला सेतु",
+   "जवाहर सेतु"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "2024 में असम का भूपेन हजारिका (धोला–सदिया) सेतु (9.15 किमी) नदी पर बना सबसे लंबा पुल था; अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
+  "xe": "In 2024 Assam's Bhupen Hazarika (Dhola–Sadiya) Setu (9.15 km) was the longest river bridge; now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest."
+ },
+ {
+  "id": "daroga-q-000049",
+  "act": "K",
+  "o": [
+   "मध्य प्रदेश",
+   "उत्तर प्रदेश",
+   "कर्नाटक",
+   "पंजाब"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "दिए गए विकल्पों में उत्तर प्रदेश सही है; 2000 के दशक की शुरुआत में कुल सड़क-लंबाई में महाराष्ट्र प्रथम और उत्तर प्रदेश दूसरे स्थान पर था।",
+  "xe": "Among the given options Uttar Pradesh is correct; in the early 2000s Maharashtra was first and Uttar Pradesh second in total road length."
+ },
+ {
+  "id": "daroga-q-000399",
+  "act": "K",
+  "o": [
+   "यू.पी. (उ.प्र.)",
+   "बिहार",
+   "ओडिशा",
+   "मदुरई"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "2012 में बिहार का महात्मा गांधी सेतु नदी पर बना सबसे लंबा पुल था; बाद में असम का भूपेन हजारिका सेतु (9.15 किमी) और अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
+  "xe": "In 2012 the Mahatma Gandhi Setu in Bihar was the longest river bridge; later Assam's Bhupen Hazarika Setu (9.15 km), and now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest."
+ },
+ {
+  "id": "daroga-q-000598",
+  "act": "K",
+  "o": [
+   "उत्तर प्रदेश",
+   "बिहार",
+   "ओडिशा",
+   "मदुराई"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "2012 में बिहार का महात्मा गांधी सेतु नदी पर बना सबसे लंबा पुल था; बाद में असम का भूपेन हजारिका सेतु (9.15 किमी) और अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
+  "xe": "In 2012 the Mahatma Gandhi Setu in Bihar was the longest river bridge; later Assam's Bhupen Hazarika Setu (9.15 km), and now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest."
+ },
+ {
+  "id": "sipahi-q-002716",
+  "act": "K",
+  "o": [
+   "विजय कुमार चौधरी",
+   "नंदकिशोर यादव",
+   "अवधेश नारायण सिंह",
+   "जीतनराम मांझी"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "नंदकिशोर यादव फ़रवरी 2024 से नवंबर 2025 तक बिहार विधानसभा अध्यक्ष रहे; 2 दिसंबर 2025 से डॉ. प्रेम कुमार अध्यक्ष हैं।",
+  "xe": "Nand Kishore Yadav was Speaker of the Bihar Legislative Assembly from February 2024 to November 2025; Dr. Prem Kumar has been Speaker since 2 December 2025."
+ },
+ {
+  "id": "sipahi-q-002787",
+  "act": "K",
+  "o": [
+   "अमिताभ कांत",
+   "बी.वी.आर. सुब्रह्मण्यम",
+   "राजीव कुमार",
+   "अरविंद पनगढ़िया"
+  ],
+  "a_old": 1,
+  "a": 1,
+  "x": "2024 में बी.वी.आर. सुब्रह्मण्यम नीति आयोग के CEO थे (फ़रवरी 2023 से फ़रवरी 2026); 17 अगस्त 2026 से अनुराग जैन CEO हैं।",
+  "xe": "In 2024 B.V.R. Subrahmanyam was the CEO of NITI Aayog (February 2023 to February 2026); Anurag Jain has been the CEO since 17 August 2026."
+ },
+ {
+  "id": "sipahi-q-003098",
+  "act": "K",
+  "o": [
+   "भूपेन हजारिका सेतु",
+   "महात्मा गाँधी सेतु",
+   "विक्रमशिला सेतु",
+   "जवाहर सेतु"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "2024 में असम का भूपेन हजारिका (धोला–सदिया) सेतु (9.15 किमी) नदी पर बना सबसे लंबा पुल था; अब बिहार का कच्ची दरगाह-बिदुपुर पुल (नीतीश सेतु, लगभग 9.76 किमी, 21 नवंबर 2026 को उद्घाटन) सबसे लंबा है।",
+  "xe": "In 2024 Assam's Bhupen Hazarika (Dhola–Sadiya) Setu (9.15 km) was the longest river bridge; now Bihar's Kacchi Dargah-Bidupur bridge (Nitish Setu, about 9.76 km, inaugurated on 21 November 2026) is the longest."
+ },
+ {
+  "id": "sipahi-q-003160",
+  "act": "K",
+  "o": [
+   "बी. वी. आर सुब्रह्मण्यम",
+   "परमेश्वरन अय्यर",
+   "अरबिंद पनगढ़िया",
+   "सुमन बेरी"
+  ],
+  "a_old": 0,
+  "a": 0,
+  "x": "2024 में बी.वी.आर. सुब्रह्मण्यम नीति आयोग के CEO थे (फ़रवरी 2023 से फ़रवरी 2026); 17 अगस्त 2026 से अनुराग जैन CEO हैं।",
+  "xe": "In 2024 B.V.R. Subrahmanyam was the CEO of NITI Aayog (February 2023 to February 2026); Anurag Jain has been the CEO since 17 August 2026."
+ },
+ {
+  "id": "sipahi-q-007732",
+  "act": "K",
+  "o": [
+   "ओडिशा",
+   "कर्नाटक",
+   "आंध्र प्रदेश",
+   "मध्य प्रदेश"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "लंबे समय तक मैंगनीज़ उत्पादन में मध्य प्रदेश प्रथम रहा (2017-18 में लगभग 32%); खान मंत्रालय के 2025-26 अनुमान में महाराष्ट्र प्रथम और मध्य प्रदेश दूसरा है।",
+  "xe": "For a long time Madhya Pradesh was first in manganese production (about 32% in 2017-18); in the Ministry of Mines estimate for 2025-26 Maharashtra is first and Madhya Pradesh second."
+ },
+ {
+  "id": "daroga-q-000872",
+  "act": "F",
+  "o": [
+   "संकलन",
+   "संयोजन",
+   "आसंजन",
+   "श्रृंखलाबंधन"
+  ],
+  "a_old": 3,
+  "a": 3,
+  "x": "यहाँ \"तारों\" का अर्थ कंप्यूटर की स्ट्रिंग (अक्षरों की लड़ी) है। प्रोग्रामिंग में स्ट्रिंगों को आपस में जोड़ना शृंखलाबंधन (Concatenation) कहलाता है।",
+  "xe": "Here \"strings\" are series of characters in a computer. In programming, joining strings together is called concatenation."
+ }
+]

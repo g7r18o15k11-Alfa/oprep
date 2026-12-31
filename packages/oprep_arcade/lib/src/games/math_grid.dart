@@ -1,7 +1,9 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../audio/sfx_synth.dart';
 import '../core/catalog.dart';
@@ -172,7 +174,7 @@ class _MathGridScreenState extends State<MathGridScreen> {
       env: env,
       onPause: _pause,
       child: Scaffold(
-        backgroundColor: AC.bg,
+        backgroundColor: AC.page,
         body: SafeArea(
           child: Stack(
             children: [
@@ -184,18 +186,19 @@ class _MathGridScreenState extends State<MathGridScreen> {
                       children: [
                         RoundIcon(icon: Icons.arrow_back_rounded, label: 'back', bg: Colors.transparent, onTap: () => Navigator.of(context).maybePop()),
                         Expanded(
-                          child: Text(s.t('g.math_grid'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2),
+                          child: Text(s.t('g.math_grid'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h2.pg),
                         ),
                         if (_n != null) ...[
-                          const Icon(Icons.timer_outlined, color: AC.muted, size: 18),
+                          Icon(Icons.timer_outlined, color: AC.muted.pg, size: 18),
                           const SizedBox(width: 3),
-                          Text('${_secs ~/ 60}:${(_secs % 60).toString().padLeft(2, '0')}', style: numStyle(17)),
+                          Text('${_secs ~/ 60}:${(_secs % 60).toString().padLeft(2, '0')}', style: numStyle(17).pg),
                         ],
                         SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
                         if (_n != null) RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: Colors.transparent, onTap: _pause),
                       ],
                     ),
                   ),
+                  if (Plain.on) const SizedBox(width: double.infinity, height: 2, child: ColoredBox(color: Plain.green)),
                   Expanded(child: _n == null ? _picker() : _board()),
                 ],
               ),
@@ -234,16 +237,13 @@ class _MathGridScreenState extends State<MathGridScreen> {
     Widget card(int n, String label, Color c) => Expanded(
       child: Material(
         color: AC.card,
-        borderRadius: BorderRadius.circular(20),
+        shape: const ChamferShape(cut: 10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          customBorder: const ChamferShape(cut: 10),
           onTap: () => _start(n),
           child: Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: c, width: 1.6),
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c, width: 1.6)), ),
             child: Column(
               children: [
                 AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _MiniGrid(n, c))),
@@ -261,7 +261,7 @@ class _MathGridScreenState extends State<MathGridScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(s.t('grid.pickSize'), style: h2),
+          Text(s.t('grid.pickSize'), style: h2.pg),
           const SizedBox(height: 12),
           Row(children: [card(4, s.t('grid.size4'), _gColor), const SizedBox(width: 12), card(6, s.t('grid.size6'), AC.purple)]),
           if (suggest6)
@@ -270,11 +270,34 @@ class _MathGridScreenState extends State<MathGridScreen> {
               child: Chip2(s.t('grid.suggest6'), color: AC.lime, icon: Icons.trending_up_rounded),
             ),
           const SizedBox(height: 16),
-          for (var i = 1; i <= 3; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text('$i. ${s.t('how.math_grid.$i')}', style: small),
-            ),
+          // नियम अपने डिब्बे में, पढ़ने लायक अक्षर (समीक्षा 06: बहुत छोटे अक्षर, आधा पन्ना ख़ाली)
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+            decoration: ShapeDecoration(color: AC.card, shape: ChamferShape(cut: 10, side: BorderSide(color: _gColor.withValues(alpha: .5)))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(Icons.lightbulb_rounded, size: 18, color: Plain.title(_gColor)),
+                const SizedBox(width: 6),
+                Text(s.t('how.title'), style: h3.copyWith(color: Plain.title(_gColor))),
+              ]),
+              const SizedBox(height: 8),
+              for (var i = 1; i <= 3; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: ShapeDecoration(color: _gColor.withValues(alpha: .18), shape: const ChamferShape(cut: 5)),
+                      child: Text('$i', style: small.copyWith(color: _gColor, fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(s.t('how.math_grid.$i'), style: body.copyWith(fontSize: 15.5, height: 1.35))),
+                  ]),
+                ),
+            ]),
+          ),
         ],
       ),
     );
@@ -321,8 +344,8 @@ class _MathGridScreenState extends State<MathGridScreen> {
                                 : sel
                                 ? _gColor.withValues(alpha: 0.28)
                                 : (i ~/ n == _sel ~/ n || i % n == _sel % n)
-                                ? const Color(0xFF18202B)
-                                : (same ? const Color(0xFF16302C) : AC.card),
+                                ? const Duo(0xFF18202B, 0xFFF4EBD3, 0xFFF3F6FA)
+                                : (same ? const Duo(0xFF16302C, 0xFFE7F4F2, 0xFFE6EEFA) : AC.card),
                             child: Stack(
                               children: [
                                 if (_p.isLabelCell(i))
@@ -393,15 +416,15 @@ class _MathGridScreenState extends State<MathGridScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: Material(
                           color: _notesMode ? AC.yellowBg : AC.card,
-                          borderRadius: BorderRadius.circular(14),
+                          shape: const ChamferShape(cut: 10),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
+                            customBorder: const ChamferShape(cut: 10),
                             onTap: () => _input(d),
                             child: Container(
                               height: 54,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: opRadius(14),
                                 border: Border(
                                   top: BorderSide(color: _notesMode ? AC.yellow : _gColor.withValues(alpha: 0.55)),
                                   left: BorderSide(color: _notesMode ? AC.yellow : _gColor.withValues(alpha: 0.55)),
@@ -492,7 +515,7 @@ class _MiniGrid extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / n;
-    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)), Paint()..color = AC.card2);
+    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, opCorner(8)), Paint()..color = AC.card2);
     final thin = Paint()
       ..color = AC.line
       ..strokeWidth = 1;
@@ -507,7 +530,7 @@ class _MiniGrid extends CustomPainter {
     canvas.drawLine(Offset(0, s * 2), Offset(s * 2, s * 2), thick);
     canvas.drawLine(Offset(s * 2, s), Offset(size.width, s), thick);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)),
+      RRect.fromRectAndRadius(Offset.zero & size, opCorner(8)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3

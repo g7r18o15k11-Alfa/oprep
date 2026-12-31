@@ -10,8 +10,11 @@ class ScoreResult {
   double get pct => max <= 0 ? 0 : score / max * 100;
 }
 
-ScoreResult scoreTest(List<Question> qs, Map<int, int> answers, {required double perCorrect, required double perWrong}) {
-  var c = 0, w = 0;
+/// जिन विषयों में आयोग ग़लत उत्तर पर नहीं काटता: SSC MTS का सत्र 1 (गणित, तर्क); सत्र 2 में कटौती है
+const noCutSubjects = <String, Set<String>>{'ssc_mts': {'maths', 'reasoning'}};
+
+ScoreResult scoreTest(List<Question> qs, Map<int, int> answers, {required double perCorrect, required double perWrong, Set<String> noCut = const {}}) {
+  var c = 0, w = 0, free = 0;
   for (var i = 0; i < qs.length; i++) {
     final a = answers[i];
     if (a == null) continue;
@@ -19,9 +22,10 @@ ScoreResult scoreTest(List<Question> qs, Map<int, int> answers, {required double
       c++;
     } else {
       w++;
+      if (noCut.contains(qs[i].subject)) free++;
     }
   }
-  final neg = w * perWrong.abs();
+  final neg = (w - free) * perWrong.abs();
   final score = c * perCorrect - neg;
   return ScoreResult(c, w, qs.length - c - w, double.parse(score.toStringAsFixed(4)), qs.length * perCorrect, neg);
 }

@@ -71,7 +71,7 @@ Industries received workers, grain, and markets from the villages. This change b
 - This situation is depicted in **Oliver Goldsmith's** (1728-74) poem **'The Deserted Village'**.
 - Compared to **America**: By the end of the 18th century, there was no large-scale permanent farming there; **80 crore acres** were covered in forests, **60 crore acres** in grass; later it became the world's **'bread basket'**.
 
-## 4. Threshing machines and the Captain Swing riots
+## 4. Threshing machines and the Captain Swing riots (1830–32)
 
 The most famous revolt of rural labourers against new machinery.
 
@@ -354,7 +354,7 @@ In the 19th century, agriculture, labour, capital, and technology were bound int
 - **Global agricultural economy** by **1890**; **Canal Colony** in Punjab: canals on semi-desert land, wheat-cotton for export, people brought from outside were settled.
 - World trade increased **25 to 40 times** between **1820-1914**; about **60%** of this was primary products (wheat, cotton, coal, etc.).
 - **Gold Rush:** Signs of gold in California in 1840; railways across the continent, thousands of **Chinese labourers**; American railway completed in **1870** and Canada's in **1885**.
-- Statement by **Andrew Carnegie** (among America's first billionaire industrialists, an immigrant from Scotland): The new republic is running at the speed of an express train. Economy underdeveloped in **1860**, leading industrial power of the world by **1890**.
+- Statement by **Andrew Carnegie** (among America's first millionaire industrialists, an immigrant from Scotland): The new republic is running at the speed of an express train. Economy underdeveloped in **1860**, leading industrial power of the world by **1890**.
 - **Reasons for industry in America different from England:** Railway equipment and large-scale farming machinery; in England, the cause was small farmers being displaced from land and turning towards factories.
 - Almost total eradication of wild buffaloes by **1890**; continental expansion completed in **1892**, 'frontier' ended; then colonies in **Hawaii and the Philippines**: America became an imperial power.
 

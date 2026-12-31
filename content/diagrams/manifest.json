@@ -3048,10 +3048,10 @@
    "source": "original",
    "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
    "checked": true,
-   "check_note": "Web-checked: Lok Sabha max 550 after 104th Amendment (552 earlier), 543 seats; Rajya Sabha 250 max (238+12), present 245 (233+12), 6-yr terms, ⅓ retire every 2 yrs, age 30/25; Arts 79, 108, 110, 249.",
+   "check_note": "Web-checked: Lok Sabha max 850 from 12 Dec 2026 by 107th Amendment, PIB PRID 2349050 (550 before, 552 before Jan 2020), 543 seats; Rajya Sabha 250 max (238+12), present 245 (233+12), 6-yr terms, ⅓ retire every 2 yrs, age 30/25; Arts 79, 108, 110, 249.",
    "width": 1080,
-   "height": 1061,
-   "bytes": 53286
+   "height": 1060,
+   "bytes": 59574
   },
   {
    "id": "pol-schedules",
@@ -3390,8 +3390,8 @@
    "src": "src/pol-president-election.svg",
    "title_hi": "राष्ट्रपति और उपराष्ट्रपति का निर्वाचन",
    "title_en": "Election of the President and Vice-President",
-   "caption_hi": "राष्ट्रपति: संसद के दोनों सदनों + राज्य विधानसभाओं (दिल्ली, पुडुचेरी सहित) के निर्वाचित सदस्य; मनोनीत सदस्य नहीं।",
-   "caption_en": "President: elected members of both Houses plus State Assemblies (incl. Delhi, Puducherry); nominated members excluded.",
+   "caption_hi": "राष्ट्रपति: संसद के दोनों सदनों + राज्य विधानसभाओं (दिल्ली, पुडुचेरी, जम्मू-कश्मीर सहित) के निर्वाचित सदस्य; मनोनीत सदस्य नहीं।",
+   "caption_en": "President: elected members of both Houses plus State Assemblies (incl. Delhi, Puducherry, J&K); nominated members excluded.",
    "topics": [
     "polity-3-1"
    ],
@@ -3421,10 +3421,10 @@
    "source": "original",
    "licence": "Original work by ALFA Academy / OPrep (no third-party image used)",
    "checked": true,
-   "check_note": "Electoral college composition (elected MPs + elected MLAs incl. Delhi & Puducherry; nominated and MLCs excluded), STV/PR, age 35, impeachment Art 61, VP election/removal, oaths.",
+   "check_note": "Electoral college composition (elected MPs + elected MLAs incl. Delhi & Puducherry, and J&K by 107th Amendment, PIB FAQ 161090; nominated and MLCs excluded), STV/PR, age 35, impeachment Art 61, VP election/removal, oaths.",
    "width": 1080,
    "height": 1090,
-   "bytes": 53962
+   "bytes": 55376
   },
   {
    "id": "pol-amendment-procedure",

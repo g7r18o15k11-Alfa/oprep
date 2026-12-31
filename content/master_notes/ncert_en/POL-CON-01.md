@@ -82,7 +82,7 @@ After 1857, the Company was removed and governance passed directly to the Britis
 
 - **Satyendra Prasanna Sinha** became the first Indian member of the Viceroy's Executive Council, as a Law Member.
 
-## 6. Montagu declaration and dyarchy
+## 6. 1917 to 1919: Montagu declaration and dyarchy
 
 The 1919 Act for the first time entrusted certain subjects to elected Indian ministers. Remember the division of subjects carefully.
 

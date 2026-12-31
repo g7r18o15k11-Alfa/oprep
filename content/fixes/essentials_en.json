@@ -1,0 +1,1213 @@
+{
+ "cards": {
+  "english-narration-008": {
+   "be": "past perfect (no change)"
+  },
+  "science-chemical-formulas-001": {
+   "fe": "Chemical formula of common salt",
+   "be": "NaCl  (sodium chloride)"
+  },
+  "science-chemical-formulas-002": {
+   "fe": "Chemical formula of baking soda",
+   "be": "NaHCO₃  (sodium hydrogen carbonate)"
+  },
+  "science-chemical-formulas-003": {
+   "fe": "Chemical formula of washing soda",
+   "be": "Na₂CO₃·10H₂O  (sodium carbonate decahydrate)"
+  },
+  "science-chemical-formulas-004": {
+   "fe": "Chemical formula of quicklime",
+   "be": "CaO  (calcium oxide)"
+  },
+  "science-chemical-formulas-005": {
+   "fe": "Chemical formula of slaked lime",
+   "be": "Ca(OH)₂  (calcium hydroxide)"
+  },
+  "science-chemical-formulas-006": {
+   "fe": "Chemical formula of caustic soda",
+   "be": "NaOH  (sodium hydroxide)"
+  },
+  "science-chemical-formulas-007": {
+   "fe": "Chemical formula of blue vitriol",
+   "be": "CuSO₄·5H₂O  (copper sulphate pentahydrate)"
+  },
+  "science-chemical-formulas-008": {
+   "fe": "Chemical formula of laughing gas",
+   "be": "N₂O  (nitrous oxide)"
+  },
+  "science-chemical-formulas-009": {
+   "fe": "Chemical formula of dry ice (solid carbon dioxide)",
+   "be": "CO₂  (carbon dioxide)"
+  },
+  "science-chemical-formulas-010": {
+   "fe": "Chemical formula of marsh gas",
+   "be": "CH₄  (methane)"
+  },
+  "science-chemical-formulas-011": {
+   "fe": "Chemical formula of urea",
+   "be": "CO(NH₂)₂  (urea)"
+  },
+  "science-chemical-formulas-012": {
+   "fe": "Chemical formula of glucose",
+   "be": "C₆H₁₂O₆  (glucose)"
+  },
+  "science-chemical-formulas-013": {
+   "fe": "Chemical formula of ammonia",
+   "be": "NH₃  (ammonia)"
+  },
+  "science-chemical-formulas-014": {
+   "fe": "Chemical formula of ozone",
+   "be": "O₃  (ozone)"
+  },
+  "science-chemical-formulas-015": {
+   "fe": "Chemical formula of sulphuric acid",
+   "be": "H₂SO₄  (sulphuric acid)"
+  },
+  "science-chemical-formulas-016": {
+   "fe": "Chemical formula of nitric acid",
+   "be": "HNO₃  (nitric acid)"
+  },
+  "science-chemical-formulas-017": {
+   "fe": "Chemical formula of hydrochloric acid",
+   "be": "HCl  (hydrochloric acid)"
+  },
+  "science-chemical-formulas-018": {
+   "fe": "Chemical formula of acetic (ethanoic) acid",
+   "be": "CH₃COOH  (acetic acid)"
+  },
+  "science-chemical-formulas-019": {
+   "fe": "Chemical formula of formic (methanoic) acid",
+   "be": "HCOOH  (formic acid)"
+  },
+  "science-chemical-formulas-020": {
+   "fe": "Chemical formula of carbon monoxide",
+   "be": "CO  (carbon monoxide)"
+  },
+  "science-chemical-formulas-021": {
+   "fe": "Chemical formula of silver nitrate",
+   "be": "AgNO₃  (silver nitrate)"
+  },
+  "science-chemical-formulas-022": {
+   "fe": "Chemical formula of hydrogen peroxide",
+   "be": "H₂O₂  (hydrogen peroxide)"
+  },
+  "science-chemical-formulas-023": {
+   "fe": "Chemical formula of ethanol (ethyl alcohol)",
+   "be": "C₂H₅OH  (ethanol)"
+  },
+  "science-chemical-formulas-024": {
+   "fe": "Chemical formula of chloroform",
+   "be": "CHCl₃  (chloroform)"
+  },
+  "science-chemical-formulas-025": {
+   "fe": "Chemical formula of benzene",
+   "be": "C₆H₆  (benzene)"
+  },
+  "science-chemical-formulas-026": {
+   "fe": "Chemical formula of sodium carbonate",
+   "be": "Na₂CO₃  (sodium carbonate)"
+  },
+  "science-chemical-formulas-027": {
+   "fe": "Formula of plaster of Paris",
+   "be": "CaSO₄·½H₂O  (calcium sulphate hemihydrate)"
+  },
+  "science-chemical-formulas-028": {
+   "fe": "Formula of gypsum",
+   "be": "CaSO₄·2H₂O  (calcium sulphate dihydrate)"
+  },
+  "science-chemical-formulas-029": {
+   "fe": "Formula of calcium carbonate (in limestone, chalk and marble)"
+  },
+  "science-chemical-formulas-030": {
+   "fe": "Formula of heavy water",
+   "be": "D₂O  (deuterium oxide)"
+  },
+  "science-chemical-formulas-031": {
+   "fe": "Formula of alum (potash alum)"
+  },
+  "science-acids-ph-001": {
+   "fe": "Range of the pH scale",
+   "be": "0 to 14"
+  },
+  "science-acids-ph-002": {
+   "fe": "pH of a neutral solution"
+  },
+  "science-acids-ph-003": {
+   "fe": "If pH is less than 7, the solution is?",
+   "be": "Acidic"
+  },
+  "science-acids-ph-004": {
+   "fe": "If pH is more than 7, the solution is?",
+   "be": "Basic (alkaline)"
+  },
+  "science-acids-ph-005": {
+   "fe": "Which acid is found in citrus fruits?",
+   "be": "Citric acid"
+  },
+  "science-acids-ph-006": {
+   "fe": "Which acid is found in sour milk (curd)?",
+   "be": "Lactic acid"
+  },
+  "science-acids-ph-007": {
+   "fe": "Which acid is found in an ant's sting?",
+   "be": "Formic (methanoic) acid"
+  },
+  "science-acids-ph-008": {
+   "fe": "Vinegar is a dilute form of what?",
+   "be": "Acetic acid"
+  },
+  "science-instruments-001": {
+   "be": "Atmospheric pressure"
+  },
+  "science-instruments-002": {
+   "be": "Relative humidity of the atmosphere"
+  },
+  "science-instruments-003": {
+   "be": "Relative density of a liquid"
+  },
+  "science-instruments-004": {
+   "be": "Electric current (in amperes)"
+  },
+  "science-instruments-005": {
+   "be": "Potential difference between two points"
+  },
+  "science-instruments-006": {
+   "be": "Detects/measures small electric currents"
+  },
+  "science-instruments-007": {
+   "be": "Electrical resistance"
+  },
+  "science-instruments-008": {
+   "be": "Intensity, direction and duration of an earthquake (movement of the ground)"
+  },
+  "science-instruments-009": {
+   "be": "Speed and direction of wind"
+  },
+  "science-instruments-010": {
+   "be": "Distance covered by a vehicle"
+  },
+  "science-instruments-011": {
+   "be": "Speed of a vehicle"
+  },
+  "science-instruments-012": {
+   "be": "Temperature"
+  },
+  "science-instruments-013": {
+   "be": "Very high temperature"
+  },
+  "science-instruments-014": {
+   "be": "Blood pressure"
+  },
+  "science-instruments-015": {
+   "be": "Listening to sounds inside the body (heartbeat)"
+  },
+  "science-instruments-016": {
+   "be": "Altitude (height)"
+  },
+  "science-instruments-017": {
+   "be": "Pressure of a gas (by comparison)"
+  },
+  "science-instruments-018": {
+   "be": "Amount of rainfall"
+  },
+  "science-instruments-019": {
+   "be": "Hearing ability"
+  },
+  "science-instruments-020": {
+   "be": "Speed of rotation"
+  },
+  "science-instruments-021": {
+   "be": "Seeing past an obstacle (as from a submarine)"
+  },
+  "science-instruments-022": {
+   "be": "Magnified image of small objects"
+  },
+  "science-instruments-023": {
+   "be": "Magnified image of distant objects"
+  },
+  "science-everyday-facts-001": {
+   "fe": "Nitrogen in the atmosphere (by volume)",
+   "be": "About 78%"
+  },
+  "science-everyday-facts-002": {
+   "fe": "Oxygen in the atmosphere (by volume)",
+   "be": "About 21%"
+  },
+  "science-everyday-facts-003": {
+   "fe": "Most abundant element in the Earth's crust",
+   "be": "Oxygen"
+  },
+  "science-everyday-facts-004": {
+   "fe": "The lightest element, and the most abundant in the universe",
+   "be": "Hydrogen"
+  },
+  "science-everyday-facts-005": {
+   "fe": "Which gas do plants take from the air in photosynthesis?",
+   "be": "Carbon dioxide"
+  },
+  "science-everyday-facts-006": {
+   "fe": "What does the ozone layer protect us from?",
+   "be": "Ultraviolet (UV) radiation"
+  },
+  "polity-amendments-001": {
+   "fe": "1st Constitutional Amendment: year and main change",
+   "be": "1951: first amendment of the Constitution (Ninth Schedule added)"
+  },
+  "polity-amendments-002": {
+   "fe": "7th Constitutional Amendment: year and main change",
+   "be": "1956: reorganisation of states; Part VII (Part B states) removed"
+  },
+  "polity-amendments-003": {
+   "fe": "42nd Constitutional Amendment: year and main change",
+   "be": "1976: \"Socialist\", \"Secular\" and \"Integrity\" added to the Preamble; Fundamental Duties (Art. 51A) added"
+  },
+  "polity-amendments-004": {
+   "fe": "44th Constitutional Amendment: year and main change",
+   "be": "1978: right to property removed from the Fundamental Rights (now a legal right under Art. 300A)"
+  },
+  "polity-amendments-005": {
+   "fe": "52nd Constitutional Amendment: year and main change",
+   "be": "1985: Tenth Schedule (anti-defection provisions) added"
+  },
+  "polity-amendments-006": {
+   "fe": "61st Constitutional Amendment: year and main change",
+   "be": "1988: voting age lowered from 21 to 18 years"
+  },
+  "polity-amendments-007": {
+   "fe": "73rd Constitutional Amendment: year and main change",
+   "be": "1992: Panchayati Raj, Part IX and the Eleventh Schedule"
+  },
+  "polity-amendments-008": {
+   "fe": "74th Constitutional Amendment: year and main change",
+   "be": "1992: Municipalities, Part IXA and the Twelfth Schedule"
+  },
+  "polity-amendments-009": {
+   "fe": "86th Constitutional Amendment: year and main change",
+   "be": "2002: right to education, Article 21A"
+  },
+  "polity-amendments-010": {
+   "fe": "91st Constitutional Amendment: year and main change",
+   "be": "2003: size of the Council of Ministers limited to 15% of the members of the Lok Sabha"
+  },
+  "polity-amendments-011": {
+   "fe": "92nd Constitutional Amendment: year and main change",
+   "be": "2003: Bodo, Dogri, Maithili and Santhali added to the Eighth Schedule"
+  },
+  "polity-amendments-012": {
+   "fe": "97th Constitutional Amendment: year and main change",
+   "be": "2011: co-operative societies, Part IXB"
+  },
+  "polity-amendments-013": {
+   "fe": "101st Constitutional Amendment: year and main change",
+   "be": "2016: Goods and Services Tax (GST)"
+  },
+  "polity-amendments-014": {
+   "fe": "103rd Constitutional Amendment: year and main change",
+   "be": "2019: provision for reservation for economically weaker sections (EWS)"
+  },
+  "polity-amendments-015": {
+   "fe": "106th Constitutional Amendment: year and main change",
+   "be": "2023: the last amendment in the edition updated to 1 May 2024 (reservation for women in the Lok Sabha and Legislative Assemblies)"
+  },
+  "polity-numbers-001": {
+   "fe": "Minimum age to become President (Art. 58)",
+   "be": "35 years"
+  },
+  "polity-numbers-002": {
+   "fe": "Term of office of the President (Art. 56)",
+   "be": "5 years"
+  },
+  "polity-numbers-003": {
+   "fe": "Minimum age of a Lok Sabha member (Art. 84)",
+   "be": "25 years"
+  },
+  "polity-numbers-004": {
+   "fe": "Minimum age of a Rajya Sabha member (Art. 84)",
+   "be": "30 years"
+  },
+  "polity-numbers-005": {
+   "fe": "Retirement age of a Supreme Court judge (Art. 124)",
+   "be": "65 years"
+  },
+  "polity-numbers-006": {
+   "fe": "Retirement age of a High Court judge (Art. 217)",
+   "be": "62 years"
+  },
+  "polity-numbers-007": {
+   "fe": "Members nominated to the Rajya Sabha by the President (Art. 80)"
+  },
+  "polity-numbers-008": {
+   "fe": "Maximum representatives of states/UTs in the Rajya Sabha (Art. 80)"
+  },
+  "polity-numbers-009": {
+   "fe": "Maximum Lok Sabha members from the states (Art. 81)"
+  },
+  "polity-numbers-010": {
+   "fe": "Maximum Lok Sabha members from the union territories (Art. 81)"
+  },
+  "polity-numbers-011": {
+   "fe": "Minimum voting age (Art. 326)",
+   "be": "18 years"
+  },
+  "polity-numbers-012": {
+   "fe": "Within how many days must the Rajya Sabha return a Money Bill? (Art. 109)",
+   "be": "14 days"
+  },
+  "polity-numbers-013": {
+   "fe": "Constitution of the Finance Commission (Art. 280)",
+   "be": "Every fifth year (or earlier, if the President considers it necessary); Chairman + 4 members"
+  },
+  "polity-numbers-014": {
+   "fe": "Within what time must Parliament approve a proclamation of National Emergency? (Art. 352)",
+   "be": "Within 1 month, otherwise the proclamation ends"
+  },
+  "polity-numbers-015": {
+   "fe": "Maximum size of the Council of Ministers (Art. 75(1A))",
+   "be": "15% of the total number of members of the Lok Sabha"
+  },
+  "polity-numbers-016": {
+   "fe": "On which date did the Constituent Assembly adopt the Constitution? (Preamble)",
+   "be": "26 November 1949"
+  },
+  "gk-international-days-001": {
+   "be": "8 March"
+  },
+  "gk-international-days-002": {
+   "be": "7 April"
+  },
+  "gk-international-days-003": {
+   "be": "5 June"
+  },
+  "gk-international-days-004": {
+   "be": "21 June"
+  },
+  "gk-international-days-005": {
+   "be": "1 December"
+  },
+  "gk-international-days-006": {
+   "be": "10 December"
+  },
+  "gk-international-days-007": {
+   "be": "11 July"
+  },
+  "gk-international-days-008": {
+   "be": "16 October"
+  },
+  "gk-international-days-009": {
+   "be": "8 September"
+  },
+  "gk-international-days-010": {
+   "be": "22 April"
+  },
+  "gk-international-days-011": {
+   "be": "22 March"
+  },
+  "gk-international-days-012": {
+   "be": "21 February"
+  },
+  "gk-international-days-013": {
+   "be": "16 September"
+  },
+  "gk-international-days-014": {
+   "be": "3 March"
+  },
+  "gk-international-days-015": {
+   "be": "24 March"
+  },
+  "gk-international-days-016": {
+   "be": "22 May"
+  },
+  "gk-international-days-017": {
+   "be": "12 August"
+  },
+  "gk-international-days-018": {
+   "be": "14 June"
+  },
+  "gk-international-days-019": {
+   "be": "3 May"
+  },
+  "gk-international-days-020": {
+   "be": "1 October"
+  },
+  "gk-international-days-021": {
+   "be": "27 September"
+  },
+  "gk-international-days-022": {
+   "be": "9 December"
+  },
+  "gk-national-symbols-001": {
+   "fe": "Width : length of the National Flag"
+  },
+  "gk-national-symbols-002": {
+   "fe": "Number of spokes in the wheel at the centre of the National Flag",
+   "be": "24 (navy blue wheel)"
+  },
+  "gk-national-symbols-003": {
+   "fe": "Bands of the National Flag (top to bottom)",
+   "be": "Saffron, white, green"
+  },
+  "gk-national-symbols-004": {
+   "fe": "Composer of the National Anthem \"Jana Gana Mana\"",
+   "be": "Rabindranath Tagore"
+  },
+  "gk-national-symbols-005": {
+   "fe": "When did the Constituent Assembly adopt \"Jana Gana Mana\" as the National Anthem?",
+   "be": "24 January 1950"
+  },
+  "gk-national-symbols-006": {
+   "fe": "In which language was \"Jana Gana Mana\" originally written?",
+   "be": "Bengali (Sanskritised \"Sadhu Bhasha\")"
+  },
+  "gk-national-symbols-007": {
+   "fe": "Composer of \"Vande Mataram\"",
+   "be": "Bankim Chandra Chatterjee (Chattopadhyay)"
+  },
+  "bihar-at-a-glance-001": {
+   "fe": "When was Bihar formed as a separate province? (Bihar Diwas)",
+   "be": "22 March 1912"
+  },
+  "bihar-at-a-glance-002": {
+   "fe": "Capital of Bihar",
+   "be": "Patna"
+  },
+  "bihar-at-a-glance-003": {
+   "fe": "Divisions in Bihar"
+  },
+  "bihar-at-a-glance-004": {
+   "fe": "Districts in Bihar"
+  },
+  "bihar-at-a-glance-005": {
+   "fe": "Sub-divisions in Bihar"
+  },
+  "bihar-at-a-glance-006": {
+   "fe": "Community Development (CD) Blocks in Bihar"
+  },
+  "bihar-at-a-glance-007": {
+   "fe": "Total area of Bihar",
+   "be": "94,163 sq km"
+  },
+  "bihar-at-a-glance-008": {
+   "fe": "Legislature of Bihar",
+   "be": "Bicameral (Legislative Assembly + Legislative Council)"
+  },
+  "bihar-at-a-glance-009": {
+   "fe": "High Court of Bihar",
+   "be": "Patna High Court"
+  },
+  "bihar-at-a-glance-010": {
+   "fe": "Official language of Bihar (as per the State Profile)",
+   "be": "Hindi"
+  },
+  "bihar-at-a-glance-011": {
+   "fe": "To the north of Bihar",
+   "be": "Nepal"
+  },
+  "bihar-at-a-glance-012": {
+   "fe": "To the south of Bihar",
+   "be": "Jharkhand"
+  },
+  "bihar-at-a-glance-013": {
+   "fe": "To the east of Bihar",
+   "be": "West Bengal"
+  },
+  "bihar-at-a-glance-014": {
+   "fe": "To the west of Bihar",
+   "be": "Uttar Pradesh"
+  },
+  "bihar-at-a-glance-015": {
+   "fe": "Does Bihar touch the sea?",
+   "be": "No, it is a completely land-locked state"
+  },
+  "bihar-at-a-glance-016": {
+   "fe": "What divides the plain of Bihar into two unequal parts?",
+   "be": "The river Ganga (flows from west to east)"
+  },
+  "bihar-at-a-glance-017": {
+   "fe": "Normal annual rainfall of Bihar",
+   "be": "1,205 mm"
+  },
+  "bihar-census-2011-001": {
+   "fe": "District with the highest population density",
+   "be": "Sheohar"
+  },
+  "bihar-census-2011-002": {
+   "fe": "District with the lowest population density",
+   "be": "Kaimur (488 per sq km)"
+  },
+  "bihar-census-2011-003": {
+   "fe": "District with the largest population",
+   "be": "Patna"
+  },
+  "bihar-census-2011-004": {
+   "fe": "District with the smallest population",
+   "be": "Sheikhpura"
+  },
+  "bihar-census-2011-005": {
+   "fe": "District with the highest sex ratio",
+   "be": "Gopalganj"
+  },
+  "bihar-census-2011-006": {
+   "fe": "District with the highest literacy",
+   "be": "Rohtas"
+  },
+  "bihar-census-2011-007": {
+   "fe": "District with the lowest literacy",
+   "be": "Purnia"
+  },
+  "bihar-census-2011-008": {
+   "fe": "District with the highest decadal population growth in 2001–2011",
+   "be": "Madhepura"
+  },
+  "bihar-census-2011-009": {
+   "fe": "District with the lowest decadal growth in 2001–2011",
+   "be": "Gopalganj"
+  },
+  "bihar-rivers-001": {
+   "fe": "Which river is called the \"Sorrow of Bihar\"?",
+   "be": "Kosi, because of its destructive floods"
+  },
+  "bihar-rivers-002": {
+   "fe": "Where do some of the head-streams of the Kosi rise?",
+   "be": "In Tibet, beyond the border of Nepal"
+  },
+  "bihar-rivers-003": {
+   "fe": "Where does the Kosi join the Ganga?",
+   "be": "South of Purnia"
+  },
+  "bihar-rivers-004": {
+   "fe": "Why does the Kosi change its course again and again?",
+   "be": "Heavy deposits of silt (debris) leave it without a permanent course"
+  },
+  "bihar-rivers-005": {
+   "fe": "Where does the river Son rise?",
+   "be": "In Madhya Pradesh"
+  },
+  "bihar-rivers-006": {
+   "fe": "What kind of tributary of the Ganga is the Son, and where does it join?",
+   "be": "The main southern tributary of the Ganga; it joins the Ganga above (before) Patna"
+  },
+  "bihar-rivers-007": {
+   "fe": "Main river of Gaya district (district list, Government of Bihar)",
+   "be": "Phalgu"
+  },
+  "bihar-rivers-008": {
+   "fe": "River of Kishanganj district (district list, Government of Bihar)",
+   "be": "Mahananda"
+  },
+  "bihar-rivers-009": {
+   "fe": "Rivers of Kaimur district (district list, Government of Bihar)",
+   "be": "Karmanasa, Durgavati"
+  },
+  "bihar-rivers-010": {
+   "fe": "Rivers of Patna district (district list, Government of Bihar)",
+   "be": "Ganga, Son and Punpun"
+  },
+  "bihar-rivers-011": {
+   "fe": "River of Sitamarhi district (district list, Government of Bihar)",
+   "be": "Bagmati"
+  },
+  "bihar-rivers-012": {
+   "fe": "Rivers of Muzaffarpur district (district list, Government of Bihar)",
+   "be": "Bagmati and Burhi Gandak"
+  },
+  "bihar-rivers-013": {
+   "fe": "Headquarters of Nalanda district",
+   "be": "Bihar Sharif"
+  },
+  "bihar-rivers-014": {
+   "fe": "Headquarters of East Champaran district",
+   "be": "Motihari"
+  },
+  "bihar-history-links-001": {
+   "fe": "Birthplace of Mahavira (NIOS)",
+   "be": "Kundagrama, near Vaishali (Bihar)"
+  },
+  "bihar-history-links-002": {
+   "fe": "Capital of the Maurya Empire",
+   "be": "Pataliputra (today's Patna)"
+  },
+  "bihar-history-links-003": {
+   "fe": "Gandhiji's first Satyagraha in India",
+   "be": "Champaran (Bihar), 1917"
+  },
+  "bihar-history-links-004": {
+   "fe": "Leader from Arrah (Bihar) in the Revolt of 1857",
+   "be": "Kunwar Singh"
+  },
+  "bihar-history-links-005": {
+   "fe": "Battle of Buxar"
+  },
+  "bihar-history-links-006": {
+   "fe": "Who introduced the Permanent Settlement in Bengal and Bihar, and when?",
+   "be": "Lord Cornwallis, 1793"
+  },
+  "bihar-history-links-007": {
+   "fe": "Ancient Indian centres of learning that were in Bihar",
+   "be": "Nalanda and Vikramashila"
+  },
+  "geography-india-basics-001": {
+   "fe": "India's rank in the world by area",
+   "be": "7th"
+  },
+  "geography-india-basics-002": {
+   "fe": "Area of India (approx.)",
+   "be": "32.8 lakh sq km (3.28 million sq km)"
+  },
+  "geography-india-basics-003": {
+   "fe": "India's share of the total area of the world",
+   "be": "About 2.42%"
+  },
+  "geography-india-basics-004": {
+   "fe": "Length of India's land boundary",
+   "be": "15,200 km"
+  },
+  "geography-india-basics-005": {
+   "fe": "Line of latitude passing through the middle of India",
+   "be": "Tropic of Cancer (23°30′ North)"
+  },
+  "geography-india-basics-006": {
+   "fe": "Standard Meridian of India",
+   "be": "82°30′ East longitude"
+  },
+  "geography-india-basics-007": {
+   "fe": "Another name of the Western Ghats",
+   "be": "Sahyadri"
+  },
+  "geography-india-basics-008": {
+   "fe": "Highest peak of the Western Ghats",
+   "be": "Anaimudi (2695 m)"
+  },
+  "geography-india-basics-009": {
+   "fe": "Some Himalayan peaks higher than 8000 m",
+   "be": "Everest, Kanchenjunga, Makalu, Dhaulagiri, Nanga Parbat"
+  },
+  "geography-india-basics-010": {
+   "fe": "Some passes of the Himalayas",
+   "be": "Baralacha La, Shipki La, Nathu La, Zoji La, Bomdi La"
+  },
+  "geography-india-basics-011": {
+   "fe": "What causes light rain in north-west India in winter?",
+   "be": "Western disturbances"
+  },
+  "geography-india-basics-012": {
+   "fe": "Which winds blow over India in winter?",
+   "be": "North-east trade winds"
+  },
+  "history-ancient-001": {
+   "fe": "The first excavated sites of the Harappan Civilisation",
+   "be": "Harappa and Mohenjo-daro (in the 1920s)"
+  },
+  "history-ancient-002": {
+   "fe": "Lothal and Dholavira are in which state?",
+   "be": "Gujarat"
+  },
+  "history-ancient-003": {
+   "fe": "Kalibangan is in which state?",
+   "be": "Rajasthan"
+  },
+  "history-ancient-004": {
+   "fe": "Rakhigarhi and Banawali are in which state?",
+   "be": "Haryana"
+  },
+  "history-ancient-005": {
+   "fe": "The earliest composed Veda",
+   "be": "Rigveda"
+  },
+  "history-ancient-006": {
+   "fe": "First Tirthankara of Jainism",
+   "be": "Rishabhanatha"
+  },
+  "history-ancient-007": {
+   "fe": "Which Tirthankara was Mahavira? (Who was the 23rd?)",
+   "be": "24th; the 23rd was Parshvanatha"
+  },
+  "history-ancient-008": {
+   "fe": "Birthplace of Gautama Buddha",
+   "be": "Lumbini (near the India–Nepal border)"
+  },
+  "history-ancient-009": {
+   "fe": "Founder of the Maurya Empire",
+   "be": "Chandragupta Maurya (after defeating the Nanda dynasty)"
+  },
+  "history-ancient-010": {
+   "fe": "Which religion did Chandragupta Maurya adopt in the end?",
+   "be": "Jainism (under the influence of Bhadrabahu)"
+  },
+  "history-ancient-011": {
+   "fe": "Another name of Bindusara",
+   "be": "Amitraghata / Mitraghata (\"slayer of enemies\")"
+  },
+  "history-ancient-012": {
+   "fe": "Which edict of Ashoka mentions the Kalinga War?",
+   "be": "Rock Edict XIII (13th)"
+  },
+  "history-ancient-013": {
+   "fe": "Which religion did Ashoka adopt after the Kalinga War?",
+   "be": "Buddhism"
+  },
+  "history-ancient-014": {
+   "fe": "The greatest ruler of the Kushana dynasty",
+   "be": "Kanishka"
+  },
+  "history-ancient-015": {
+   "fe": "Which Gupta ruler took the title \"Vikramaditya\"?",
+   "be": "Chandragupta II"
+  },
+  "history-ancient-016": {
+   "fe": "Samudragupta was whose son?",
+   "be": "Chandragupta I"
+  },
+  "history-ancient-017": {
+   "fe": "Chinese traveller who came in the Gupta period",
+   "be": "Fa-hien (Faxian)"
+  },
+  "history-ancient-018": {
+   "fe": "Famous mathematician-astronomers of ancient India",
+   "be": "Aryabhata and Varahamihira"
+  },
+  "history-ancient-019": {
+   "fe": "Great physicians of ancient India",
+   "be": "Charaka and Sushruta"
+  },
+  "history-medieval-modern-001": {
+   "fe": "Reign of the Khalji dynasty"
+  },
+  "history-medieval-modern-002": {
+   "fe": "Reign of the Sayyid dynasty",
+   "be": "About 1414–1451"
+  },
+  "history-medieval-modern-003": {
+   "fe": "Reign of the Lodi (Afghan) dynasty"
+  },
+  "history-medieval-modern-004": {
+   "fe": "How did the Delhi Sultanate end?",
+   "be": "Babur ended it in the First Battle of Panipat (21 April 1526)"
+  },
+  "history-medieval-modern-005": {
+   "fe": "Reign of Muhammad bin Tughlaq"
+  },
+  "history-medieval-modern-006": {
+   "fe": "Battle of Plassey"
+  },
+  "history-medieval-modern-007": {
+   "fe": "Battle of Buxar"
+  },
+  "history-medieval-modern-008": {
+   "fe": "The last (Third) Anglo-Maratha War"
+  },
+  "history-medieval-modern-009": {
+   "fe": "When and where did the Revolt of 1857 begin?",
+   "be": "10 May 1857, Meerut"
+  },
+  "history-medieval-modern-010": {
+   "fe": "The first sepoy to revolt openly in 1857",
+   "be": "Mangal Pandey, Barrackpore, 29 March 1857"
+  },
+  "history-medieval-modern-011": {
+   "fe": "1857: leader from Lucknow",
+   "be": "Begum Hazrat Mahal"
+  },
+  "history-medieval-modern-012": {
+   "fe": "1857: leader from Jhansi",
+   "be": "Rani Lakshmibai"
+  },
+  "history-medieval-modern-013": {
+   "fe": "1857: leader from Bareilly",
+   "be": "Khan Bahadur Khan"
+  },
+  "history-medieval-modern-014": {
+   "fe": "Period of the Indigo Revolt"
+  },
+  "history-medieval-modern-015": {
+   "fe": "The most prominent leader of the Munda Revolt",
+   "be": "Birsa Munda"
+  },
+  "history-medieval-modern-016": {
+   "fe": "Founding of the Mohammedan Anglo-Oriental College at Aligarh",
+   "be": "1875 (Sir Syed Ahmad Khan)"
+  },
+  "history-freedom-movement-001": {
+   "fe": "Founding of the Indian National Congress (and its founder)",
+   "be": "1885, A. O. Hume"
+  },
+  "history-freedom-movement-002": {
+   "fe": "Partition of Bengal",
+   "be": "1905 (Lord Curzon)"
+  },
+  "history-freedom-movement-003": {
+   "fe": "Formation of the Muslim League",
+   "be": "1906 (Dhaka)"
+  },
+  "history-freedom-movement-004": {
+   "fe": "Lucknow Pact between the Congress and the League"
+  },
+  "history-freedom-movement-005": {
+   "fe": "Gandhiji returned to India from South Africa"
+  },
+  "history-freedom-movement-006": {
+   "fe": "Champaran Satyagraha"
+  },
+  "history-freedom-movement-007": {
+   "fe": "Montagu-Chelmsford Reforms (dyarchy in the provinces)"
+  },
+  "history-freedom-movement-008": {
+   "fe": "Jallianwala Bagh massacre",
+   "be": "13 April 1919 (Amritsar, Baisakhi)"
+  },
+  "history-freedom-movement-009": {
+   "fe": "Non-Cooperation Movement"
+  },
+  "history-freedom-movement-010": {
+   "fe": "After which incident was the Non-Cooperation Movement withdrawn?",
+   "be": "Chauri Chaura incident (Gorakhpur, U.P.), 1922"
+  },
+  "history-freedom-movement-011": {
+   "fe": "Formation of the Swaraj Party",
+   "be": "1 January 1923 (C. R. Das, Motilal Nehru)"
+  },
+  "history-freedom-movement-012": {
+   "fe": "Kakori Conspiracy"
+  },
+  "history-freedom-movement-013": {
+   "fe": "Appointment of the Simon Commission"
+  },
+  "history-freedom-movement-014": {
+   "fe": "Formation of the Hindustan Socialist Republican Association"
+  },
+  "history-freedom-movement-015": {
+   "fe": "Bomb thrown in the Central Assembly by Bhagat Singh and Batukeshwar Dutt",
+   "be": "8 April 1929"
+  },
+  "history-freedom-movement-016": {
+   "fe": "Lahore Session: demand for Purna Swaraj (complete independence)"
+  },
+  "history-freedom-movement-017": {
+   "fe": "First \"Independence Day\" (Purna Swaraj Day) observed",
+   "be": "26 January 1930"
+  },
+  "history-freedom-movement-018": {
+   "fe": "Dandi March (Sabarmati to Dandi)",
+   "be": "March–April 1930"
+  },
+  "history-freedom-movement-019": {
+   "fe": "Gandhi-Irwin Pact; Second Round Table Conference"
+  },
+  "history-freedom-movement-020": {
+   "fe": "Communal Award"
+  },
+  "history-freedom-movement-021": {
+   "fe": "The Cripps Mission came to India",
+   "be": "March 1942"
+  },
+  "history-freedom-movement-022": {
+   "fe": "Quit India Resolution passed (Bombay Session)",
+   "be": "8 August 1942"
+  },
+  "history-freedom-movement-023": {
+   "fe": "Mountbatten Plan (including Partition)",
+   "be": "June 1947"
+  },
+  "computer-basics-001": {
+   "fe": "1 byte = how many bits?",
+   "be": "8 bits"
+  },
+  "computer-basics-002": {
+   "fe": "What is RAM?",
+   "be": "Random Access Memory: the main memory that holds programs/data while you work; it can be read and written in any order"
+  },
+  "computer-basics-003": {
+   "fe": "What is ROM?",
+   "be": "Read Only Memory: its contents can be read but not changed"
+  },
+  "computer-basics-004": {
+   "fe": "Function of the CPU",
+   "be": "Central Processing Unit: it does most of the data processing"
+  },
+  "computer-basics-005": {
+   "fe": "What is an operating system?",
+   "be": "The software that controls the running of other programs"
+  },
+  "computer-basics-006": {
+   "fe": "What does a compiler do?",
+   "be": "Changes instructions of a high-level language into a low-level (assembly) program"
+  },
+  "computer-basics-007": {
+   "fe": "What is a browser for?",
+   "be": "A program for viewing HTML web pages"
+  },
+  "computer-basics-008": {
+   "fe": "What is a URL?",
+   "be": "The address of a web page on the World Wide Web"
+  },
+  "computer-basics-009": {
+   "fe": "What is a LAN?",
+   "be": "Local Area Network: a network of computers close to each other (such as in one office)"
+  },
+  "computer-basics-010": {
+   "fe": "What is a WAN?",
+   "be": "Wide Area Network: a network spread over an area larger than a LAN"
+  },
+  "computer-basics-011": {
+   "fe": "Full form and function of a modem",
+   "be": "MOdulator-DEModulator; connects a computer through a telephone line"
+  },
+  "computer-basics-012": {
+   "fe": "What is a firewall?",
+   "be": "A security system of hardware and software that protects a network from attacks"
+  },
+  "computer-basics-013": {
+   "fe": "What is a pixel?",
+   "be": "The smallest part (coloured dot) of a picture on the screen"
+  },
+  "computer-basics-014": {
+   "fe": "What is bandwidth?",
+   "be": "Rate of sending data: maximum bits per second on a channel"
+  },
+  "computer-basics-015": {
+   "fe": "What is a spreadsheet?",
+   "be": "A program that keeps (financial) figures in a table on the screen (such as Excel)"
+  },
+  "computer-basics-016": {
+   "fe": "1 KiB (kibibyte) = ?",
+   "be": "1024 bytes (2¹⁰)"
+  },
+  "computer-basics-017": {
+   "fe": "1 MiB (mebibyte) = ?",
+   "be": "1024 KiB (2²⁰ bytes)"
+  },
+  "computer-basics-018": {
+   "fe": "1 GiB (gibibyte) = ?",
+   "be": "1024 MiB (2³⁰ bytes)"
+  },
+  "maths-formulas-001": {
+   "be": "SI = (P × R × T) / 100\nExample: P = ₹1000, R = 5%, T = 2 years → SI = ₹100"
+  },
+  "maths-formulas-002": {
+   "be": "A = P(1 + R/100)^T ; CI = A − P\nExample: P = ₹1000, R = 10%, T = 2 years → A = ₹1210"
+  },
+  "maths-formulas-003": {
+   "be": "Difference = P(R/100)²\nExample: P = ₹1000, R = 10% → difference = ₹10"
+  },
+  "maths-formulas-004": {
+   "be": "% change = (new − old)/old × 100\nExample: from 50 to 60 → 20% increase"
+  },
+  "maths-formulas-005": {
+   "be": "Net % = a + b + ab/100 (use minus for decrease)\nExample: +10%, then +20% → net +32%"
+  },
+  "maths-formulas-006": {
+   "be": "Profit% = (SP − CP)/CP × 100\nExample: CP = ₹200, SP = ₹250 → profit 25%"
+  },
+  "maths-formulas-007": {
+   "be": "Loss% = (CP − SP)/CP × 100\nExample: CP = ₹400, SP = ₹340 → loss 15%"
+  },
+  "maths-formulas-008": {
+   "be": "SP = CP × (100 + P%)/100\nExample: CP = ₹400, profit 25% → SP = ₹500"
+  },
+  "maths-formulas-009": {
+   "be": "Discount% = (MP − SP)/MP × 100\nExample: MP = ₹500, SP = ₹450 → discount 10%"
+  },
+  "maths-formulas-010": {
+   "be": "Average = sum of values / number of values\nExample: average of 4, 8, 12 = 8"
+  },
+  "maths-formulas-015": {
+   "be": "Product = LCM × HCF\nExample: 12 and 18: LCM × HCF = 216 = 12 × 18"
+  },
+  "maths-formulas-016": {
+   "be": "Speed = Distance / Time\nExample: 120 km in 3 hours → 40 km/h"
+  },
+  "maths-formulas-017": {
+   "be": "× 5/18\nExample: 72 km/h = 20 m/s"
+  },
+  "maths-formulas-018": {
+   "be": "× 18/5\nExample: 15 m/s = 54 km/h"
+  },
+  "maths-formulas-019": {
+   "be": "2xy/(x + y)\nExample: 40 and 60 km/h → 48 km/h"
+  },
+  "maths-formulas-020": {
+   "be": "Time = length of train / speed\nExample: 200 m long, 20 m/s → 10 seconds"
+  },
+  "maths-formulas-021": {
+   "be": "xy/(x + y) days\nExample: x = 10, y = 15 → 6 days"
+  },
+  "maths-formulas-022": {
+   "be": "Area = l × b ; Perimeter = 2(l + b)\nExample: l = 8, b = 5 → area 40"
+  },
+  "maths-formulas-023": {
+   "be": "Area = a² = d²/2\nExample: diagonal = 10 → area 50"
+  },
+  "maths-formulas-024": {
+   "be": "½ × base × height\nExample: base = 10, height = 6 → 30"
+  },
+  "maths-formulas-027": {
+   "be": "hypotenuse² = base² + perpendicular²\nExample: base 3, perpendicular 4 → hypotenuse 5"
+  },
+  "maths-formulas-028": {
+   "be": "Area = πr² ; Circumference = 2πr\nExample: r = 7 → area 154"
+  },
+  "maths-formulas-029": {
+   "be": "V = a³ ; TSA = 6a²\nExample: a = 5 → volume 125"
+  },
+  "maths-formulas-030": {
+   "be": "V = lbh ; TSA = 2(lb + bh + hl)\nExample: 5 × 4 × 3 → volume 60"
+  },
+  "maths-formulas-031": {
+   "be": "V = πr²h ; CSA = 2πrh\nExample: r = 7, h = 10 → volume 1540"
+  },
+  "maths-formulas-032": {
+   "be": "V = ⅓πr²h ; l = √(r² + h²)\nExample: r = 7, h = 12 → volume 616"
+  },
+  "maths-formulas-033": {
+   "be": "V = (4/3)πr³ ; SA = 4πr²\nExample: r = 21 → volume 38808"
+  },
+  "maths-formulas-034": {
+   "be": "V = (2/3)πr³ ; TSA = 3πr²\nExample: r = 7 → TSA 462"
+  },
+  "english-confusing-words-001": {
+   "be": "stationary: not moving / still | stationery: writing materials"
+  },
+  "english-confusing-words-002": {
+   "be": "principal: head of a school / main | principle: a rule or belief"
+  },
+  "english-confusing-words-003": {
+   "be": "advice: a suggestion (noun) | advise: to give a suggestion (verb)"
+  },
+  "english-confusing-words-004": {
+   "be": "affect: to influence (verb) | effect: result / influence (noun)"
+  },
+  "english-confusing-words-005": {
+   "be": "accept: to agree to take | except: other than"
+  },
+  "english-confusing-words-006": {
+   "be": "complement: something that completes | compliment: praise"
+  },
+  "english-confusing-words-007": {
+   "be": "desert: dry sandy land / to abandon | dessert: sweet dish at the end of a meal"
+  },
+  "english-confusing-words-008": {
+   "be": "lose: to no longer have | loose: not tight"
+  },
+  "english-confusing-words-009": {
+   "be": "quite: fairly / completely | quiet: silent"
+  },
+  "english-confusing-words-010": {
+   "be": "council: an official body | counsel: advice / a lawyer"
+  },
+  "english-confusing-words-011": {
+   "be": "personal: private, of one person | personnel: staff, employees"
+  },
+  "english-confusing-words-012": {
+   "be": "eminent: famous | imminent: about to happen soon"
+  },
+  "english-confusing-words-013": {
+   "be": "brake: device that stops a vehicle | break: to smash / a pause"
+  },
+  "english-confusing-words-014": {
+   "be": "cite: to quote | site: a place"
+  },
+  "english-confusing-words-015": {
+   "be": "dairy: place where milk is processed | diary: a daily record book"
+  },
+  "english-narration-010": {
+   "fe": "In indirect speech \"may (possibility)\" → ?"
+  },
+  "english-narration-011": {
+   "fe": "In indirect speech \"shall (in a question)\" → ?"
+  },
+  "reasoning-calendar-012": {
+   "fe": "Odd days in January"
+  },
+  "reasoning-calendar-013": {
+   "fe": "Odd days in February (ordinary year)"
+  },
+  "reasoning-calendar-014": {
+   "fe": "Odd days in February (leap year)"
+  },
+  "reasoning-calendar-015": {
+   "fe": "Odd days in April"
+  },
+  "reasoning-calendar-016": {
+   "fe": "Odd days in July"
+  },
+  "reasoning-relations-001": {
+   "fe": "Chacha = ?"
+  },
+  "reasoning-relations-002": {
+   "fe": "Tau = ?"
+  },
+  "reasoning-relations-003": {
+   "fe": "Bua (Phuphi) = ?"
+  },
+  "reasoning-relations-004": {
+   "fe": "Phupha = ?"
+  },
+  "reasoning-relations-005": {
+   "fe": "Mama = ?"
+  },
+  "reasoning-relations-006": {
+   "fe": "Mami = ?"
+  },
+  "reasoning-relations-007": {
+   "fe": "Mausi = ?"
+  },
+  "reasoning-relations-008": {
+   "fe": "Bhatija / Bhatiji = ?"
+  },
+  "reasoning-relations-009": {
+   "fe": "Bhanja / Bhanji = ?"
+  },
+  "reasoning-relations-010": {
+   "fe": "Dada / Dadi = ?"
+  },
+  "reasoning-relations-011": {
+   "fe": "Nana / Nani = ?"
+  },
+  "reasoning-relations-012": {
+   "fe": "Pota / Poti = ?"
+  },
+  "reasoning-relations-013": {
+   "fe": "Nati = ?"
+  },
+  "reasoning-relations-014": {
+   "fe": "Sasur / Saas = ?"
+  },
+  "reasoning-relations-015": {
+   "fe": "Sala / Sali = ?"
+  },
+  "reasoning-relations-016": {
+   "fe": "Bahnoi = ?"
+  },
+  "reasoning-relations-017": {
+   "fe": "Devar = ?"
+  },
+  "reasoning-relations-018": {
+   "fe": "Jeth = ?"
+  },
+  "reasoning-relations-019": {
+   "fe": "Nanad = ?"
+  },
+  "reasoning-relations-020": {
+   "fe": "Bhaujai = ?"
+  },
+  "reasoning-relations-021": {
+   "fe": "Damad = ?"
+  },
+  "reasoning-relations-022": {
+   "fe": "Bahu (Patohu) = ?"
+  },
+  "reasoning-relations-023": {
+   "fe": "Samdhi = ?"
+  }
+ },
+ "src": {
+  "NIOS माध्यमिक सामाजिक विज्ञान": "NIOS Secondary Social Science",
+  "पाठ ": "Lesson ",
+  "तर्कशास्त्र का समुच्चय-संबंध नियम (उदाहरण स्वयं लिखे गए)": "Set-relation rule of logic (examples are our own)",
+  "बिहार सरकार (आधिकारिक वेबसाइट)": "Government of Bihar (official website)",
+  "बिहार सरकार, योजना एवं विकास विभाग": "Government of Bihar, Planning and Development Department",
+  "भारत का संविधान (1 मई 2024 तक अद्यतन), विधायी विभाग, विधि एवं न्याय मंत्रालय": "Constitution of India (updated to 1 May 2024), Legislative Department, Ministry of Law and Justice",
+  "कामताप्रसाद गुरु, हिंदी व्याकरण, पृ. (PDF)": "Kamtaprasad Guru, Hindi Vyakaran, p. (PDF)",
+  "हिंदी शब्दसागर (नागरी प्रचारिणी सभा)": "Hindi Shabdasagara (Nagari Pracharini Sabha)",
+  "अंग्रेज़ी अर्थ": "English meanings"
+ }
+}

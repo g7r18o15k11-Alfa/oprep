@@ -64,7 +64,7 @@ In the turmoil of 1905, the Tsar had to agree to form a parliament (Duma), but h
 | Second (re-elected) Duma | Dismissed within **3 months** |
 | Third Duma | Voting laws changed to fill it with **conservative** politicians; liberals and revolutionaries kept out |
 
-## 4. The February Revolution
+## 4. The February Revolution of 1917
 
 The revolution began in the capital, St. Petersburg (Petrograd).
 
@@ -94,7 +94,7 @@ After February, power remained divided between the Provisional Government and th
 > **💡 Trick: Sequence from February to October**
 > - **Tsar → Provisional Government + Soviets → Lenin's return (April) → July repression → Bolshevik power in October.** Slogan: **Peace (end of war), Land (peasants), Bread**.
 
-## 6. The October Revolution
+## 6. The October Revolution of 1917
 
 In October 1917, power in Russia came into the hands of the socialists (Bolsheviks).
 
@@ -219,7 +219,7 @@ The system created by the revolution became a superpower after the Second World 
 > **💡 Trick: Sequence of Soviet leaders and policies**
 > - **Le-Sta-Khru-Bre-Go:** **Le**nin → **Sta**lin → **Khru**shchev → **Bre**zhnev → **Go**rbachev. Policies: **Glasnost = openness**; **Perestroika = political-economic restructuring**; **NEP = Lenin, 1921**.
 
-## 12. The Collapse of the USSR
+## 12. The Collapse of the USSR (1985–1991)
 
 The seventy-year-old system collapsed in 1991; the reasons were internal weakness, reaction to reforms, and the rise of nationalism.
 
@@ -247,7 +247,7 @@ The seventy-year-old system collapsed in 1991; the reasons were internal weaknes
 > **📌 Remember: Keys to Disintegration**
 > - **USSR formed in 1922; disintegration in 1991 (25 December)**; reforms: **Perestroika and Glasnost**; ultimate cause: **nationalism**, strongest in European republics; successor **Russia**, UN Security Council seat to Russia.
 
-## 13. Master Chronology
+## 13. Master Chronology: 1898 to 1991
 
 Dates are frequently asked in exams, so the entire sequence is provided in one place.
 

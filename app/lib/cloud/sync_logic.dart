@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:math';
+
+import '../core/flavor.dart';
 
 /// Firebase से जुड़े शुद्ध नियम (टेस्ट योग्य): IST सप्ताह, सिक्कों का धक्का (नियम-सीमाओं के भीतर),
 /// backup का विलय, chunk, संदेश-फ़िल्टर, मुफ़्त-सीमा (Spark) की दरें।
@@ -24,11 +27,12 @@ class CloudBudget {
   static const homeTopN = 3;
   static const commTopN = 15;
 
-  /// ग्रुप-चैट: आख़िरी 30 संदेश (listener सिर्फ़ चैट-स्क्रीन खुली होने तक)
-  static const chatPage = 30;
+  /// ग्रुप-चैट: आख़िरी 20 संदेश, बाकी "पुराने संदेश" से (listener सिर्फ़ चैट-स्क्रीन खुली होने तक)
+  static const chatPage = 20;
 
   /// backup: दिन में एक बार अपने-आप (बदलाव हो तो), chunk ≤ 300 KB
-  static const autoBackupEvery = Duration(hours: 20);
+  /// v0.5.2: लॉगिन अनिवार्य है और खाता ही "दूसरा फ़ोन/दूसरा बिल्ड" है, इसलिए backup अब हर 15 मिनट (केवल तब जब कुछ बदला हो)
+  static const autoBackupEvery = Duration(minutes: 15);
   static const chunkChars = 300000;
 
   /// संदेशों के बीच — v0.3.8 (निदेशक): कोई इंतज़ार नहीं; सिर्फ़ छिपी सुरक्षा (नियम: एक सदस्य के दो संदेशों में ≥ 1 s,
@@ -36,6 +40,16 @@ class CloudBudget {
   /// कभी "रुकें" नहीं दिखता।
   static const messageGap = Duration(seconds: 1);
 }
+
+/// 13 वर्ष से कम आयु का खाता नहीं बनता (निजता नीति)। 13–17: अभिभावक-सहमति (onboarding) और 18 से कम पर समुदाय की बातचीत/दोस्ती बंद
+/// (AppState.isMinor) — निदेशक, 20 दिसं: 18+ न होने पर रोकना नहीं, सिर्फ़ सामाजिक सुविधाएँ बंद।
+///
+/// ★ Play वाला रूप केवल 18+ (निदेशक, 28 दिसं 2026): 18 से कम वाला न login कर सकता है, न ऐप खोल सकता है
+/// ([AppState.ageStop])। सीधे APK में पहले जैसा 13+।
+int get minAppAge => Flavor.isDirect ? 13 : 18;
+
+/// कम आयु पर login न होने का कारण (l10n key)
+String get underAgeKey => Flavor.isDirect ? 'cl_under13' : 'cl_under18';
 
 // ------------------------------------------------------------ IST सप्ताह
 const istOffset = Duration(hours: 5, minutes: 30);
@@ -170,7 +184,7 @@ BoardPush? planBoardPush({
   return BoardPush(coins, study);
 }
 
-// ------------------------------------------------------------ backup का विलय (हर key अलग: नया जीतता है)
+// ------------------------------------------------------------ backup का विलय (हर key अलग)
 
 enum KeyAction { upload, download, keep }
 
@@ -181,7 +195,56 @@ KeyAction decideKey({required int? localMtime, required int? remoteMtime, requir
   return localMtime >= remoteMtime ? KeyAction.upload : KeyAction.download;
 }
 
-/// सभी keys पर निर्णय
+/// "प्रगति का वज़न" — जो side ज़्यादा आगे है वही जीतती है, चाहे उसकी घड़ी पुरानी हो (v0.5.2)।
+/// सिर्फ़ बढ़ने वाली चीज़ें गिनी जाती हैं (कमाए सिक्के, पढ़ाई के सेकंड, उत्तर/पढ़े नोट्स…); null = इस key पर वज़न लागू नहीं
+/// (सेटिंग/प्रोफ़ाइल/स्टडी-रूम) — वहाँ सिर्फ़ बदलने का समय। सिक्के ख़र्च होने से "कमाए" नहीं घटते, इसलिए ख़र्च पर प्रगति नहीं गिरती।
+int? progressScore(String key, String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  Object? j;
+  try {
+    j = jsonDecode(raw);
+  } catch (_) {
+    return null;
+  }
+  if (j is! Map) return null;
+  int n(Object? v) => v is num ? v.toInt() : 0;
+  int len(Object? v) => v is Map ? v.length : (v is List ? v.length : 0);
+  switch (key) {
+    case 'oprep_coins_v2':
+      return n(j['earned']);
+    case 'oprep_study_v2':
+      final d = j['days'];
+      return d is Map ? d.values.fold<int>(0, (a, b) => a + n(b)) : 0;
+    case 'oprep_progress_v2':
+      return len(j['qa']) + len(j['nr']) + len(j['tests']) + len(j['qb']) + len(j['bb']);
+    case 'oprep_arcade_v1':
+      return len(j['unlocked']) + len(j['mst']) + len(j['rev']);
+    case 'oprep_essentials_v1':
+      return len(j['c']) + len(j['d']) + len(j['u']);
+  }
+  return null;
+}
+
+/// एक key का फ़ैसला। [fresh] = नया/ख़ाली फ़ोन (onboarding नहीं हुआ): खाते की हर key उतरे — नए फ़ोन की ताज़ा ख़ाली फ़ाइलें
+/// (जिनका "बदलने का समय" ज़्यादा नया होता है) खाते की असली प्रगति को कभी न दबाएँ। यही वह बग था जिसमें दूसरे बिल्ड पर
+/// login के बाद प्रगति "नई" बन जाती थी।
+KeyAction decideRestoreKey(
+  String key, {
+  required bool fresh,
+  required String? localRaw,
+  required int? localMtime,
+  required String? remoteRaw,
+  required int? remoteMtime,
+}) {
+  final localEmpty = localRaw == null;
+  if (remoteRaw == null) return localEmpty ? KeyAction.keep : KeyAction.upload;
+  if (fresh || localEmpty) return KeyAction.download;
+  final ls = progressScore(key, localRaw), rs = progressScore(key, remoteRaw);
+  if (ls != null && rs != null && ls != rs) return ls > rs ? KeyAction.upload : KeyAction.download;
+  return decideKey(localMtime: localMtime, remoteMtime: remoteMtime, localEmpty: false);
+}
+
+/// सभी keys पर निर्णय (पुराना रूप — सिर्फ़ समय से; टेस्ट/संगति के लिए)
 Map<String, KeyAction> mergePlan(Map<String, int?> local, Map<String, int> remote, {Set<String> emptyLocal = const {}}) {
   final keys = {...local.keys, ...remote.keys};
   return {
@@ -197,10 +260,40 @@ List<String> chunkText(String s, {int size = CloudBudget.chunkChars}) {
 
 // ------------------------------------------------------------ संदेश-फ़िल्टर (client; नियम सिर्फ़ लंबाई/दर जाँचते हैं)
 
-/// फ़ोन नंबर (10+ अंक, बीच में space/-), ईमेल, लिंक छिपाएँ
-final _phone = RegExp(r'(\+?\d[\d\s\-]{8,}\d)');
+/// अंकों की लड़ी (बीच में एक space/-/.); इनमें से फ़ोन नंबर [_phoneSpans] चुनता है
+final _digitRun = RegExp(r'\d+(?:[\s\-.]\d+)*');
 final _email = RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+');
-final _link = RegExp(r'(https?://\S+|www\.\S+|wa\.me/\S+|t\.me/\S+)', caseSensitive: false);
+final _link = RegExp(r'(https?://\S+|www\.\S+|(?:wa|t)\.me/\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|in|me|ly|co|app|link|gl)\b(?:/\S*)?)', caseSensitive: false);
+
+/// देवनागरी अंक → 0-9 (लंबाई वही, इसलिए जगह भी वही)
+String _asciiDigits(String t) => t.replaceAllMapped(RegExp('[०-९]'), (m) => '${m.group(0)!.codeUnitAt(0) - 0x0966}');
+
+/// भारतीय मोबाइल नंबर कहाँ-कहाँ है: 6–9 से शुरू 10 अंक (आगे 91/0 भी), टुकड़ों में या एक-एक अंक दूर लिखा हो तब भी।
+/// वर्षों की सूची ("1757 1857 1947") या पदों की संख्या नंबर नहीं मानी जाती।
+List<(int, int)> _phoneSpans(String text) {
+  final t = _asciiDigits(text);
+  final out = <(int, int)>[];
+  for (final run in _digitRun.allMatches(t)) {
+    final toks = [for (final m in RegExp(r'\d+').allMatches(run.group(0)!)) (run.start + m.start, run.start + m.end, m.group(0)!)];
+    for (var i = 0; i < toks.length; i++) {
+      var joined = '';
+      for (var j = i; j < toks.length; j++) {
+        joined += toks[j].$3;
+        if (joined.length > 13) break;
+        final core = joined.replaceFirst(RegExp(r'^(?:0?91|0)(?=\d{10}$)'), '');
+        if (core.length != 10 || !RegExp('^[6-9]').hasMatch(core)) continue;
+        final lens = [for (var k = i; k <= j; k++) toks[k].$3.length];
+        final body = joined.length > 10 && lens.length > 1 && lens.first <= 3 ? lens.sublist(1) : lens;
+        if (body.every((n) => n >= 3) || lens.every((n) => n == 1)) {
+          out.add((toks[i].$1, toks[j].$2));
+          i = j;
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
 
 /// गाली के शब्द (हिंदी/रोमन/अंग्रेज़ी) — सूची छोटी रखी है; Report से बाकी पकड़ में आता है
 const abuseWords = [
@@ -208,6 +301,18 @@ const abuseWords = [
   'हरामजादा', 'कमीना', 'कमीने', 'रंडी', 'लौड़ा', 'लौडा', 'लंड',
   'chutiya', 'chutiye', 'madarchod', 'mc', 'bc', 'behenchod', 'bhenchod', 'bhosdi', 'bhosdike', 'gandu', 'harami', 'haramzada',
   'kamina', 'kamine', 'randi', 'lauda', 'lund', 'fuck', 'fucking', 'shit', 'bitch', 'bastard', 'asshole', 'dick',
+];
+
+/// • रोमन: पूरा शब्द। 'bc'/'mc' केवल छोटे अक्षरों में और अंक के बाद नहीं ("300 BC", "BC आयोग" गाली नहीं)।
+/// • हिंदी: शब्द की शुरुआत से ("ब्लंडर" नहीं); छोटे शब्द पूरे हों तभी ("लंडन" नहीं)।
+final _abuseRe = [
+  for (final w in abuseWords)
+    if (w == 'bc' || w == 'mc')
+      RegExp('(?<![\\d\\w])(?<!\\d\\s)$w\\b')
+    else if (RegExp(r'^[a-z]+$').hasMatch(w))
+      RegExp('\\b$w\\b', caseSensitive: false)
+    else
+      RegExp('(?<![\\u0900-\\u0963])$w${w.length <= 4 ? '(?![\\u0900-\\u0963])' : ''}'),
 ];
 
 class MaskResult {
@@ -220,13 +325,15 @@ MaskResult maskMessage(String input) {
   var t = input.trim();
   var phone = false, abuse = false;
   String dots(Match m) => '•' * min(m.group(0)!.length, 10);
-  if (_phone.hasMatch(t) || _email.hasMatch(t) || _link.hasMatch(t)) {
+  if (_email.hasMatch(t) || _link.hasMatch(t)) {
     phone = true;
-    t = t.replaceAllMapped(_phone, dots).replaceAllMapped(_email, dots).replaceAllMapped(_link, dots);
+    t = t.replaceAllMapped(_email, dots).replaceAllMapped(_link, dots);
   }
-  for (final w in abuseWords) {
-    final latin = RegExp(r'^[a-z]+$').hasMatch(w);
-    final re = latin ? RegExp('\\b${RegExp.escape(w)}\\b', caseSensitive: false) : RegExp(RegExp.escape(w));
+  for (final (a, b) in _phoneSpans(t).reversed) {
+    phone = true;
+    t = t.replaceRange(a, b, '•' * min(b - a, 10));
+  }
+  for (final re in _abuseRe) {
     if (re.hasMatch(t)) {
       abuse = true;
       t = t.replaceAllMapped(re, (m) => '*' * m.group(0)!.runes.length);
@@ -235,7 +342,7 @@ MaskResult maskMessage(String input) {
   return MaskResult(t, phone: phone, abuse: abuse);
 }
 
-/// 2 मिनट में 1 संदेश — कितने सेकंड बाकी (0 = भेज सकते)
+/// दो संदेशों की छिपी दूरी — कितने सेकंड बाकी (0 = भेज सकते)
 int secondsUntilNextMessage(DateTime? last, DateTime now) {
   if (last == null) return 0;
   final left = CloudBudget.messageGap - now.difference(last);

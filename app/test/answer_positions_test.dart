@@ -146,9 +146,8 @@ Future<List<Question>> _walkExamRunner(WidgetTester t, AppState st, String label
   final rs = t.widget<ResultScreen>(find.byType(ResultScreen));
   expect([for (final q in rs.spec.questions) '${q.id}:${q.answer}:${q.oHi ?? q.oEn}'], [for (final q in shown) '${q.id}:${q.answer}:${q.oHi ?? q.oEn}'],
       reason: '$label: परिणाम/समीक्षा = दिखने वाला क्रम');
-  await t.scrollUntilVisible(find.text(st.s.t('review_all')), 300, scrollable: find.descendant(of: find.byType(ResultScreen), matching: find.byType(Scrollable)).first);
   await t.pump();
-  await t.tap(find.text(st.s.t('review_all')));
+  await t.tap(find.byKey(const ValueKey('review_all')));
   await t.pump(const Duration(milliseconds: 300));
   await t.pump(const Duration(milliseconds: 300));
   final rv = t.widget<ReviewScreen>(find.byType(ReviewScreen));
@@ -220,7 +219,11 @@ void main() {
       });
       await t.pumpWidget(app(st, const PapersScreen(exam: 'sipahi')));
       await t.pump(const Duration(milliseconds: 200));
-      await t.tap(find.text(ms.first.title('hi')));
+      // 20 दिसं: मेनू = "मॉक टेस्ट ▾" और "PYQ ▾" — पुराने पेपर PYQ की सूची में
+      final pyqFirst = ms.firstWhere((m) => m.isPyq);
+      await t.tap(find.byKey(const ValueKey('mt_pyq_row')));
+      await t.pump(const Duration(milliseconds: 200));
+      await t.tap(find.text(pyqFirst.title('hi')));
       for (var i = 0; i < 8; i++) {
         await t.pump(const Duration(milliseconds: 100));
       }
@@ -234,7 +237,7 @@ void main() {
         await t.pump(const Duration(milliseconds: 60));
       }
       final shown = await _walkExamRunner(t, st, 'drawer PRAHAR');
-      final d = Dist('sipahi | drawer → ${ms.first.id}', shown);
+      final d = Dist('sipahi | drawer → ${pyqFirst.id}', shown);
       report.add('$d');
       d.check();
       await teardown(t);

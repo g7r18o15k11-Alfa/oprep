@@ -381,10 +381,16 @@ class DrillCloze {
 
 /// One-liners → fill-in-the-blank 4-option items (the answer span becomes "____").
 class ClozeSource extends DrillSource {
-  ClozeSource({required this.id, required this.titleHi, String? titleEn, required this.subject, required this.lines}) : titleEn = titleEn ?? titleHi;
+  ClozeSource({required this.id, required this.titleHi, String? titleEn, required this.subject, required this.lines, this.subtitleHi, this.subtitleEn})
+    : titleEn = titleEn ?? titleHi;
   @override
   final String id;
   final String titleHi, titleEn;
+
+  /// Optional second line in the deck picker (e.g. a chapter name that exists only in Hindi, kept off the English title line).
+  final String? subtitleHi, subtitleEn;
+  @override
+  String? subtitle(String lang) => lang == 'en' ? subtitleEn : subtitleHi;
   @override
   final String subject;
   final List<DrillCloze> lines;

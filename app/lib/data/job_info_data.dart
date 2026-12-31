@@ -151,6 +151,8 @@ class InfoData {
   }
 
   /// चुनी परीक्षा (app की exam id) से पहली मिलती नौकरी; न मिले तो पहली
+  bool hasJob(String exam) => jobs.any((e) => e.exam == exam);
+  bool hasSyllabus(String exam) => syllabus.any((e) => e.exam == exam);
   String jobFor(String exam) => (jobs.where((e) => e.exam == exam).firstOrNull ?? jobs.first).id;
   String syllabusFor(String exam) => (syllabus.where((e) => e.exam == exam).firstOrNull ?? syllabus.first).id;
   JobInfo job(String id) => jobs.firstWhere((e) => e.id == id, orElse: () => jobs.first);

@@ -1,0 +1,92 @@
+{
+ "exam": "rrb_groupd",
+ "name_hi": "RRB Group-D (लेवल 1)",
+ "name_en": "RRB Group-D (Level 1)",
+ "checked": "2026-12-26",
+ "basis": "CEN 09/2025 का CBT पैटर्न, दूसरे स्रोतों से। असली प्रश्न: 2018 और 2022 की पालियाँ।",
+ "source": "https://www.careerpower.in/rrb-group-d-exam-pattern.html",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "कक्षा 10 पास, या ITI (या राष्ट्रीय अप्रेंटिसशिप प्रमाणपत्र)।",
+    "source_url": "https://www.oliveboard.in/rrb-group-d-eligibility-criteria/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "18 से 33 वर्ष, 1 जनवरी 2026 के अनुसार (CEN 09/2025)। OBC 36 और SC/ST 38 वर्ष तक।",
+    "source_url": "https://www.oliveboard.in/rrb-group-d-eligibility-criteria/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "CBT के बाद शारीरिक दक्षता परीक्षा (PET): दौड़ और वज़न उठाकर चलना। यह केवल पास करनी होती है; इसके अंक मेरिट में नहीं जुड़ते।",
+   "source_url": "https://www.bookofexams.in/notes/rrb-group-d-eligibility-age-limit-2026/",
+   "secondary": true,
+   "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 100,
+     "marks": 100,
+     "duration_min": 90,
+     "sections": {
+      "सामान्य विज्ञान": 25,
+      "गणित": 25,
+      "सामान्य बुद्धि और तर्क": 30,
+      "सामान्य जागरूकता और समसामयिकी": 20
+     }
+    },
+    "source_url": "https://www.careerpower.in/rrb-group-d-exam-pattern.html",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 1 अंक, ग़लत उत्तर पर 1/3 अंक कटता है।",
+    "source_url": "https://www.careerpower.in/rrb-group-d-exam-pattern.html",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "CEN 09/2025 का CBT 3 से 25 अगस्त 2026 तक हुआ और रिज़ल्ट 12 नवंबर 2026 को आया। 19 दिसंबर 2026 तक PET की तारीख़ नहीं आई थी।",
+    "source_url": "https://examatlas.com/blogs/rrb-group-d-result",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "posts": {
+    "value": "CEN 09/2025 में 22,195 पद।",
+    "source_url": "https://www.shiksha.com/exams/rrb-group-d-exam",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://www.rrbcdg.gov.in",
+   "source_url": "https://www.rrbcdg.gov.in"
+  }
+ },
+ "conflicts": [
+  "CBT का आख़िरी दिन: कोई स्रोत 21 अगस्त, कोई 25 अगस्त 2026 लिखता है।",
+  "आयु: एक स्रोत सामान्य वर्ग के लिए भी 36 वर्ष लिखता है; ज़्यादातर 33 वर्ष।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 1,
+   "duration_min": 90,
+   "negative": 0.3333333333333333,
+   "stage_hi": "CBT",
+   "stage_en": "CBT",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1/3 अंक कटेगा",
+   "negative_note_en": "1/3 mark deducted per wrong answer",
+   "source_url": "https://www.careerpower.in/rrb-group-d-exam-pattern.html",
+   "negative_source_url": "https://www.careerpower.in/rrb-group-d-exam-pattern.html",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

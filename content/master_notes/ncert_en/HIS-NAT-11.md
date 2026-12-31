@@ -4,7 +4,7 @@
 
 The period from the 1935 Act to 1942 is a phase in the national movement marked by elections, governance, confrontation, and steps leading toward partition. It includes the 1937 elections and Congress ministries, the 1939 Tripuri crisis, the resignation during the war period, the 1940 Lahore and August Offer, and the Prajamandal of the princely states. Direct questions on names, years, and sequences are asked from here in exams ranging from SSC, Railways, and State Police to UPSC Prelims.
 
-## 1. Provincial elections of 1937
+## 1. The Act of 1935 and the provincial elections of 1937
 
 The Government of India Act 1935 granted autonomy to the provinces; the politics of 1937-39 began with the elections held under it.
 
@@ -22,7 +22,7 @@ The Government of India Act 1935 granted autonomy to the provinces; the politics
 | **Bengal, Assam** | Congress did not get a majority | Non-Congress ministry in Bengal; Congress ministry in Assam in 1938 (UPPSC 2016, HPPSC 2013, CGL 2011 +7) |
 | **Muslim reserved constituencies** | Congress performance was not good | Later, the distance between the League and Congress increased |
 
-## 2. Congress ministries
+## 2. Congress ministries (1937–39)
 
 This rule of about two and a quarter years was the first major administrative experience for the Congress, but communal politics also intensified during this period.
 
@@ -56,7 +56,7 @@ Where the Congress could not get a majority, governments of regional parties wer
 - In **Punjab**, the **Unionist Party** government was formed. This party was a representative of the interests of **landlords** of all three communities—Hindu, Muslim, and Sikh—was quite powerful between **1923-47**, and was **against the partition of India**. (NDA 2022)
 - In **Bengal**, the leader of the **Krishak Praja Party** was **A.K. Fazlul Huq**; he is also said to have moved the resolution at the 1940 Lahore session (Section 6).
 
-## 4. Haripura, Tripuri crisis and the Forward Bloc
+## 4. Haripura, Tripuri crisis and the Forward Bloc (1938–39)
 
 The 1939 Congress presidential election became an open confrontation between Gandhi's supporters and Bose; this is called the Tripuri crisis.
 
@@ -76,7 +76,7 @@ The 1939 Congress presidential election became an open confrontation between Gan
 > **💡 Trick to remember Tripuri**
 > - **Bose won (Pattabhi lost) → Gandhi absent → Dispute over working committee → Bose's resignation → Rajendra Prasad → Forward Bloc.** Location: Tripuri = near Jabalpur, Madhya Pradesh.
 
-## 5. World War II and the resignations
+## 5. World War II and the resignations (1939)
 
 The conflict between the Congress and the British arose because India was dragged into the war without consultation; the direct result was the resignation of the ministries.
 
@@ -90,7 +90,7 @@ The conflict between the Congress and the British arose because India was dragge
 > **📌 Chronology of events**
 > - 1937 elections and Congress governments in seven-eight provinces → 1938 Haripura → 1939 Tripuri crisis → 1939 India involved in war → Resignation of Congress ministries → 22 December 1939 Deliverance Day → 1940 Lahore Resolution and August Offer.
 
-## 6. Evolution of the Pakistan demand
+## 6. Evolution of the Pakistan demand: Iqbal to the Lahore Resolution (1940)
 
 The idea of Pakistan did not emerge in a single day; the name, the idea, and the resolution are linked to different people and years.
 
@@ -133,7 +133,7 @@ A few months after Lahore, the Viceroy proposed bringing the Congress on board d
 > **💡 Four names with August**
 > - **Montagu → Declaration, Linlithgow → Offer, Gandhi → Resolution (1942), Jinnah → Direct Action.** August 1940 = Linlithgow's Offer.
 
-## 8. Road to 1947
+## 8. Road to 1947: the sequence from 1942
 
 Events from 1942 onwards are detailed in other topics; here is only the sequence related to the Pakistan demand.
 

@@ -13,6 +13,9 @@ dependencies:
   flutter_tts: ^4.2.5
   geolocator: ^14.1.2
   material_ui: ^1.11.1
+  # साझा गेम-रूप (रंग, तिरछे/कटे आकार, बटन/कार्ड)
+  oprep_style:
+    path: ../oprep_style
 
 dev_dependencies:
   flutter_test:

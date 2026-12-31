@@ -4,7 +4,7 @@
 
 From the 1942 Cripps Mission to 15 August 1947, independence came with six major plans, one naval mutiny, an interim government, and finally, partition. Here is the complete story in sequence: who came, what proposals they brought, who accepted or rejected them, and what the violence of partition was like. From Constable to UPSC Prelims, questions on members, dates, sequences, and statements-speakers are asked most frequently from this topic.
 
-## 1. Overview and chronology
+## 1. Overview and chronology: 1940 to 15 August 1947
 
 First, understand the sequence; every link will be explained ahead. In exams, the correct sequence of four events is often asked.
 
@@ -35,7 +35,7 @@ First, understand the sequence; every link will be explained ahead. In exams, th
 > **💡 Trick to remember the sequence of plans**
 > - **'A-Cri-C-Wa-Ca-M'**: **A**ugust 1940 → **Cri**pps 1942 → **C**.R. 1944 → **Wa**vell 1945 → **Ca**binet 1946 → **M**ountbatten 1947. The year increases every time; after 1944 comes 45, 46, 47.
 
-## 2. The Cripps Mission
+## 2. The Cripps Mission (March 1942)
 
 The British's first major proposal during the war crisis: a post-war promise in exchange for Indian cooperation.
 
@@ -52,7 +52,7 @@ The British's first major proposal during the war crisis: a post-war promise in 
 - Gandhiji called these proposals a **'post-dated check'** (a check with a future date on a sinking bank): a promise for the future that would never be encashed. (SSC Section Officer (Audit) 2008)
 - **Result:** **Congress** rejected the proposal, dissatisfied with the Dominion status; the **Muslim League** also rejected it. Later that same year, the **Quit India** movement arose. (HPSC 2023, BPSC 2022)
 
-## 3. C.R. Formula, Wavell Plan and Shimla Conference
+## 3. C.R. Formula, Wavell Plan and Shimla Conference (1944–45)
 
 Two attempts to break the Congress-League deadlock in the final years of the war: one by an Indian leader, the other by the Viceroy.
 
@@ -80,7 +80,7 @@ Before the Cabinet Mission, it is necessary to understand two things: what the L
 - After this election, the League could call itself the **'sole spokesperson'** of Muslims, but the franchise was limited: only **10-12%** of the population could vote in provincial elections and only **1%** in the Central Assembly elections.
 - After the 1946 elections, the **Muslim League formed the government in Bengal**. (RPSC 2008)
 
-## 5. The Royal Indian Navy Mutiny
+## 5. The Royal Indian Navy Mutiny (1946)
 
 When the rebellion arose from within the army itself, it became increasingly difficult for the British to continue ruling India.
 
@@ -96,7 +96,7 @@ When the rebellion arose from within the army itself, it became increasingly dif
 
 - **How did we get this information?** The colonial government kept every instruction, plan, and investigation in writing; there were record rooms in provincial secretariats, collectorates, and tehsils. The **National Archives** and museum built in New Delhi in the 1920s were kept near the Viceroy's House. These reports of the Home Department are examples of this official record-keeping tradition.
 
-## 6. The Cabinet Mission
+## 6. The Cabinet Mission (1946)
 
 This is the most frequently asked part of the topic: members, structure of the plan, groups, and reasons for its collapse.
 
@@ -129,7 +129,7 @@ This is the most frequently asked part of the topic: members, structure of the p
 > **📌 Cabinet Mission: In one line**
 > - **3 members (Pethick-Lawrence, Cripps, Alexander) · 24 March 1946 · Three groups A-B-C · Defence-Foreign-Communications with Centre · Pakistan rejected · Constituent Assembly.**
 
-## 7. Direct Action Day and the Interim Government
+## 7. Direct Action Day and the Interim Government (August–October 1946)
 
 After the plan collapsed, the League took to the streets and at the same time, the first Indian-led government was formed at the centre.
 
@@ -175,7 +175,7 @@ The Constituent Assembly was formed through the Cabinet Mission Plan, but questi
 - **League's stance:** On 29 January 1947, the League demanded the dissolution of the Constituent Assembly.
 - **Proceedings of the Assembly:** A total of **11 sessions** were held, with meetings spanning **165 days**.
 
-## 9. Mountbatten Plan and Independence
+## 9. Mountbatten Plan and Independence (1947)
 
 The last Viceroy prepared the framework for the transfer of power in just a few months; the result was independence along with partition.
 

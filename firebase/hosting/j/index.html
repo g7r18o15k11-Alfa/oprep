@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>सिक्का लूट चैलेंज · OPrep</title>
+<meta name="description" content="दोस्त ने आपको OPrep पर सिक्का लूट चैलेंज में बुलाया है। एक टैप में कमरे में पहुँचें।">
+<meta property="og:title" content="⚡ सिक्का लूट चैलेंज · OPrep">
+<meta property="og:description" content="दोस्त ने आपको बुलाया है — एक टैप में कमरे में पहुँचें।">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0820">
+<style>
+  /* OPrep नियॉन स्क्वॉड: गहरा बैंगनी-नीला, आसमानी/बैंगनी नियॉन रूपरेखा, सुनहरी तिरछी पट्टियाँ (कोई गोल/पिल आकार नहीं) */
+  :root{--bg:#0b0820;--cyan:#22d3ee;--violet:#a855f7;--gold1:#ffe08a;--gold2:#f5b82e;--gold3:#e8890c;--ink:#1a1204;--green:#4ade80}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%;background:var(--bg);color:#fff;font-family:"Mukta","Noto Sans Devanagari","Hind",system-ui,sans-serif}
+  body{display:flex;justify-content:center;padding:28px 16px 40px;
+    background:radial-gradient(120% 60% at 50% 0%,#2a1460 0%,var(--bg) 60%),
+      repeating-linear-gradient(90deg,transparent 0 46px,rgba(34,211,238,.07) 46px 47px)}
+  main{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+  .slant{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+  .title{background:linear-gradient(90deg,var(--gold1),var(--gold2),var(--gold3));color:var(--ink);text-align:center;
+    font-weight:800;font-size:30px;line-height:1;padding:12px 18px;letter-spacing:.5px}
+  .sub{text-align:center;font-size:16px;font-weight:700;color:#d8ccff}
+  .card{position:relative;padding:18px 20px;background:rgba(18,12,48,.85);
+    clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+  .card::before{content:"";position:absolute;inset:0;padding:1.5px;background:linear-gradient(120deg,var(--cyan),var(--violet));
+    clip-path:inherit;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  .lbl{font-size:13px;font-weight:800;color:#9fe9f7}
+  .code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+  .code b{font-family:"Poppins",system-ui,sans-serif;font-size:40px;letter-spacing:8px;color:var(--gold1);text-shadow:0 0 18px rgba(245,184,46,.45)}
+  button,a.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:0;cursor:pointer;
+    font:800 17px "Mukta","Noto Sans Devanagari",system-ui,sans-serif;text-decoration:none}
+  .go{background:linear-gradient(180deg,#7ef0a6,var(--green));color:#062012;box-shadow:0 0 22px rgba(74,222,128,.35)}
+  .inst{background:rgba(245,184,46,.12);color:var(--gold1);outline:1.5px solid var(--gold2);outline-offset:-1.5px}
+  .copy{width:auto;height:32px;padding:0 14px;background:rgba(34,211,238,.14);color:#bff4ff;font-size:14px;outline:1.3px solid var(--cyan);outline-offset:-1.3px}
+  .hint{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#e7e2ff;padding:10px 14px;background:rgba(168,85,247,.12)}
+  .hint i{font-style:normal;flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--ink);
+    background:var(--gold2);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+  .bad{color:#ffb4b4;text-align:center;font-weight:700}
+  .brand{text-align:center;font-size:12.5px;color:#9a8fc7;margin-top:6px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="title slant">⚡ सिक्का लूट</div>
+  <p class="sub" id="sub">दोस्त ने आपको चैलेंज में बुलाया है</p>
+
+  <section class="card" id="codeCard">
+    <div class="lbl">कमरे का कोड</div>
+    <div class="code"><b id="code">——</b><button class="copy slant" id="copy" type="button">कॉपी</button></div>
+  </section>
+
+  <a class="btn go slant" id="open" href="#">▶ OPrep में खोलें</a>
+  <a class="btn inst slant" id="install" href="#">⬇ OPrep इंस्टॉल करें</a>
+
+  <div class="hint slant" id="h1"><i>1</i><span>ऐप है तो ऊपर का हरा बटन — सीधे कमरे में।</span></div>
+  <div class="hint slant" id="h2"><i>2</i><span>ऐप नहीं है तो इंस्टॉल करें। कोड कॉपी हो जाएगा; ऐप में <b>सिक्का लूट → कोड से जुड़ें</b> पर अपने-आप भरा मिलेगा।</span></div>
+  <p class="bad hide" id="bad">यह लिंक अधूरा है। दोस्त से नया लिंक माँगें।</p>
+  <p class="brand">OPrep · ALFA ACADEMY</p>
+</main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var code=(q.get('c')||'').trim().toUpperCase();
+  var direct=q.get('d')==='1';
+  var ok=/^[A-Z0-9]{4,8}$/.test(code);
+  var android=/Android/i.test(navigator.userAgent);
+  // Play संस्करण = Play Store; direct संस्करण (APK) = ALFA की वेबसाइट
+  var install=direct?'https://www.alfaacademy.in':'https://play.google.com/store/apps/details?id=in.oprep.app';
+  var $=function(id){return document.getElementById(id)};
+  if(!ok){['codeCard','open','h1','h2'].forEach(function(i){$(i).classList.add('hide')});$('bad').classList.remove('hide');$('install').href=install;return;}
+  $('code').textContent=code;
+  // package नहीं लिखा: Play या direct, जो भी OPrep फ़ोन में हो वही खुले; कोई न हो तो Chrome इंस्टॉल-पन्ना खोलता है
+  var app='intent://loot/'+code+'#Intent;scheme=oprep;S.browser_fallback_url='+encodeURIComponent(install)+';end';
+  function copy(){try{navigator.clipboard&&navigator.clipboard.writeText(code)}catch(e){}}
+  $('copy').onclick=function(){copy();$('copy').textContent='कॉपी हो गया ✓'};
+  $('install').href=install;
+  $('install').onclick=function(){copy()};
+  if(android){
+    $('open').href=app;
+    $('open').onclick=function(){copy()};
+    // WhatsApp से आते ही एक बार अपने-आप कोशिश (कुछ ब्राउज़र बिना टैप के रोकते हैं — तब हरा बटन)
+    setTimeout(function(){location.href=app},150);
+  }else{
+    $('open').classList.add('hide');$('h1').classList.add('hide');
+    $('sub').textContent='यह चैलेंज Android फ़ोन के OPrep ऐप में खुलता है';
+  }
+})();
+</script>
+</body>
+</html>

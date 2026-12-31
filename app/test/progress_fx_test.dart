@@ -1,10 +1,12 @@
 // My Progress (गेम-जैसा): बिल्लों के नियम, गिनतियाँ, ख़ाली अवस्थाएँ, हलचल, और goldens (hi/en × नया/बीच/आगे)।
 // goldens: flutter test --update-goldens test/progress_fx_test.dart  → test/goldens/progress/
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep/cloud/cloud_service.dart';
 import 'package:oprep/content/repo.dart';
 import 'package:oprep/core/app_state.dart';
 import 'package:oprep/core/profile.dart';
@@ -15,6 +17,7 @@ import 'package:oprep/widgets/common.dart';
 import 'package:oprep/widgets/fx/reveal.dart';
 import 'package:oprep/widgets/progress/achievements.dart';
 import 'package:oprep/widgets/progress/badges.dart';
+import 'package:oprep/widgets/progress/compact.dart';
 import 'package:oprep/widgets/progress/stats.dart';
 import 'package:oprep_physical/oprep_physical.dart' show PetTestEntry, PetExam, PetGender, PetResults;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,16 +36,18 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 // ------------------------------------------------------------------ fixtures
 enum Level { fresh, mid, adv }
 
-Future<AppState> makeState(WidgetTester t, {String lang = 'hi', Level level = Level.mid, bool celebrated = true}) async {
+Future<AppState> makeState(WidgetTester t, {String lang = 'hi', Level level = Level.mid, bool celebrated = true, CloudService Function(Clock)? cloud}) async {
   late AppState st;
   await t.runAsync(() async {
     SharedPreferences.setMockInitialValues({});
-    st = await AppState.create(repo: ContentRepo(const AssetContentSource(), decoder: syncDecoder, memoryEntries: 400), clock: Clock(testNow));
+    final clock = Clock(testNow);
+    st = await AppState.create(repo: ContentRepo(const AssetContentSource(), decoder: syncDecoder, memoryEntries: 400), clock: clock, cloud: cloud?.call(clock));
     st.lang = lang;
     st.onboarded = true;
     st.profile = Profile()
@@ -246,9 +251,11 @@ void main() {
       ('ess_deck_10', const AchInput(essDecks: 9), const AchInput(essDecks: 10)),
       ('pet_1', const AchInput(petTests: 0), const AchInput(petTests: 1)),
       ('pet_pass', const AchInput(petTests: 3, petQualified: 0), const AchInput(petTests: 1, petQualified: 1)),
+      ('week_1', const AchInput(weeksWon: 0), const AchInput(weeksWon: 1)),
+      ('week_10', const AchInput(weeksWon: 9), const AchInput(weeksWon: 10)),
     ];
-    test('सूची में 24 बिल्ले, सबके नियम-test, id अलग', () {
-      expect(kBadges.length, 24);
+    test('सूची में 26 बिल्ले, सबके नियम-test, id अलग', () {
+      expect(kBadges.length, 26);
       expect({for (final c in cases) c.$1}, {for (final b in kBadges) b.id});
       expect({for (final b in kBadges) b.id}.length, kBadges.length);
     });
@@ -375,8 +382,14 @@ void main() {
 
   group('My Progress स्क्रीन', () {
     // v0.3.7 का सुझाव-popup अपने टेस्ट (v037_test.dart) में — यहाँ बीच में न आए
-    setUp(() => ProgressTab.tipsEnabled = false);
-    tearDown(() => ProgressTab.tipsEnabled = true);
+    setUp(() {
+      ProgressTab.tipsEnabled = false;
+      ProgressTab.debugOpenAll = true; // दौर 2: खंड ढहने वाले — यहाँ सब खुले जाँचें
+    });
+    tearDown(() {
+      ProgressTab.tipsEnabled = true;
+      ProgressTab.debugOpenAll = false;
+    });
     setUpAll(() async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(const MethodChannel('oprep/device'), (call) async => call.method == 'simCountry' ? 'in' : true);
@@ -389,14 +402,15 @@ void main() {
       await t.pumpWidget(host(st));
       await frames(t);
       expect(find.text(s(st, 'pg_empty_chart')), findsOneWidget);
+      // 25 दिसं (निदेशक): मिस्टेक्स और कमज़ोर टॉपिक सबसे ऊपर
+      await t.scrollUntilVisible(find.text(s(st, 'pg_empty_weak')), 300);
+      expect(find.text(s(st, 'pg_empty_weak')), findsOneWidget);
       await t.scrollUntilVisible(find.text(s(st, 'pg_empty_mock')), 300);
       expect(find.text(s(st, 'pg_empty_mock')), findsOneWidget);
       expect(find.text(s(st, 'pg_badges_intro0')), findsNothing);
       final input = AchInput.fromApp(st);
       expect(input.anyData, isFalse);
       expect(evaluateBadges(input).every((b) => b.state == BadgeState.locked), isTrue);
-      await t.scrollUntilVisible(find.text(s(st, 'pg_empty_weak')), 300);
-      expect(find.text(s(st, 'pg_empty_weak')), findsOneWidget);
       await teardown(t);
     });
 
@@ -439,17 +453,19 @@ void main() {
       await teardown(t);
     });
 
-    testWidgets('ग्राफ़: 7 दिन ↔ हफ़्ते; छूने पर मान', (t) async {
+    testWidgets('ग्राफ़: 14 दिन ↔ हफ़्ते; छूने पर मान', (t) async {
       phone(t);
       final st = await makeState(t);
       await t.pumpWidget(host(st));
       await frames(t);
+      await t.ensureVisible(find.text(s(st, 'pg_weeks')));
+      await frames(t, 1);
       await t.tap(find.text(s(st, 'pg_weeks')));
       await frames(t, 2);
-      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'chart_w'), findsOneWidget);
-      await t.tap(find.text(s(st, 'pg_7days')));
+      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'pgc_chart_w'), findsOneWidget);
+      await t.tap(find.text(s(st, 'pgc_14')));
       await frames(t, 2);
-      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'chart_d'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Reveal && w.id == 'pgc_chart_d'), findsOneWidget);
       await teardown(t);
     });
 
@@ -586,5 +602,77 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/progress/hi_pg_toast.png'));
       await teardown(t);
     });
+  });
+
+  // ================================================================== क्षेत्र ङ (19 दिसं, APK v0.5.0)
+  group('प्रगति-टैब नया रूप: पतले चिप, छूने के रास्ते, पहला पर्दा', () {
+    setUp(() {
+      ProgressTab.tipsEnabled = false;
+      ProgressTab.debugOpenAll = true;
+      ProgressTab.lastRoute = null;
+    });
+    tearDown(() {
+      ProgressTab.tipsEnabled = true;
+      ProgressTab.debugOpenAll = false;
+    });
+    setUpAll(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('oprep/device'), (call) async => call.method == 'simCountry' ? 'in' : true);
+      await _fonts();
+    });
+    const tiles = ['tile_today', 'tile_week', 'tile_q', 'tile_coins', 'tile_mistakes', 'tile_tests'];
+
+    for (final w in [360.0, 320.0]) {
+      testWidgets('${w.toInt()} dp: हर चिप/विषय-खाना ≤ 64 dp, सब पहले पर्दे (640) में; कुछ कटा नहीं', (t) async {
+        final st = await makeState(t, level: Level.mid);
+        phone(t, w: w, h: 640);
+        await t.pumpWidget(host(st));
+        await frames(t);
+        expect(find.byKey(const ValueKey('pg_hero')), findsOneWidget);
+        expect(t.getRect(find.byKey(const ValueKey('pg_hero'))).height, lessThanOrEqualTo(140));
+        for (final k in tiles) {
+          final r = t.getRect(find.byKey(ValueKey(k)));
+          expect(r.height, lessThanOrEqualTo(64), reason: k);
+          // मिस्टेक्स/कमज़ोर की पट्टी ऊपर आने से (निदेशक, 25 दिसं) आख़िरी पंक्ति 640 dp से थोड़ी नीचे; 27 दिसं से सबसे ऊपर रैंक की पट्टी भी
+          expect(r.bottom, lessThanOrEqualTo(730), reason: '$k पहले पर्दे में');
+          expect(r.right, lessThanOrEqualTo(w), reason: k);
+        }
+        await t.scrollUntilVisible(find.byKey(const ValueKey('pg_subjects')), 300);
+        for (final e in find.byType(SubjectTile).evaluate()) {
+          expect(t.getSize(find.byWidget(e.widget)).height, lessThanOrEqualTo(64));
+        }
+        await teardown(t);
+      });
+    }
+
+    testWidgets('स्ट्रीक की सूचना (toast) कभी नहीं — 12 दिन की स्ट्रीक पर भी', (t) async {
+      final st = await makeState(t, level: Level.adv);
+      expect(st.streak, greaterThanOrEqualTo(2));
+      phone(t);
+      await t.pumpWidget(host(st));
+      await frames(t, 2);
+      final streakText = st.s.f('pg_f_streak', {'n': st.streak});
+      for (var i = 0; i < 3; i++) {
+        await t.pump(ProgressTab.factDelay);
+        expect(find.text(streakText), findsNothing);
+      }
+      await teardown(t);
+    });
+
+    // proof: hi360 / hi320 / en360 — पहला पर्दा (640) और पूरा पन्ना, भरी (mid/adv) और ख़ाली (fresh) हालत
+    for (final (lang, w) in [('hi', 360.0), ('hi', 320.0), ('en', 360.0)]) {
+      for (final lv in [Level.mid, Level.adv, Level.fresh]) {
+        testWidgets('golden ङ $lang${w.toInt()} ${lv.name}', (t) async {
+          final st = await makeState(t, lang: lang, level: lv);
+          phone(t, w: w, h: 640, dpr: 2);
+          await t.pumpWidget(host(st));
+          await frames(t);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/progress_e/$lang${w.toInt()}_${lv.name}_screen.png'));
+          await fullPage(t, w: w);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/progress_e/$lang${w.toInt()}_${lv.name}_full.png'));
+          await teardown(t);
+        });
+      }
+    }
   });
 }

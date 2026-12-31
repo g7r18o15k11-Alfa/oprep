@@ -1,6 +1,8 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import '../core/catalog.dart';
 import 'theme.dart';
@@ -25,9 +27,9 @@ Color gameColor(String id) => switch (id) {
   ArcadeGames.vocabBuilder => AC.pink,
   ArcadeGames.mathDash => AC.orange,
   ArcadeGames.mathGrid => AC.teal,
-  ArcadeGames.wordRain => const Color(0xFF7DD3FC),
+  ArcadeGames.wordRain => const Duo(0xFF7DD3FC, 0xFF046390, 0xFF1457B8),
   ArcadeGames.mathRain => AC.yellow,
-  ArcadeGames.fastFire => const Color(0xFFFF7A59),
+  ArcadeGames.fastFire => const Duo(0xFFFF7A59, 0xFFB32705, 0xFFC02020),
   _ => AC.purple,
 };
 
@@ -42,14 +44,14 @@ class GameIconPainter extends CustomPainter {
     canvas.scale(s / 100);
     final c = gameColor(id);
     final bg = Paint()
-      ..shader = LinearGradient(
+      ..shader = OpLinear(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [Color.lerp(c, AC.bg, 0.55)!, Color.lerp(c, AC.bg, 0.82)!],
       ).createShader(const Rect.fromLTWH(0, 0, 100, 100));
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), const Radius.circular(26)), bg);
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), Radius.circular(Plain.on ? 12 : 26)), bg);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(1, 1, 98, 98), const Radius.circular(25)),
+      RRect.fromRectAndRadius(const Rect.fromLTWH(1, 1, 98, 98), Radius.circular(Plain.on ? 11 : 25)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
@@ -76,7 +78,7 @@ class GameIconPainter extends CustomPainter {
         _monster(canvas, c);
     }
     if (locked) {
-      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), const Radius.circular(26)), Paint()..color = const Color(0x990B0E14));
+      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), Radius.circular(Plain.on ? 12 : 26)), Paint()..color = const Duo(0x990B0E14, 0x99FFFDF6, 0x99FFFFFF));
       final lp = Paint()..color = AC.text;
       canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(36, 48, 28, 22), const Radius.circular(5)), lp);
       canvas.drawArc(
@@ -109,9 +111,9 @@ class GameIconPainter extends CustomPainter {
     final bar = Paint()..color = AC.text;
     canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(22, 46, 56, 8), const Radius.circular(4)), bar);
     for (final x in [14.0, 64.0]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 28, 22, 44), const Radius.circular(8)), Paint()..color = c);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 28, 22, 44), const Radius.circular(8)), Paint()..color = c); // plain-ok: चिह्न की छोटी आकृति
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(x, 28, 22, 44), const Radius.circular(8)),
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, 28, 22, 44), const Radius.circular(8)), // plain-ok: चिह्न की छोटी आकृति
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
@@ -162,7 +164,7 @@ class GameIconPainter extends CustomPainter {
       ..quadraticBezierTo(66, 72, 50, 80)
       ..close();
     canvas.drawPath(left, Paint()..color = AC.text);
-    canvas.drawPath(right, Paint()..color = const Color(0xFFE3E7EE));
+    canvas.drawPath(right, Paint()..color = const Duo(0xFFE3E7EE, 0xFF3A425E, 0xFF56657A));
     canvas.drawLine(
       const Offset(50, 32),
       const Offset(50, 80),
@@ -180,16 +182,16 @@ class GameIconPainter extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
-      ..color = const Color(0xFF141821);
+      ..color = const Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF);
     for (var i = 0; i < 3; i++) {
       final x = 18.0 + i * 23, y = 14.0 + (i == 1 ? 16 : 4) + i * 3;
-      final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, y, 26, 20), const Radius.circular(10));
+      final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, y, 26, 20), const Radius.circular(10)); // plain-ok: चिह्न की छोटी आकृति
       canvas.drawRRect(r, Paint()..color = i == 1 ? AC.lime : c);
       canvas.drawRRect(r, ink);
       final tp = TextPainter(
         text: TextSpan(
           text: words[i],
-          style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 9, fontWeight: FontWeight.w800, color: Color(0xFF141821)),
+          style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 9, fontWeight: FontWeight.w800, color: Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF)),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -205,7 +207,7 @@ class GameIconPainter extends CustomPainter {
       );
     }
     // the sentence bar with a glowing gap
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(14, 66, 72, 18), const Radius.circular(6)), Paint()..color = const Color(0xFF233054));
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(14, 66, 72, 18), const Radius.circular(6)), Paint()..color = const Duo(0xFF233054, 0xFFCDBF95, 0xFFD5DCE6));
     canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(38, 69, 24, 12), const Radius.circular(4)), Paint()..color = AC.lime.withValues(alpha: 0.85));
     canvas.drawLine(
       const Offset(20, 75),
@@ -253,7 +255,7 @@ class GameIconPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xFF141821),
+        ..color = const Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF),
     );
   }
 
@@ -278,7 +280,7 @@ class GameIconPainter extends CustomPainter {
 
   void _grid(Canvas canvas, Color c) {
     final r = const Rect.fromLTWH(16, 16, 68, 68);
-    canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(8)), Paint()..color = AC.card);
+    canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(8)), Paint()..color = AC.card); // plain-ok: चिह्न की छोटी आकृति
     final thin = Paint()
       ..color = AC.line
       ..strokeWidth = 1.5;
@@ -290,7 +292,7 @@ class GameIconPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
       ..color = c;
-    canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(8)), thick);
+    canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(8)), thick); // plain-ok: चिह्न की छोटी आकृति
     canvas.drawLine(const Offset(38.7, 16), const Offset(38.7, 61.3), thick);
     canvas.drawLine(const Offset(38.7, 61.3), const Offset(84, 61.3), thick);
     _text(canvas, '6×', const Offset(27, 25), 10, c);

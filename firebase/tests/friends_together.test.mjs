@@ -173,3 +173,19 @@ describe('username बदलना ("मेरी प्रोफ़ाइल", 
     await assertFails(b.commit());
   });
 });
+
+describe('मित्रता — केवल अपने आयु-वर्ग में (minor फ़ील्ड)', () => {
+  const user = (uid, minor) => seed((f) => setDoc(doc(f, 'users', uid), minor === undefined ? { username: uid } : { username: uid, minor }));
+  const req = (a, b) => setDoc(doc(db(a), 'friends', a, 'list', b), { status: 'out', username: b, at: serverTimestamp() });
+  test('नाबालिग ↔ नाबालिग और वयस्क ↔ वयस्क (फ़ील्ड न हो = वयस्क) ठीक', async () => {
+    await user(A, true); await user(B, true); await user(C); await user('dev');
+    await assertSucceeds(req(A, B));
+    await assertSucceeds(req(C, 'dev'));
+  });
+  test('नाबालिग ↔ वयस्क रद्द, दोनों दिशाओं में', async () => {
+    await user(A, true); await user(C);
+    await assertFails(req(A, C));
+    await assertFails(req(C, A));
+    await assertFails(setDoc(doc(db(C), 'friends', A, 'list', C), { status: 'in', username: 'c', at: serverTimestamp() }));
+  });
+});

@@ -1,0 +1,61 @@
+{
+ "exam": "bssc_ldc_welfare",
+ "name_hi": "BSSC कल्याण व्यवस्थापक और LDC",
+ "name_en": "BSSC Welfare Organiser and LDC",
+ "checked": "2026-12-30",
+ "basis": "BSSC का विज्ञापन 02/25, पन्ना 2। असली पेपर: 2025।",
+ "source": "https://bssc.bihar.gov.in/Advertisement/0225_advt.pdf",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "केवल भूतपूर्व सैनिकों के लिए: 12वीं पास; LDC में कंप्यूटर और टाइपिंग भी।",
+    "source_url": "https://scroll.in/announcements/1081317/scroll_in",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "21 से 57 वर्ष (1 अगस्त 2024 को)।",
+    "source_url": "https://sarkariforms.com/view-job/MTM4NA==/bihar-bssc-welfare-organiser-and-lower-division-clerk-ldc-recruitment-2025-56-vacancies",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "कल्याण व्यवस्थापक, LDC",
+      "stage": "लिखित परीक्षा: भाग 1 (सामान्य ज्ञान, विज्ञान, गणित, कंप्यूटर) 25, भाग 2 (अंग्रेज़ी) 25",
+      "questions": 50,
+      "marks": 200,
+      "duration_min": 60,
+      "negative": "ग़लत उत्तर पर कोई कटौती नहीं",
+      "source_url": "https://bssc.bihar.gov.in/Advertisement/0225_advt.pdf"
+     }
+    ],
+    "source_url": "https://bssc.bihar.gov.in/Advertisement/0225_advt.pdf"
+   }
+  },
+  "official_website": {
+   "value": "https://bssc.bihar.gov.in",
+   "source_url": "https://bssc.bihar.gov.in"
+  }
+ },
+ "conflicts": [],
+ "rules": {
+  "written": {
+   "questions": 50,
+   "marks_per_q": 4,
+   "duration_min": 60,
+   "negative": 0,
+   "stage_hi": "लिखित परीक्षा",
+   "stage_en": "Written exam",
+   "negative_note_hi": "ग़लत उत्तर पर कोई कटौती नहीं",
+   "negative_note_en": "No marks are cut for a wrong answer",
+   "source_url": "https://bssc.bihar.gov.in/Advertisement/0225_advt.pdf",
+   "negative_source_url": "https://bssc.bihar.gov.in/Advertisement/0225_advt.pdf",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

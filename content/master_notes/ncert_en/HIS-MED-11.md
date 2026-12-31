@@ -149,7 +149,7 @@ From Shahu's time, real power shifted to the Peshwas; Pune became the capital an
 | **Nagpur** | **Bhonsle** (MPPSC 2008) |
 | **Indore** | **Holkar** (MPPSC 2008) |
 
-## 8. Expansion and Economy
+## 8. Expansion and Economy (1720–1761)
 
 The Marathas did not just fight battles; they also established new systems of taxation, agriculture, and trade in the conquered territories.
 
@@ -168,7 +168,7 @@ The Marathas did not just fight battles; they also established new systems of ta
 - The chief administrator of the **artillery** was **Ibrahim Khan Gardi**; the commander of the **navy** was **Kanhoji Angre**. (UPPSC 2008, UPPSC 2005)
 - After the **decline of the Mughal Empire**, the Marathas emerged as the most powerful Indian force.
 
-## 9. Third Battle of Panipat
+## 9. Third Battle of Panipat (1761)
 
 This is the most frequently asked event in Maratha history.
 

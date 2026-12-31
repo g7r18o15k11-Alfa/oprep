@@ -21,8 +21,8 @@ void main() {
     final b = StudyBar.colorAt(0.5).computeLuminance();
     final c = StudyBar.colorAt(1.0).computeLuminance();
     expect(a > b && b > c, isTrue);
-    expect(StudyBar.colorAt(-1), StudyBar.colors.first);
-    expect(StudyBar.colorAt(2), StudyBar.colors.last);
+    expect(StudyBar.colorAt(-1), isSameColorAs(StudyBar.colors.first));
+    expect(StudyBar.colorAt(2), isSameColorAs(StudyBar.colors.last));
   });
 
   testWidgets('पट्टी — 0%, 20%, 45%, 70%, 100% (पूर्वावलोकन)', (t) async {

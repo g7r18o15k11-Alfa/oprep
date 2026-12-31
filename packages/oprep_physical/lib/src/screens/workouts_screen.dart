@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/plain.dart';
 
 import '../format.dart';
 import '../models.dart';
@@ -50,7 +51,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           for (final e in evs) PChoice(label: eventName(s, e), selected: e == sel, onTap: () => setState(() => _sel = e)),
         ]),
         const SizedBox(height: 14),
-        if (sel != null) Text(s.f('for_event', {'event': eventName(s, sel)}), style: pSmall),
+        if (sel != null) Text(s.f('for_event', {'event': eventName(s, sel)}), style: pSmall.copyWith(color: PC.muted.pg)),
         const SizedBox(height: 6),
         for (final w in list) ...[_WorkoutCard(w: w, s: s), const SizedBox(height: 12)],
         PNote(WorkoutLibrary.commonSafety.of(widget.lang), icon: Icons.health_and_safety_outlined),
@@ -67,9 +68,9 @@ class _WorkoutCard extends StatelessWidget {
   Widget _head(String t, IconData i) => Padding(
         padding: const EdgeInsets.only(top: 10, bottom: 4),
         child: Row(children: [
-          Icon(i, size: 18, color: PC.lime),
+          Icon(i, size: 18, color: Plain.title(PC.lime)),
           const SizedBox(width: 6),
-          Text(t, style: const TextStyle(fontFamily: 'Mukta', fontSize: 14.5, fontWeight: FontWeight.w800, color: PC.lime)),
+          Text(t, style: TextStyle(fontFamily: 'Mukta', fontSize: 14.5, fontWeight: FontWeight.w800, color: Plain.title(PC.lime))),
         ]),
       );
 
@@ -87,7 +88,7 @@ class _WorkoutCard extends StatelessWidget {
     return PBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text(w.title.of(l), style: pH2)),
+          Expanded(child: Text(w.title.of(l), style: pH2.copyWith(color: Plain.title(PC.text)))),
           if (WorkoutLibrary.draft) PTag(s.t('draft_banner').split('—').first.trim(), fg: PC.yellowText, bg: PC.yellowBg),
         ]),
         Text(w.goal.of(l), style: pSmall),

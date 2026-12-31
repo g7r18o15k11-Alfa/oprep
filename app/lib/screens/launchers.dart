@@ -1,14 +1,18 @@
 import '../content/models.dart';
 import '../core/app_state.dart';
-import '../engine/builder.dart' show StudyBuilder;
+import '../core/mcq_resume.dart';
+import '../core/topic_trend.dart';
+import '../engine/papergen/practice_mocks.dart' show PracticeMocks, mockRuleNote;
 import '../engine/qfilter.dart';
 import '../engine/schedule.dart';
+import 'game_practice.dart' show kUnsureMarking;
 import 'test_runner.dart';
 
 /// टेस्ट बनाने वाले छोटे कारख़ाने — Home, पढ़ाई टैब, स्टडी रूम सब यहीं से।
 class Launch {
-  /// "आज का मिशन" की क्विज़ — मिशन पूरा होने के लिए कम-से-कम इतने प्रश्न (निदेशक का नियम; tk_quiz_t भी यही लेता है)
-  static const missionQuizTarget = StudyBuilder.dailyQuizSize;
+  /// "आज का मिशन" की क्विज़ (मिशन 4, "MCQ गेम") — मिशन पूरा होने के लिए कम-से-कम इतने प्रश्न। निदेशक 19 दिसं 2026:
+  /// 20 सवाल (पहले 45)। प्रश्नों का पूल StudyBuilder.dailyQuizSize (45) ही रहता है — छात्र चाहे तो ज़्यादा कर सकता है।
+  static const missionQuizTarget = 20;
 
   /// v0.3.7: गिनती पहले से मिशन-लक्ष्य पर (बदल सकते हैं); कम प्रश्न = सिक्के/पढ़ाई-समय हाँ, मिशन का ✓ नहीं
   static Future<TestSpec?> dailyQuiz(AppState st, String exam) async {
@@ -17,33 +21,96 @@ class Launch {
     return TestSpec(kind: 'daily_quiz', exam: exam, title: st.s.t('daily_quiz'), questions: qs, count: target, minCount: target);
   }
 
+  /// परीक्षा का नियम: प्रश्न, मिनट, अंक, कटौती। info.json में लिखित पैटर्न न हो (अग्निवीर) तो अभ्यास मॉक वाला ही (practice.json)
+  static Future<({int n, int min, double mark, double neg, String? note})?> _rule(AppState st, String exam) async {
+    final w = (await st.repo.info(exam)).written;
+    if (w != null) {
+      return (
+        n: (w['questions'] as num).toInt(),
+        min: (w['duration_min'] as num).toInt(),
+        mark: (w['marks_per_q'] as num).toDouble(),
+        neg: (w['negative'] as num).toDouble(),
+        note: (st.lang == 'en' ? w['negative_note_en'] : w['negative_note_hi']) as String?,
+      );
+    }
+    final p = await PracticeMocks.of(st).shape(exam);
+    return p == null ? null : (n: p.n, min: p.min, mark: p.mark, neg: p.neg, note: mockRuleNote(exam, st.s));
+  }
+
   /// रोज़ का पूरा पेपर: blueprint अनुपात + परीक्षा की असली अवधि और negative marking (info.json)
   static Future<TestSpec?> dailyPaper(AppState st, String exam) async {
-    final info = await st.repo.info(exam);
-    final w = info.written;
-    if (w == null) return null;
+    final r = await _rule(st, exam);
+    if (r == null) return null;
     final qs = await st.builder.dailyPaper(exam, st.now, st.lang);
-    final total = (w['questions'] as num).toInt();
-    final dur = ((w['duration_min'] as num).toInt() * 60 * qs.length / total).round();
+    if (qs.isEmpty) return null;
     return TestSpec(
       kind: 'daily_paper',
       exam: exam,
       title: st.s.t('daily_paper'),
       questions: qs,
       examMode: true,
-      durationSec: dur,
-      perCorrect: (w['marks_per_q'] as num).toDouble(),
-      perWrong: (w['negative'] as num).toDouble(),
-      markingNote: st.lang == 'en' ? w['negative_note_en'] as String? : w['negative_note_hi'] as String?,
+      durationSec: (r.min * 60 * qs.length / r.n).round(),
+      perCorrect: r.mark,
+      perWrong: r.neg,
+      markingNote: r.note,
     );
   }
+
+  /// इस हफ़्ते का अपना टेस्ट। अधूरा हो (पिछले हफ़्ते का भी) तो वही प्रश्न लौटते हैं; startTest "आगे से करें" पूछता है।
+  static Future<TestSpec?> weekTest(AppState st, String exam, {bool resumeLast = false}) async {
+    final p = st.progress;
+    final week = resumeLast ? (weekUnfinished(st, exam) ?? p.week) : p.week;
+    var qs = <Question>[];
+    final saved = p.weekTests['$exam|$week'];
+    if (saved != null) qs = await st.builder.weekTestSaved(exam, saved);
+    if (qs.isEmpty && !resumeLast) {
+      final trend = await TopicTrends.load(exam);
+      qs = await st.builder.weekTest(exam, p.studiedTopics(exam, week), st.weekMistakes(exam), (t) {
+        final w = trend?.topics[t.id];
+        return w == null ? t.pyq5 : w.now;
+      });
+      if (qs.isEmpty) return null;
+      p.keepWeekTest(exam, week, [for (final q in qs) '${q.id}|${q.topic}']);
+    }
+    if (qs.isEmpty) return null;
+    final r = await _rule(st, exam) ?? (n: 100, min: 90, mark: 1.0, neg: 0.0, note: null);
+    return TestSpec(
+      kind: 'week_test',
+      exam: exam,
+      title: st.s.t('wk_test_t'),
+      questions: qs,
+      examMode: true,
+      durationSec: (r.min * 60 * qs.length / r.n).round(),
+      perCorrect: r.mark,
+      perWrong: r.neg,
+      weekKey: week,
+    );
+  }
+
+  /// पिछले हफ़्ते का अधूरा साप्ताहिक टेस्ट (हफ़्ते की पहचान) — null = कोई नहीं
+  static String? weekUnfinished(AppState st, String exam) {
+    final bank = McqResumeBank.of(st);
+    for (final k in st.progress.weekTests.keys) {
+      final i = k.indexOf('|');
+      final week = k.substring(i + 1);
+      if (k.substring(0, i) != exam || week == st.progress.week) continue;
+      if (bank.read(mcqResumeKey(exam, 'week_test', week, ''))?.resumable ?? false) return week;
+    }
+    return null;
+  }
+
+  /// इस बार खुले असली पुराने पेपर (हफ़्ते के काम में "पुराना पेपर" और "मॉक" अलग गिनने को)
+  static final Set<String> pyqRefs = {};
 
   /// पूरा पेपर (PYQ/PRAHAR मॉक) — परीक्षा-मोड, उलटी गिनती, अपने-आप जमा
   static Future<TestSpec?> mock(AppState st, String exam, MockMeta m, {String? weekKey, bool late = false}) async {
     final mk = await st.repo.mock(exam, m.id);
     if (mk == null) return null;
+    if (m.isPyq || m.isSample) pyqRefs.add('$exam|${m.id}');
     final note = m.marking.basis == 'mock_file'
         ? st.s.f('marking_mock', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)})
+        : kUnsureMarking.contains(exam)
+        ? st.s.f('mt_marking_p', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)})
         : st.s.f('marking_info', {'c': _n(m.marking.correct), 'w': _n(m.marking.wrong)});
     return TestSpec(
       kind: weekKey != null ? 'weekly_mock' : 'full_paper',
@@ -62,7 +129,9 @@ class Launch {
   }
 
   static Future<TestSpec?> weeklyMock(AppState st, String exam, DateTime sunday, {bool late = false}) async {
-    final m = Schedule.weeklyMock(await st.repo.mocks(exam), sunday);
+    // एक ही मॉक के दो रूप (SSC GD का भाग-D: हिंदी या अंग्रेज़ी): छात्र की भाषा वाला ही
+    final other = st.lang == 'en' ? '-hi' : '-en';
+    final m = Schedule.weeklyMock([for (final x in await st.repo.mocks(exam)) if (!x.id.endsWith(other)) x], sunday);
     if (m == null) return null;
     return mock(st, exam, m, weekKey: Schedule.weekKey(sunday), late: late);
   }

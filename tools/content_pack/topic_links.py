@@ -25,7 +25,7 @@ import os
 from collections import Counter
 
 ENABLED = os.environ.get('OPREP_TOPIC_LINKS', '1') != '0'
-ROOT = '/home/claude/oprep/content'
+ROOT = os.environ.get('OPREP_ROOT', '/home/claude/oprep') + '/content'
 STATS: dict = {}
 
 

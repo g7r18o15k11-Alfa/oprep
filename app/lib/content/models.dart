@@ -1,6 +1,8 @@
 /// सामग्री के ढाँचे — tools/content_pack/build.py के gzip JSON से।
 library;
 
+import 'label_en.dart';
+
 String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
 
 /// प्रकार × स्तर गिनती: {"statement": [l1, l2, l3], …} (build.py)
@@ -31,7 +33,19 @@ class ExamEntry {
 
 class Topic {
   Topic(this.id, this.hi, this.en, this.notes, this.ol, this.q, this.parts, this.chapter,
-      {this.qtc = const {}, this.pyc = const {}, this.pyq = 0, this.pyq5 = 0, this.rec});
+      {this.qtc = const {}, this.pyc = const {}, this.pyq = 0, this.pyq5 = 0, this.rec, this.mt, this.noteKinds = const []});
+
+  /// खंड K (exam_coverage.py): इस टॉपिक का मास्टर-बैंक टॉपिक-कोड (जैसे HIS-ANC-01) — NCERT/ALFA मास्टर नोट्स यहीं से
+  final String? mt;
+
+  /// मास्टर नोट्स के प्रकार: 'ncert' और/या 'alfa' (ख़ाली = मास्टर में नोट्स नहीं)
+  final List<String> noteKinds;
+
+  /// नोट्स पढ़ने लायक़: पैक का ALFA नोट या मास्टर बैंक का NCERT/ALFA नोट (उसी मौजूदा रीडर में)
+  bool get hasNotes => notes || noteKinds.isNotEmpty;
+
+  /// "ALFA" स्रोत: पैक का नोट, वरना मास्टर बैंक का ALFA नोट
+  bool get alfaNotes => notes || noteKinds.contains('alfa');
 
   /// प्रकार × स्तर गिनती (सब प्रश्न / सिर्फ़ PYQ)
   final TypeCounts qtc, pyc;
@@ -50,7 +64,7 @@ class Topic {
   String name(String lang) => lang == 'en' && en != null ? en! : hi;
 
   /// कितने ⭐ संभव: नोट्स 1, वन-लाइनर 2, क्विज़ 80%+ 3 (जो सामग्री है उसी के)
-  int get maxStars => (notes ? 1 : 0) + (ol > 0 ? 1 : 0) + (q > 0 ? 1 : 0);
+  int get maxStars => (hasNotes ? 1 : 0) + (ol > 0 ? 1 : 0) + (q > 0 ? 1 : 0);
 }
 
 class Chapter {
@@ -118,7 +132,7 @@ class Manifest {
           final t = Topic(tj['id'] as String, tj['hi'] as String, _s(tj['en']), tj['notes'] == true, (tj['ol'] as num).toInt(),
               (tj['q'] as num).toInt(), [for (final p in (tj['parts'] as List? ?? const [])) (p as num).toInt()], c,
               qtc: _tc(tj['qtc']), pyc: _tc(tj['pyc']), pyq: (tj['pyq'] as num?)?.toInt() ?? 0, pyq5: (tj['pyq5'] as num?)?.toInt() ?? 0,
-              rec: (tj['rec'] as num?)?.toInt());
+              rec: (tj['rec'] as num?)?.toInt(), mt: _s(tj['mt']), noteKinds: _ls(tj['nk']) ?? const []);
           c.topics.add(t);
           m.topicById[t.id] = t;
         }
@@ -132,6 +146,9 @@ class Manifest {
 }
 
 final _dev = RegExp(r'[ऀ-ॿ]');
+
+/// पेपर के नाम में 2025-03-02 आए तो छात्र को 02-03-2025 दिखे
+final _iso = RegExp(r'\b(\d{4})-(\d\d)-(\d\d)\b');
 
 class Question {
   Question({
@@ -218,6 +235,15 @@ class Question {
         for (var i = 0; i < facts.length; i++) lang == 'en' && i < factsEn.length && factsEn[i] != null ? factsEn[i]! : facts[i],
       ];
 
+  /// वही प्रश्न दूसरे विषय-नाम में (दूसरी परीक्षा के बैंक से आया प्रश्न इस परीक्षा के विषय में गिना जाए)
+  Question inSubject(String s) => s == subject
+      ? this
+      : Question(
+          id: id, subject: s, chapter: chapter, topic: topic, type: type, qHi: qHi, qEn: qEn, oHi: oHi, oEn: oEn, answer: answer, xHi: xHi, xEn: xEn, //
+          origin: origin, year: year, pyqLabel: pyqLabel, difficulty: difficulty, facts: facts, factsEn: factsEn, img: img, perm: perm, qt: qt, df: df, //
+          timeSensitive: timeSensitive, ml: ml, mle: mle,
+        );
+
   /// विकल्पों का नया क्रम (p[दिखने की जगह] = मूल index); उत्तर-index और व्याख्या के (a)…(d) उसी हिसाब से
   Question permuted(List<int> p) {
     final n = (oHi ?? oEn ?? const []).length;
@@ -291,7 +317,7 @@ class Question {
         xEn: _s(j['xe']),
         origin: (j['or'] as String?) ?? 'bank',
         year: (j['y'] as num?)?.toInt(),
-        pyqLabel: _s(j['pl']),
+        pyqLabel: _s(j['pl'])?.replaceAllMapped(_iso, (m) => '${m[3]}-${m[2]}-${m[1]}'),
         difficulty: _s(j['d']),
         facts: _ls(j['f']) ?? const [],
         factsEn: j['fe'] is List ? [for (final x in j['fe'] as List) _s(x)] : const [],
@@ -323,11 +349,14 @@ class OneLiner {
 }
 
 class Note {
-  Note(this.topic, this.title, this.kind, this.source, this.md);
+  Note(this.topic, this.title, this.kind, this.source, this.md, [this.mdEn]);
   final String topic, title, kind, md;
   final String? source;
+
+  /// अंग्रेज़ी प्रति (ol_english.py apply; न हो तो null — पाठ हिंदी में, EN बटन धुंधला)
+  final String? mdEn;
   static Note fromJson(Map<String, dynamic> j) =>
-      Note(j['topic'] as String, (j['title'] as String?) ?? '', (j['kind'] as String?) ?? 'alfa', _s(j['source']), j['md'] as String);
+      Note(j['topic'] as String, (j['title'] as String?) ?? '', (j['kind'] as String?) ?? 'alfa', _s(j['source']), j['md'] as String, _s(j['md_en']));
 }
 
 class Marking {
@@ -341,7 +370,29 @@ class Marking {
 
 class MockMeta {
   MockMeta(this.id, this.kind, this.hi, this.en, this.year, this.date, this.n, this.totalQ, this.dropped, this.durationMin,
-      this.marking, this.complete, [this.noteHi, this.noteEn]);
+      this.marking, this.complete, [this.noteHi, this.noteEn, int? origDurationMin, this.ownTotal = false]) : origDurationMin = origDurationMin ?? durationMin;
+
+  /// स्रोत-फ़ाइल से पहले का पूरा समय (कटौती से पहले)
+  final int origDurationMin;
+
+  /// असली परीक्षा का पूरा पेपर कितने प्रश्नों का है: स्रोत का total_q या परीक्षा का blueprint (जो बड़ा हो)।
+  /// स्रोत में अधूरा पेपर (जैसे CSBC 09-12-2012 — केवल 14 प्रश्न मिले) total_q=14 बताता है, जबकि असली पेपर 100 का था।
+  int fullQ(int? examTotalQ) => !ownTotal && examTotalQ != null && examTotalQ > totalQ ? examTotalQ : totalQ;
+
+  /// परीक्षा के अलग-अलग आकार के पर्चे (NDA गणित 120 और GAT 150, UPSC CSAT 80, SSC का एक खंड): total_q ही उस पर्चे का पूरा आकार है
+  final bool ownTotal;
+
+  /// "पूरा पेपर" कहलाने लायक़: असली पेपर के कम-से-कम 80% प्रश्न बचे हों (समीक्षा 08)
+  static const minUsableShare = 0.8;
+  bool usable(int? examTotalQ) => n >= (fullQ(examTotalQ) * minUsableShare).ceil();
+
+  /// असली पेपर के अनुसार हटे प्रश्न और उतना ही घटा समय (ceil, कम-से-कम 1 मिनट)
+  MockMeta scaledTo(int? examTotalQ) {
+    final full = fullQ(examTotalQ);
+    if (full == totalQ) return this;
+    final dur = (origDurationMin * n / full).ceil().clamp(1, origDurationMin);
+    return MockMeta(id, kind, hi, en, year, date, n, full, full - n, dur, marking, complete && n == full, noteHi, noteEn, origDurationMin);
+  }
   /// स्रोत-सावधानी (जैसे दारोगा P29/P30: उत्तर प्रकाशित संकलन से)
   final String? noteHi, noteEn;
   String? note(String lang) => lang == 'en' ? (noteEn ?? noteHi) : noteHi;
@@ -352,7 +403,10 @@ class MockMeta {
   final Marking marking;
   final bool complete;
   bool get isPyq => kind == 'pyq_paper';
-  String title(String lang) => lang == 'en' && en != null ? en! : hi;
+
+  /// सेना का जारी किया नमूना पेपर (अग्निवीर): असली परीक्षा का पेपर नहीं
+  bool get isSample => kind == 'sample_paper';
+  String title(String lang) => lang == 'en' ? (en ?? pyqLabelEn(hi)) : hi;
   static MockMeta fromJson(Map<String, dynamic> j) => MockMeta(
         j['id'] as String,
         j['kind'] as String,
@@ -368,6 +422,8 @@ class MockMeta {
         j['complete'] == true,
         _s(j['note_hi']),
         _s(j['note_en']),
+        (j['orig_duration_min'] as num?)?.toInt(),
+        j['own_total'] == true,
       );
 }
 

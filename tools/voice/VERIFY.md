@@ -50,3 +50,5 @@ Left as is (natural speech, not wrong): "अब तक" sounds close to "अप 
 "छह" is said "छै" (standard), छ/ढ़ are softly aspirated ("चात्र", "पड़ें"), "अंत" once heard as "अंथ".
 "बिहार" (welcome_constable) is written "भिहार" by whisper medium but "बिहार" by whisper small on the same test audio — a breathy
 b, not a wrong word; writing it in Latin ("Bihar") gave the same audio, so the Devanagari text stays.
+
+25 दिसं 2026 के बाद बदली क्लिपें: hi/loot की नई क्लिप सुनकर पाठ सही मिला ("मित्र" की जगह "दोस्त का कोड")। en/notes और hi/live की नई क्लिप Gemini की सीमा (429) के कारण अभी मशीन से नहीं मिलाई गई; ऊपर की इन दो पंक्तियों का नाप पुरानी क्लिप का है।

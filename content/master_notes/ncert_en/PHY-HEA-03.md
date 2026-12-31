@@ -189,10 +189,10 @@ Based on frequency, sound is divided into three categories. Uses of ultrasound (
 - A hearing aid consists of microphone → amplifier → speaker.
 - **Bats** emit ultrasonic waves and use their echoes to detect obstacles and prey in the dark; some moths escape by hearing these squeaks. (NDA 2018, MTS 2017, NDA 2013 +5)
 
-| Situation | Observed frequency |
+| Field | Use of ultrasound |
 |---|---|
-| Source and listener approaching each other | nu > nu_0 (UPPSC 2004) |
-| Source and listener moving away from each other | Sonography/Ultrasound: Examination of liver, kidneys, gallbladder, and developing **foetus**; Echocardiography (heart); breaking kidney stones; treatment of diseases (BPSC 2022, CHSL 2014, RPSC 2012 +1) |
+| **Industry** | Cleaning intricate parts; detecting cracks in metals, bridges and machines; killing insects; cleaning dust from clothes; controlling automatic doors (UPPSC 2004) |
+| **Medicine** | Sonography/Ultrasound: Examination of liver, kidneys, gallbladder, and developing **foetus**; Echocardiography (heart); breaking kidney stones; treatment of diseases (BPSC 2022, CHSL 2014, RPSC 2012 +1) |
 | **Water/Navigation** | SONAR: Finding depth, submerged objects, submarine (NTPC 2025, CGL 2012, CHSL 2008 +2) |
 
 - **SONAR** = **SO**und **N**avigation **A**nd **R**anging. It uses **ultrasonic** waves; it is mainly used by sailors. The transmitter sends ultrasonic waves, the detector catches the returned waves, and **distance** is calculated from the time. (Bihar Police Constable 2024, NDA 2022, Bihar Police Constable 2020 +2)

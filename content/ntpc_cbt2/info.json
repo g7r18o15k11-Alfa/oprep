@@ -1,0 +1,90 @@
+{
+ "exam": "ntpc_cbt2",
+ "name_hi": "RRB NTPC CBT-2",
+ "name_en": "RRB NTPC CBT-2",
+ "checked": "2026-12-26",
+ "basis": "RRB NTPC का CBT-2 पैटर्न, दूसरे स्रोतों से। असली पेपर: 2017 से 2026 तक की 31 पालियाँ।",
+ "source": "https://www.oliveboard.in/rrb-ntpc-exam-pattern/",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "स्नातक स्तर के पदों के लिए स्नातक; अंडर-ग्रेजुएट स्तर के पदों के लिए 12वीं पास।",
+    "source_url": "https://www.oliveboard.in/blog/rrb-ntpc-graduate-notification/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "CEN 06/2026 (स्नातक): 18 से 33 वर्ष; CEN 07/2026 (12वीं): 18 से 30 वर्ष। दोनों 1 जनवरी 2027 के अनुसार। आरक्षित वर्गों को सरकारी नियम से छूट।",
+    "source_url": "https://www.piyushwairale.com/blog/rrb-ntpc-graduate-2026-notification-3548-vacancies-eligibility-syllabus-exam-pattern",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "शारीरिक दक्षता परीक्षा नहीं। CBT-2 के बाद कुछ पदों पर कंप्यूटर आधारित अभिरुचि परीक्षा या टाइपिंग टेस्ट होता है।",
+   "source_url": "https://www.oliveboard.in/rrb-ntpc-exam-pattern/",
+   "secondary": true,
+   "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 120,
+     "marks": 120,
+     "duration_min": 90,
+     "sections": {
+      "सामान्य जागरूकता": 50,
+      "गणित": 35,
+      "सामान्य बुद्धि और तर्क": 35
+     }
+    },
+    "source_url": "https://www.oliveboard.in/rrb-ntpc-exam-pattern/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 1 अंक, ग़लत उत्तर पर 1/3 अंक कटता है।",
+    "source_url": "https://www.oliveboard.in/rrb-ntpc-exam-pattern/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "CBT-1 पास करने वाले ही CBT-2 देते हैं। CEN 06/2026 के आवेदन 6 नवंबर और CEN 07/2026 के 13 नवंबर 2026 तक चले; इनके CBT-2 की तारीख़ 26 दिसंबर 2026 की जाँच में नहीं मिली।",
+    "source_url": "https://www.oliveboard.in/blog/rrb-ntpc-graduate-notification/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "posts": {
+    "value": "CEN 06/2026 (स्नातक) में 3,548 और CEN 07/2026 (12वीं) में 1,688 पद।",
+    "source_url": "https://www.piyushwairale.com/blog/rrb-ntpc-ug-2026-notification-1688-vacancies-eligibility-syllabus-exam-pattern",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://www.rrbcdg.gov.in",
+   "source_url": "https://www.rrbcdg.gov.in"
+  }
+ },
+ "conflicts": [
+  "CEN 06/2026 के पद: पहली छोटी सूचना में 3,477, बाद में 3,548।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 120,
+   "marks_per_q": 1,
+   "duration_min": 90,
+   "negative": 0.3333333333333333,
+   "stage_hi": "CBT-2",
+   "stage_en": "CBT-2",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1/3 अंक कटेगा",
+   "negative_note_en": "1/3 mark deducted per wrong answer",
+   "source_url": "https://www.oliveboard.in/rrb-ntpc-exam-pattern/",
+   "negative_source_url": "https://www.oliveboard.in/rrb-ntpc-exam-pattern/",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

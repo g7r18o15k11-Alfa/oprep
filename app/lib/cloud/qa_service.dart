@@ -1,3 +1,4 @@
+import '../core/safe_notifier.dart';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -69,7 +70,7 @@ class QaAnswer {
 
 final _inst = Expando<QaService>();
 
-class QaService extends ChangeNotifier {
+class QaService extends ChangeNotifier with SafeNotifier {
   QaService._(this.cloud);
   static QaService of(CloudService c) => _inst[c] ??= QaService._(c);
   final CloudService cloud;
@@ -189,7 +190,7 @@ class QaService extends ChangeNotifier {
 
   String? _consent() {
     final age = st.profile.ageOn(_now);
-    if (age != null && age < 13) return 'cl_under13';
+    if (age != null && age < minAppAge) return underAgeKey;
     if (age != null && age < 18 && !st.profile.guardianConsent) return 'cl_need_consent';
     return null;
   }
@@ -229,6 +230,7 @@ class QaService extends ChangeNotifier {
   // ------------------------------------------------------------ पूछना
   /// null = पूछ लिया; वरना (key, सेकंड)
   Future<(String, int)?> ask({required String exam, required String subj, required String text, Uint8List? photo}) async {
+    if (cloud.isMinor) return ('cl_minor', 0);
     if (!cloud.signedIn || me == null) return ('cl_not_signed', 0);
     final con = _consent();
     if (con != null) return (con, 0);
@@ -253,7 +255,7 @@ class QaService extends ChangeNotifier {
       ]);
     } on CloudError catch (e) {
       _user = null; // सर्वर का रूप अलग — अगली बार ताज़ा पढ़ें
-      return (_err(e), 0);
+      return (e.code == 'permission-denied' ? (await cloud.banKey() ?? _err(e)) : _err(e), 0);
     }
     _afterWrite(u);
     _cache.clear();
@@ -282,6 +284,7 @@ class QaService extends ChangeNotifier {
   }
 
   Future<(String, int)?> answer(QaQuestion q, String text) async {
+    if (cloud.isMinor) return ('cl_minor', 0);
     if (!cloud.signedIn || me == null) return ('cl_not_signed', 0);
     final con = _consent();
     if (con != null) return (con, 0);
@@ -304,7 +307,7 @@ class QaService extends ChangeNotifier {
       ]);
     } on CloudError catch (e) {
       _user = null;
-      return (e.code == 'permission-denied' ? 'qa_answer_denied' : _err(e), 0);
+      return (e.code == 'permission-denied' ? (await cloud.banKey() ?? 'qa_answer_denied') : _err(e), 0);
     }
     _afterWrite(u);
     // सत्यापित होने पर सिक्के — बाद में जाँचेंगे

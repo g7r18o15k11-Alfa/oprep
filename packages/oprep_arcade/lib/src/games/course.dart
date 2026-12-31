@@ -1,6 +1,8 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../core/progress.dart';
 import '../drill/drill.dart';
@@ -108,7 +110,7 @@ CourseSpec wordRainCourse(String contentLang, String ui) {
   return CourseSpec(
     trackId: 'wr.$contentLang',
     content: contentLang,
-    label: ArcadeStrings(contentLang == 'en' ? 'en' : ui).t(contentLang == 'en' ? 'wr.english' : 'wr.hindi'),
+    label: ArcadeStrings(ui).t(contentLang == 'en' ? 'wr.english' : 'wr.hindi'),
     speakOnCorrect: true,
     accent: contentLang == 'en' ? AC.blue : AC.pink,
     reviewed: kWordRainReviewed,
@@ -148,8 +150,8 @@ CourseSpec mathRainCourse(String ui) {
           id: 'mr.$id.$l',
           numeric: numeric,
           lesson: RainLesson(
-            titleHi: '${ArcadeStrings('hi').t('gym.track.$id')} · ${ArcadeStrings('hi').t('gym.lv.$id.$l')}',
-            titleEn: '${ArcadeStrings('en').t('gym.track.$id')} · ${ArcadeStrings('en').t('gym.lv.$id.$l')}',
+            titleHi: trackLevelTitle(ArcadeStrings('hi').t('gym.track.$id'), ArcadeStrings('hi').t('gym.lv.$id.$l')),
+            titleEn: trackLevelTitle(ArcadeStrings('en').t('gym.track.$id'), ArcadeStrings('en').t('gym.lv.$id.$l')),
             ruleHi: _rule('hi', id),
             ruleEn: _rule('en', id),
             examples: [for (final f in ex) '[k:${_strip(f.prompt(ui))}] = [v:${f.answer.show(ui)}]'],
@@ -232,8 +234,6 @@ class CourseHomeState extends State<CourseHome> {
   Widget build(BuildContext context) {
     final s = env.s;
     final c = _course;
-    // English grammar game: map labels in English (director, v0.3.2)
-    final cs = c.content == 'en' ? const ArcadeStrings('en') : s;
     final tp = env.progress.peek(c.trackId) ?? TrackProgress();
     var current = c.levels.indexWhere((l) => tp.starsAt(c.levels.indexOf(l)) == 0);
     if (current < 0) current = c.levels.length - 1;
@@ -256,19 +256,7 @@ class CourseHomeState extends State<CourseHome> {
                 onSelect: (i) => setState(() => widget.courses.length > 1 ? _tab = i : _pad = i == 1),
               ),
             ),
-          if (!c.reviewed)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
-              child: Row(
-                children: [
-                  const Icon(Icons.rate_review_rounded, size: 14, color: AC.faint),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(s.t('wr.unreviewed'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tiny),
-                  ),
-                ],
-              ),
-            ),
+          // "जाँच बाकी" अंदर की टिप्पणी है — छात्र को नहीं दिखती (समीक्षा 06); झंडा `reviewed` सिर्फ़ हमारे लिए
           Expanded(
             child: WindingPath(
               rowHeight: 86,
@@ -280,11 +268,12 @@ class CourseHomeState extends State<CourseHome> {
                         : c.levels[i].builder
                         ? AC.teal
                         : colors[i % colors.length],
-                    glyph: c.levels[i].mixed ? cs.t('wr.mixGlyph') : '${i + 1}',
+                    glyph: c.levels[i].mixed ? s.t('wr.mixGlyph') : '${i + 1}',
                     title: c.levels[i].lesson.title(env.lang),
                     subtitle: [
-                      if (c.levels[i].mixed) cs.t('wr.mixed'),
-                      if (c.levels[i].builder) cs.t('wb.level'),
+                      // नीचे की छोटी पंक्ति ऐप की भाषा में (हिंदी में "Word order"/"Mixed" नहीं)
+                      if (c.levels[i].mixed) s.t('wr.mixed'),
+                      if (c.levels[i].builder) s.t('wb.level'),
                       if (c.levels[i].items != null) s.f('wr.items', {'n': c.levels[i].items}),
                       if (_pad && !c.levels[i].numeric) s.t('ff.options'),
                     ].join(' · '),
@@ -311,40 +300,48 @@ class _Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
+      shape: ChamferShape(cut: 10, side: BorderSide(color: AC.line)),
       color: AC.card,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AC.line),
     ),
-    child: Row(
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onSelect(i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(color: i == selected ? color : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icons[i], size: 18, color: i == selected ? AC.bg : AC.muted),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        labels[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: body.copyWith(color: i == selected ? AC.bg : AC.muted, fontWeight: FontWeight.w800),
-                      ),
+    // समीक्षा 10 (#2): 320 पर "English grammar" बगल वाले टैब के चिह्न से सट जाता था — तंग जगह (हर टैब < 150) में चिह्न नहीं,
+    // और हर टैब के पाठ के दोनों ओर थोड़ी जगह।
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final showIcon = labels.isEmpty || box.maxWidth / labels.length >= 150;
+        return Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Expanded(
+                child: OpGesture(
+                  onTap: () => onSelect(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: ShapeDecoration(shape: ChamferShape(cut: 6), color: i == selected ? color : Colors.transparent),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (showIcon) ...[Icon(icons[i], size: 18, color: i == selected ? AC.bg : AC.muted), const SizedBox(width: 6)],
+                        // समीक्षा 09: 320 पर "English gramm…" कटता था — कटने की जगह थोड़ा छोटा होकर पूरा
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              style: body.copyWith(color: i == selected ? AC.bg : AC.muted, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     ),
   );
 }
@@ -478,11 +475,11 @@ class CourseLessonPageState extends State<CourseLessonPage> {
   @override
   Widget build(BuildContext context) {
     final s = env.s;
-    final cs = course.content == 'en' ? const ArcadeStrings('en') : s;
     final speed = FallRules.read(env.progress.best, _speedKey);
+    // समीक्षा 08: शीर्षक ऐप की भाषा में ("सीखें", जैसा बटन पर) — अंग्रेज़ी सिर्फ़ पाठ/उदाहरणों में
     return ArcadeScaffold(
-      title: cs.t('wr.learn'),
-      subtitle: '${course.label} · ${cs.f('gym.level', {'n': index + 1})}',
+      title: s.t('wr.learn'),
+      subtitle: '${course.label} · ${s.f('gym.level', {'n': index + 1})}',
       accent: course.accent,
       actions: env.recordAction(context),
       body: ListView(
@@ -496,24 +493,25 @@ class CourseLessonPageState extends State<CourseLessonPage> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.water_drop_rounded, color: AC.blue, size: 18),
+              Icon(Icons.water_drop_rounded, color: AC.blue.pg, size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text(s.t('how.word_rain.2'), style: small)),
+              // गणित-बारिश में "वाक्य/शब्द" वाली पंक्ति नहीं (content null = गणित)
+              Expanded(child: Text(s.t(course.content == null ? 'how.math_rain.2' : 'how.word_rain.2'), style: small.pg)),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.shield_rounded, color: AC.teal, size: 18),
+              Icon(Icons.shield_rounded, color: AC.teal.pg, size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text('${s.f('ff.round', {'n': DrillRules.roundSize})} · ${s.t('wr.pass')}', style: small)),
+              Expanded(child: Text('${s.f('ff.round', {'n': DrillRules.roundSize})} · ${s.t('wr.pass')}', style: small.pg)),
             ],
           ),
           const SizedBox(height: 12),
           // 🐢 धीमी / सामान्य / ⚡ तेज़ — remembered per game, also in the pause menu / top bar
           Text(
             s.t('rs.title'),
-            style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800),
+            style: small.copyWith(color: AC.muted, fontWeight: FontWeight.w800).pg,
           ),
           const SizedBox(height: 6),
           SpeedChoice(
@@ -579,17 +577,17 @@ class StageMap extends StatelessWidget {
                     selected: i == selected,
                     label: '${s.f('st.stage', {'n': StageRules.label(level, i)})}${isOpen(i) ? '' : ' · ${s.t('st.locked')}'}',
                     excludeSemantics: true,
-                    child: GestureDetector(
+                    child: OpGesture(
                       key: ValueKey('stage_$i'),
                       onTap: isOpen(i) ? () => onSelect(i) : null,
                       child: Column(
                         children: [
                           Container(
                             width: 44,
-                            height: 44,
+                            height: Plain.h(44),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
+                              shape: BoxShape.circle, // oval-ok: पड़ाव-क्रमांक का गोला
                               color: tp.starsAt(i) > 0 ? AC.green.withValues(alpha: 0.22) : (i == selected ? course.accent.withValues(alpha: 0.22) : AC.card2),
                               border: Border.all(
                                 color: i == selected ? course.accent : (tp.starsAt(i) > 0 ? AC.green : AC.line),
@@ -605,7 +603,7 @@ class StageMap extends StatelessWidget {
                           const SizedBox(height: 3),
                           Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: [for (var k = 0; k < 3; k++) Icon(Icons.star_rounded, size: 11, color: k < tp.starsAt(i) ? AC.gold : AC.line)],
+                            children: [for (var k = 0; k < 3; k++) Icon(Icons.star_rounded, size: 11, color: k < tp.starsAt(i) ? AC.gold : Plain.on ? Plain.edge : AC.line)],
                           ),
                         ],
                       ),
@@ -641,4 +639,12 @@ class MathRainScreen extends StatelessWidget {
     env: env,
     child: CourseHome(env: env, title: env.s.t('g.math_rain'), courses: [mathRainCourse(env.lang)], padToggle: true),
   );
+}
+
+/// "भाग · लेवल" — पर लेवल-नाम में भाग का शब्द पहले से हो ("प्रतिशत ⇔ भिन्न तालिका", "3-अंक जोड़") तो सिर्फ़ लेवल-नाम
+/// (समीक्षा 08: "प्रतिशत · प्रतिशत ⇔ भिन्न तालिका" जैसा दोहराव नहीं)
+String trackLevelTitle(String track, String level) {
+  final t = track.trim().toLowerCase();
+  final words = level.toLowerCase().split(RegExp(r'\s+'));
+  return words.contains(t) ? level : '$track · $level';
 }

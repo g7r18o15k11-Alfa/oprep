@@ -1,8 +1,10 @@
 // v0.3.7 (निदेशक, 1 दिसंबर 2026): "कितने प्रश्न करने हैं?" — हर जगह जहाँ MCQ शुरू होते हैं, एक ही चुनाव।
 // पहले से 10 (या जितने उपलब्ध हों), − और + बटन, बीच में लिखने लायक संख्या, नीचे "उपलब्ध: N"।
 // संख्या हमेशा 1…उपलब्ध के बीच रहती है। ऐप (lib/widgets/count_stepper.dart) भी यही widget लेता है।
+import 'package:oprep_style/plain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo;
 
 import 'theme.dart';
 
@@ -23,7 +25,11 @@ class CountStepper extends StatefulWidget {
     this.showTitle = true,
     this.decrementLabel = '−',
     this.incrementLabel = '+',
+    this.showFooter = true,
   });
+
+  /// नीचे की "उपलब्ध: N · संकेत" पंक्ति (दौर 2: MCQ-खिड़की पर नहीं — "N उपलब्ध" हेडिंग की पंक्ति में)
+  final bool showFooter;
 
   final int value, min, max;
   final ValueChanged<int> onChanged;
@@ -94,16 +100,16 @@ class _CountStepperState extends State<CountStepper> {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: on ? Color.alphaBlend(a.withValues(alpha: .18), AC.card) : AC.card2,
+        color: Plain.on ? Plain.white : on ? Color.alphaBlend(a.withValues(alpha: .18), AC.card) : AC.card2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: on ? a : AC.line, width: 1.6),
+          borderRadius: opRadius(14),
+          side: BorderSide(color: Plain.on ? Plain.line : on ? a : AC.line, width: Plain.on ? 1 : 1.6),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: key,
           onTap: on ? tap : null,
-          child: SizedBox(width: 52, height: 52, child: Icon(icon, size: 28, color: on ? a : AC.faint)),
+          child: SizedBox(width: Plain.on ? 44 : 52, height: Plain.on ? 36 : 52, child: Icon(icon, size: Plain.on ? 22 : 28, color: on ? a : AC.faint)),
         ),
       ),
     );
@@ -122,7 +128,7 @@ class _CountStepperState extends State<CountStepper> {
             const SizedBox(width: 10),
             Expanded(
               child: SizedBox(
-                height: 52,
+                height: Plain.on ? 36 : 52,
                 child: TextField(
                   key: const ValueKey('count_field'),
                   controller: _c,
@@ -131,23 +137,23 @@ class _CountStepperState extends State<CountStepper> {
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
-                  style: numStyle(26, color: AC.text, weight: FontWeight.w800),
+                  style: numStyle(Plain.on ? 19 : 26, color: AC.text, weight: FontWeight.w800),
                   cursorColor: a,
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
-                    fillColor: const Color(0xFF1A2130),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                    fillColor: const Duo(0xFF1A2130, 0xFFF4EBD3, 0xFFF3F6FA),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: Plain.on ? 6 : 10),
                     suffixIcon: Icon(Icons.edit_rounded, size: 18, color: a.withValues(alpha: .9)),
                     suffixIconConstraints: const BoxConstraints(minWidth: 34),
                     prefixIconConstraints: const BoxConstraints(minWidth: 34),
                     prefixIcon: const SizedBox(width: 34),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF66718A), width: 1.5),
+                      borderRadius: opRadius(14),
+                      borderSide: BorderSide(color: const Duo(0xFF66718A, 0xFF66718A, 0xFFB9C4D3), width: Plain.on ? 1 : 1.5),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: opRadius(14),
                       borderSide: BorderSide(color: a, width: 2),
                     ),
                   ),
@@ -164,7 +170,8 @@ class _CountStepperState extends State<CountStepper> {
             btn(Icons.add_rounded, widget.incrementLabel, canUp, () => _set(widget.value + 1), const ValueKey('count_plus')),
           ],
         ),
-        const SizedBox(height: 6),
+        if (widget.showFooter) const SizedBox(height: 6),
+        if (widget.showFooter)
         Row(
           children: [
             Text(widget.availableLabel, key: const ValueKey('count_avail'), style: small.copyWith(color: AC.text, fontWeight: FontWeight.w700)),

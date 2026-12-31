@@ -7,6 +7,7 @@
 //  • बजते समय खेल-संगीत रुकता है, क्लिप ख़त्म होते ही फिर चलता है।
 //  • टेस्ट: [VoicePlayer] की जगह [FakeVoicePlayer]; flutter test में अपने-आप बोलना ([autoPlay]) बंद रहता है।
 // क्लिप बनाने/बदलने का तरीक़ा: tools/voice/ (scripts.json, process.py, verify.py) और HANDOVER.md।
+import 'safe_notifier.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -116,7 +117,7 @@ class FakeVoicePlayer implements VoicePlayer {
   }
 }
 
-class VoiceGuide extends ChangeNotifier with WidgetsBindingObserver {
+class VoiceGuide extends ChangeNotifier with SafeNotifier, WidgetsBindingObserver {
   VoiceGuide({VoicePlayer? player}) : player = player ?? defaultPlayer();
 
   /// पूरे ऐप का एक (टेस्ट में नया बनाकर बदलें)
@@ -157,8 +158,11 @@ class VoiceGuide extends ChangeNotifier with WidgetsBindingObserver {
     return PhoneSound.silent;
   };
 
-  /// खेल-संगीत रोकें — true = रोका (तब क्लिप के बाद [resumeMusic]); main.dart जोड़ता है
-  bool Function() pauseMusic = () => false;
+  /// खेल-संगीत थामें; क्लिप के बाद हमेशा [resumeMusic]। main.dart जोड़ता है।
+  /// ★ जड़-कारण (निदेशक, 28 दिसं 2026: "बटन ऑन दिख रहा है, फिर भी म्यूज़िक नहीं आ रहा"): पहले उस पल संगीत न बज रहा हो तो
+  /// "थामा नहीं" मानकर [resumeMusic] बुलाया ही नहीं जाता था, जबकि संगीत पर 'voice' की रोक लग चुकी होती थी। वह रोक फिर ऐप बंद
+  /// होने तक नहीं हटती थी: किसी भी पन्ने पर एक बार मार्गदर्शन बोला, और उसके बाद हर MCQ और खेल का संगीत चुप।
+  VoidCallback pauseMusic = () {};
   VoidCallback resumeMusic = () {};
 
   AppState? _st;
@@ -266,7 +270,10 @@ class VoiceGuide extends ChangeNotifier with WidgetsBindingObserver {
     if (old != null && !old.isCompleted) old.complete();
     if (gen != _gen) return false;
     unawaited(Speaker.instance.stop());
-    if (!_musicPaused) _musicPaused = pauseMusic();
+    if (!_musicPaused) {
+      _musicPaused = true;
+      pauseMusic();
+    }
     _current = id;
     _currentLang = lang;
     _currentAuto = auto;

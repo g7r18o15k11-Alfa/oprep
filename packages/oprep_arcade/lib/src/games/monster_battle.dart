@@ -1,7 +1,9 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show WarriorAvatar;
 
 import '../audio/sfx_synth.dart';
@@ -301,7 +303,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
         // otherwise stay paused until the student taps "resume"
       },
       child: Scaffold(
-        backgroundColor: AC.bg,
+        backgroundColor: AC.page,
         body: SafeArea(
           child: Stack(
             children: [
@@ -350,12 +352,12 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.t('g.monster_battle'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3),
-                Text(s.f('battle.stage', {'n': _stage + 1}), style: tiny.copyWith(color: AC.purple)),
+                Text(s.t('g.monster_battle'), maxLines: 1, overflow: TextOverflow.ellipsis, style: h3.pg),
+                Text(s.f('battle.stage', {'n': _stage + 1}), style: tiny.copyWith(color: AC.purple).pg),
               ],
             ),
           ),
-          Text('${env.score}', style: numStyle(20, color: AC.lime)),
+          Text('${env.score}', style: numStyle(20, color: AC.lime).pg),
           SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off')),
           RoundIcon(icon: Icons.pause_rounded, label: s.t('paused'), bg: Colors.transparent, onTap: _pause),
         ],
@@ -445,8 +447,8 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
                   s.t('battle.beam'),
                   style: h2.copyWith(
                     color: AC.lime,
-                    shadows: const [Shadow(color: Color(0xFF3B5200), blurRadius: 10)],
-                  ),
+                    shadows: const [OpTextGlow(color: Duo(0xFF3B5200, 0xFFF3FBE0, 0xFFE6EEFA), blurRadius: 10)],
+                  ).pg,
                 ),
               ),
             // monster name + HP
@@ -456,11 +458,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
               child: Container(
                 constraints: BoxConstraints(maxWidth: w * 0.62),
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xCC0B0E14),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kMonsterLooks[_kind]!.body.withValues(alpha: 0.7)),
-                ),
+                decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: kMonsterLooks[_kind]!.body.withValues(alpha: 0.7))), color: const Duo(0xCC0B0E14, 0xFFFFFDF6, 0xCCFFFFFF)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
@@ -480,7 +478,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
                             width: 14,
                             height: 8,
                             margin: const EdgeInsets.only(left: 3),
-                            decoration: BoxDecoration(color: i < _hp ? kMonsterLooks[_kind]!.accent : AC.line, borderRadius: BorderRadius.circular(3)),
+                            decoration: BoxDecoration(color: i < _hp ? Plain.on ? Plain.blue : kMonsterLooks[_kind]!.accent : AC.line, borderRadius: opRadius(3)),
                           ),
                       ],
                     ),
@@ -496,7 +494,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
                 child: Container(
                   constraints: BoxConstraints(maxWidth: w * 0.55),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(color: AC.text, borderRadius: BorderRadius.circular(14)),
+                  decoration: ShapeDecoration(shape: ChamferShape(cut: 10), color: AC.text),
                   child: Text(
                     _phase == _Phase.attack ? s.f('battle.hit', {'n': _attack}) : s.t('taunt.${_kind.name}'),
                     style: small.copyWith(color: AC.bg, fontWeight: FontWeight.w800),
@@ -513,15 +511,15 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.bolt_rounded, color: AC.lime, size: 16),
+                      Icon(Icons.bolt_rounded, color: AC.lime.pg, size: 16),
                       Text(
                         '${s.t('battle.energy')} $_energy',
-                        style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w800),
+                        style: tiny.copyWith(color: AC.text, fontWeight: FontWeight.w800).pg,
                       ),
                     ],
                   ),
                   const SizedBox(height: 3),
-                  Meter(value: _energy / 100, color: _energy > 40 ? AC.lime : AC.orange, height: 10, bg: const Color(0xFF263040)),
+                  Meter(value: _energy / 100, color: _energy > 40 ? AC.lime : AC.orange, height: 10, bg: const Duo(0xFF263040, 0xFFF4EBD3, 0xFFF3F6FA)),
                 ],
               ),
             ),
@@ -538,7 +536,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen> with TickerPr
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: const BoxDecoration(
         color: AC.card,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
         border: Border(top: BorderSide(color: AC.purple, width: 2)),
       ),
       child: q == null
@@ -626,9 +624,9 @@ class _BookOrb extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      shape: BoxShape.circle,
+      shape: BoxShape.circle, // oval-ok: खेल का गोला (orb), बटन नहीं
       color: AC.lime.withValues(alpha: 0.25),
-      boxShadow: const [BoxShadow(color: Color(0x88C9F24D), blurRadius: 14, spreadRadius: 2)],
+      boxShadow: const [OpGlow(color: Duo(0x88C9F24D, 0x88C9F24D, 0x881457B8), blurRadius: 14, spreadRadius: 2)],
       border: Border.all(color: AC.lime, width: 2),
     ),
     child: const Icon(Icons.menu_book_rounded, color: AC.lime, size: 18),
@@ -639,31 +637,31 @@ class _ArenaPainter extends CustomPainter {
   _ArenaPainter({required this.stage});
   final int stage;
   static const _skies = [
-    [Color(0xFF1C2A2A), Color(0xFF101818)],
-    [Color(0xFF16204A), Color(0xFF0B1028)],
-    [Color(0xFF0E2A33), Color(0xFF081418)],
-    [Color(0xFF2A1A3C), Color(0xFF120B1C)],
+    [Duo(0xFF1C2A2A, 0xFF1C2A2A, 0xFFE6EEFA), Duo(0xFF101818, 0xFF101818, 0xFFE6EEFA)],
+    [Duo(0xFF16204A, 0xFF16204A, 0xFFF3F6FA), Duo(0xFF0B1028, 0xFF0B1028, 0xFFFFFFFF)],
+    [Duo(0xFF0E2A33, 0xFF0E2A33, 0xFFE6EEFA), Duo(0xFF081418, 0xFF081418, 0xFFE6EEFA)],
+    [Duo(0xFF2A1A3C, 0xFF2A1A3C, 0xFFE6EEFA), Duo(0xFF120B1C, 0xFF120B1C, 0xFFE6EEFA)],
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
     final r = Offset.zero & size;
-    canvas.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _skies[stage]).createShader(r));
+    canvas.drawRect(r, Paint()..shader = OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _skies[stage]).createShader(r));
     final rnd = math.Random(stage + 11);
     switch (stage) {
       case 1: // night: moon + stars
-        canvas.drawCircle(Offset(size.width * 0.5, size.height * 0.18), 18, Paint()..color = const Color(0xFFFFF1B8));
+        canvas.drawCircle(Offset(size.width * 0.5, size.height * 0.18), 18, Paint()..color = const Duo(0xFFFFF1B8, 0xFFFFF1B8, 0xFF1457B8));
         canvas.drawCircle(Offset(size.width * 0.5 + 8, size.height * 0.18 - 5), 16, Paint()..color = _skies[1][0]);
         for (var i = 0; i < 30; i++) {
           canvas.drawCircle(
             Offset(rnd.nextDouble() * size.width, rnd.nextDouble() * size.height * 0.6),
             rnd.nextDouble() * 1.4 + 0.4,
-            Paint()..color = const Color(0x99FFFFFF),
+            Paint()..color = const Duo(0x99FFFFFF, 0x99FFFFFF, 0x9917212F),
           );
         }
       case 2: // screen-glow grid
         final p = Paint()
-          ..color = const Color(0x225EEAD4)
+          ..color = const Duo(0x225EEAD4, 0x225EEAD4, 0x221457B8)
           ..strokeWidth = 1;
         for (var x = 0.0; x < size.width; x += 24) {
           canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
@@ -675,18 +673,18 @@ class _ArenaPainter extends CustomPainter {
         for (var i = 0; i < 5; i++) {
           canvas.drawOval(
             Rect.fromCenter(center: Offset(size.width * (0.1 + i * 0.22), size.height * 0.1), width: 110, height: 40),
-            Paint()..color = const Color(0x33B394FF),
+            Paint()..color = const Duo(0x33B394FF, 0x33B394FF, 0x3356657A),
           );
         }
       default: // sleepy room: window + clock
         // window with a sunny sky the lazy monster ignores
         final win = Rect.fromLTWH(size.width * 0.06, size.height * 0.30, 54, 40);
-        canvas.drawRRect(RRect.fromRectAndRadius(win, const Radius.circular(6)), Paint()..color = const Color(0x33F5D06B));
+        canvas.drawRRect(RRect.fromRectAndRadius(win, const Radius.circular(6)), Paint()..color = const Duo(0x33F5D06B, 0x33F5D06B, 0x331457B8));
         canvas.drawLine(
           win.topCenter,
           win.bottomCenter,
           Paint()
-            ..color = const Color(0x55101818)
+            ..color = const Duo(0x55101818, 0x55101818, 0x55E6EEFA)
             ..strokeWidth = 3,
         );
     }
@@ -697,7 +695,7 @@ class _ArenaPainter extends CustomPainter {
       Offset(0, size.height * 0.8),
       Offset(size.width, size.height * 0.8),
       Paint()
-        ..color = const Color(0x22FFFFFF)
+        ..color = const Duo(0x22FFFFFF, 0x22FFFFFF, 0x2217212F)
         ..strokeWidth = 2,
     );
   }
@@ -727,7 +725,7 @@ class _FxPainter extends CustomPainter {
           from,
           end,
           Paint()
-            ..color = (a == 1.0 ? Colors.white : AC.lime).withValues(alpha: a * fade)
+            ..color = (a == 1.0 ? G.hi : AC.lime).withValues(alpha: a * fade)
             ..strokeWidth = w
             ..strokeCap = StrokeCap.round,
         );
@@ -747,21 +745,21 @@ class _FxPainter extends CustomPainter {
           p,
           16,
           Paint()
-            ..color = const Color(0xFF141821)
+            ..color = const Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2,
         );
         final tp = TextPainter(
           text: TextSpan(
             text: symbol,
-            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF141821)),
+            style: const TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 16, fontWeight: FontWeight.w800, color: Duo(0xFF141821, 0xFFFFFDF6, 0xFFFFFFFF)),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
         tp.paint(canvas, p - Offset(tp.width / 2, tp.height / 2));
       } else {
         // soft "bonk" puff on the warrior — no injury, just a cartoon puff
-        canvas.drawCircle(warrior, 22, Paint()..color = Colors.white.withValues(alpha: 0.25));
+        canvas.drawCircle(warrior, 22, Paint()..color = G.hi.withValues(alpha: 0.25));
       }
     }
   }

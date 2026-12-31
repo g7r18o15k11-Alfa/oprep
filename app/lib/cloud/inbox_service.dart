@@ -4,12 +4,13 @@
 //   (जो पहले से चलते हैं — कोई नया सर्वर-ख़र्च नहीं) और ऐप के अपने काम।
 // • हर पंक्ति छूने पर सही पन्ना ([InboxItem.go]); पढ़ी/न पढ़ी; "सब पढ़ लिया"।
 // • निजता: सिर्फ़ उस छात्र से जुड़ी बातें। किसी और छात्र की गतिविधि नाम से सबको कभी नहीं (doc 06 — नाबालिग छात्र)।
+import '../core/safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 
 /// सूचना का प्रकार (आइकन/रंग और "कहाँ खुले")
-enum InboxKind { friend, live, loot, together, group, qa, remind }
+enum InboxKind { friend, live, loot, together, group, qa, remind, report }
 
 InboxKind inboxKindFrom(String s) => InboxKind.values.firstWhere((k) => k.name == s, orElse: () => InboxKind.remind);
 
@@ -23,7 +24,7 @@ class InboxItem {
   final int atMs;
   final bool read;
 
-  /// छूने पर कहाँ: {'open': 'friends'|'live'|'loot'|'together'|'group'|'qa', + 'mid'/'code'/'rid'/'gid'/'qid'/'exam'}
+  /// छूने पर कहाँ: {'open': 'friends'|'live'|'loot'|'together'|'group'|'qa'|'mod', + 'mid'/'code'/'rid'/'gid'/'qid'/'exam'}
   final Map<String, String> go;
 
   InboxItem copyWith({bool? read}) => InboxItem(id: id, kind: kind, title: title, body: body, atMs: atMs, read: read ?? this.read, go: go);
@@ -44,7 +45,7 @@ class InboxItem {
 
 final _inst = Expando<InboxService>();
 
-class InboxService extends ChangeNotifier {
+class InboxService extends ChangeNotifier with SafeNotifier {
   InboxService._(this.st);
   static InboxService of(AppState st) => _inst[st] ??= InboxService._(st);
   final AppState st;

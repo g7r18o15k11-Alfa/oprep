@@ -45,7 +45,7 @@ service cloud.firestore {
     // दूसरे छात्र सिर्फ़ यही देखते हैं: username, ज़िला, राज्य, परीक्षा, लेवल, अवतार, सिक्के, उपलब्धियाँ (बिल्ले), लगातार दिन।
     function profileShapeOk() {
       return data().keys().hasOnly(['username', 'district', 'state', 'exams', 'level', 'equipped', 'earnedCoins',
-                                    'dayCoins', 'dayStart', 'coinsAt', 'achievements', 'streak', 'updatedAt'])
+                                    'dayCoins', 'dayStart', 'coinsAt', 'achievements', 'streak', 'minor', 'updatedAt'])
         && data().keys().hasAll(['username', 'earnedCoins', 'dayCoins', 'dayStart', 'coinsAt', 'updatedAt'])
         && data().username is string
         && (!('district' in data()) || str(data().district, 40))
@@ -56,6 +56,8 @@ service cloud.firestore {
         && (!('achievements' in data()) || (data().achievements is list && data().achievements.size() <= 30))
         // v0.3.2: लगातार दिन (प्रोफ़ाइल-कार्ड)
         && (!('streak' in data()) || (data().streak is int && data().streak >= 0 && data().streak <= 5000))
+        // 20 दिसं: 18 से कम का निशान (स्व-घोषित) — मित्रता केवल एक ही आयु-वर्ग में
+        && (!('minor' in data()) || data().minor is bool)
         && data().updatedAt == request.time
         && data().dayCoins is int && data().dayCoins >= 0 && data().dayCoins <= 3000;
     }
@@ -63,8 +65,53 @@ service cloud.firestore {
       return getAfter(/databases/$(database)/documents/usernames/$(data().username)).data.uid == request.auth.uid;
     }
 
+    // 18 से कम? (पुराने खातों में फ़ील्ड नहीं = वयस्क)
+    function minorOf(u) {
+      return exists(/databases/$(database)/documents/users/$(u))
+        && get(/databases/$(database)/documents/users/$(u)).data.get('minor', false) == true;
+    }
+
+    // ---------------------------------------------------------------- संचालक (निदेशक) और रोक
+    // पहचान = Google के जाँचे हुए ईमेल का SHA-256; यहाँ और app/lib/cloud/mod_service.dart में एक ही सूची। असली रोक यही है।
+    function isMod() {
+      return signedIn() && request.auth.token.email_verified == true
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() in [
+          '6843c04af5d47eaf089ea82366bbe7ec7036939e35b3df97e931e346f5011302',
+          '0fa2a13ecd22ba48941b1bcb6c9d6e8d0e2970ab84fcdffe5fe8c8e39d9de8cc'];
+    }
+    // संचालक ने लिखना रोका है और रोक की तारीख़ बाकी है
+    function banned(u) {
+      return exists(/databases/$(database)/documents/bans/$(u))
+        && get(/databases/$(database)/documents/bans/$(u)).data.until > request.time;
+    }
+    match /bans/{uid} {
+      allow get: if isUser(uid) || isMod();
+      allow list: if isMod();
+      allow create, update: if isMod() && uid != request.auth.uid && data().keys().hasOnly(['until', 'name', 'at', 'by'])
+        && data().until is timestamp && str(data().name, 20) && data().at == request.time && data().by == request.auth.uid;
+      allow delete: if isMod();
+    }
+    // संचालक का खाता: नई रिपोर्ट की सूचना किसे जाए (firebase/functions यही पढ़ता है)
+    match /mods/{uid} {
+      allow get: if isUser(uid);
+      allow create, update: if isUser(uid) && isMod() && data().keys().hasOnly(['at']) && data().at == request.time;
+      allow delete: if isUser(uid);
+    }
+
+    // चैट का पाठ: सीधा लिखा मोबाइल नंबर या लिंक सर्वर पर भी नहीं जाता (फ़ोन पहले ही •••• कर देता है; यह रोक बदले हुए ऐप के लिए)
+    function chatTextOk(t) { return nonEmptyStr(t, 300) && noContact(t); }
+    function noContact(t) {
+      return t is string
+        && !t.matches('(?s)(.*[^0-9])?(91|0)?[6-9][0-9]{4}[ -]?[0-9]{5}([^0-9].*)?')
+        && !t.matches('(?s)(.*[^०-९])?[६-९][०-९]{4}[ -]?[०-९]{5}([^०-९].*)?')
+        && !t.lower().matches('(?s).*(https?://|www[.]|wa[.]me/|t[.]me/).*');
+    }
+
     match /users/{uid} {
-      allow read: if signedIn();
+      // 28 दिसं 2026: पूरी सूची एक साथ नहीं (केवल एक-एक; ऐप सूची कभी माँगता नहीं)। खोज का रास्ता केवल search/ है,
+      // जहाँ लिंग, आयु और "मुझे न दिखाएँ" की रोक लगती है।
+      allow get: if signedIn();
+      allow list: if false;
       // पहली बार: फ़ोन की पुरानी प्रगति के सिक्के (≤ 30,000) साथ ला सकते हैं
       allow create: if isUser(uid) && profileShapeOk() && usernameOwned()
         && data().earnedCoins is int && data().earnedCoins >= 0 && data().earnedCoins <= 30000
@@ -90,6 +137,63 @@ service cloud.firestore {
       match /progress/{chunk} {
         allow read, write: if isUser(uid);
       }
+    }
+
+    // ---------------------------------------------------------------- दोस्त-खोज (28 दिसं 2026, निदेशक)
+    // search/{uid}: नाम, username, ज़िला, परीक्षा, लेवल/अवतार और खोज की कुंजियाँ। फ़ोन, ईमेल, जन्मतिथि कभी नहीं।
+    //  * पुरुष को केवल पुरुष, महिला को केवल महिला (g); जिसने लिंग नहीं चुना वह न खोज सकता, न दिखता
+    //  * g एक बार ही लिखा जाता है; ग़लती हो तो ALFA टीम बदलती है (reports kind 'gender')
+    //  * 'T' (अन्य) किसी सूची में नहीं; 18 से कम भी नहीं; on=false = "मुझे खोज में न दिखाएँ"
+    //  * एक बार में ≤ 21 (20 + "और हैं?" जानने के लिए एक)
+    // u का लिंग: 'M' / 'F' / 'T'; '' = अभी चुना नहीं
+    function genderOf(u) {
+      return exists(/databases/$(database)/documents/search/$(u))
+        ? get(/databases/$(database)/documents/search/$(u)).data.g : '';
+    }
+    match /search/{uid} {
+      function searchShapeOk() {
+        let d = data();
+        let me = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+        return d.keys().hasOnly(['u', 'n', 'd', 'dk', 'ex', 'lv', 'eq', 'k', 'g', 'on', 'at'])
+          && d.keys().hasAll(['u', 'n', 'k', 'g', 'on', 'at'])
+          && d.u == me.username
+          // नाम में अंक या @ नहीं: फ़ोन नंबर/ईमेल नाम के रास्ते बाहर न जाए
+          && str(d.n, 40) && !d.n.matches('(?s).*[0-9@०-९].*')
+          && (!('d' in d) || (str(d.d, 40) && !d.d.matches('(?s).*[0-9@०-९].*'))) && (!('dk' in d) || str(d.dk, 40))
+          && (!('ex' in d) || (d.ex is map && d.ex.size() <= 6))
+          && (!('lv' in d) || (d.lv is int && d.lv >= 0 && d.lv <= 20))
+          && (!('eq' in d) || (d.eq is list && d.eq.size() <= 12))
+          && d.k is list && d.k.size() <= 90
+          && d.g in ['M', 'F', 'T'] && d.on is bool
+          && (d.on == false || (d.g != 'T' && me.get('minor', false) == false))
+          && d.at == request.time;
+      }
+      // 18 से कम: दूसरों की कोई प्रविष्टि नहीं, चाहे पहले लिंग चुन रखा हो (बदला हुआ ऐप भी नहीं पढ़ पाए)
+      allow get: if isUser(uid) || (signedIn() && !minorOf(request.auth.uid) && resource != null && old().on == true && old().g in ['M', 'F'] && old().g == genderOf(request.auth.uid));
+      allow list: if signedIn() && !minorOf(request.auth.uid) && resource.data.on == true && resource.data.g in ['M', 'F']
+        && resource.data.g == genderOf(request.auth.uid) && request.query.limit <= 21;
+      allow create: if isUser(uid) && searchShapeOk();
+      allow update: if isUser(uid) && searchShapeOk() && data().g == old().g;
+      // केवल खाता मिटने के साथ (वरना मिटाकर लिंग बदला जा सकता)
+      allow delete: if isUser(uid) && !existsAfter(/databases/$(database)/documents/users/$(uid));
+    }
+
+    // दोस्ती के अनुरोध: 24 घंटे में 20। to = इसी batch का अनुरोध, ताकि एक गिनती पर कई अनुरोध न जाएँ।
+    match /friendQuota/{uid} {
+      allow get: if isUser(uid);
+      allow list: if false;
+      allow create, update: if isUser(uid)
+        && data().keys().hasOnly(['n', 'from', 'at', 'to']) && data().keys().hasAll(['n', 'from', 'at', 'to'])
+        && data().at == request.time && str(data().to, 128) && data().n is int
+        && ((data().n == 1 && data().from == request.time && (resource == null || request.time >= old().from + duration.value(24, 'h')))
+            || (resource != null && data().from == old().from && data().n == old().n + 1 && data().n <= 20));
+      allow delete: if isUser(uid) && !existsAfter(/databases/$(database)/documents/users/$(uid));
+    }
+    // पुराने ऐप (खोज से पहले के) गिनती नहीं लिखते; जिसने खोज चालू की उसके लिए गिनती ज़रूरी
+    function requestQuotaOk(from, to) {
+      let q = /databases/$(database)/documents/friendQuota/$(from);
+      return !exists(/databases/$(database)/documents/search/$(from))
+        || (existsAfter(q) && getAfter(q).data.at == request.time && getAfter(q).data.to == to);
     }
 
     // ---------------------------------------------------------------- लीडरबोर्ड
@@ -138,7 +242,9 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/groups/$(data().gid)).data.host == request.auth.uid
         && getAfter(/databases/$(database)/documents/groups/$(data().gid)).data.code == code;
       allow update: if false;
-      allow delete: if signedIn() && old().host == request.auth.uid;
+      // मेज़बानी बदल चुकी हो तो पुराने मेज़बान वाला कोड नया मेज़बान हटाए
+      allow delete: if signedIn() && (old().host == request.auth.uid
+        || get(/databases/$(database)/documents/groups/$(old().gid)).data.host == request.auth.uid);
     }
 
     match /groups/{gid} {
@@ -150,18 +256,31 @@ service cloud.firestore {
           && data().host in data().members && data().code.matches('^[A-Z0-9]{6}$');
       }
       allow read: if isMember();
-      allow create: if signedIn() && groupShapeOk() && data().host == request.auth.uid
+      // मेज़बान सदस्य-सूची बदले: हटाना खुला; जोड़ना एक बार में एक, और केवल आपसी दोस्त (किसी को उसकी हाँ के बिना ग्रुप में न डालें)
+      function hostMembersOk() {
+        let added = data().members.toSet().difference(old().members.toSet());
+        return added.size() == 0
+          || (added.size() == 1 && data().members[data().members.size() - 1] in added
+              && friendsOk(request.auth.uid, data().members[data().members.size() - 1]));
+      }
+      // कोड बदले तो नया कोड-दस्तावेज़ उसी batch में इसी ग्रुप का हो
+      function hostCodeOk() {
+        return data().code == old().code
+          || getAfter(/databases/$(database)/documents/groupCodes/$(data().code)).data.gid == gid;
+      }
+      // 18 से कम: न ग्रुप बनाना, न जुड़ना (फ़ोन पर भी यही रोक)
+      allow create: if signedIn() && !minorOf(request.auth.uid) && !banned(request.auth.uid) && groupShapeOk() && data().host == request.auth.uid
         && data().members == [request.auth.uid] && data().createdAt == request.time && !('lastJoinCode' in data());
       allow update: if signedIn() && groupShapeOk()
-        && data().createdAt == old().createdAt && data().code == old().code
+        && data().createdAt == old().createdAt
         && (
           // मेज़बान: नाम/टॉपिक बदले, सदस्य जोड़े-हटाए, या मेज़बानी किसी सदस्य को दे
-          (request.auth.uid == old().host && onlyChanged(['name', 'topic', 'members', 'host']))
+          (request.auth.uid == old().host && onlyChanged(['name', 'topic', 'members', 'host', 'code']) && hostMembersOk() && hostCodeOk())
           // सदस्य ख़ुद छोड़े (मेज़बान नहीं)
           || (request.auth.uid in old().members && request.auth.uid != old().host && onlyChanged(['members'])
               && data().members.toSet() == old().members.toSet().difference([request.auth.uid].toSet()))
           // code से जुड़ना: सिर्फ़ ख़ुद को जोड़ना, सही code के साथ
-          || (!(request.auth.uid in old().members) && onlyChanged(['members', 'lastJoinCode'])
+          || (!(request.auth.uid in old().members) && !minorOf(request.auth.uid) && !banned(request.auth.uid) && onlyChanged(['members', 'lastJoinCode'])
               && data().members.toSet() == old().members.toSet().union([request.auth.uid].toSet())
               && data().members.size() == old().members.size() + 1
               && data().lastJoinCode == old().code
@@ -180,9 +299,11 @@ service cloud.firestore {
           && request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(gid)).data.members
           && data().keys().hasOnly(['lastMessageAt', 'joinedAt'])
           && data().joinedAt == request.time && data().lastMessageAt is timestamp && data().lastMessageAt <= request.time;
-        allow update: if isUser(uid) && member() && onlyChanged(['lastMessageAt'])
-          && data().lastMessageAt == request.time
-          && request.time >= old().lastMessageAt + duration.value(1, 's');
+        allow update: if isUser(uid) && member()
+          && ((onlyChanged(['lastMessageAt']) && data().lastMessageAt == request.time
+                && request.time >= old().lastMessageAt + duration.value(1, 's'))
+              // "ग्रुप की आज की आग": मेरे आज के मिनट, केवल ग्रुप के लोग देखें
+              || (onlyChanged(['day', 'min']) && data().day.matches('^[0-9-]{8,10}$') && data().min is int && data().min >= 0 && data().min <= 1440));
         allow delete: if isUser(uid) || (signedIn() && request.auth.uid == groupDoc().host);
       }
 
@@ -211,16 +332,20 @@ service cloud.firestore {
 
       match /messages/{mid} {
         // सदस्य पढ़ें; अपने पुराने संदेश (ग्रुप छोड़ने के बाद भी) ख़ुद देख सकें — खाता मिटाने पर गुमनाम करने के लिए
+        // संचालक: एक संदेश (रिपोर्ट का असली सबूत), सूची नहीं
+        allow get: if isMod();
         allow read: if member() || (signedIn() && resource.data.uid == request.auth.uid);
-        allow create: if member() && data().keys().hasOnly(['uid', 'name', 'text', 'at'])
+        // q = "ग्रुप में पूछो": MCQ का प्रश्न और विकल्प
+        allow create: if member() && !banned(request.auth.uid) && data().keys().hasOnly(['uid', 'name', 'text', 'at', 'q'])
+          && (!('q' in data()) || (nonEmptyStr(data().q, 1200) && noContact(data().q)))
           && data().uid == request.auth.uid && str(data().name, 20)
-          && nonEmptyStr(data().text, 300) && data().at == request.time
+          && chatTextOk(data().text) && data().at == request.time
           // उसी batch में सदस्य-दस्तावेज़ का lastMessageAt = अभी (वह नियम 1 सेकंड की छिपी दूरी जाँचता है)
           && getAfter(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid)).data.lastMessageAt == request.time;
         // खाता मिटाने पर: लेखक "हटाया गया उपयोगकर्ता" (uid='deleted', name='') — पाठ नहीं बदलता
         allow update: if signedIn() && old().uid == request.auth.uid && onlyChanged(['uid', 'name'])
           && data().uid == 'deleted' && data().name == '';
-        allow delete: if signedIn() && (old().uid == request.auth.uid || request.auth.uid == groupDoc().host);
+        allow delete: if isMod() || (signedIn() && (old().uid == request.auth.uid || request.auth.uid == groupDoc().host));
       }
     }
 
@@ -234,8 +359,10 @@ service cloud.firestore {
       }
       allow read: if isUser(uid);
       allow create: if signedIn() && uid != other && shapeOk()
-        && ((request.auth.uid == uid && data().status == 'out')
-            || (request.auth.uid == other && data().status == 'in'
+        // 20 दिसं: दोस्ती केवल अपने आयु-वर्ग (18 से कम ↔ 18 से कम, वयस्क ↔ वयस्क) में
+        && minorOf(uid) == minorOf(other)
+        && ((request.auth.uid == uid && data().status == 'out' && requestQuotaOk(uid, other))
+            || (request.auth.uid == other && data().status == 'in' && !banned(other)
                 && getAfter(/databases/$(database)/documents/friends/$(other)/list/$(uid)).data.status == 'out'));
       allow update: if signedIn() && shapeOk() && data().status == 'ok'
         // जिसके पास "in" है वही स्वीकारे; फिर दूसरी तरफ़ का "out" भी "ok" (उसी batch में)
@@ -477,20 +604,27 @@ service cloud.firestore {
     // ---------------------------------------------------------------- v0.3.7 प्रोफ़ाइल फ़ोटो — सिर्फ़ ख़ुद और आपसी मित्र
     // छात्र नाबालिग भी हैं: असली फ़ोटो कभी सार्वजनिक नहीं। JPEG ≤ 60 KB (ऐप 256×256 बनाता है)। list नहीं।
     match /photo/{uid} {
-      allow get: if isUser(uid) || mutualFriend(uid);
+      allow get: if isUser(uid) || isMod() || mutualFriend(uid);
       allow list: if false;
-      allow create, update: if isUser(uid) && data().keys().hasOnly(['b', 'at']) && data().b is bytes
+      allow create, update: if isUser(uid) && !banned(uid) && data().keys().hasOnly(['b', 'at']) && data().b is bytes
         && data().b.size() > 0 && data().b.size() <= 61440 && data().at == request.time;
-      allow delete: if isUser(uid);
+      allow delete: if isUser(uid) || isMod();
     }
 
     // ---------------------------------------------------------------- शिकायत (सिर्फ़ बनाना)
     match /reports/{id} {
-      allow create: if signedIn() && data().keys().hasOnly(['reporter', 'kind', 'target', 'gid', 'mid', 'text', 'at'])
+      // 20 दिसं: रिपोर्ट के साथ कारण (why) और सबूत (img = ऐप का स्क्रीनशॉट, ≤ 60 KB) — पुराने ऐप बिना इनके भी चलते रहें
+      allow create: if signedIn() && data().keys().hasOnly(['reporter', 'kind', 'target', 'gid', 'mid', 'text', 'why', 'img', 'at'])
         && data().reporter == request.auth.uid && str(data().kind, 20) && str(data().target, 128)
         && (!('gid' in data()) || str(data().gid, 64)) && (!('mid' in data()) || str(data().mid, 64))
-        && (!('text' in data()) || str(data().text, 500)) && data().at == request.time;
-      allow read, update, delete: if false;
+        && (!('text' in data()) || str(data().text, 500)) && (!('why' in data()) || str(data().why, 20))
+        && (!('img' in data()) || (data().img is bytes && data().img.size() > 0 && data().img.size() <= 61440))
+        && data().at == request.time;
+      // संचालक पढ़े और फ़ैसला लिखे; रिपोर्ट का अपना पाठ कोई नहीं बदल सकता
+      allow read: if isMod();
+      allow update: if isMod() && onlyChanged(['st', 'by', 'doneAt']) && data().st in ['del', 'ban', 'both', 'none']
+        && data().by == request.auth.uid && data().doneAt == request.time;
+      allow delete: if false;
     }
 
     // ================================================================ Coin Loot (v0.3.1)
@@ -742,10 +876,10 @@ service cloud.firestore {
           && str(data().name, 20) && str(data().exam, 12) && str(data().subj, 40) && data().img is bool
           && data().ans is int && data().reports is int && data().hidden is bool && data().ok is bool;
       }
-      allow get: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid);
+      allow get: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid || isMod());
       // सूची: छिपे नहीं — या अपने सब (खाता मिटाते समय where uid == मैं)
       allow list: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid);
-      allow create: if signedIn() && qShape() && data().uid == request.auth.uid && data().name == myName()
+      allow create: if signedIn() && !banned(request.auth.uid) && qShape() && data().uid == request.auth.uid && data().name == myName()
         && nonEmptyStr(data().text, 600) && data().text.size() >= 5
         && data().at == request.time && data().ans == 0 && data().ok == false && data().reports == 0 && data().hidden == false
         && !('okBy' in data())
@@ -754,6 +888,9 @@ service cloud.firestore {
             || (getAfter(qaUserPath(request.auth.uid)).data.lastI == request.time
                 && existsAfter(/databases/$(database)/documents/qa/$(qid)/img/0)));
       allow update: if signedIn() && qShape() && (
+        // संचालक छिपाए
+        (isMod() && onlyChanged(['hidden']) && data().hidden == true)
+        ||
         // नया जवाब → गिनती +1 (उसी batch में ans/{मैं})
         (onlyChanged(['ans']) && data().ans == old().ans + 1
           && !exists(/databases/$(database)/documents/qa/$(qid)/ans/$(request.auth.uid))
@@ -799,9 +936,9 @@ service cloud.firestore {
             && str(data().name, 20) && data().votes is int && data().ok is bool && data().byAsker is bool
             && data().reports is int && data().hidden is bool;
         }
-        allow get: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid);
+        allow get: if signedIn() && (resource.data.hidden == false || resource.data.uid == request.auth.uid || isMod());
         allow list: if signedIn() && resource.data.hidden == false;
-        allow create: if isUser(auid) && aShape() && data().uid == request.auth.uid && data().name == myName()
+        allow create: if isUser(auid) && !banned(auid) && aShape() && data().uid == request.auth.uid && data().name == myName()
           && nonEmptyStr(data().text, 800) && data().text.size() >= 2 && data().at == request.time
           && data().votes == 0 && data().ok == false && data().byAsker == false && data().reports == 0 && data().hidden == false
           && qaEligible(getAfter(qaUserPath(request.auth.uid)).data)
@@ -809,6 +946,8 @@ service cloud.firestore {
           && get(qPath()).data.hidden == false
           && getAfter(qPath()).data.ans == get(qPath()).data.ans + 1;
         allow update: if signedIn() && aShape() && (
+          (isMod() && onlyChanged(['hidden']) && data().hidden == true)
+          ||
           // "सही है" — योग्य छात्र (लेखक नहीं), एक बार; 3 पर सत्यापित
           (onlyChanged(['votes', 'ok']) && request.auth.uid != old().uid && data().votes == old().votes + 1
             && data().ok == (old().ok || data().votes >= 3)

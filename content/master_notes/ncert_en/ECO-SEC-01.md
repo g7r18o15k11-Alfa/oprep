@@ -135,7 +135,7 @@ The most established rule of economic development: as a country progresses, firs
 > **Remember**
 > - Over time, importance shifts towards **Primary → Secondary → Tertiary**. In India, this shift happened in GDP, but not in employment (see further).
 
-## 8. India before and after independence
+## 8. India before and after independence: up to 1991
 
 Percentages related to the colonial period and the situation in 1947 are frequently asked. Remember the standard data here first, then read the confusion box carefully.
 

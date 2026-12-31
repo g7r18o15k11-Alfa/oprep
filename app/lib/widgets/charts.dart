@@ -1,3 +1,4 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -99,7 +100,7 @@ class HBars extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: opRadius(99), // oval-ok: ग्राफ़/प्रगति-पट्टी (बटन नहीं)
                 child: LinearProgressIndicator(
                   value: (value / math.max(max, 1)).clamp(0, 1).toDouble(),
                   minHeight: 10,
@@ -140,7 +141,7 @@ class MiniColumns extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 5),
                 decoration: BoxDecoration(
                   color: target != null && values[i] >= target! ? C.lime : C.lime.withValues(alpha: .45),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: opRadius(6),
                 ),
               ),
               const SizedBox(height: 4),

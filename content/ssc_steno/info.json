@@ -1,0 +1,63 @@
+{
+ "exam": "ssc_steno",
+ "name_hi": "SSC स्टेनोग्राफ़र (ग्रेड C और D)",
+ "name_en": "SSC Stenographer (Grade C and D)",
+ "checked": "2026-12-30",
+ "basis": "SSC स्टेनोग्राफ़र 2026 की सूचना, पैरा 5, 8 और 13। असली पेपर: 2022, 2023 और 2024 की 18 पालियों का सामान्य जागरूकता खंड।",
+ "source": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "12वीं पास।",
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf"
+   },
+   "age": {
+    "value": "ग्रेड C: 18 से 30 वर्ष। ग्रेड D: 18 से 27 वर्ष (1 अगस्त 2026 को)। आरक्षित वर्ग को छूट।",
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "ग्रेड C और D",
+      "stage": "कंप्यूटर परीक्षा: तर्क 50, सामान्य जागरूकता 50, अंग्रेज़ी 100; समय 30, 30 और 60 मिनट",
+      "questions": 200,
+      "marks": 200,
+      "duration_min": 120,
+      "negative": "ग़लत पर 0.25 अंक",
+      "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf"
+     }
+    ],
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf"
+   },
+   "skill": {
+    "value": "कंप्यूटर परीक्षा के बाद स्टेनो का कौशल-टेस्ट होता है: 10 मिनट का श्रुतलेख, ग्रेड C में 100 और ग्रेड D में 80 शब्द प्रति मिनट।",
+    "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf"
+   }
+  },
+  "official_website": {
+   "value": "https://ssc.gov.in",
+   "source_url": "https://ssc.gov.in"
+  }
+ },
+ "conflicts": [
+  "हिंदी में असली प्रश्न केवल सामान्य जागरूकता के मिले; तर्क और अंग्रेज़ी के प्रश्न ALFA के जाँचे बैंक से हैं।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 200,
+   "marks_per_q": 1,
+   "duration_min": 120,
+   "negative": 0.25,
+   "stage_hi": "कंप्यूटर परीक्षा",
+   "stage_en": "Computer Based Exam",
+   "negative_note_hi": "हर ग़लत उत्तर पर 0.25 अंक कटेगा",
+   "negative_note_en": "0.25 mark deducted per wrong answer",
+   "source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf",
+   "negative_source_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

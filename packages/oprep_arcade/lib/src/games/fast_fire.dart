@@ -1,4 +1,6 @@
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart';
 
 import '../drill/drill.dart';
 import '../drill/drill_sources.dart';
@@ -76,7 +78,7 @@ class _FastFireHomeState extends State<FastFireHome> {
     final host = env.hooks.drillSources;
     return ArcadeScaffold(
       title: s.t('g.fast_fire'),
-      subtitle: s.t('gd.fast_fire'),
+      subtitle: s.t('ff.sub'),
       accent: AC.orange,
       actions: [...env.recordAction(context), SoundButton(on: env.soundOn, onToggle: () => setState(env.toggleSound), labelOn: s.t('sound.on'), labelOff: s.t('sound.off'))],
       body: ListView(
@@ -84,7 +86,7 @@ class _FastFireHomeState extends State<FastFireHome> {
         children: [
           Text(
             s.t('ff.pickSkin'),
-            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text),
+            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text).pg,
           ),
           const SizedBox(height: 6),
           Row(
@@ -107,12 +109,15 @@ class _FastFireHomeState extends State<FastFireHome> {
                         children: [
                           Icon(icon, color: c, size: 28),
                           const SizedBox(height: 4),
-                          Text(
-                            s.t('ff.skin.${k.name}'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: small.copyWith(color: AC.text, fontWeight: FontWeight.w800),
+                          // समीक्षा 09: English 320 पर "Monster w…" कटता था — कटने की जगह थोड़ा छोटा होकर पूरा
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              s.t('ff.skin.${k.name}'),
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: small.copyWith(color: AC.text, fontWeight: FontWeight.w800),
+                            ),
                           ),
                         ],
                       ),
@@ -122,11 +127,11 @@ class _FastFireHomeState extends State<FastFireHome> {
             ],
           ),
           const SizedBox(height: 6),
-          Text(_skin == DrillSkin.rocket ? s.t('ff.rocketRound') : s.f('ff.round', {'n': DrillRules.roundSize}), textAlign: TextAlign.center, style: tiny),
+          Text(_skin == DrillSkin.rocket ? s.t('ff.rocketRound') : s.f('ff.round', {'n': DrillRules.roundSize}), textAlign: TextAlign.center, style: tiny.pg),
           const SizedBox(height: 12),
           Text(
             s.t('ff.input'),
-            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text),
+            style: small.copyWith(fontWeight: FontWeight.w800, color: AC.text).pg,
           ),
           const SizedBox(height: 6),
           Row(
@@ -135,7 +140,8 @@ class _FastFireHomeState extends State<FastFireHome> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: ChoiceChip(
+                    child: ChoiceChip( // oval-ok: आकार नीचे shape: से तिरछा
+                      shape: const SlantBorder(slant: 7),
                       selected: _pad == pad,
                       onSelected: (_) => setState(() => _pad = pad),
                       showCheckmark: false,
@@ -166,9 +172,9 @@ class _FastFireHomeState extends State<FastFireHome> {
     padding: const EdgeInsets.only(bottom: 6, top: 2),
     child: Row(
       children: [
-        Icon(i, size: 18, color: AC.orange),
+        Icon(i, size: 18, color: AC.orange.pg),
         const SizedBox(width: 6),
-        Text(t, style: h3),
+        Text(t, style: h3.pg),
       ],
     ),
   );
@@ -185,43 +191,38 @@ class _FastFireHomeState extends State<FastFireHome> {
       _ => AC.purple,
     };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 5),
       child: Material(
         color: AC.card,
-        borderRadius: BorderRadius.circular(16),
+        shape: const ChamferShape(cut: 10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          customBorder: const ChamferShape(cut: 10),
           onTap: () => _play(d),
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: c.withValues(alpha: 0.35)),
-            ),
+            decoration: ShapeDecoration(shape: ChamferShape(cut: 10, side: BorderSide(color: c.withValues(alpha: 0.35))), ),
             child: Row(
               children: [
                 Container(
                   width: 6,
-                  height: 40,
-                  decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)),
+                  height: Plain.h(40),
+                  decoration: BoxDecoration(color: c, borderRadius: opRadius(3)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // समीक्षा 09 (English): "One-liners: Geography · भारत का भौ…" कटता था — 2 पंक्ति
                       Text(
                         d.title(env.lang),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: body.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      Text(
-                        [?d.subtitle(env.lang), if (_pad && !d.numeric) s.t('ff.options')].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tiny,
-                      ),
+                      // ख़ाली नीचे-पंक्ति नहीं (अकेला शीर्षक ऊपर चिपका दिखता था)
+                      for (final sub in [[?d.subtitle(env.lang), if (_pad && !d.numeric) s.t('ff.options')].where((e) => e.isNotEmpty).join(' · ')])
+                        if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: tiny),
                     ],
                   ),
                 ),
@@ -242,7 +243,7 @@ class _FastFireHomeState extends State<FastFireHome> {
                     ],
                   ),
                 const SizedBox(width: 4),
-                Icon(Icons.play_circle_fill_rounded, color: c, size: 32),
+                Icon(Icons.play_circle_fill_rounded, color: Plain.on ? Plain.green : c, size: 32),
               ],
             ),
           ),

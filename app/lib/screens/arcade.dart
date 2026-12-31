@@ -1,13 +1,17 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:isolate' show Isolate;
 import 'dart:math';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_arcade/oprep_arcade.dart';
 import 'package:oprep_avatar/oprep_avatar.dart' show ShopCatalog;
 
 import '../content/essentials.dart';
 import '../content/models.dart';
+import '../content/qlayout.dart' show MatchLayout;
 import '../core/app_state.dart';
 import '../core/l10n.dart';
 import '../core/feedback.dart' show ChannelMusicPort, GatedArcadeSound, PhoneSound;
@@ -17,6 +21,9 @@ import '../core/tts.dart';
 import '../engine/shuffle.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/common.dart';
+import '../widgets/diary_edge.dart' show excludeBackGesture;
+import '../widgets/q_tools.dart';
+import '../widgets/gfx/game.dart' show SlantBorder;
 import '../widgets/question_body.dart';
 import 'essentials.dart' show DeckScreen;
 import 'challenges.dart' show ChallengeBadge, openChallenges;
@@ -24,6 +31,7 @@ import 'game_practice.dart';
 import 'study_suggest.dart';
 import '../engine/study_first.dart';
 import '../widgets/voice_button.dart';
+import '../widgets/premium_gate.dart' show ProAccess, ensurePremium;
 
 /// OP आर्केड (packages/oprep_arcade) का host-जोड़। सिक्के, खेल-समय, प्रगति ऐप रखता है; package सिर्फ़ callback देता है।
 /// ट्रायल: trialAllFree = true (खोलना/खेलना मुफ़्त; खेल-समय की सीमा फिर भी), showProOffer = false।
@@ -82,6 +90,7 @@ MusicPort? musicPortOverride;
 /// पूरे ऐप का एक संगीत (native MusicTrack)। बजता तभी है जब: सेटिंग "खेल का संगीत" चालू, फ़ोन silent नहीं, और
 /// रिकॉर्डिंग चल रही हो तो छात्र ने sheet में "पृष्ठभूमि संगीत" चालू रखा हो। सिर्फ़ खेल (DrillPlayPage) इसे चलाता है —
 /// परीक्षा-runner, नोट्स, पढ़ाई में कभी नहीं।
+const gameTune = 'pulse';
 GameMusic appGameMusic(AppState st) {
   _musicSt = st;
   return _music ??= GameMusic(
@@ -90,22 +99,28 @@ GameMusic appGameMusic(AppState st) {
       final s = _musicSt;
       if (s == null || !s.musicOn || PhoneSound.silent) return false;
       final rc = RecordingController.instance;
-      return !rc.busy || rc.prefs.music;
+      return !rc.busy || (rc.prefs.music && !rc.long); // लंबे (समझाने वाले) वीडियो में संगीत नहीं
+    },
+    // 27 दिसं (निदेशक): MCQ और खेलों में उनकी चुनी धुन "नई ताल का जोश" (assets/music/LICENSE.txt)
+    trackOf: (_) => gameTune,
+    renderer: (_) async {
+      final d = await rootBundle.load('assets/music/$gameTune.oma');
+      final bytes = d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
+      return [await Isolate.run(() => Oma.decode(bytes))];
     },
   );
 }
 
-/// आवाज़ से मार्गदर्शन की क्लिप के लिए: संगीत बज रहा हो तो रोकें — true = रोका (क्लिप के बाद [resumeGameMusic])
-bool pauseGameMusicIfPlaying() {
-  final m = _music;
-  if (m == null || !m.playing || m.paused) return false;
-  m.pause();
-  return true;
-}
+/// आवाज़ से मार्गदर्शन की क्लिप के लिए: संगीत थामें (क्लिप के बाद हमेशा [releaseMusic])। [by]: 'voice', 'lesson' (AI टीचर), 'mic' (Study Bot) — हर एक केवल अपनी
+/// रोक हटाता है; जो रोके वही हटाए, चाहे उस पल संगीत बज रहा था या नहीं।
+/// F1: खेल के अपने pause से अलग "hold" — क्लिप के बाद खेल रुका हो तो संगीत रुका ही रहे।
+void holdMusic(String by) => _music?.hold(by);
+void releaseMusic(String by) => _music?.release(by);
 
-/// ऐप पीछे गया / लौटा (main.dart)
-void pauseGameMusic() => _music?.pause();
-void resumeGameMusic() => _music?.resume();
+/// ऐप पीछे गया / लौटा (main.dart)। F1 जड़-कारण: पहले लौटते ही `resume()` — खेल का pause-पर्दा खुला हो या खेल पहले ही
+/// छोड़ा जा चुका हो (stop खोया) तब भी संगीत फिर बजता था। अब अलग hold: लौटने पर केवल वही हटे जो पीछे जाते समय लगा।
+void pauseGameMusic() => _music?.hold('app');
+void resumeAppMusic() => _music?.release('app');
 
 /// टेस्ट: नया संगीत-object
 @visibleForTesting
@@ -187,7 +202,8 @@ List<DrillSource> arcadeDrillSources(AppState st) {
 /// वन-लाइनर "प्रश्न? → उत्तर ★ वर्ष" से भरो-रिक्त (ClozeSource)। उत्तर छोटा (≤ 4 शब्द, ≤ 28 अक्षर, कोष्ठक हटाकर) हो
 /// तभी; एक ही अध्याय-समूह में ऐसे उत्तर नहीं रखते जो किसी दूसरे उत्तर से कोई शब्द साझा करें — ताकि ग़लत विकल्प
 /// कभी सही-जैसा न हो।
-List<ClozeSource> oneLinerDecks(List<OneLiner> lines, {required String lang, required String Function(String chapter) title, int maxDecks = 6}) {
+List<ClozeSource> oneLinerDecks(List<OneLiner> lines,
+    {required String lang, required String Function(String chapter) title, String? Function(String chapter)? subtitle, int maxDecks = 6}) {
   final byChapter = <String, List<DrillCloze>>{};
   final words = <String, Set<String>>{};
   for (final o in lines) {
@@ -211,7 +227,8 @@ List<ClozeSource> oneLinerDecks(List<OneLiner> lines, {required String lang, req
   final out = <ClozeSource>[];
   for (final e in byChapter.entries) {
     if (e.value.length < 8 || out.length >= maxDecks) continue;
-    out.add(ClozeSource(id: 'ol:${e.key}', titleHi: title(e.key), titleEn: title(e.key), subject: e.value.first.subject, lines: e.value));
+    final sub = subtitle?.call(e.key);
+    out.add(ClozeSource(id: 'ol:${e.key}', titleHi: title(e.key), titleEn: title(e.key), subtitleHi: sub, subtitleEn: sub, subject: e.value.first.subject, lines: e.value));
   }
   return out;
 }
@@ -235,8 +252,15 @@ Future<void> warmOneLinerDecks(AppState st) async {
           maxDecks: 3,
           title: (c) {
             final ch = sub.chapters.where((x) => x.id == c).firstOrNull;
-            final name = ch == null || sub.chapters.length == 1 ? sub.name(lang) : '${sub.name(lang)} · ${ch.name(lang)}';
+            // समीक्षा 10: English में भाग का नाम केवल हिंदी में हो तो वह शीर्षक में नहीं, नीचे अपनी पंक्ति में (subtitle) —
+            // "One-liners: History" / "प्राचीन भारत"; एक पंक्ति में दो लिपि नहीं, और डेक की पहचान (भाग) बनी रहती है।
+            final name = ch == null || sub.chapters.length == 1 || (lang == 'en' && ch.en == null) ? sub.name(lang) : '${sub.name(lang)} · ${ch.name(lang)}';
             return lang == 'en' ? 'One-liners: $name' : 'वन-लाइनर: $name';
+          },
+          subtitle: (c) {
+            if (lang != 'en' || sub.chapters.length == 1) return null;
+            final ch = sub.chapters.where((x) => x.id == c).firstOrNull;
+            return ch != null && ch.en == null ? ch.hi : null;
           },
         ),
       );
@@ -275,7 +299,8 @@ void _essAnswer(AppState st, String? deckId, String cardId, bool correct, EssDec
 }
 
 /// पूरे ऐप का एक hooks-bundle: ArcadeConfig और ArcadeHome दोनों में यही। [essDeck] = Essentials तेज़-परीक्षा का डेक।
-ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDeck, bool noPowerUps = false}) {
+/// [contest] = मुक़ाबला/चुनौती: रफ़ पन्ना ख़ाली, पुराने नोट नहीं खुलते (बराबरी)
+ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDeck, bool noPowerUps = false, bool contest = false}) {
   final decks = arcadeDrillSources(st);
   final ess = {
     for (final d in decks.whereType<CardDeckSource>())
@@ -302,14 +327,52 @@ ArcadeStudyHooks arcadeHooks(AppState st, {GamePractice? session, EssDeck? essDe
     onUsePowerUp: (p) async => st.coins.usePowerUp(kArcadePowerUpIds[p]!),
     questionBuilder: (ctx, item, lang) {
       final q = item.body;
-      return q is Question ? QuestionBody(q: q, lang: q.showLang(lang)) : null;
+      if (q is! Question) return null;
+      final l = q.showLang(lang);
+      // छोटे फ़ोन पर मिलान-तालिका छोटे अक्षरों में, ताकि दोनों सूचियाँ एक साथ दिखें
+      return QuestionBody(q: q, lang: l, dense: (MediaQuery.maybeSizeOf(ctx)?.height ?? 800) < 700 && questionLayout(q, l) is MatchLayout);
     },
-    liteEffects: st.liteEffects,
+    // मिलान/क्रम के कूट-विकल्प बराबर खानों में; उत्तर के बाद सही जोड़ियाँ आमने-सामने (खेल में विकल्प-क्रम बदला हो सकता है, इसलिए item के विकल्प)
+    optionBuilder: (ctx, item, i, lang, color, size) {
+      final q = item.body;
+      if (q is! Question) return null;
+      final c = codeOptions(q, q.showLang(lang), options: item.options)?[i];
+      return c == null ? null : CodeOptionView(code: c, color: color, size: size, arrows: q.qt == 'sequence');
+    },
+    answerBuilder: (ctx, item, lang, chosen) {
+      final q = item.body;
+      if (q is! Question || !MatchAnswerTable.canShow(q, q.showLang(lang), options: item.options, answer: item.correctIndex)) return null;
+      return MatchAnswerTable(q: q, lang: q.showLang(lang), options: item.options, answer: item.correctIndex, chosen: chosen, dense: true);
+    },
+    reviewBuilder: (ctx, item, lang) {
+      final q = item.body;
+      if (q is! Question) return null;
+      final l = q.showLang(lang);
+      return QuestionBody(q: q, lang: l, dense: true, table: !MatchAnswerTable.canShow(q, l, options: item.options, answer: item.correctIndex));
+    },
+    liteEffects: st.liteEffects || Plain.on,
     // v0.3.4: रिकॉर्ड-बटन/popup/intro/outro + pause दोनों तरफ़; खेल-संगीत
     record: gameRecordHooks(st),
     music: appGameMusic(st),
     // आवाज़ से मार्गदर्शन: MCQ टेस्ट के शुरू-पन्ने पर 🔊 (पहली बार एक बार अपने-आप)
     guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),
+    // 27 दिसं (निदेशक): ⭐, हर प्रश्न का रफ़ पन्ना (मेरी डायरी), खुले प्रश्न के नीचे जुड़े तथ्य और AI टीचर
+    favorites: session == null ? null : favoriteHook(st, exam: session.spec.exam, kind: session.spec.kind),
+    rough: contest ? MemoryRoughStore() : st.diary,
+    roughMeta: (item) => roughMetaFor(st, item, exam: session?.spec.exam ?? st.exam),
+    reviewMore: (ctx, item, {chosen, required lang}) {
+      final q = item.body;
+      return q is Question ? QExtras(q: q, exam: session?.spec.exam ?? st.exam, lang: lang, chosen: chosen, options: item.options, answer: item.correctIndex) : null;
+    },
+    onMusicOn: () {
+      if (!st.musicOn) st.setMusic(true);
+      final rc = RecordingController.instance;
+      if (rc.busy && !rc.prefs.music) rc.prefs.music = true;
+    },
+    gestureExclude: (r) {
+      final c = navigatorKey.currentContext;
+      if (c != null && c.mounted) excludeBackGesture(c, r);
+    },
     // v0.3.2: कमज़ोर राउंड → "पहले ये याद कर लें → OP Essential Kit: <डेक> (पढ़ें)"
     onRoundEnd: (q) {
       final d = studyDeckFor(q.sourceId, q.deckIds, st.repo.essentialsIfLoaded(st.exam).decks.keys.toSet());
@@ -354,11 +417,16 @@ ArcadeConfig arcadeConfig(
   sound: arcadeSoundFor(st, sound),
   haptics: st.hapticOn,
   seed: seed,
-  hooks: arcadeHooks(st, session: session, essDeck: essDeck, noPowerUps: noPowerUps),
+  hooks: arcadeHooks(st, session: session, essDeck: essDeck, noPowerUps: noPowerUps, contest: noPowerUps),
 );
 
 /// कोई खेल सीधे खोलें (सिक्के-hub के सुझाव, पढ़ाई टैब, साइड मेनू)
 Future<void> openArcadeGame(BuildContext context, String gameId) async {
+  // खंड H: Direct APK — मुफ़्त वालों के 3 खेल (kFreeArcadeGames), बाकी PRO (ताले-पन्ना)
+  if (!ProAccess.gameOpen(gameId)) {
+    await openArcadeProLock(context, gameId);
+    return;
+  }
   final st = AppScope.read(context);
   final info = arcadeGame(gameId);
   if (!ArcadeHostRules.trialAllFree && !info.alwaysOpen && !st.arcade.unlocked.contains(gameId)) {
@@ -379,18 +447,15 @@ Future<void> openArcadeGame(BuildContext context, String gameId) async {
   }
 }
 
+/// खंड H: बंद खेल का ताले-पन्ना (खुलने पर सीधे वही खेल)
+Future<void> openArcadeProLock(BuildContext context, String gameId) async {
+  final lang = AppScope.read(context).lang;
+  final ok = await ensurePremium(context, what: (_) => ArcadeStrings(lang).t('g.$gameId'));
+  if (ok && context.mounted) await openArcadeGame(context, gameId);
+}
+
 /// आज का मिशन-खेल (मुफ़्त; खेल खुला न हो तब भी — यह पढ़ाई है)
 ArcadeMissionTask arcadeMissionTask(AppState st) => ArcadeMissionTask.forDay(st.arcade.progress, st.now);
-
-Future<void> openArcadeMission(BuildContext context) async {
-  final st = AppScope.read(context);
-  RecordingController.instance.enterGame();
-  try {
-    await ArcadeLauncher.openMission(context, arcadeMissionTask(st), arcadeConfig(context, st));
-  } finally {
-    RecordingController.instance.exitGame();
-  }
-}
 
 /// सिक्के-hub का "OP आर्केड" / पढ़ाई का "सीखने वाले खेल" / साइड मेनू
 class ArcadeScreen extends StatefulWidget {
@@ -430,6 +495,8 @@ class _ArcadeScreenState extends State<ArcadeScreen> {
       appBar: AppBar(
         title: Text(st.s.t('use_arcade')),
         actions: [
+          // hub का अपना शीर्ष (दूसरा ← और शीर्षक) बंद — सिक्के यहीं
+          Padding(padding: const EdgeInsets.only(right: 4), child: CoinChip.wallet(st.coins.balance)),
           // v0.3.3 ⚔️ दोस्त को चुनौती
           if (st.cloud.signedIn)
             ChallengeBadge(
@@ -472,6 +539,13 @@ class _ArcadeScreenState extends State<ArcadeScreen> {
               sound: arcadeSoundFor(st, widget.sound),
               haptics: st.hapticOn,
               hooks: arcadeHooks(st),
+              showHeader: false,
+              // खंड H: Direct APK के प्रो-ताले (Play/स्विच बंद = ख़ाली सूची)
+              proLocked: ProAccess.lockedGames(kArcadeCatalog.map((g) => g.id)),
+              onProLocked: (id) async {
+                await openArcadeProLock(context, id);
+                if (mounted) setState(() {});
+              },
             ),
           ),
         ],
@@ -493,14 +567,14 @@ class StudyGamesStrip extends StatelessWidget {
     final st = AppScope.of(context);
     final s = ArcadeStrings(st.lang);
     return Container(
-      color: const Color(0xFF0E131C),
+      color: const Duo(0xFF0E131C, 0xFFFFFDF6, 0xFFFFFFFF),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             st.s.t('arc_new_games'),
-            style: ts(13, w: FontWeight.w800, c: C.gold),
+            style: ts(13, w: FontWeight.w800, c: Plain.title(C.gold)),
           ),
           const SizedBox(height: 6),
           Row(
@@ -510,32 +584,34 @@ class StudyGamesStrip extends StatelessWidget {
                 Expanded(
                   child: Material(
                     color: C.tint(C.games, .16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: C.games.withValues(alpha: .55)),
-                    ),
+                    shape: SlantBorder(slant: 8, side: BorderSide(color: C.games.withValues(alpha: .55))),
                     child: InkWell(
                       key: ValueKey('arc_strip_$g'),
-                      borderRadius: BorderRadius.circular(12),
+                      customBorder: const SlantBorder(slant: 8),
                       onTap: () => openArcadeGame(context, g),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
+                        constraints: BoxConstraints(minHeight: Plain.h(48)),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(_icons[g], size: 18, color: C.games),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  s.t('g.$g'),
-                                  maxLines: 2,
-                                  textAlign: TextAlign.center,
-                                  style: ts(13.5, w: FontWeight.w800, h: 1.15),
+                          // 320 चौड़े फ़ोन पर नाम दो पंक्ति में न टूटे — तंग खाने में आइकन हटे, नाम एक पंक्ति
+                          child: LayoutBuilder(
+                            builder: (_, box) => Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (box.maxWidth >= 96) ...[Icon(_icons[g], size: 18, color: C.games), const SizedBox(width: 4)],
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      s.t('g.$g'),
+                                      maxLines: 1,
+                                      textAlign: TextAlign.center,
+                                      style: ts(13.5, w: FontWeight.w800, h: 1.15),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -564,7 +640,12 @@ class WeakTopicSource implements ArcadeQuestionSource {
     final man = await st.repo.manifest(exam);
     final rnd = Random(st.now.millisecondsSinceEpoch);
     final pool = <Question>[];
-    for (final w in st.progress.weakTopics(exam: exam).take(4)) {
+    // महीना ख़त्म (ProAccess.strict): Monster Battle में केवल खुले टॉपिक के प्रश्न
+    final weak = [
+      for (final w in st.progress.weakTopics(exam: exam))
+        if (!ProAccess.strict || (man.topicById[w.$2] != null && ProAccess.topicOpen(man.topicById[w.$2]!))) w,
+    ];
+    for (final w in weak.take(4)) {
       final t = man.topicById[w.$2];
       if (t != null) pool.addAll(await st.repo.topicQuestions(exam, t));
     }

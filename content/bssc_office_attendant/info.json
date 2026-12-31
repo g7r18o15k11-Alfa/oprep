@@ -1,0 +1,72 @@
+{
+ "exam": "bssc_office_attendant",
+ "name_hi": "BSSC कार्यालय परिचारी",
+ "name_en": "BSSC Office Attendant",
+ "checked": "2026-12-30",
+ "basis": "BSSC का विज्ञापन 06/25, पन्ना 7 और 8; मई 2025 के पर्चे का निर्देश-पन्ना। असली पेपर: सितंबर 2024 के 2 और मई 2025।",
+ "source": "https://bssc.bihar.gov.in/Advertisement/0625_ADVT.pdf",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "10वीं पास।",
+    "source_url": "https://www.sarkarijobs.com/bssc-recruitment",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "18 से 37 वर्ष (1 अगस्त 2025 को); आरक्षित वर्ग और महिला को छूट।",
+    "source_url": "https://www.sarkarijobs.com/bssc-recruitment",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "कार्यालय परिचारी",
+      "stage": "नया विज्ञापन 06/25: गणित 30, सामान्य ज्ञान 40, हिंदी 30",
+      "questions": 100,
+      "marks": 400,
+      "duration_min": 120,
+      "negative": "ग़लत पर 1 अंक",
+      "source_url": "https://bssc.bihar.gov.in/Advertisement/0625_ADVT.pdf"
+     },
+     {
+      "post": "कार्यालय परिचारी",
+      "stage": "11 मई 2025 का पर्चा: गणित 30, सामान्य ज्ञान 40, हिंदी 30",
+      "questions": 100,
+      "marks": 100,
+      "duration_min": 120,
+      "negative": "ग़लत उत्तर पर कोई कटौती नहीं",
+      "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/08/05132510/BSSC-Office-Attendant-Question-Paper-Held-on-11-May-2025.pdf"
+     }
+    ],
+    "source_url": "https://bssc.bihar.gov.in/Advertisement/0625_ADVT.pdf"
+   }
+  },
+  "official_website": {
+   "value": "https://bssc.bihar.gov.in",
+   "source_url": "https://bssc.bihar.gov.in"
+  }
+ },
+ "conflicts": [
+  "पुराने पर्चों में हर प्रश्न 1 अंक का था और कटौती नहीं थी; नए विज्ञापन 06/25 में हर प्रश्न 4 अंक का है और ग़लत पर 1 अंक कटता है।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 4,
+   "duration_min": 120,
+   "negative": 1,
+   "stage_hi": "प्रारंभिक परीक्षा (विज्ञापन 06/25)",
+   "stage_en": "Preliminary exam (Advt 06/25)",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1 अंक कटेगा",
+   "negative_note_en": "1 mark deducted per wrong answer",
+   "source_url": "https://bssc.bihar.gov.in/Advertisement/0625_ADVT.pdf",
+   "negative_source_url": "https://bssc.bihar.gov.in/Advertisement/0625_ADVT.pdf",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

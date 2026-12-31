@@ -12,14 +12,14 @@ class ComingSoonScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context).s;
     return Scaffold(
-      appBar: AppBar(title: Text(s.t(titleKey))),
+      appBar: AppBar(title: BarTitle(s.t(titleKey))),
       body: ListView(padding: const EdgeInsets.all(24), children: [
         const SizedBox(height: 30),
         Center(
           child: Container(
             width: 120,
             height: 120,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: C.limeDark, border: Border.all(color: C.lime, width: 2)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: C.limeDark, border: Border.all(color: C.lime, width: 2)), // oval-ok: सजावटी आइकन-गोला (बटन नहीं)
             child: Icon(icon, size: 56, color: C.lime),
           ),
         ),

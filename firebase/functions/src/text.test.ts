@@ -17,4 +17,6 @@ test('हिंदी/English शब्द और खाने भरना', ()
   assert.deepEqual(text('group_msg', 'hi', { u: 'neha', g: 'टीम', t: 'कल 6 बजे टेस्ट' }), ['@neha', 'कल 6 बजे टेस्ट']);
   assert.deepEqual(text('group_msg', 'en', { u: 'neha', g: 'Team', t: 'x'.repeat(100) }), ['@neha', 'x'.repeat(80)]);
   assert.equal(typeOf('group_msg'), 'group');
+  assert.deepEqual(text('report', 'hi', { t: 'गाली' }), ['नई रिपोर्ट आई है', 'गाली']);
+  assert.equal(typeOf('report'), 'group');
 });

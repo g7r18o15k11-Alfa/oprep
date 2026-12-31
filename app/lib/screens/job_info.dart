@@ -1,9 +1,11 @@
 // v0.3.8 "नौकरी की पूरी जानकारी" (निदेशक, 1 दिसंबर 2026): ऊपर dropdown से नौकरी चुनें, नीचे आधिकारिक सूचना से
 // निकाली जानकारी अपने-अपने डिब्बे में — पद, संस्था, योग्यता (आयु, पढ़ाई, निवास, शारीरिक माप), चयन, लिखित पैटर्न, PET,
 // तिथियाँ, शुल्क, आवेदन, आधिकारिक वेबसाइट + सूचना-पत्र, "अंतिम जाँच"। डेटा: assets/info/jobs.json।
+import 'package:oprep_style/plain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/job_info_data.dart';
+import '../core/app_state.dart' show allExams;
 import '../core/flavor.dart';
 import '../widgets/common.dart';
 import '../widgets/info_ui.dart';
@@ -22,6 +24,24 @@ class JobInfoScreen extends StatefulWidget {
 class _JobInfoScreenState extends State<JobInfoScreen> {
   String? _id;
   late final Future<InfoData> _data = InfoData.load();
+
+  /// छात्र की परीक्षा का अलग कार्ड यहाँ न हो तो उसी परीक्षा का जानकारी-पन्ना खुले, सिपाही का नहीं (जाँच, 26 दिसंबर 2026)
+  bool _other = false;
+  Set<String>? _known;
+
+  void _learn(InfoData d) => _known = {for (final e in allExams) if (d.hasJob(e)) e};
+
+  @override
+  void initState() {
+    super.initState();
+    if (InfoData.cached case final d?) {
+      _learn(d);
+    } else {
+      _data.then((d) {
+        if (mounted) setState(() => _learn(d));
+      });
+    }
+  }
 
   /// निदेशक का क्रम: पद → संस्था → योग्यता → चयन → लिखित → PET → तिथियाँ → शुल्क → आवेदन
   static const order = ['posts', 'body', 'age', 'education', 'domicile', 'physical', 'selection', 'written', 'pet', 'status', 'fee', 'apply'];
@@ -46,8 +66,12 @@ class _JobInfoScreenState extends State<JobInfoScreen> {
     final st = AppScope.of(context);
     final s = st.s;
     final lang = st.lang;
+    if (!_other && _id == null && widget.jobId == null && Flavor.lockedExam == null && !(_known ?? const {}).contains(st.exam)) {
+      if (_known == null) return const Scaffold(body: Loading());
+      return ExamInfoScreen(exam: st.exam, onOther: () => setState(() => _other = true));
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('c8_dr_jobinfo'))),
+      appBar: AppBar(title: BarTitle(s.t('c8_dr_jobinfo'))),
       body: FutureBuilder<InfoData>(
         future: _data,
         initialData: InfoData.cached,
@@ -75,6 +99,7 @@ class _JobInfoScreenState extends State<JobInfoScreen> {
                 onChanged: (v) => setState(() => _id = v),
               ),
               const SizedBox(height: Bx.gap),
+              if (_id == null && widget.jobId == null && !d.hasJob(st.exam)) NotCheckedNote(exam: st.exam, showing: job.name.of(lang)),
             ],
             _Header(job: job, lang: lang),
             for (final (gid, parts) in groups)
@@ -149,7 +174,7 @@ class _Header extends StatelessWidget {
       key: const ValueKey('ji_head'),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(job.name.of(lang), style: ts(19, w: FontWeight.w800, c: C.goldLight, h: 1.25)),
+        Text(job.name.of(lang), style: ts(19, w: FontWeight.w800, c: Plain.title(C.goldLight), h: 1.25)),
         const SizedBox(height: 6),
         Text(s.t('c8_ji_notice'), style: ts(12.5, w: FontWeight.w800, c: C.muted)),
         Text(job.notice.of(lang), style: ts(15, w: FontWeight.w700, c: C.text, h: 1.35)),

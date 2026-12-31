@@ -169,7 +169,7 @@ class WarriorPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1.5, r * 0.08)
-        ..shader = ui.Gradient.linear(center.translate(0, -r), center.translate(0, r), [tier.color, tier.colorDark]),
+        ..shader = ui.Gradient.linear(center.translate(0, -r), center.translate(0, r), [tier.bright, tier.colorDark]),
     );
   }
 
@@ -583,7 +583,7 @@ class _Warrior {
     // Tier-coloured strap = your level, even with no gear.
     for (final x in [36.6, 51.4]) {
       final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, 103, 12, 2.2), const Radius.circular(0.8));
-      c.drawRRect(r, _fill(tier.color));
+      c.drawRRect(r, _fill(tier.bright));
       c.drawRRect(r, Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.5
@@ -617,7 +617,7 @@ class _Warrior {
     final collar = Path()
       ..moveTo(43.6, 57)
       ..quadraticBezierTo(50, 62.4, 56.4, 57);
-    _strokePath(collar, tier.color, 1.5);
+    _strokePath(collar, tier.bright, 1.5);
     // OPrep chevrons on the chest.
     final ch1 = Path()
       ..moveTo(45, 70.5)
@@ -637,7 +637,7 @@ class _Warrior {
     _fs(path, _fill(heavyArmour ? const Color(0xFF2B3240) : const Color(0xFF1E232D)), w: 0.9);
     final buckle = RRect.fromRectAndRadius(const Rect.fromLTWH(46.2, 80, 7.6, 5.8), const Radius.circular(1.4));
     final bp = Path()..addRRect(buckle);
-    _fs(bp, _lin(const Offset(0, 80), const Offset(0, 86), [Color.lerp(tier.color, Colors.white, 0.35)!, tier.colorDark]), w: 0.8);
+    _fs(bp, _lin(const Offset(0, 80), const Offset(0, 86), [Color.lerp(tier.bright, Colors.white, 0.35)!, tier.colorDark]), w: 0.8);
     c.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(48.2, 81.8, 3.6, 2.2), const Radius.circular(0.6)),
       _fill(tier.colorDark.withValues(alpha: 0.8)),
@@ -679,7 +679,7 @@ class _Warrior {
       final p = Path()..addRRect(r);
       _fs(p, _fill(const Color(0xFF4A5836)), w: 0.8);
       _line(Offset(x, 72.4), Offset(x + 7.6, 72.4), _ink.withValues(alpha: 0.8), 0.7);
-      c.drawCircle(Offset(x + 3.8, 71.4), 0.6, _fill(tier.color));
+      c.drawCircle(Offset(x + 3.8, 71.4), 0.6, _fill(tier.bright));
     }
   }
 
@@ -733,7 +733,7 @@ class _Warrior {
   void _plateArmour({required bool glow}) {
     final hi = glow ? _Pal.dark : _Pal.plat;
     final lo = glow ? _Pal.darkShade : _Pal.platShade;
-    final line = glow ? _Pal.cyan : tier.color;
+    final line = glow ? _Pal.cyan : tier.bright;
     final strength = 0.6 + 0.4 * _pulse;
     // Chest plate.
     final chest = Path()
@@ -853,7 +853,7 @@ class _Warrior {
           ..lineTo(m(27.2, 67.6).dx, 67.6)
           ..close();
         _fs(sleeve, _lin(const Offset(0, 57), const Offset(0, 69), [upper, Color.lerp(upper, Colors.black, 0.25)!]));
-        _line(m(27.6, 66.8), m(35.2, 68.2), tier.color.withValues(alpha: 0.9), 0.9);
+        _line(m(27.6, 66.8), m(35.2, 68.2), tier.bright.withValues(alpha: 0.9), 0.9);
       } else if (b == ShopCatalog.tacticalJacket) {
         // Shoulder patch + cuff.
         final patch = RRect.fromRectAndRadius(Rect.fromCenter(center: m(31.6, 64.6), width: 3.6, height: 3.2), const Radius.circular(0.8));
@@ -892,7 +892,7 @@ class _Warrior {
         if (glow) {
           _glow(rim, _Pal.cyan, 0.7, strength: 0.6 + 0.4 * _pulse);
         } else {
-          _strokePath(rim, tier.color, 0.9);
+          _strokePath(rim, tier.bright, 0.9);
         }
       }
       // Weapon sits under the holding hand.
@@ -1301,7 +1301,7 @@ class _Warrior {
     _strokePath(Path()
       ..moveTo(48, 25.6)
       ..lineTo(50, 23.6)
-      ..lineTo(52, 25.6), tier.color, 0.8);
+      ..lineTo(52, 25.6), tier.bright, 0.8);
     // Knot.
     final knot = Path()..addOval(Rect.fromCenter(center: const Offset(68.8, 30), width: 3.6, height: 4.4));
     _fs(knot, _fill(_Pal.limeDeep), w: 0.7);
@@ -1328,7 +1328,7 @@ class _Warrior {
       ..moveTo(50, 11.8)
       ..lineTo(50, 24);
     _strokePath(stripe, _ink, 3.6);
-    _strokePath(stripe, tier.color, 2.4);
+    _strokePath(stripe, tier.bright, 2.4);
     // Visor (raised, face visible).
     final visor = Path()
       ..moveTo(34.4, 31.8)
@@ -1345,7 +1345,7 @@ class _Warrior {
     for (final right in [false, true]) {
       final r = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(right ? 69 : 31, 37.6), width: 6, height: 10.4), const Radius.circular(2.6));
       _fs(Path()..addRRect(r), _lin(const Offset(0, 32), const Offset(0, 43), [const Color(0xFFB8C2CF), const Color(0xFF5D6778)]));
-      c.drawCircle(Offset(right ? 69 : 31, 37.6), 1.2, _fill(tier.color));
+      c.drawCircle(Offset(right ? 69 : 31, 37.6), 1.2, _fill(tier.bright));
     }
     // Highlight.
     _strokePath(Path()

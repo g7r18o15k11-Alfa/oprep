@@ -90,9 +90,11 @@ void main() {
         final r = jsonDecode(l) as Map;
         if (r['severity'] != 'कम') expect(dar.contains(r['id']), isFalse, reason: r['id'] as String);
       }
-      for (final id in ['daroga-q-002912', 'daroga-q-001080', 'daroga-q-002509', 'daroga-q-004744']) {
+      for (final id in ['daroga-q-002912', 'daroga-q-001080', 'daroga-q-004744']) {
         expect(dar.contains(id), isTrue, reason: id);
       }
+      // 25 दिसं 2026 का फ़ैसला: पेपर की कुंजी विवादित, इसलिए अभ्यास में नहीं, केवल अपने असली पेपर में (verdicts_2026-12-25.json)
+      expect(dar.contains('daroga-q-002509'), isFalse);
       expect(sip.contains('sipahi-q-003427'), isFalse);
       expect(((report['ntpc'] as Map)['questions_excluded'] as Map)['source_defect'], 21);
     });

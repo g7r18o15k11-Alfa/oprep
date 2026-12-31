@@ -17,6 +17,10 @@ enum MusicStyle {
 
   /// पहेली: 112 BPM, D minor, i–iv–VII–III (सोचने वाला, धीमा पर बेचैन)
   puzzle,
+
+  /// v0.5.1 एकाग्रता (फ़्लैश कार्ड, निदेशक: "दिमाग़ तेज़ रखे, लगातार सोचने का मौका दे"): 76 BPM, C major, I–vi–IV–V।
+  /// कोई kick/टिक/clap नहीं — गर्म pad, धीमी bass, नरम घंटी का arpeggio; पढ़ाई-क्षेत्र शांत रहे।
+  focus,
 }
 
 class MusicSpec {
@@ -47,6 +51,7 @@ class MusicSynth {
         MusicStyle.race => const MusicSpec(bpm: 120, rootHz: 110.0, chords: [(0, false), (-4, true), (3, true), (-2, true)], arp: [0, 1, 2, 3, 2, 1, 0, 2], seed: 11),
         MusicStyle.chase => const MusicSpec(bpm: 128, rootHz: 82.41, chords: [(0, false), (0, false), (-4, true), (-2, true)], arp: [0, 2, 1, 3, 0, 2, 3, 1], seed: 23),
         MusicStyle.puzzle => const MusicSpec(bpm: 112, rootHz: 73.42, chords: [(0, false), (5, false), (-2, true), (3, true)], arp: [0, 1, 2, 1, 3, 2, 1, 2], seed: 37),
+        MusicStyle.focus => const MusicSpec(bpm: 76, rootHz: 130.81, chords: [(0, true), (-3, false), (5, true), (7, true)], arp: [0, 1, 2, 3, 2, 1, 2, 3], seed: 41),
       };
 
   /// loop की लंबाई (samples)
@@ -72,6 +77,7 @@ class MusicSynth {
   ///    + offbeat hats
   ///  • peak: 16th hats, clap 2 और 4 पर, ऊँची lead, और आख़िरी bar में ऊपर उठती "सनसनी" (riser)
   static List<Float32List> render(MusicStyle style) {
+    if (style == MusicStyle.focus) return _renderFocus();
     final sp = spec(style);
     final n = loopLength(style);
     final base = Float32List(n), drive = Float32List(n), peak = Float32List(n);
@@ -135,6 +141,49 @@ class MusicSynth {
       m = max(m, (base[i] + drive[i] + peak[i]).abs());
     }
     final k = m == 0 ? 1.0 : mixPeak / m;
+    for (final l in [base, drive, peak]) {
+      for (var i = 0; i < n; i++) {
+        l[i] *= k;
+      }
+    }
+    return [base, drive, peak];
+  }
+
+  /// v0.5.1 एकाग्रता-loop: base = pad + धीमी bass (हर bar के 1 और 3 पर); drive = नरम घंटी का arpeggio (8th, bar 1/3 ऊपर
+  /// चढ़ता, 2/4 उतरता); peak = ऊँची हल्की चमक (offbeat घंटी)। ढोल/टिक नहीं।
+  static List<Float32List> _renderFocus() {
+    const style = MusicStyle.focus;
+    final sp = spec(style);
+    final n = loopLength(style);
+    final base = Float32List(n), drive = Float32List(n), peak = Float32List(n);
+    final beat = 60 / sp.bpm;
+    void add(Float32List out, int at, int i, double v) => out[(at + i) % n] += v;
+    int at(double sec) => (sec * sampleRate).round();
+    for (var bar = 0; bar < bars; bar++) {
+      final c = sp.chords[bar % sp.chords.length];
+      final tones = _tones(sp.rootHz, c);
+      final barStart = bar * 4 * beat;
+      _pad(base, at(barStart), [tones[0], tones[1], tones[2]], 4 * beat, 0.16, add);
+      for (final b in const [0.0, 2.0]) {
+        _bass(base, at(barStart + b * beat), tones[0] / 2, beat * 1.8, 0.16, add);
+      }
+      final up = bar.isEven;
+      for (var k = 0; k < 8; k++) {
+        final idx = up ? sp.arp[k] : sp.arp[7 - k];
+        final f = tones[idx] * 2;
+        _bell(drive, at(barStart + k * beat / 2), f, beat * 1.2, k == 0 ? 0.075 : 0.055, add);
+      }
+      for (final b in const [1.5, 3.5]) {
+        _bell(peak, at(barStart + b * beat), tones[2] * 4, beat * 1.4, 0.035, add);
+      }
+      _pad(peak, at(barStart), [tones[1] * 2, tones[2] * 2], 4 * beat, 0.03, add);
+    }
+    var m = 0.0;
+    for (var i = 0; i < n; i++) {
+      m = max(m, (base[i] + drive[i] + peak[i]).abs());
+    }
+    // शांत: पूरा mix भी mixPeak का ~70% ही
+    final k = m == 0 ? 1.0 : mixPeak * 0.7 / m;
     for (final l in [base, drive, peak]) {
       for (var i = 0; i < n; i++) {
         l[i] *= k;

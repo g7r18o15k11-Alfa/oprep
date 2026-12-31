@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../../app/test/support/test_fonts.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +20,7 @@ Future<void> loadFonts() async {
       .load();
   await (FontLoader('SpaceGrotesk')..addFont(file('$appFonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
+  await loadEmojiFonts('/home/user/oprep/app/test/fonts');
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
 }
 

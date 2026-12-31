@@ -232,6 +232,11 @@ describe('presence — अभी पढ़ रहे', () => {
 
 describe('groups — स्टडी ग्रुप', () => {
   const G = 'g1', CODE = 'K7Q2ZP';
+  // आपसी दोस्त (दोनों की सूची में ok)
+  const pals = (x, y) => seed(async (f) => {
+    await setDoc(doc(f, 'friends', x, 'list', y), { status: 'ok', username: y, at: ago(60) });
+    await setDoc(doc(f, 'friends', y, 'list', x), { status: 'ok', username: x, at: ago(60) });
+  });
   async function makeGroup(members = [A]) {
     await seed(async (f) => {
       await setDoc(doc(f, 'groups', G), { name: 'पुलिस टीम', host: A, exam: 'sipahi', members, topic: '', code: CODE, createdAt: ago(60) });
@@ -264,6 +269,13 @@ describe('groups — स्टडी ग्रुप', () => {
   test('मेज़बान जोड़े/हटाए; सदस्य दूसरे को नहीं जोड़-हटा सकता; ख़ुद छोड़ सकता', async () => {
     await makeGroup([A, B]);
     await assertFails(updateDoc(doc(db(B), 'groups', G), { members: arrayUnion(C) }));
+    // 28 दिसं 2026: मेज़बान केवल आपसी दोस्त को सीधे जोड़े; अनजान को कोड से ख़ुद आना है
+    await assertFails(updateDoc(doc(db(A), 'groups', G), { members: arrayUnion(C) }));
+    await seed((f) => setDoc(doc(f, 'friends', A, 'list', C), { status: 'out', username: C, at: ago(5) }));
+    await assertFails(updateDoc(doc(db(A), 'groups', G), { members: arrayUnion(C) })); // अनुरोध भर भेजा है
+    await pals(A, C);
+    await assertFails(updateDoc(doc(db(A), 'groups', G), { members: arrayUnion('uX', C) })); // दोस्त की आड़ में दूसरा
+    await assertFails(updateDoc(doc(db(A), 'groups', G), { members: arrayUnion(C, 'uX') }));
     await assertSucceeds(updateDoc(doc(db(A), 'groups', G), { members: arrayUnion(C) }));
     await assertFails(updateDoc(doc(db(B), 'groups', G), { members: arrayRemove(C) }));
     await assertSucceeds(updateDoc(doc(db(B), 'groups', G), { members: arrayRemove(B) }));
@@ -329,6 +341,62 @@ describe('groups — स्टडी ग्रुप', () => {
     await assertSucceeds(getDocs(query(collection(db(B), 'groups', G, 'messages'), where('uid', '==', B))));
     await assertFails(getDocs(collection(db(B), 'groups', G, 'messages')));
   });
+  test('हटाना + नया कोड एक साथ; पुराने कोड से वापसी नहीं; मेज़बानी बदलने पर भी कोड बदले', async () => {
+    await makeGroup([A, B, C]);
+    const swap = (uid, code, old, out) => {
+      const f = db(uid);
+      const b = writeBatch(f);
+      b.update(doc(f, 'groups', G), { ...(out ? { members: arrayRemove(out) } : {}), code });
+      b.set(doc(f, 'groupCodes', code), { gid: G, host: uid });
+      b.delete(doc(f, 'groupCodes', old));
+      if (out) b.delete(doc(f, 'groups', G, 'members', out));
+      return b.commit();
+    };
+    await assertFails(swap(B, 'NEW111', CODE)); // सदस्य कोड नहीं बदल सकता
+    await assertFails(updateDoc(doc(db(A), 'groups', G), { code: 'NEW222' })); // कोड-दस्तावेज़ के बिना नहीं
+    await assertSucceeds(swap(A, 'NEW333', CODE, C));
+    await assertFails(updateDoc(doc(db(C), 'groups', G), { members: arrayUnion(C), lastJoinCode: CODE }));
+    await assertFails(getDoc(doc(db(C), 'groups', G)));
+    await assertSucceeds(updateDoc(doc(db(A), 'groups', G), { host: B }));
+    await assertSucceeds(swap(B, 'NEW444', 'NEW333')); // पुराना कोड A के नाम था
+  });
+  test('18 से कम: न बनाना, न कोड से जुड़ना', async () => {
+    await makeGroup([A]);
+    await seed((f) => setDoc(doc(f, 'users', C), { username: 'kid_01', minor: true }));
+    await assertFails(updateDoc(doc(db(C), 'groups', G), { members: arrayUnion(C), lastJoinCode: CODE }));
+    const f = db(C);
+    const b = writeBatch(f);
+    b.set(doc(f, 'groups', 'gk'), { name: 'टीम', host: C, exam: 'sipahi', members: [C], topic: '', code: 'KIDKID', createdAt: serverTimestamp() });
+    b.set(doc(f, 'groupCodes', 'KIDKID'), { gid: 'gk', host: C });
+    await assertFails(b.commit());
+  });
+  test('नंबर/लिंक सर्वर पर भी नहीं; साल, गिनती और छिपा हुआ पाठ चलता है', async () => {
+    const f = db(A);
+    const put = async (text) => {
+      await makeGroup([A, B]);
+      const b = writeBatch(f);
+      b.update(doc(f, 'groups', G, 'members', A), { lastMessageAt: serverTimestamp() });
+      b.set(doc(collection(f, 'groups', G, 'messages')), { uid: A, name: A, text, at: serverTimestamp() });
+      return b.commit();
+    };
+    for (const t of ['9876543210', 'कॉल करो 98765 43210 पर', '+91-9876543210', '91 9876543210', '09876543210', '९८७६५४३२१०', 'नंबर\n9876543210\nहै', 'https://x.y/z', 'WWW.abc', 'wa.me/12', 'T.me/abc']) await assertFails(put(t));
+    for (const t of ['1757 1857 1947', 'कुल पद 19838', 'नंबर •••••••••• है', '2/3 + 4/5 = 22/15', 'अनुच्छेद 12 से 35', 'कल 6 बजे', '123456789012345']) await assertSucceeds(put(t));
+  });
+  test('आज के मिनट: केवल अपने, सीमा में', async () => {
+    await makeGroup([A, B]);
+    await assertSucceeds(updateDoc(doc(db(A), 'groups', G, 'members', A), { day: '2026-12-28', min: 45 }));
+    await assertFails(updateDoc(doc(db(A), 'groups', G, 'members', A), { day: '2026-12-28', min: 2000 }));
+    await assertFails(updateDoc(doc(db(A), 'groups', G, 'members', B), { day: '2026-12-28', min: 45 }));
+    await assertSucceeds(getDocs(collection(db(B), 'groups', G, 'members')));
+    await assertFails(getDocs(collection(db(C), 'groups', G, 'members')));
+  });
+  test('संदेश हटाना: अपना, या मेज़बान किसी का; दूसरा सदस्य नहीं', async () => {
+    await makeGroup([A, B, C]);
+    await seed(async (f) => { for (const m of ['m1', 'm2']) await setDoc(doc(f, 'groups', G, 'messages', m), { uid: B, name: 'bob', text: 'हाय', at: ago(5) }); });
+    await assertFails(deleteDoc(doc(db(C), 'groups', G, 'messages', 'm1')));
+    await assertSucceeds(deleteDoc(doc(db(B), 'groups', G, 'messages', 'm1')));
+    await assertSucceeds(deleteDoc(doc(db(A), 'groups', G, 'messages', 'm2')));
+  });
   test('ग्रुप मिटाना सिर्फ़ मेज़बान', async () => {
     await makeGroup([A, B]);
     await assertFails(deleteDoc(doc(db(B), 'groups', G)));
@@ -368,6 +436,75 @@ describe('friends — दोनों की हाँ', () => {
     await assertFails(deleteDoc(doc(db(C), 'friends', A, 'list', B)));
     await assertSucceeds(deleteDoc(doc(db(B), 'friends', A, 'list', B)));
     await assertSucceeds(deleteDoc(doc(db(B), 'friends', B, 'list', A)));
+  });
+});
+
+describe('संचालक (रिपोर्ट, रोक) और "ग्रुप में पूछो"', () => {
+  // संचालक का ईमेल repo में नहीं (केवल SHA-256): MOD_TEST_MAIL=… npm test से ये तीन टेस्ट चलते हैं, वरना छूटते हैं
+  const MOD = 'director', MAIL = process.env.MOD_TEST_MAIL;
+  const modDb = (tok = {}) => env.authenticatedContext(MOD, { email: MAIL, email_verified: true, ...tok }).firestore();
+  const rep = { reporter: A, kind: 'message', target: B, gid: 'g1', mid: 'm1', text: 'गाली', why: 'abuse' };
+  const grp = () => seed(async (f) => {
+    await setDoc(doc(f, 'groups', 'g1'), { name: 'G', host: A, exam: 'sipahi', members: [A, B], topic: '', code: 'ABC234', createdAt: ago(60) });
+    for (const u of [A, B]) await setDoc(doc(f, 'groups/g1/members', u), { lastMessageAt: ago(5), joinedAt: ago(60) });
+    await setDoc(doc(f, 'groups/g1/messages/m1'), { uid: B, name: 'bob', text: 'x', at: ago(3) });
+    await setDoc(doc(f, 'reports', 'r1'), { ...rep, at: ago(2) });
+  });
+  const say = (uid, id, over = {}) => {
+    const d = db(uid), b = writeBatch(d);
+    b.update(doc(d, 'groups/g1/members', uid), { lastMessageAt: serverTimestamp() });
+    b.set(doc(d, 'groups/g1/messages', id), { uid, name: 'x', text: 'इस प्रश्न में मदद चाहिए', at: serverTimestamp(), ...over });
+    return b.commit();
+  };
+  const ban = (days, by = MOD) => ({ until: Timestamp.fromMillis(Date.now() + days * 864e5), name: 'bob', at: serverTimestamp(), by });
+
+  test('केवल जाँचे हुए ईमेल वाला संचालक रिपोर्ट पढ़े और फ़ैसला लिखे', { skip: !MAIL }, async () => {
+    await grp();
+    await assertSucceeds(getDocs(query(collection(modDb(), 'reports'), orderBy('at', 'desc'), limit(30))));
+    await assertSucceeds(updateDoc(doc(modDb(), 'reports', 'r1'), { st: 'del', by: MOD, doneAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(modDb(), 'reports', 'r1'), { st: 'none', by: MOD, doneAt: serverTimestamp(), text: 'बदला' }));
+    await assertFails(updateDoc(doc(modDb(), 'reports', 'r1'), { st: 'xyz', by: MOD, doneAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(modDb(), 'reports', 'r1')));
+    // बड़े अक्षर वाला वही ईमेल चले; बिना जाँचा या दूसरा न चले
+    await assertSucceeds(getDoc(doc(modDb({ email: MAIL.toUpperCase() }), 'reports', 'r1')));
+    await assertFails(getDoc(doc(modDb({ email_verified: false }), 'reports', 'r1')));
+    await assertFails(getDoc(doc(modDb({ email: 'x' + MAIL }), 'reports', 'r1')));
+  });
+  test('संचालक एक संदेश देखे और हटाए, पर ग्रुप की पूरी चैट या सदस्य-सूची नहीं', { skip: !MAIL }, async () => {
+    await grp();
+    await assertSucceeds(getDoc(doc(modDb(), 'groups/g1/messages/m1')));
+    await assertFails(getDocs(collection(modDb(), 'groups/g1/messages')));
+    await assertFails(getDoc(doc(modDb(), 'groups/g1')));
+    await assertSucceeds(deleteDoc(doc(modDb(), 'groups/g1/messages/m1')));
+  });
+  test('रोक: संदेश, नया ग्रुप, कोड से जुड़ना बंद; तारीख़ बीतते ही या हटाते ही खुला', { skip: !MAIL }, async () => {
+    await grp();
+    await assertSucceeds(say(B, 'n1'));
+    await assertSucceeds(setDoc(doc(modDb(), 'bans', B), ban(7)));
+    await assertFails(setDoc(doc(modDb(), 'bans', MOD), ban(7)));
+    await seed((f) => updateDoc(doc(f, 'groups/g1/members', B), { lastMessageAt: ago(5) }));
+    await assertFails(say(B, 'n2'));
+    await assertSucceeds(say(A, 'n3'));
+    await assertSucceeds(getDoc(doc(db(B), 'bans', B)));
+    await assertFails(getDoc(doc(db(A), 'bans', B)));
+    await assertFails(deleteDoc(doc(db(B), 'bans', B)));
+    await seed((f) => updateDoc(doc(f, 'bans', B), { until: ago(1) }));
+    await assertSucceeds(say(B, 'n4'));
+  });
+  test('छात्र न रोक लगा सके, न संचालक बन सके', async () => {
+    await grp();
+    await assertFails(setDoc(doc(db(A), 'bans', B), ban(7, A)));
+    await assertFails(setDoc(doc(db(A), 'mods', A), { at: serverTimestamp() }));
+    await assertFails(getDocs(collection(db(A), 'reports')));
+    if (MAIL) await assertSucceeds(setDoc(doc(modDb(), 'mods', MOD), { at: serverTimestamp() }));
+  });
+  test('q (MCQ) साथ जाए; बहुत लंबा, नंबर या लिंक वाला नहीं', async () => {
+    await grp();
+    await assertSucceeds(say(A, 'q1', { q: 'संविधान कब लागू हुआ?\n(A) 1947\n(B) 1950' }));
+    for (const q of ['x'.repeat(1201), '', 'फ़ोन 9876543210', 'https://x.com', 5]) {
+      await seed((f) => updateDoc(doc(f, 'groups/g1/members', A), { lastMessageAt: ago(5) }));
+      await assertFails(say(A, 'q2', { q }));
+    }
   });
 });
 

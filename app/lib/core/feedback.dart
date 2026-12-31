@@ -11,7 +11,7 @@ import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
-import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeSound, MusicPort, Sfx, SfxSynth;
+import 'package:oprep_arcade/oprep_arcade.dart' show ArcadeSound, MusicPort, Sfx, SfxSynth, renderSfxWav, sfxAudioContext;
 
 /// ऐप के मौक़े
 enum Cue { correct, wrong, combo, coin, win, levelUp }
@@ -37,26 +37,71 @@ class Haptics {
 }
 
 /// असली player: WAV एक बार बनाकर याद, 2 players का छोटा pool; कोई भी गड़बड़ी चुपचाप (आवाज़ सजावट है)।
+/// isolate में WAV — top-level, ताकि closure सिर्फ़ [c] पकड़े (देखें [SynthCuePlayer._bytes])
+Future<Uint8List> renderCueWav(Cue c) => Isolate.run(() => CueSynth.wav(c));
+
 class SynthCuePlayer implements CuePlayer {
-  SynthCuePlayer({this.volume = .7});
+  SynthCuePlayer({this.volume = .9});
   final double volume;
   final Map<Cue, Uint8List> _cache = {};
   final Map<Cue, Future<Uint8List>> _pending = {};
   final List<AudioPlayer> _pool = [];
   int _next = 0;
 
+  final Map<Sfx, Uint8List> _sfxCache = {};
+  final Map<Sfx, Future<Uint8List>> _sfxPending = {};
+
+  /// v0.3.9 ROOT-CAUSE FIX: the isolate closure used to sit in this instance method, so it captured `this` — and with it the
+  /// AudioPlayer pool (unsendable `Completer`). After the first sound had created a player, every other cue failed to
+  /// synthesise and the failed Future stayed cached: "ग़लत पर आवाज़ आती है, सही पर नहीं"। [renderCueWav] captures only [c].
   Future<Uint8List> _bytes(Cue c) {
     final hit = _cache[c];
     if (hit != null) return Future.value(hit);
-    return _pending[c] ??= Isolate.run(() => CueSynth.wav(c)).then((b) => _cache[c] = b);
+    return _pending[c] ??= renderCueWav(c).then((b) => _cache[c] = b, onError: (Object e) {
+      _pending.remove(c);
+      throw e;
+    });
+  }
+
+  Future<Uint8List> _sfxBytes(Sfx s) {
+    final hit = _sfxCache[s];
+    if (hit != null) return Future.value(hit);
+    return _sfxPending[s] ??= renderSfxWav(s).then((b) => _sfxCache[s] = b, onError: (Object e) {
+      _sfxPending.remove(s);
+      throw e;
+    });
+  }
+
+  /// पूल का अगला player; नया हो तो audio focus नहीं माँगता (एक धुन दूसरी को बीच में न काटे, छात्र का गाना न रुके)
+  Future<AudioPlayer> _player() async {
+    if (_pool.length < 3) {
+      final p = AudioPlayer(playerId: 'oprep_cue_${_pool.length}');
+      _pool.add(p);
+      try {
+        await p.setAudioContext(sfxAudioContext);
+      } catch (_) {}
+      return p;
+    }
+    return _pool[_next++ % _pool.length];
+  }
+
+  /// v0.3.9: कोई भी package-ध्वनि सीधे (लगातार सही की ऊँची होती "डिंग")
+  Future<void> playSfx(Sfx s) async {
+    try {
+      final b = await _sfxBytes(s);
+      final p = await _player();
+      await p.stop();
+      await p.setReleaseMode(ReleaseMode.stop);
+      await p.setVolume(volume);
+      await p.play(BytesSource(b, mimeType: 'audio/wav'));
+    } catch (_) {}
   }
 
   @override
   Future<void> play(Cue c) async {
     try {
       final b = await _bytes(c);
-      if (_pool.length < 2) _pool.add(AudioPlayer(playerId: 'oprep_cue_${_pool.length}'));
-      final p = _pool[_next++ % _pool.length];
+      final p = await _player();
       await p.stop();
       await p.setReleaseMode(ReleaseMode.stop);
       await p.setVolume(volume);
@@ -108,9 +153,14 @@ class CueFeedback {
     }
   }
 
-  /// सही: गहरी थप (medium) + "टिक"
-  void correct() {
-    _snd(Cue.correct);
+  /// सही: चमकीली "डिंग" — [streak] (लगातार कितना सही) के साथ हर बार एक सुर ऊँची (+7 तक) + medium थप
+  void correct({int streak = 1}) {
+    final p = player;
+    if (p is SynthCuePlayer) {
+      if (soundOn() && !PhoneSound.silent) unawaited(p.playSfx(Sfx.values[Sfx.ding0.index + (streak - 1).clamp(0, 7)]));
+    } else {
+      _snd(Cue.correct);
+    }
     unawaited(_seq([(Haptics.medium, 0)]));
   }
 
@@ -174,6 +224,12 @@ class ComboCounter {
 class PhoneSound {
   static bool silent = false;
   static const _ch = MethodChannel('oprep/music');
+
+  /// फ़ोन की घंटी/कॉल शुरू या ख़त्म (MainActivity.kt)
+  static void watchCalls(void Function(bool on) f) => _ch.setMethodCallHandler((c) async {
+        if (c.method == 'call') f(c.arguments == true);
+      });
+
   static Future<void> refresh() async {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
     try {
@@ -195,7 +251,7 @@ class GatedArcadeSound implements ArcadeSound {
   Future<void> dispose() => inner.dispose();
 }
 
-/// v0.3.4 खेल-संगीत का native player (MusicTrack.kt)। हर गड़बड़ी चुपचाप — संगीत सजावट है।
+/// v0.3.4 खेल-संगीत का native player (MusicTrack.kt)। गड़बड़ी खेल नहीं रोकती, पर छिपती भी नहीं: 'error' → बटन बंद दिखे ([MusicState])।
 class ChannelMusicPort implements MusicPort {
   static const _ch = MethodChannel('oprep/music');
   Future<T?> _call<T>(String m, [Object? a]) async {
@@ -211,7 +267,7 @@ class ChannelMusicPort implements MusicPort {
   @override
   Future<void> load(String id, List<Uint8List> layers) => _call<bool>('load', {'id': id, 'layers': layers});
   @override
-  Future<String> play(String id, List<double> gains, double volume) async => await _call<String>('play', {'id': id, 'gains': gains, 'volume': volume}) ?? 'missing';
+  Future<String> play(String id, List<double> gains, double volume, {bool force = false}) async => await _call<String>('play', {'id': id, 'gains': gains, 'volume': volume, 'force': force}) ?? 'error';
   @override
   Future<void> gains(List<double> g) => _call<bool>('gains', {'gains': g});
   @override

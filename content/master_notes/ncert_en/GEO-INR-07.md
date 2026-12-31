@@ -397,7 +397,7 @@ There are only three ways for population to change: births, deaths, and migratio
 > **Trick: Stages of the curve**
 > - The middle (second) stage in the urbanisation curve is the one with rapid growth, hence the name **accelerated**. India is counted in the medium stage during 1961-2001.
 
-## 16. Urbanisation Trends in India
+## 16. Urbanisation Trends in India: 1901 to 2011
 
 | Census year | Urban population (%) | Decadal growth (%) | Towns/Agglomerations |
 |---|---|---|---|

@@ -638,7 +638,7 @@ Gandhiji's economic thought is decentralized, self-reliant, and moral; it is opp
 > - **Charkha**: Self-reliance, criticism of machines, dignity of labour; in the middle strip of the tricolour in **1931**.
 > - **Dhoti**: Empathy with the poor; **Khadi**: Symbol of nationalism and economic freedom.
 
-## 16. From constructive work to the Salt Satyagraha
+## 16. 1924–1930: from constructive work to the Salt Satyagraha
 
 - After being released from jail in **February 1924**, Gandhiji focused on **Khadi** and **untouchability eradication**. He was as much a **social reformer** as a politician: liberation from child marriage and untouchability, Hindu-Muslim harmony, and economic self-reliance through Khadi were his programmes.
 - **1928**: A nationwide campaign was launched against the all-white **Simon Commission**; Gandhiji did not participate but gave his blessings; he also blessed the **Bardoli** peasant satyagraha.

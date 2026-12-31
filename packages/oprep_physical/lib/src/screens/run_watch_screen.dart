@@ -1,17 +1,24 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show G;
 
 import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
+import '../run_coach.dart';
 import '../run_tracker.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../widgets/charts.dart';
+import '../widgets/route_map.dart';
+import 'band_boxes.dart';
+import 'home_widgets.dart' show EarphoneLine, PFit, PSlab;
 import 'run_history_screen.dart';
+import 'run_live_view.dart';
 
 /// GPS running watch with the exam's distance, time limit and mark bands.
 ///
@@ -33,7 +40,15 @@ class RunWatchScreen extends StatefulWidget {
     this.voice,
     this.clock,
     this.guideAction,
+    this.coachName,
+    this.onCoachNameChanged,
   });
+
+  /// What the spoken coach calls the student (shown and editable before the run). null or empty = no name.
+  final String? coachName;
+
+  /// The student changed the name (as typed, may be empty); the host stores it.
+  final ValueChanged<String>? onCoachNameChanged;
 
   /// The host's voice-guide button (🔊) for the app bar; hidden while a run is live. null = none.
   final Widget? guideAction;
@@ -79,10 +94,21 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   RunFix? _lastFix;
   RunTracker? _tracker;
   Timer? _ticker;
+  Timer? _coolTimer;
   bool _voiceOn = true;
+
+  /// What "आवाज़ परखें" last spoke (shown below the button).
+  String? _tested;
   String _voiceLang = 'hi';
   DateTime? _startedAt;
   bool _saved = false;
+
+  /// "कोच का हौसला". Like [_voiceOn] it is on again each time this page opens.
+  bool _cheerOn = true;
+  late String _coachName = (widget.coachName ?? '').trim().characters.take(_coachNameMax).toString();
+  late final _nameField = TextEditingController(text: _coachName);
+  static const _coachNameMax = 20;
+  RunCoach? _coach;
   late List<RunSession> _history = List.of(widget.history);
 
   /// Exposed for tests.
@@ -98,9 +124,11 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   @override
   void dispose() {
+    _coolTimer?.cancel();
     _ticker?.cancel();
     _sub?.cancel();
     _voice.stop();
+    _nameField.dispose();
     super.dispose();
   }
 
@@ -143,27 +171,44 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   void _onFix(RunFix f) {
     _lastFix = f;
     _tracker?.addFix(f);
+    _coach?.tick();
     if (mounted) setState(() {});
   }
 
+  EventScore _projScore(double seconds) => projectedScore(_run!, seconds);
+
   int _grade(double seconds) {
     final r = _run!;
-    final e = PetEngine.scoreEvent(r, seconds);
+    final e = _projScore(seconds);
     if (!e.passed) return -1;
     return r.scored ? e.marks : 1;
   }
 
   Future<void> _start() async {
     final r = _run!;
+    _commitName();
     _voiceLang = _voiceOn ? await _voice.init(widget.lang) : widget.lang;
     final t = RunTracker(
       targetMeters: r.distanceMeters!,
+      checkpointMeters: RunCoach.everyMeters,
       grade: _grade,
       onEvent: _onRunEvent,
       clock: widget.clock,
     );
+    final coach = RunCoach(
+      rule: r,
+      tracker: t,
+      lang: _voiceLang,
+      name: _coachName,
+      encourage: _cheerOn,
+      bestMs: bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!),
+      speak: (text) {
+        if (_voiceOn) _voice.speak(text);
+      },
+    );
     setState(() {
       _tracker = t;
+      _coach = coach;
       _startedAt = DateTime.now();
       _phase = _Phase.live;
       _saved = false;
@@ -172,31 +217,96 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (_lastFix != null) t.addFix(_lastFix!);
     _listen(foreground: true);
     _ticker = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      coach.tick();
       if (mounted) setState(() {});
     });
-    _say(PStrings(_voiceLang).t('v_start'));
+    coach.start();
   }
 
-  void _say(String text) {
-    if (_voiceOn) _voice.speak(text);
+  Future<void> _testVoice() async {
+    var lang = widget.lang;
+    try {
+      // a phone without a working speech engine may never answer
+      lang = await _voice.init(widget.lang).timeout(const Duration(seconds: 3), onTimeout: () => widget.lang);
+    } catch (_) {}
+    if (!mounted || !_voiceOn || _phase != _Phase.ready) return;
+    final text = RunCoach.sample(_run!, lang);
+    setState(() => _tested = text);
+    try {
+      await _voice.speak(text);
+    } catch (_) {}
   }
+
+  void _setVoice(bool on) {
+    setState(() {
+      _voiceOn = on;
+      _tested = null;
+    });
+    if (!on) _voice.stop().ignore();
+  }
+
+  void _commitName() {
+    final name = _nameField.text.trim();
+    if (name == _coachName) return;
+    _coachName = name;
+    widget.onCoachNameChanged?.call(name);
+  }
+
+  Widget _voiceCard() => PBox(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.record_voice_over, color: PC.muted),
+            const SizedBox(width: 10),
+            Expanded(child: Text(s.t('voice'), style: pBody.copyWith(fontSize: 15))),
+            Switch(key: const ValueKey('rw_voice_switch'), value: _voiceOn, onChanged: _setVoice),
+          ]),
+          Row(children: [
+            Icon(Icons.campaign_rounded, color: _voiceOn ? PC.muted : PC.faint),
+            const SizedBox(width: 10),
+            Expanded(child: Text(s.t('rw_cheer'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint))),
+            Switch(key: const ValueKey('rw_cheer_switch'), value: _voiceOn && _cheerOn, onChanged: _voiceOn ? (on) => setState(() => _cheerOn = on) : null),
+          ]),
+          const SizedBox(height: 4),
+          Text(s.t('rw_coach_name'), style: pBody.copyWith(fontSize: 15, color: _voiceOn ? null : PC.faint)),
+          const SizedBox(height: 4),
+          TextField(
+            key: const ValueKey('rw_coach_name'),
+            controller: _nameField,
+            enabled: _voiceOn,
+            style: pBody.copyWith(color: _voiceOn ? null : PC.faint),
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.words,
+            inputFormatters: [LengthLimitingTextInputFormatter(_coachNameMax)],
+            decoration: InputDecoration(isDense: true, hintText: s.t('rw_coach_name_hint'), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+            onEditingComplete: () {
+              _commitName();
+              FocusScope.of(context).unfocus();
+            },
+            onTapOutside: (_) {
+              _commitName();
+              FocusScope.of(context).unfocus();
+            },
+          ),
+          const SizedBox(height: 10),
+          EarphoneLine(s),
+          Text(s.t('rw_one_ear'), style: pSmall),
+          const SizedBox(height: 2),
+          PSlab(key: const ValueKey('rw_voice_test'), label: s.t('rw_voice_test'), icon: Icons.volume_up_rounded, expand: true, onTap: _voiceOn ? _testVoice : null),
+          if (_tested case final x?) Text(x, key: const ValueKey('rw_voice_said'), style: pBody.copyWith(fontSize: 14.5)),
+        ]),
+      );
 
   void _onRunEvent(RunEvent e) {
-    final vs = PStrings(_voiceLang);
-    switch (e) {
-      case SplitEvent():
-        _say(vs.f('v_split', {'n': (e.index * (_tracker?.splitMeters ?? 1000) / 1000).round(), 't': spokenTime(vs, e.cumulativeMs / 1000)}));
-      case PaceDropEvent():
-        _say(e.level < 0 || !_run!.scored ? vs.t('v_drop_fail') : vs.f('v_drop_marks', {'m': e.level}));
-      case FinishEvent():
-        final sec = e.targetTimeMs / 1000;
-        final sc = PetEngine.scoreEvent(_run!, sec);
-        final t = spokenTime(vs, sec);
-        _say(!sc.passed
-            ? vs.f('v_finish_fail', {'t': t})
-            : (_run!.scored ? vs.f('v_finish_marks', {'t': t, 'm': sc.marks}) : vs.f('v_finish_pass', {'t': t})));
-        // let the tracker finish notifying first
-        scheduleMicrotask(_finish);
+    _coach!.onEvent(e);
+    // let the tracker finish notifying first
+    if (e is FinishEvent) {
+      scheduleMicrotask(_finish);
+      // GPS has stopped at the line; after a walk of a minute and a half the coach reminds once to stretch
+      _coolTimer?.cancel();
+      _coolTimer = Timer(const Duration(seconds: 90), () {
+        if (mounted && _phase == _Phase.done && _voiceOn) _voice.speak(PStrings(_voiceLang).t('v_cool_stretch'));
+      });
     }
   }
 
@@ -215,11 +325,14 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => themed(AlertDialog(
-          title: Text(s.t('stop_q'), style: pH2),
+          title: Text(s.t('stop_q'), style: pH2.copyWith(color: Plain.title(PC.text, bad: true))),
           content: Text(s.t('stop_body'), style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, color: PC.muted)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('cancel'), style: const TextStyle(color: PC.muted))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('stop'))),
+            FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: PC.red, foregroundColor: Plain.on ? Plain.white : G.hi),
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(s.t('stop'))),
           ],
         )),
       );
@@ -262,8 +375,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 
   void _reset() {
+    _coolTimer?.cancel();
     setState(() {
       _tracker = null;
+      _coach = null;
       _phase = _Phase.ready;
       _saved = false;
     });
@@ -272,7 +387,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   void _openHistory() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RunHistoryScreen(runs: _history, exam: widget.exam, gender: widget.gender, lang: widget.lang),
+      builder: (_) => RunHistoryScreen(runs: _history, exam: widget.exam, gender: widget.gender, region: widget.region, lang: widget.lang),
     ));
   }
 
@@ -288,15 +403,19 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _Phase.live => _live(),
       _Phase.done => _done(),
     };
-    return themed(PopScope(
+    return themed(PopScope<dynamic>(
       canPop: _phase != _Phase.live,
+      onPopInvokedWithResult: (popped, _) {
+        if (popped) _commitName();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(s.t('rw_title')),
           automaticallyImplyLeading: _phase != _Phase.live,
           actions: [
             if (widget.guideAction != null && _phase != _Phase.live) widget.guideAction!,
-            if (_phase == _Phase.ready || _phase == _Phase.live) Padding(padding: const EdgeInsets.only(right: 12), child: _gpsChip()),
+            // while running it is on the map
+            if (_phase == _Phase.ready) Padding(padding: const EdgeInsets.only(right: 12), child: _gpsChip()),
           ],
         ),
         body: SafeArea(top: false, child: body),
@@ -344,33 +463,42 @@ class RunWatchScreenState extends State<RunWatchScreen> {
           for (final a in actions) ...[const SizedBox(height: 10), a],
         ]),
       ),
+      const SizedBox(height: 16),
+      ..._bandSection(),
     ]);
   }
 
   Widget _targetCard() {
     final r = _run!;
+    final goal = [
+      s.f('rw_goal_pass', {'t': bandText(s, r, r.passBand)}),
+      if (r.scored) s.f('rw_goal_full', {'t': bandText(s, r, r.bands.first), 'm': r.bands.first.marks}),
+    ].join(' · ');
     return PBox(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(s.t('rw_target'), style: pSmall),
-        Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pH2),
-        const SizedBox(height: 6),
-        Row(children: [
-          Text(s.t(r.implementKey!), style: numStyle(22, color: PC.lime)),
-          const Spacer(),
-          Text(s.f('rw_limit', {'t': fmtClock(r.passBand.limit)}), style: pBody),
-        ]),
-        const SizedBox(height: 8),
-        for (final b in r.bands)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 1.5),
-            child: Row(children: [
-              Expanded(child: Text(bandText(s, r, b), style: pSmall.copyWith(color: PC.text, fontSize: 14))),
-              Text(r.scored ? s.f('marks_n', {'n': b.marks}) : s.t('pass'), style: numStyle(14, color: PC.lime)),
-            ]),
-          ),
-        if (r.noteKey != null) Text(s.t(r.noteKey!), style: pSmall.copyWith(color: PC.yellowText)),
+        Text('${examName(s, widget.exam)} · ${s.t('gender_${widget.gender.id}')}', style: pSmall),
+        PFit(Text(s.f('rw_goal', {'d': s.t(r.implementKey!)}), style: numStyle(23, color: Plain.title(PC.lime)).copyWith(height: 1.3))),
+        PFit(Text(goal, style: pH2)),
       ]),
     );
+  }
+
+  /// The exam's time bands as boxes, with what they mean.
+  List<Widget> _bandSection() {
+    final r = _run!;
+    return [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.graphic_eq_rounded, size: 20, color: G.gold2.pg),
+        const SizedBox(width: 6),
+        Expanded(child: Text(s.t('rw_live_fb'), style: pBody.copyWith(fontSize: 15, height: 1.25, color: PC.text.pg))),
+      ]),
+      const SizedBox(height: 8),
+      RunBandBoxes(s: s, rule: r),
+      const SizedBox(height: 6),
+      Text(s.t(r.scored ? 'rw_est_marks' : 'rw_est_pass'), style: pSmall.copyWith(color: PC.muted.pg)),
+      if (r.noteKey != null) Text(s.t(r.noteKey!), style: pSmall.copyWith(color: PC.yellowText.pg)),
+    ];
   }
 
   Widget _ready() {
@@ -381,6 +509,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
           _targetCard(),
+          const SizedBox(height: 10),
+          ..._bandSection(),
           const SizedBox(height: 12),
           PBox(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -396,20 +526,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                   ),
                 ),
               ]),
-              const SizedBox(height: 8),
-              Text(s.t('gps_note'), style: pSmall),
             ]),
           ),
           const SizedBox(height: 12),
-          PBox(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(children: [
-              const Icon(Icons.record_voice_over, color: PC.muted),
-              const SizedBox(width: 10),
-              Expanded(child: Text(s.t('voice'), style: pBody.copyWith(fontSize: 15))),
-              Switch(value: _voiceOn, onChanged: (v) => setState(() => _voiceOn = v)),
-            ]),
-          ),
+          _voiceCard(),
           const SizedBox(height: 12),
           PNote(s.t('screen_off_note'), icon: Icons.screen_lock_portrait),
           const SizedBox(height: 12),
@@ -421,7 +541,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(s.t('run_history'), style: pBody),
-                  if (best != null) Text(s.f('best_time', {'t': fmtFinish(best / 1000)}), style: pSmall),
+                  if (best != null) Text(s.f('best_time', {'t': fmtClockMs(best.round())}), style: pSmall),
                 ]),
               ),
               const Icon(Icons.chevron_right, color: PC.muted),
@@ -447,72 +567,21 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         ]),
       );
 
-  String _projText(double? proj) {
-    if (proj == null) return '–';
-    final sc = PetEngine.scoreEvent(_run!, proj);
-    final res = !sc.passed ? s.t('fail') : (_run!.scored ? s.f('marks_n', {'n': sc.marks}) : s.t('pass'));
-    return '${fmtClock(proj)} → $res';
-  }
-
   Widget _live() {
     final t = _tracker!;
-    final r = _run!;
-    final elapsed = t.elapsedMs / 1000;
-    final limit = r.passBand.limit;
-    final left = limit - elapsed;
     final proj = t.projectedFinishSec;
-    final projOk = proj == null ? null : PetEngine.scoreEvent(r, proj).passed;
-    final paused = t.state == RunState.paused;
-    return Column(children: [
-      Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
-          Center(child: Text(fmtClock(elapsed), style: numStyle(72, color: paused ? PC.muted : PC.text))),
-          if (paused) Center(child: PTag(s.t('paused'), fg: PC.yellowText, bg: PC.yellowBg)),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(value: t.progress, minHeight: 10, backgroundColor: PC.line, color: PC.lime),
-          ),
-          const SizedBox(height: 12),
-          Row(children: [
-            _stat(s.t('distance'), fmtDistance(s, t.distance), color: PC.lime),
-            _stat(s.t('remaining'), fmtDistance(s, t.remainingMeters)),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            _stat(s.t('pace_now'), fmtPace(s, t.currentPaceSecPerKm), size: 20),
-            _stat(s.t('pace_avg'), fmtPace(s, t.avgPaceSecPerKm), size: 20),
-          ]),
-          const SizedBox(height: 12),
-          PBox(
-            color: projOk == false ? PC.redBg : PC.card,
-            child: Row(children: [
-              _stat(s.t('time_left'), left >= 0 ? fmtClock(left) : s.t('over_limit'), color: left >= 0 ? PC.text : PC.redText, size: 22),
-              _stat(s.t('at_this_pace'), _projText(proj), color: projOk == false ? PC.redText : PC.lime, size: 20),
-            ]),
-          ),
-          const SizedBox(height: 12),
-          _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)),
-          const SizedBox(height: 12),
-          RouteView(route: t.route, height: 150, scaleLabel: (m) => fmtDistance(s, m)),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Row(children: [
-          Expanded(
-            child: PButton(
-              label: paused ? s.t('resume') : s.t('pause'),
-              icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              outline: !paused,
-              onPressed: () => setState(() => paused ? t.resume() : t.pause()),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(child: PButton(label: s.t('stop'), icon: Icons.stop_rounded, outline: true, danger: true, onPressed: _confirmStop)),
-        ]),
-      ),
-    ]);
+    return RunLiveView(
+      s: s,
+      rule: _run!,
+      tracker: t,
+      score: proj == null ? null : _projScore(proj),
+      accuracy: _lastFix?.accuracy,
+      onPauseResume: () => setState(() {
+        t.state == RunState.paused ? t.resume() : t.pause();
+        _coach!.tick();
+      }),
+      onStop: _confirmStop,
+    );
   }
 
   Widget _splitsCard(List<int> splits, double splitMeters, {(double, int)? partial}) {
@@ -558,13 +627,13 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
           PBox(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? PC.lime : PC.yellowText)),
+              Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? Plain.title(PC.lime) : PC.yellowText)),
               const SizedBox(height: 6),
               if (reached) ...[
                 Text(s.f('finish_time', {'dist': s.t(r.implementKey!)}), style: pSmall),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(fmtFinish(t.targetTimeMs! / 1000), style: numStyle(48)),
-                  const Spacer(),
+                  Expanded(child: Align(alignment: Alignment.centerLeft, child: PFit(Text(fmtClockMs(t.targetTimeMs!), style: numStyle(48))))),
+                  const SizedBox(width: 8),
                   if (!sc!.passed)
                     PTag(s.t('fail'), fg: PC.redText, bg: PC.redBg)
                   else if (r.scored)
@@ -572,24 +641,50 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                   else
                     PTag(s.t('pass'), fg: PC.greenText, bg: PC.greenBg),
                 ]),
+                const SizedBox(height: 6),
+                RunBandBoxes(s: s, rule: r, strip: true, lit: runBandIndex(sc)),
+                const SizedBox(height: 4),
                 if (sc.tip != null && sc.tip!.kind != TipKind.margin) Text(tipText(s, sc.tip!), style: pBody.copyWith(fontSize: 15)),
               ] else
                 Row(children: [
                   _stat(s.t('distance'), fmtDistance(s, t.distance), color: PC.lime),
-                  _stat(s.t('time'), fmtClock(t.elapsedMs / 1000)),
+                  _stat(s.t('time'), fmtClockMs(t.elapsedMs)),
                 ]),
               const SizedBox(height: 6),
               Text('${s.t('pace_avg')}: ${fmtPace(s, t.avgPaceSecPerKm)}', style: pSmall),
             ]),
           ),
+          if (reached) ...[
+            const SizedBox(height: 12),
+            PBox(
+              key: const ValueKey('rw_cool'),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(s.t('cool_title'), style: pH2),
+                const SizedBox(height: 4),
+                Text(s.t('cool_walk'), style: pBody.copyWith(fontSize: 15)),
+                const SizedBox(height: 6),
+                Text(s.t('cool_then'), style: pSmall),
+                for (var i = 1; i <= 5; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('$i. ', style: pBody.copyWith(fontSize: 15, color: PC.green)),
+                      Expanded(child: Text(s.t('cool_$i'), style: pBody.copyWith(fontSize: 15))),
+                    ]),
+                  ),
+                const SizedBox(height: 6),
+                Text(s.t('cool_water'), style: pSmall),
+              ]),
+            ),
+          ],
           const SizedBox(height: 12),
           _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)),
           const SizedBox(height: 12),
-          Text(s.t('route'), style: pSmall),
+          Text(s.t('route'), style: pSmall.copyWith(color: PC.muted.pg)),
           const SizedBox(height: 6),
-          RouteView(route: t.route, height: 220, scaleLabel: (m) => fmtDistance(s, m)),
+          SizedBox(height: 320, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),
           const SizedBox(height: 8),
-          Text(s.t('gps_note'), style: pSmall),
+          Text(s.t('gps_note'), style: pSmall.copyWith(color: PC.muted.pg)),
         ]),
       ),
       Padding(
@@ -606,7 +701,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 }
 
-/// Best (lowest) time in ms at the exam distance among saved runs, or null.
+/// Best (lowest) time in ms at [targetMeters] (±1 m) among saved runs, or null.
+/// Only runs started for [exam] count: every exam's practice is separate.
 int? bestExamTimeMs(List<RunSession> runs, PetExam exam, PetGender gender, double targetMeters) {
   int? best;
   for (final r in runs) {

@@ -1,9 +1,10 @@
 // v0.3.4: खेल-रिकॉर्डिंग (popup, customise sheet, intro/outro, पट्टी, pause, शेयर), ऐप-वीडियो (floating controller,
-// स्पर्श-घेरे, 10 मिनट), निजता (Sensitive), promo allowlist, संगीत/आवाज़ की सेटिंग, ALFA ब्रांडिंग, नया drawer।
+// स्पर्श-घेरे, 3 मिनट), निजता (Sensitive), promo allowlist, संगीत/आवाज़ की सेटिंग, ALFA ब्रांडिंग, नया drawer।
 // goldens: हिं/EN × 360×800 (drawer 320 भी)। चलाएँ: flutter test test/v034_test.dart  (goldens बदलें: --update-goldens)
 // promo-hash जाँच (असली ईमेल repo में नहीं): OPREP_PROMO_EMAILS="a@x,b@y" flutter test test/v034_test.dart
 import 'dart:async';
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Widget _app(AppState st, Widget home, {bool layer = false}) => AppScope(
@@ -100,7 +102,7 @@ Future<void> _settle(WidgetTester t, [int n = 8]) async {
 
 const _summary = ArcadePlaySummary(
   // (v0.3.8: 'practice' की MCQ-खिड़की पर popup नहीं — popup वाले टेस्ट दूसरे खेल से)
-  info: ArcadePlayInfo(gameId: 'fast_fire', titleHi: 'प्रश्न-बारिश', titleEn: 'Question Rain'),
+  info: ArcadePlayInfo(gameId: 'math_rain', titleHi: 'गणित-बारिश', titleEn: 'Math Rain'),
   points: 1840,
   correct: 9,
   answered: 10,
@@ -123,10 +125,12 @@ Future<void> _end(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
   await t.pump(const Duration(milliseconds: 100));
   RecordingController.instance.dispose();
-  await t.pump(const Duration(seconds: 1));
+  await t.pump(const Duration(seconds: 3)); // 2 सेकंड बाद सहेजना भी पूरा
 }
 
 void main() {
+  // गेम-रूप: मेनू के हिस्से खुलते-बंद होते हैं — इन टेस्टों में सारे खुले (हर पंक्ति ढूँढी जा सके)
+  setUp(AppDrawer.openAll);
   TestWidgetsFlutterBinding.ensureInitialized();
   final clip = <String>[];
   setUpAll(() {
@@ -185,14 +189,15 @@ void main() {
         ..theme = RecTheme.police
         ..lineKey = null
         ..customLine = 'आज 20 सवाल'
-        ..faceLarge = true
+        ..faceShape = FaceShape.tall
+        ..faceScale = 1.4
         ..ring = 3
-        ..corner = BubbleCorner.bottomLeft
+        ..long = true
         ..music = false;
       final q = RecordPrefs.fromJson(p.toJson().cast<String, dynamic>());
-      expect((q.theme, q.lineKey, q.customLine, q.faceLarge, q.ring, q.corner, q.music), (RecTheme.police, null, 'आज 20 सवाल', true, 3, BubbleCorner.bottomLeft, false));
-      final bad = RecordPrefs.fromJson({'th': 'xyz', 'rg': 99, 'cn': 1});
-      expect((bad.theme, bad.ring, bad.corner), (RecTheme.gold, ringColors.length - 1, BubbleCorner.topRight));
+      expect((q.theme, q.lineKey, q.customLine, q.faceShape, q.faceScale, q.ring, q.long, q.music), (RecTheme.police, null, 'आज 20 सवाल', FaceShape.tall, 1.4, 3, true, false));
+      final bad = RecordPrefs.fromJson({'th': 'xyz', 'rg': 99, 'fs': 1, 'fz': 99});
+      expect((bad.theme, bad.ring, bad.faceShape, bad.faceScale), (RecTheme.gold, ringColors.length - 1, FaceShape.circle, faceScaleMax));
     });
 
     test('अपनी पंक्ति: 40 अक्षर, फ़ोन/लिंक/गाली छिपे', () {
@@ -327,26 +332,26 @@ void main() {
       rc.dispose();
     });
 
-    test('खेल: 3 मिनट, 2:45 पर चेतावनी; ऐप: 10 मिनट, 9:30 पर; रुका समय सीमा में नहीं', () async {
+    test('खेल: 3 मिनट, 2:45 पर चेतावनी; ऐप: वही 3 मिनट; रुका समय सीमा में नहीं', () async {
       expect((maxSecondsFor(RecMode.game), warnSecondsFor(RecMode.game)), (180, 165));
-      expect((maxSecondsFor(RecMode.app), warnSecondsFor(RecMode.app)), (600, 570));
-      expect(maxSecondsFor(RecMode.promo), 600);
+      expect((maxSecondsFor(RecMode.app), warnSecondsFor(RecMode.app)), (180, 165));
+      expect(maxSecondsFor(RecMode.promo), 180);
       final port = FakeRecorderPort();
       var t = _now;
       final rc = RecordingController(port: port, now: () => t);
       await rc.start(mode: RecMode.app);
-      expect(port.calls.last, 'start:mic=true:game=false:600');
-      t = t.add(const Duration(seconds: 300));
+      expect(port.calls.last, 'start:mic=true:game=false:180');
+      t = t.add(const Duration(seconds: 100));
       await rc.pause();
       t = t.add(const Duration(seconds: 400)); // रुका
       await rc.resume();
       rc.tick();
       expect(rc.warned, isFalse);
-      expect(rc.state, RecState.recording, reason: '300 s सक्रिय — अभी 10 मिनट नहीं');
-      t = t.add(const Duration(seconds: 271));
+      expect(rc.state, RecState.recording, reason: '100 s सक्रिय, अभी 3 मिनट नहीं');
+      t = t.add(const Duration(seconds: 66));
       rc.tick();
       expect(rc.warned, isTrue);
-      t = t.add(const Duration(seconds: 30));
+      t = t.add(const Duration(seconds: 15));
       rc.tick();
       await Future<void>.delayed(Duration.zero);
       expect(port.calls, contains('stop'));
@@ -357,7 +362,7 @@ void main() {
       final port = FakeRecorderPort();
       final rc = RecordingController(port: port);
       await rc.start(mode: RecMode.promo);
-      expect(port.calls.last, 'start:mic=true:game=false:600:promo');
+      expect(port.calls.last, 'start:mic=true:game=false:180:promo');
       rc.dispose();
       expect(PaperAccess.recordingBlocked, isFalse);
       expect(PaperAccess.blocksRecording(10), isFalse);
@@ -429,8 +434,8 @@ void main() {
         await _settle(t, 4);
         await t.scrollUntilVisible(find.byKey(const ValueKey('set_music')), 150, scrollable: find.byType(Scrollable).first);
         await t.pump();
-        expect(find.text(st.s.t('set_music')), findsOneWidget);
-        expect(find.text(st.s.t('set_sound')), findsOneWidget);
+        expect(find.text(st.s.t('set2_music')), findsOneWidget);
+        expect(find.text(st.s.t('set2_sound')), findsOneWidget);
         await t.tap(find.byKey(const ValueKey('set_music')));
         await t.pump();
         expect(st.musicOn, isFalse);
@@ -532,6 +537,12 @@ void main() {
         expect(find.text(st.s.t('rl_uniform')), findsNothing);
         expect(find.byKey(const ValueKey('rs_theme_fire')), findsNothing);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/v34/${lang}_setup_game.png'));
+        await t.ensureVisible(find.byKey(const ValueKey('rs_moreset')));
+        await _settle(t, 2);
+        await t.tap(find.byKey(const ValueKey('rs_moreset')));
+        await _settle(t, 2);
+        await t.ensureVisible(find.byKey(const ValueKey('rs_who_name')));
+        await _settle(t, 2);
         await t.tap(find.byKey(const ValueKey('rs_who_name')));
         await t.pump();
         await t.tap(find.byKey(const ValueKey('rec_go')));
@@ -541,6 +552,8 @@ void main() {
         expect(RecordingController.instance.prefs.theme, RecTheme.gold);
         done = prepareRecording(ctx, RecMode.app);
         await _settle(t, 6);
+        await t.tap(find.byKey(const ValueKey('rs_moreset')));
+        await _settle(t, 2);
         expect(find.byKey(const ValueKey('rs_touch')), findsOneWidget);
         expect(find.byKey(const ValueKey('rs_promo')), findsNothing, reason: 'आम खाते पर promo नहीं');
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/v34/${lang}_setup_app.png'));
@@ -556,6 +569,21 @@ void main() {
         await _end(t);
       });
     }
+
+    testWidgets('झटपट सवाल: डेक खोलते ही popup नहीं (समीक्षा 08 — ऊपर 🎥 बटन ही काफ़ी)', (t) async {
+      _phone(t);
+      await t.runAsync(_fonts);
+      late AppState st;
+      await t.runAsync(() async => st = await _user());
+      RecordingController.instance = RecordingController(port: FakeRecorderPort(), now: () => _now);
+      final hooks = gameRecordHooks(st);
+      await t.pumpWidget(_app(st, const Scaffold(body: Center(child: Text('game'))), layer: true));
+      final f = hooks.beforePlay!(navigatorKey.currentContext!, const ArcadePlayInfo(gameId: 'fast_fire', titleHi: 'झटपट सवाल', titleEn: 'Fast Fire'));
+      await _settle(t, 4);
+      expect(find.byKey(const ValueKey('rec_popup')), findsNothing);
+      await f;
+      await _end(t);
+    });
 
     testWidgets('खेल: popup → (पहली बार) समझाना → sheet → Android अनुमति → intro → खेल → outro → रुककर शेयर-स्क्रीन', (t) async {
       _phone(t);
@@ -785,10 +813,10 @@ void main() {
         await _settle(t, 2);
         await t.tap(find.byKey(const ValueKey('dr_video')));
         await _settle(t, 6);
-        expect(find.byKey(const ValueKey('rs_touch')), findsOneWidget);
+        expect(find.byKey(const ValueKey('rec_setup')), findsOneWidget);
         await t.tap(find.byKey(const ValueKey('rec_go')));
         await _settle(t, 2);
-        expect(port.calls.last, 'start:mic=true:game=true:600');
+        expect(port.calls.last, 'start:mic=true:game=true:180');
         await _settle(t, 5);
         expect(find.byKey(const ValueKey('rec_float')), findsOneWidget);
         expect(find.byKey(const ValueKey('rec_bar')), findsNothing);
@@ -915,7 +943,7 @@ void main() {
           expect(find.text(st.s.t('about')), findsNothing, reason: 'ALFA कार्ड में "ALFA" अलग चमकता है');
           // आख़िरी item ALFA कार्ड ही
           final about = t.getRect(find.byKey(const ValueKey('dr_about')));
-          final privacy = t.getRect(find.text(st.s.t('dr_privacy')));
+          final privacy = t.getRect(find.byKey(const ValueKey('dr_privacy')));
           expect(about.top, greaterThan(privacy.bottom));
           await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/v34/${lang}_${w.toInt()}_drawer_2.png'));
           await _end(t);

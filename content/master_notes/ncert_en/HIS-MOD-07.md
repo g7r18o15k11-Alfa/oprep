@@ -209,7 +209,7 @@ The rebellion was widespread, but it lacked a common plan, organization, and an 
 
 - **Comment on the nature:** This was the **largest armed resistance** against colonialism in India in the 19th century; some consider it the largest anti-colonial armed struggle in the world in the 19th century. (NTPC 2025)
 
-## 11. Consequences
+## 11. Consequences: changed rule after 1858
 
 The British regained control by the end of 1859, but they could not rule with the old policies.
 

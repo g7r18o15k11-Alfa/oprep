@@ -264,8 +264,8 @@ The two base minerals of nuclear energy are uranium and thorium; India has abund
 - **Atomic Energy Commission** was formed in 1948; **Atomic Energy Establishment, Trombay** in 1954, which was renamed **Bhabha Atomic Research Centre (BARC)** in 1967. The program was led by **Homi Jehangir Bhabha**; the first reactor is **Apsara** (4 August 1956) which is water-moderated.
 - Uranium was found limited and thorium adequate in India, hence a **three-stage** nuclear program was devised: the first stage uses PHWR, India is now in the second stage, and the third stage will be thorium-based. Moderators: water, heavy water, graphite.
 
-> **Trick: Uranium-Thorium**
-> - **Tho-Mo-Ke**: Thorium - Monazite - Kerala. **U-Ja-Tu**: Uranium - Jaduguda - Tummalapalle.
+> **Confusion: thorium supply and the largest uranium reserve**
+> - Standard answer: India has abundant **thorium** (the largest reserves in the world, in monazite sand) and limited **uranium**; some exams state that India is self-sufficient in thorium. The largest uranium reserve is in Andhra Pradesh (Tummalapalle), not in Jharkhand (Jaduguda), which is the most famous mine.
 > - Radioactive pollution on the Kerala coast is considered to be due to **thorium (monazite sand)**, not uranium.
 
 > **Trick: Uranium-Thorium**

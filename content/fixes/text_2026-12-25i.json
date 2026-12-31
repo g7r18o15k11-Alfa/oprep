@@ -1,0 +1,362 @@
+[
+{
+"id": "daroga-q-000255",
+"field": "q",
+"old": "यदि cos2 490 + cos2 θ = 1 तो θ है,",
+"new": "यदि cos² 49° + cos² θ = 1 तो θ है,"
+},
+{
+"id": "daroga-q-000255",
+"field": "qe",
+"old": "If cos2 490 + cos2 θ = 1, then θ is,",
+"new": "If cos² 49° + cos² θ = 1, then θ is,"
+},
+{
+"id": "daroga-q-000268",
+"field": "q",
+"old": "यदि 2 cos 300 sin 300 = sin θ हो, तो θ = ?",
+"new": "यदि 2 cos 30° sin 30° = sin θ हो, तो θ = ?"
+},
+{
+"id": "daroga-q-000268",
+"field": "qe",
+"old": "If 2 cos 300 sin 300 = sin θ, then θ = ?",
+"new": "If 2 cos 30° sin 30° = sin θ, then θ = ?"
+},
+{
+"id": "daroga-mq-098860",
+"field": "q",
+"old": "एक चतुर्भुज ABCD में, ∠∠∠∠C और ∠∠∠∠D के समद्विभाजक बिन्दु E पर मिलते हैं। अगर∠∠∠∠CED = 570 और ∠∠∠∠A = 470 हैं, तो ∠∠∠∠B का माप बताइए।",
+"new": "एक चतुर्भुज ABCD में, ∠C और ∠D के समद्विभाजक बिन्दु E पर मिलते हैं। अगर ∠CED = 57° और ∠A = 47° हैं, तो ∠B का माप बताइए।"
+},
+{
+"id": "daroga-mq-098860",
+"field": "x",
+"old": "∠C और ∠D के समद्विभाजकों के बीच का कोण ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nअतः उत्तर: 670",
+"new": "∠C और ∠D के समद्विभाजकों के बीच का कोण ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nअतः उत्तर: 67°"
+},
+{
+"id": "daroga-mq-098860",
+"field": "xe",
+"old": "The angle between the bisectors of ∠C and ∠D is ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nSo the answer is: 670",
+"new": "The angle between the bisectors of ∠C and ∠D is ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nSo the answer is: 67°"
+},
+{
+"id": "ntpc-mx-mq-098860",
+"field": "q",
+"old": "एक चतुर्भुज ABCD में, ∠∠∠∠C और ∠∠∠∠D के समद्विभाजक बिन्दु E पर मिलते हैं। अगर∠∠∠∠CED = 570 और ∠∠∠∠A = 470 हैं, तो ∠∠∠∠B का माप बताइए।",
+"new": "एक चतुर्भुज ABCD में, ∠C और ∠D के समद्विभाजक बिन्दु E पर मिलते हैं। अगर ∠CED = 57° और ∠A = 47° हैं, तो ∠B का माप बताइए।"
+},
+{
+"id": "ntpc-mx-mq-098860",
+"field": "x",
+"old": "∠C और ∠D के समद्विभाजकों के बीच का कोण ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nअतः उत्तर: 670",
+"new": "∠C और ∠D के समद्विभाजकों के बीच का कोण ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nअतः उत्तर: 67°"
+},
+{
+"id": "ntpc-mx-mq-098860",
+"field": "xe",
+"old": "The angle between the bisectors of ∠C and ∠D is ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nSo the answer is: 670",
+"new": "The angle between the bisectors of ∠C and ∠D is ∠CED = (∠A + ∠B) ÷ 2\n57° = (47° + ∠B) ÷ 2\n∠B = 114° − 47° = 67°\nSo the answer is: 67°"
+},
+{
+"id": "ntpc-mx-mq-098860",
+"field": "qe",
+"old": "In a quadrilateral ABCD, the bisectors of ∠C and ∠D meet at point E. If ∠CED = 570 and ∠A = 470, state the measure of ∠B.",
+"new": "In a quadrilateral ABCD, the bisectors of ∠C and ∠D meet at point E. If ∠CED = 57° and ∠A = 47°, state the measure of ∠B."
+},
+{
+"id": "daroga-q-000805",
+"field": "q",
+"old": "त्रिभुज ABC का शीर्ष कोण A, 900 का है। BC का लम्बाई ज्ञात कीजिए, यदि AB = 24 मिमी. और AC = 7 मिमी.।",
+"new": "त्रिभुज ABC का शीर्ष कोण A, 90° का है। BC की लम्बाई ज्ञात कीजिए, यदि AB = 24 मिमी. और AC = 7 मिमी.।"
+},
+{
+"id": "daroga-q-000805",
+"field": "qe",
+"old": "The vertex angle A of triangle ABC is 900. Find the length of BC, if AB = 24 mm and AC = 7 mm.",
+"new": "The vertex angle A of triangle ABC is 90°. Find the length of BC, if AB = 24 mm and AC = 7 mm."
+},
+{
+"id": "daroga-q-000903",
+"field": "q",
+"old": "एक बहुभुज के पाँच कोणों में से प्रत्येक 1720 है और अन्य कोणों में से प्रत्येक 1600 है। बहुभुज की भुजाओं की संख्या है–",
+"new": "एक बहुभुज के पाँच कोणों में से प्रत्येक 172° है और अन्य कोणों में से प्रत्येक 160° है। बहुभुज की भुजाओं की संख्या है–"
+},
+{
+"id": "daroga-q-000903",
+"field": "qe",
+"old": "Each of five angles of a polygon is 1720 and each of the other angles is 1600. The number of sides of the polygon is–",
+"new": "Each of five angles of a polygon is 172° and each of the other angles is 160°. The number of sides of the polygon is–"
+},
+{
+"id": "ntpc-mx-mq-102242",
+"field": "q",
+"old": "680 मीटर उँची एक इमारत के शीर्ष से एक टावर के शीर्ष का उन्नयन कोण 450 है तथा उसी इमारत के आधार से उस टावर के शीर्ष का उन्नयन कोण 600 है। टावर की ऊँचाई (मीटर में) क्या है?",
+"new": "680 मीटर उँची एक इमारत के शीर्ष से एक टावर के शीर्ष का उन्नयन कोण 45° है तथा उसी इमारत के आधार से उस टावर के शीर्ष का उन्नयन कोण 60° है। टावर की ऊँचाई (मीटर में) क्या है?"
+},
+{
+"id": "ntpc-mx-mq-102242",
+"field": "qe",
+"old": "The angle of elevation of the top of a tower from the top of a 680 metre high building is 450, and the angle of elevation of the top of that tower from the base of the same building is 600. What is the height of the tower (in metres)?",
+"new": "The angle of elevation of the top of a tower from the top of a 680 metre high building is 45°, and the angle of elevation of the top of that tower from the base of the same building is 60°. What is the height of the tower (in metres)?"
+},
+{
+"id": "sscgd-mx-mq-099345",
+"field": "q",
+"old": "समांतर चतुर्भुज की दो समीपवर्ती भुजा 12 cm और 9 cm है और एक कोण 300 है। समांतर चतुर्भुज का क्षेत्रफल ज्ञात कीजिए।",
+"new": "समांतर चतुर्भुज की दो समीपवर्ती भुजा 12 cm और 9 cm है और एक कोण 30° है। समांतर चतुर्भुज का क्षेत्रफल ज्ञात कीजिए।"
+},
+{
+"id": "sscgd-mx-mq-099345",
+"field": "qe",
+"old": "Two adjacent sides of a parallelogram are 12 cm and 9 cm and one angle is 300. Find the area of the parallelogram.",
+"new": "Two adjacent sides of a parallelogram are 12 cm and 9 cm and one angle is 30°. Find the area of the parallelogram."
+},
+{
+"id": "daroga-q-003052",
+"field": "q",
+"old": "उस विकल्प का चयन कीजिए जो तीसरे अक्षर समूह से उसी तरह संबंधित है, जिस तरह दूसरा अक्षर समूह पहले अक्षर समूह से संबंधित है- BENEFICENCE → CENCEIBENEF ONCEIVABLE → ?",
+"new": "उस विकल्प का चयन कीजिए जो तीसरे अक्षर समूह से उसी तरह संबंधित है, जिस तरह दूसरा अक्षर समूह पहले अक्षर समूह से संबंधित है- BENEFICENCE → CENCEIBENEF CONCEIVABLE → ?"
+},
+{
+"id": "daroga-q-003052",
+"field": "qe",
+"old": "Select the option that is related to the third letter cluster in the same way as the second letter cluster is related to the first letter cluster- BENEFICENCE → CENCEIBENEF ONCEIVABLE → ?",
+"new": "Select the option that is related to the third letter cluster in the same way as the second letter cluster is related to the first letter cluster- BENEFICENCE → CENCEIBENEF CONCEIVABLE → ?"
+},
+{
+"id": "daroga-q-003052",
+"field": "x",
+"old": "BENEFICENCE में अंतिम 5 अक्षर (CENCE), फिर छठा अक्षर (I), फिर पहले 5 अक्षर (BENEF) लिखे गए हैं।\nतीसरा शब्द CONCEIVABLE है (प्रश्न में पहला C छूटा है): VABLE + I + CONCE\nअतः उत्तर: VABLEICONCE",
+"new": "BENEFICENCE में अंतिम 5 अक्षर (CENCE), फिर छठा अक्षर (I), फिर पहले 5 अक्षर (BENEF) लिखे गए हैं।\nतीसरा शब्द CONCEIVABLE है: VABLE + I + CONCE\nअतः उत्तर: VABLEICONCE"
+},
+{
+"id": "daroga-q-003052",
+"field": "xe",
+"old": "In BENEFICENCE, the last 5 letters (CENCE) come first, then the sixth letter (I), then the first 5 (BENEF).\nThe third word is CONCEIVABLE (the first C is missing in the question): VABLE + I + CONCE\nSo the answer is: VABLEICONCE",
+"new": "In BENEFICENCE, the last 5 letters (CENCE) come first, then the sixth letter (I), then the first 5 (BENEF).\nThe third word is CONCEIVABLE: VABLE + I + CONCE\nSo the answer is: VABLEICONCE"
+},
+{
+"id": "daroga-q-000070",
+"field": "q",
+"old": "भारतीय प्रायद्वीप का कौन-सा शहर 80 अक्षांश से निकटतम है?",
+"new": "भारतीय प्रायद्वीप का कौन-सा शहर 8° अक्षांश से निकटतम है?"
+},
+{
+"id": "daroga-q-000070",
+"field": "qe",
+"old": "Which city of the Indian peninsula is closest to 80 degrees latitude?",
+"new": "Which city of the Indian peninsula is closest to 8° latitude?"
+},
+{
+"id": "daroga-mq-102091",
+"field": "q",
+"old": "व्यंजक 3 sec2θ tan2θ + tan6θ – sec6 θ का मान ज्ञात कीजिए।",
+"new": "व्यंजक 3 sec²θ tan²θ + tan⁶θ – sec⁶θ का मान ज्ञात कीजिए।"
+},
+{
+"id": "daroga-mq-102091",
+"field": "qe",
+"old": "Find the value of the expression 3 sec2θ tan2θ + tan6θ – sec6 θ.",
+"new": "Find the value of the expression 3 sec²θ tan²θ + tan⁶θ – sec⁶θ."
+},
+{
+"id": "daroga-q-000256",
+"field": "q",
+"old": "1 + tan2 θ = सत्य है",
+"new": "1 + tan²θ = सत्य है"
+},
+{
+"id": "daroga-q-000256",
+"field": "qe",
+"old": "1 + tan2 θ = ______ is true",
+"new": "1 + tan²θ = ______ is true"
+},
+{
+"id": "daroga-q-002507",
+"field": "q",
+"old": "सर्वसमिकाओं को ध्यान में रखते हुए सही विकल्प को चुनिए। i. sin2θ + cos2θ = 1 ii. tan2θ + sec2θ = 1 iii. cosec2θ – cot2θ = 1",
+"new": "सर्वसमिकाओं को ध्यान में रखते हुए सही विकल्प को चुनिए। i. sin²θ + cos²θ = 1 ii. tan²θ + sec²θ = 1 iii. cosec²θ – cot²θ = 1"
+},
+{
+"id": "daroga-q-002507",
+"field": "qe",
+"old": "Keeping the identities in mind, choose the correct option. i. sin2θ + cos2θ = 1 ii. tan2θ + sec2θ = 1 iii. cosec2θ – cot2θ = 1",
+"new": "Keeping the identities in mind, choose the correct option. i. sin²θ + cos²θ = 1 ii. tan²θ + sec²θ = 1 iii. cosec²θ – cot²θ = 1"
+},
+{
+"id": "daroga-q-001644",
+"field": "q",
+"old": "यदि एक पेड़ की छाया उसकी लम्बाई का 3 गुणा है, तब उन्नयन कोण होगा –",
+"new": "यदि एक पेड़ की छाया उसकी लम्बाई का √3 गुणा है, तब उन्नयन कोण होगा –"
+},
+{
+"id": "daroga-q-001644",
+"field": "qe",
+"old": "If the shadow of a tree is 3 times its height, then the angle of elevation will be –",
+"new": "If the shadow of a tree is √3 times its height, then the angle of elevation will be –"
+},
+{
+"id": "daroga-mq-142962",
+"field": "q",
+"old": "(?)/3136 = 1/2 , ( ? ) प्रश्न चिन्ह का मान ज्ञात करें–",
+"new": "√(?/3136) = 1/2 , ( ? ) प्रश्न चिन्ह का मान ज्ञात करें–"
+},
+{
+"id": "daroga-mq-142962",
+"field": "qe",
+"old": "(?)/3136 = 1/2 , Find the value of question mark ( ? )",
+"new": "√(?/3136) = 1/2 , Find the value of question mark ( ? )"
+},
+{
+"id": "sscgd-mx-mq-142962",
+"field": "qe",
+"old": "(?)/3136 = 1/2 , find the value of the ( ? ) question mark–",
+"new": "√(?/3136) = 1/2 , find the value of the ( ? ) question mark–"
+},
+{
+"id": "daroga-q-001653",
+"field": "x",
+"old": "बॉक्स का पृष्ठीय क्षेत्रफल = 2(lb + bh + hl)\n= 2(10×5 + 5×7 + 7×10)\n= 2 × 155 = 310 सेमी²\nअतः उत्तर: 310 सेमी02",
+"new": "बॉक्स का पृष्ठीय क्षेत्रफल = 2(lb + bh + hl)\n= 2(10×5 + 5×7 + 7×10)\n= 2 × 155 = 310 सेमी²\nअतः उत्तर: 310 सेमी²"
+},
+{
+"id": "sscgd-mx-mq-084571",
+"field": "q",
+"old": "सरल कीजिए। D (15 ÷ 3) ÷ 5 + (18 ÷ 9) × 3 + (24 ÷ 6) × (5 ÷ 4) = ?",
+"new": "सरल कीजिए। (15 ÷ 3) ÷ 5 + (18 ÷ 9) × 3 + (24 ÷ 6) × (5 ÷ 4) = ?"
+},
+{
+"id": "sscgd-mx-mq-084571",
+"field": "qe",
+"old": "Simplify. D (15 ÷ 3) ÷ 5 + (18 ÷ 9) × 3 + (24 ÷ 6) × (5 ÷ 4) = ?",
+"new": "Simplify. (15 ÷ 3) ÷ 5 + (18 ÷ 9) × 3 + (24 ÷ 6) × (5 ÷ 4) = ?"
+},
+{
+"id": "ntpc-mx-mq-127979",
+"field": "x",
+"old": "बाईं ओर को घड़ी की दिशा मानकर क्रम: P, R\nS, R और Q के बीच है: P, R, S, Q\nबची जगह पर T: P, R, S, Q, T\nQ के ठीक बाईं ओर T है।\nअतः उत्तर: T",
+"new": "सब बाहर की ओर मुख किए हैं, इसलिए बायाँ घड़ी की उल्टी दिशा में है। क्रम: P, R\nS, R और Q के बीच है: P, R, S, Q\nबची जगह पर T: P, R, S, Q, T\nQ के ठीक बाईं ओर T है।\nअतः उत्तर: T"
+},
+{
+"id": "ntpc-mx-mq-127979",
+"field": "xe",
+"old": "Taking left as clockwise, we have P, R\nS sits between R and Q: P, R, S, Q\nT takes the remaining seat: P, R, S, Q, T\nT is immediately left of Q.\nSo the answer is: T",
+"new": "All face outward, so left is anticlockwise: P, R\nS sits between R and Q: P, R, S, Q\nT takes the remaining seat: P, R, S, Q, T\nT is immediately left of Q.\nSo the answer is: T"
+},
+{
+"id": "sscgd-mx-mq-127979",
+"field": "x",
+"old": "बाईं ओर को घड़ी की दिशा मानकर क्रम: P, R\nS, R और Q के बीच है: P, R, S, Q\nबची जगह पर T: P, R, S, Q, T\nQ के ठीक बाईं ओर T है।\nअतः उत्तर: T",
+"new": "सब बाहर की ओर मुख किए हैं, इसलिए बायाँ घड़ी की उल्टी दिशा में है। क्रम: P, R\nS, R और Q के बीच है: P, R, S, Q\nबची जगह पर T: P, R, S, Q, T\nQ के ठीक बाईं ओर T है।\nअतः उत्तर: T"
+},
+{
+"id": "sscgd-mx-mq-127979",
+"field": "xe",
+"old": "Taking left as clockwise, we have P, R\nS sits between R and Q: P, R, S, Q\nT takes the remaining seat: P, R, S, Q, T\nT is immediately left of Q.\nSo the answer is: T",
+"new": "All face outward, so left is anticlockwise: P, R\nS sits between R and Q: P, R, S, Q\nT takes the remaining seat: P, R, S, Q, T\nT is immediately left of Q.\nSo the answer is: T"
+},
+{
+"id": "agniveer-mx-agv-gd-mp04-q12",
+"field": "x",
+"old": "मार्च 2023 के अनुसार भारत के मुख्य न्यायाधीश जस्टिस डी. वाई. चंद्रचूड़ हैं।",
+"new": "मार्च 2023 में भारत के मुख्य न्यायाधीश जस्टिस डी. वाई. चंद्रचूड़ थे।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp04-q12",
+"field": "xe",
+"old": "As of March 2023, the Chief Justice of India is Justice D. Y. Chandrachud.",
+"new": "In March 2023, the Chief Justice of India was Justice D. Y. Chandrachud."
+},
+{
+"id": "agniveer-mx-agv-gd-mp06-q03",
+"field": "x",
+"old": "जनवरी 2023 के अनुसार एयर चीफ मार्शल वी.आर. चौधरी भारत के वायुसेनाध्यक्ष हैं।",
+"new": "जनवरी 2023 में एयर चीफ मार्शल वी.आर. चौधरी भारत के वायुसेनाध्यक्ष थे।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp06-q03",
+"field": "xe",
+"old": "As of January 2023, Air Chief Marshal V.R. Chaudhari is the Chief of the Air Staff of India.",
+"new": "In January 2023, Air Chief Marshal V.R. Chaudhari was the Chief of the Air Staff of India."
+},
+{
+"id": "agniveer-mx-agv-gd-mp04-q02",
+"field": "x",
+"old": "मार्च 2023 के अनुसार त्रिपुरा के मुख्यमंत्री डॉ. माणिक साहा हैं।",
+"new": "मार्च 2023 में त्रिपुरा के मुख्यमंत्री डॉ. माणिक साहा थे।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp04-q02",
+"field": "xe",
+"old": "As of March 2023, the Chief Minister of Tripura is Dr. Manik Saha.",
+"new": "In March 2023, the Chief Minister of Tripura was Dr. Manik Saha."
+},
+{
+"id": "agniveer-mx-agv-gd-mp05-q12",
+"field": "x",
+"old": "प्रमोद कुमार मिश्रा भारत के प्रधानमंत्री के प्रधान सचिव हैं।",
+"new": "फरवरी 2023 में प्रमोद कुमार मिश्रा भारत के प्रधानमंत्री के प्रधान सचिव थे।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp05-q12",
+"field": "xe",
+"old": "Pramod Kumar Mishra is the Principal Secretary to the Prime Minister of India.",
+"new": "In February 2023 Pramod Kumar Mishra was the Principal Secretary to the Prime Minister of India."
+},
+{
+"id": "agniveer-mx-agv-gd-mp06-q02",
+"field": "x",
+"old": "जनवरी 2023 के अनुसार आर. वेंकटरमणी भारत के महान्यायावादी (Attorney General) हैं।",
+"new": "जनवरी 2023 में आर. वेंकटरमणी भारत के महान्यायावादी (Attorney General) थे।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp06-q02",
+"field": "xe",
+"old": "As of January 2023, R. Venkataramani is the Attorney General of India.",
+"new": "In January 2023, R. Venkataramani was the Attorney General of India."
+},
+{
+"id": "agniveer-mx-agv-gd-mp30-q02",
+"field": "x",
+"old": "नितिन गडकरी भारत के केंद्रीय सड़क परिवहन और राजमार्ग मंत्री हैं।",
+"new": "फरवरी 2023 में नितिन गडकरी भारत के केंद्रीय सड़क परिवहन और राजमार्ग मंत्री थे।"
+},
+{
+"id": "agniveer-mx-agv-gd-mp30-q02",
+"field": "xe",
+"old": "Nitin Gadkari is the Union Minister of Road Transport and Highways of India.",
+"new": "In February 2023 Nitin Gadkari was the Union Minister of Road Transport and Highways of India."
+},
+{
+"id": "daroga-mq-014798",
+"field": "x",
+"old": "के.पी. शर्मा ओली नेपाल की कम्युनिस्ट पार्टी (एकीकृत मार्क्सवादी-लेनिनवादी) के नेता हैं; वे सितंबर 2025 तक प्रधानमंत्री रहे। नेपाली कांग्रेस उनसे अलग दल है।",
+"new": "के.पी. शर्मा ओली नेपाल की कम्युनिस्ट पार्टी (एकीकृत मार्क्सवादी-लेनिनवादी) के नेता हैं; वे सितंबर 2025 तक प्रधानमंत्री रहे। 27 मार्च 2026 को बालेन्द्र शाह प्रधानमंत्री बने। नेपाली कांग्रेस उनसे अलग दल है।"
+},
+{
+"id": "daroga-mq-014798",
+"field": "xe",
+"old": "K.P. Sharma Oli is a leader of the Communist Party of Nepal (Unified Marxist-Leninist); he was Prime Minister until September 2025. Nepali Congress is a different party.",
+"new": "K.P. Sharma Oli is a leader of the Communist Party of Nepal (Unified Marxist-Leninist); he was Prime Minister until September 2025. Balendra Shah became Prime Minister on 27 March 2026. Nepali Congress is a different party."
+},
+{
+"id": "sscgd-mx-mq-000170",
+"field": "q",
+"old": "बढ़ोत्तरी जांचने के लिए बनाया गया वित्तीय बेंचमार्क।\n\nनिम्नलिखित में से कौन सा लोक नृत्य एक हाथ में तलवार और दूसरे हाथ में ढाल लेकर किया जाता है?",
+"new": "निम्नलिखित में से कौन सा लोक नृत्य एक हाथ में तलवार और दूसरे हाथ में ढाल लेकर किया जाता है?"
+},
+{
+"id": "sscgd-mx-mq-027544",
+"field": "q",
+"old": "जमीदारों के विद्रोह से समस्याएं बढ़ गईं। 90\n\nराजकोषीय उत्तरादायित्व और बजट प्रावधान अधिनियम के तहत नियम कब लागू हुए?",
+"new": "राजकोषीय उत्तरदायित्व और बजट प्रबंधन अधिनियम के तहत नियम कब लागू हुए?"
+},
+{
+"id": "sscgd-mx-mq-059591",
+"field": "x",
+"old": "अंतिम भाग में अशुद्धि है: 'पहले को थी' के स्थान पर 'पहले की है' या 'पहले थी' और पुल्लिंग 'मनुष्य' के साथ 'आया' होना चाहिए।",
+"new": "अंतिम भाग में अशुद्धि है: 'पहले को थी' के स्थान पर 'पहले से थी' और पुल्लिंग 'मनुष्य' के साथ 'आया' होना चाहिए।"
+}
+]

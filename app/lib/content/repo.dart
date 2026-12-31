@@ -79,8 +79,11 @@ Future<Object?> syncDecoder(Uint8List bytes) async => _gunzipJson(bytes);
 
 /// चित्र (DIAGRAM agent की फ़ाइलें, build.py बंडल करता है): शीर्षक + स्रोत/लाइसेंस
 class Diagram {
-  Diagram({required this.id, required this.image, required this.captionHi, this.captionEn, this.source, this.licence});
+  Diagram({required this.id, required this.image, required this.captionHi, this.captionEn, this.source, this.licence, this.inQuestion = false});
   final String id, captionHi;
+
+  /// चित्र प्रश्न का ही हिस्सा है (बिना उसके हल नहीं): प्रश्न के साथ दिखे। वरना व्याख्या के साथ, उत्तर के बाद।
+  final bool inQuestion;
   final String? captionEn, source, licence;
   final ImageProvider image;
   String caption(String lang) => lang == 'en' && captionEn != null ? captionEn! : captionHi;
@@ -157,6 +160,7 @@ class ContentRepo {
         captionEn: d['caption_en'] as String?,
         source: d['source'] as String?,
         licence: d['licence'] as String?,
+        inQuestion: d['use'] == 'question',
       );
     }
   }
@@ -176,8 +180,34 @@ class ContentRepo {
   Future<List<ExamEntry>> index() async =>
       [for (final e in (await _json('index.json.gz') as List)) ExamEntry.fromJson(e as Map<String, dynamic>)];
 
-  Future<Manifest> manifest(String exam) async =>
-      _manifests[exam] ??= Manifest.fromJson(await _json('$exam/manifest.json.gz') as Map<String, dynamic>);
+  Future<Manifest> manifest(String exam) async {
+    final hit = _manifests[exam];
+    if (hit != null) return hit;
+    try {
+      return _manifests[exam] = Manifest.fromJson(await _json('$exam/manifest.json.gz') as Map<String, dynamic>);
+    } catch (_) {
+      _missing.add(exam);
+      rethrow;
+    }
+  }
+
+  /// 19 दिसं 2026 (निदेशक का सीधा APK): index.json में "उपलब्ध" परीक्षा की सामग्री इस build में न हो (pubspec के
+  /// flavor-assets में वह रूप छूटा हो) तो उसका manifest खुलता ही नहीं। ऐसी परीक्षा यहाँ याद रहती है ताकि "आज" का
+  /// मिशन उसे छोड़कर सामग्री वाली परीक्षा चुने — कोई बटन चुपचाप बेकार न रहे।
+  final Set<String> _missing = {};
+
+  /// manifest खोलने की कोशिश में यह परीक्षा नहीं मिली? (अभी न आज़माई हो तो false)
+  bool missingIfKnown(String exam) => _missing.contains(exam);
+
+  /// इस परीक्षा की सामग्री सच में खुलती है? (manifest लोड करके; नतीजा याद रहता है)
+  Future<bool> examLoads(String exam) async {
+    try {
+      await manifest(exam);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Manifest? manifestIfLoaded(String exam) => _manifests[exam];
 
@@ -208,6 +238,26 @@ class ContentRepo {
     return j is List ? [for (final e in j) Question.fromJson(e as Map<String, dynamic>)] : const [];
   }
 
+  /// करंट अफेयर्स किसी परीक्षा में अलग विषय है, किसी में सामान्य जागरूकता का हिस्सा
+  static const gkNames = ['current_affairs', 'general_awareness'];
+
+  /// "+" वाले मॉक में दूसरी परीक्षा के बैंक से आए प्रश्न (practice_pool.py): ID का पहला शब्द उसी परीक्षा का नाम। लौटते समय विषय [subject]।
+  Future<List<Question>> lentQuestions(String exam, String subject, Set<String> ids) async {
+    final want = {...ids}, out = <Question>[];
+    for (final x in {for (final id in ids) id.split('-').first}.intersection(const {'sipahi', 'ssc_mts', 'ssc_chsl', 'bssc', 'capf', 'ntpc'})..remove(exam)) {
+      final man = await manifest(x);
+      for (final name in gkNames.contains(subject) ? gkNames : [subject]) {
+        final parts = man.subject(name)?.parts ?? 0;
+        for (var p = 0; p < parts && want.any((id) => id.startsWith('$x-')); p++) {
+          for (final q in await questionPart(x, name, p)) {
+            if (want.remove(q.id)) out.add(q.inSubject(subject));
+          }
+        }
+      }
+    }
+    return out;
+  }
+
   Future<List<Question>> subjectQuestions(String exam, Subject s) async {
     final out = <Question>[];
     for (var p = 0; p < s.parts; p++) {
@@ -234,14 +284,47 @@ class ContentRepo {
     return out;
   }
 
+  /// "+" वाले अभ्यास मॉक की छँटी सूची (tools/content_pack/practice_pool.py); न हो तो null
+  Future<Map<String, dynamic>?> practicePool(String exam) async {
+    final j = await _tryJson('$exam/practice.json.gz');
+    return j is Map<String, dynamic> && (j['q'] as List? ?? const []).isNotEmpty ? j : null;
+  }
+
   Future<List<MockMeta>> mocks(String exam) async {
     final j = await _tryJson('$exam/mocks/index.json.gz');
-    return j is List ? [for (final e in j) MockMeta.fromJson(e as Map<String, dynamic>)] : const [];
+    if (j is! List) return const [];
+    // असली पेपर-आकार (blueprint) से: 80% से कम बचे पेपर सूची में नहीं; बाकी का समय असली आकार के अनुपात में
+    final full = (await blueprint(exam))?.totalQ;
+    return [
+      for (final e in j)
+        if (MockMeta.fromJson(e as Map<String, dynamic>) case final m when m.usable(full)) m.scaledTo(full),
+    ];
   }
 
   Future<Mock?> mock(String exam, String id) async {
     final j = await _tryJson('$exam/mocks/$id.json.gz');
     if (j is! Map<String, dynamic>) return null;
-    return Mock(MockMeta.fromJson(j), [for (final e in (j['questions'] as List)) Question.fromJson(e as Map<String, dynamic>)]);
+    final rows = j['questions'] as List;
+    // बिल्ड में (tools/ci/slim_mocks.py) प्रश्न की जगह उसका पता होता है: "विषय/हिस्सा/क्रम", या {"@": पता, अलग खाने}
+    String? at(Object? e) => e is String ? e : (e as Map<String, dynamic>)['@'] as String?;
+    final need = {for (final e in rows) if (at(e) case final a?) a.substring(0, a.lastIndexOf('/'))}.toList();
+    final parts = <String, List>{};
+    for (var i = 0; i < need.length; i += 4) {
+      final some = need.skip(i).take(4).toList();
+      final got = await Future.wait([for (final p in some) _tryJson('$exam/q/$p.json.gz')]);
+      for (final (k, v) in got.indexed) {
+        if (v is! List) return null; // प्रश्न-फ़ाइल न खुले तो अधूरा पेपर नहीं
+        parts[some[k]] = v;
+      }
+    }
+    Map<String, dynamic> row(Object? e) {
+      final a = at(e);
+      if (a == null) return e as Map<String, dynamic>;
+      final c = a.lastIndexOf('/');
+      final base = parts[a.substring(0, c)]![int.parse(a.substring(c + 1))] as Map<String, dynamic>;
+      return e is String ? base : ({...base, ...e as Map<String, dynamic>}..removeWhere((k, v) => v == null || k == '@'));
+    }
+
+    return Mock(MockMeta.fromJson(j), [for (final e in rows) Question.fromJson(row(e))]);
   }
 }

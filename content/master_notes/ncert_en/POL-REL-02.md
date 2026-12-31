@@ -28,7 +28,7 @@ First, understand how many types of emergencies are in the Constitution, which P
 - According to Article 365, failure to comply with the directions of the Union is considered a failure of constitutional machinery in the state; therefore, President's Rule can be imposed on the basis of both 356 and 365. (Bihar Police SI 2019, SSC CISF ASI 2010)
 - Articles 33 and 34 also give more power to the Centre in situations of martial law.
 
-## 2. National emergency: grounds and declaration
+## 2. National emergency: grounds and declaration (Article 352)
 
 Under Article 352, the President can impose an emergency in the whole country or any part of it. The 44th Amendment significantly changed the grounds and procedure.
 
@@ -67,7 +67,7 @@ How the federal structure changes during an emergency comes in the form of direc
 - Article 354 talks about the change in provisions for Centre-State revenue distribution during an emergency.
 - In 1975-77, the 42nd Amendment increased the term of the legislature from 5 to 6 years and allowed elections to be postponed by one year during the emergency.
 
-## 5. Emergency and fundamental rights
+## 5. Emergency and fundamental rights (Articles 358–359)
 
 This section is asked most frequently: which right is suspended when and how, and which one is never suspended.
 
@@ -135,7 +135,7 @@ Three amendments tell the story of the emergency: first, rights were curtailed, 
 
 - The **Minerva Mills case** held that there is **limited judicial review** on the proclamation of emergency.
 
-## 9. President's Rule
+## 9. President's Rule (Article 356)
 
 Article 356 allows the Centre to take over the state executive upon the failure of the state government. Remember the conditions, duration, and approval at once.
 
@@ -176,7 +176,7 @@ Major cases, disputes, and commissions together. In exams, the name of the case,
 - For a long time, the same party ruled at the Centre and in the states; when parties differed, opposition state governments were dismissed. After 1990, regional parties, coalition governments, and court verdicts made this difficult.
 - President's Rule has never been imposed in Chhattisgarh and Telangana; as of November 2022, President's Rule was imposed the most number of times in **Manipur**.
 
-## 11. Financial emergency
+## 11. Financial emergency (Article 360)
 
 Financial Emergency is the least used provision; it has never been imposed to date, so exam questions focus on the duration and impact of the provisions.
 

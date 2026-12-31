@@ -1,0 +1,91 @@
+{
+ "exam": "rpf",
+ "name_hi": "RPF सब-इंस्पेक्टर और सिपाही",
+ "name_en": "RPF Sub-Inspector and Constable",
+ "checked": "2026-12-26",
+ "basis": "पैटर्न 2018 से 2025 तक के 90 असली पेपरों से (120 प्रश्न)। अगली भर्ती SSC करा सकता है, तब पैटर्न बदल सकता है।",
+ "source": "https://competition.careers360.com/articles/rpf-recruitment",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "सिपाही: कक्षा 10 पास। सब-इंस्पेक्टर: किसी भी विषय में स्नातक।",
+    "source_url": "https://onlineresult.in/article/rpf-recruitment",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "पिछली भर्ती: सिपाही 18 से 28 वर्ष, सब-इंस्पेक्टर 20 से 28 वर्ष। आरक्षित वर्गों को सरकारी नियम से छूट।",
+    "source_url": "https://www.oliveboard.in/rpf-constable-notification/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "pet": {
+   "value": "हाँ: दौड़, लंबी कूद और ऊँची कूद (PET) और शारीरिक माप (PMT)।",
+   "source_url": "https://competition.careers360.com/articles/rpf-recruitment",
+   "secondary": true,
+   "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+  },
+  "written_exam": {
+   "tier1": {
+    "value": {
+     "questions": 120,
+     "marks": 120,
+     "duration_min": 90,
+     "sections": {
+      "सामान्य जागरूकता": 50,
+      "अंकगणित": 35,
+      "सामान्य बुद्धि और तर्क": 35
+     }
+    },
+    "source_url": "https://competition.careers360.com/articles/rpf-recruitment",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "negative_marking": {
+    "value": "सही उत्तर पर 1 अंक, ग़लत उत्तर पर 1/3 अंक कटता है।",
+    "source_url": "https://competition.careers360.com/articles/rpf-recruitment",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "current_status": {
+   "tier1": {
+    "value": "2024 वाली सिपाही भर्ती का अंतिम रिज़ल्ट फ़रवरी 2026 में आया। नई भर्ती की सूचना हमारी जाँच (26 दिसंबर 2026) में नहीं मिली।",
+    "source_url": "https://competition.careers360.com/articles/rpf-recruitment",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "posts": {
+    "value": "पिछली भर्ती: सिपाही 4,208 और सब-इंस्पेक्टर 452 पद।",
+    "source_url": "https://onlineresult.in/article/rpf-recruitment",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "official_website": {
+   "value": "https://rpf.indianrailways.gov.in",
+   "source_url": "https://rpf.indianrailways.gov.in"
+  }
+ },
+ "conflicts": [
+  "अगली भर्ती कौन कराएगा: एक स्रोत के अनुसार अब SSC, पहले RRB। नई सूचना में पैटर्न ज़रूर मिलाएँ।",
+  "आयु: कुछ पुराने स्रोत सिपाही 18 से 25 और सब-इंस्पेक्टर 20 से 25 वर्ष लिखते हैं।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 120,
+   "marks_per_q": 1,
+   "duration_min": 90,
+   "negative": 0.3333333333333333,
+   "stage_hi": "CBT",
+   "stage_en": "CBT",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1/3 अंक कटेगा",
+   "negative_note_en": "1/3 mark deducted per wrong answer",
+   "source_url": "https://competition.careers360.com/articles/rpf-recruitment",
+   "negative_source_url": "https://competition.careers360.com/articles/rpf-recruitment",
+   "secondary": true
+  },
+  "eligibility": []
+ }
+}

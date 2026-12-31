@@ -3,6 +3,7 @@
 // फिर याद दिलाएँ), "अभी क्या हो रहा" (नाम-छिपाव का सम्मान), दोस्तों वाली फ़ोटो, "+N सिक्के" — और goldens (हिं/EN × 360/320)।
 // चलाएँ: flutter test test/v037_social_test.dart   (goldens: --update-goldens)
 import 'dart:io';
+import 'support/test_fonts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,7 @@ Future<void> _fonts() async {
   await (FontLoader('SpaceGrotesk')..addFont(rootBundle.load('assets/fonts/SpaceGrotesk-Variable.ttf'))).load();
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '/home/claude/flutter';
   await (FontLoader('MaterialIcons')..addFont(file('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'))).load();
+  await loadEmojiFonts();
 }
 
 Future<AppState> _user(DocStore db, String uid, String name, Clock clock, {String lang = 'hi', bool fresh = true}) async {
@@ -225,6 +227,9 @@ void main() {
         a = await _user(db, 'u_a', 'aarav_kne', clock);
         b = await _user(db, 'u_b', 'rahul_bpsc', clock, fresh: false);
         expect(await a.cloud.createGroup('सिपाही टीम', topic: ''), isNull);
+        for (final (x, y) in [(a, b), (b, a)]) {
+          db.docs['friends/${x.cloud.uid}/list/${y.cloud.uid}'] = {'status': 'ok', 'username': y.cloud.username, 'at': DateTime(2026)};
+        }
         final g = a.cloud.groups.single;
         expect(await a.cloud.inviteByUsername(g, 'rahul_bpsc'), isNull);
         InboxService.onBanner = banners.add;
@@ -505,7 +510,7 @@ void main() {
         await _settle(t);
         expect(find.byKey(const ValueKey('home_username')), findsOneWidget);
         expect(find.byKey(const ValueKey('notify_bell')), findsWidgets);
-        for (final i in [0, 1, 2, 3, 4, 5]) {
+        for (final i in [0, 1, 2, 3, 4, HomeShellState.hasPhysical(st) ? HomeShellState.physicalTab : 5]) {
           expect(find.byKey(ValueKey('nav_$i')), findsOneWidget);
         }
         await _shot(t, '${tag}_home');
@@ -533,8 +538,8 @@ void main() {
         expect(inbox.unread, 0);
         Navigator.of(t.element(find.byType(InboxPanel))).pop();
         await _settle(t);
-        // लीडरबोर्ड टैब
-        await t.tap(find.byKey(const ValueKey('nav_5')));
+        // लीडरबोर्ड (दौड़ वाली परीक्षा में नीचे फ़िज़िकल है, रैंक प्रगति के भीतर से)
+        t.state<HomeShellState>(find.byType(HomeShell)).setTab(5);
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
         await _settle(t);
         expect(find.byType(LeaderboardTab), findsOneWidget);

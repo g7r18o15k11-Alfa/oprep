@@ -1,14 +1,16 @@
+import 'package:oprep_style/plain.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show Duo, G;
 
 import 'catalog.dart';
 import 'colors.dart';
 import 'levels.dart';
 import 'strings.dart';
 
-const _ink = Color(0xFF141821);
+const _ink = Duo(0xFF141821, 0xFF141821, 0xFFFFFFFF);
 
 Path _starPath(Offset o, double r, {double inner = 0.45, int points = 5}) {
   final path = Path();
@@ -46,14 +48,14 @@ class CoinPainter extends CustomPainter {
     c.translate(o.dx, o.dy);
     c.scale(spin.clamp(0.08, 1.0), 1);
     final rect = Rect.fromCircle(center: Offset.zero, radius: r * 0.96);
-    c.drawOval(rect.shift(Offset(0, r * 0.06)), Paint()..color = const Color(0xFF7A5208));
+    c.drawOval(rect.shift(Offset(0, r * 0.06)), Paint()..color = const Duo(0xFF7A5208, 0xFF7A5208, 0xFF1457B8));
     c.drawOval(
       rect,
       Paint()
         ..shader = ui.Gradient.radial(Offset(-r * 0.35, -r * 0.4), r * 1.5, const [
-          Color(0xFFFFF0A8),
-          Color(0xFFF5C542),
-          Color(0xFFC08A12),
+          Duo(0xFFFFF0A8, 0xFFFFF0A8, 0xFF1457B8),
+          Duo(0xFFF5C542, 0xFFF5C542, 0xFF1457B8),
+          Duo(0xFFC08A12, 0xFFC08A12, 0xFF1457B8),
         ], const [
           0,
           0.5,
@@ -65,16 +67,16 @@ class CoinPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = r * 0.09
-        ..color = const Color(0xFFB07D12),
+        ..color = const Duo(0xFFB07D12, 0xFFB07D12, 0xFF1457B8),
     );
-    c.drawPath(_starPath(Offset(0, r * 0.03), r * 0.42), Paint()..color = const Color(0xFFB07D12));
-    c.drawPath(_starPath(Offset(-r * 0.03, 0), r * 0.42), Paint()..color = const Color(0xFFFFE27A));
+    c.drawPath(_starPath(Offset(0, r * 0.03), r * 0.42), Paint()..color = const Duo(0xFFB07D12, 0xFFB07D12, 0xFF1457B8));
+    c.drawPath(_starPath(Offset(-r * 0.03, 0), r * 0.42), Paint()..color = const Duo(0xFFFFE27A, 0xFFFFE27A, 0xFFFFFFFF));
     c.drawOval(
       rect,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(0.8, r * 0.08)
-        ..color = const Color(0xFF6B4706),
+        ..color = const Duo(0xFF6B4706, 0xFF6B4706, 0xFF1457B8),
     );
     c.restore();
   }
@@ -135,15 +137,17 @@ class LevelBadgePainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final info = LevelSystem.info(level);
+    // लाइट के सादे रूप में बिल्ला भी नीला/धूसर
+    final hue = Plain.on ? info.color : info.bright;
     final w = s.width, h = s.height;
     final i = level.index;
     Offset p(double x, double y) => Offset(x * w, y * h);
 
     // Glow for the top tiers.
-    if (i >= 5) {
+    if (i >= 5 && !Plain.on) {
       c.drawCircle(p(0.5, 0.5), w * 0.42,
           Paint()
-            ..color = info.color.withValues(alpha: 0.35)
+            ..color = hue.withValues(alpha: 0.35)
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.12));
     }
     // Wings (Master and above) — shield shrinks a little to make room.
@@ -161,7 +165,7 @@ class LevelBadgePainter extends CustomPainter {
             ..quadraticBezierTo(w * 0.14, h * (rootY - 0.12), tip.dx, tip.dy)
             ..quadraticBezierTo(w * 0.12, h * (rootY + 0.06), w * 0.3, h * (rootY + 0.05))
             ..close();
-          c.drawPath(wing, Paint()..color = Color.lerp(info.color, Colors.white, 0.35 - k * 0.12)!);
+          c.drawPath(wing, Paint()..color = opShade(hue, Colors.white, 0.35 - k * 0.12));
           c.drawPath(wing, Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = math.max(0.8, w * 0.022)
@@ -188,8 +192,8 @@ class LevelBadgePainter extends CustomPainter {
       shield,
       Paint()
         ..shader = ui.Gradient.linear(p(0.3, 0.05), p(0.7, 0.96), [
-          Color.lerp(info.color, Colors.white, 0.45)!,
-          info.color,
+          G.lift(hue, 0.45),
+          hue,
           info.colorDark,
         ], const [
           0,
@@ -207,14 +211,14 @@ class LevelBadgePainter extends CustomPainter {
     c.drawPath(inner, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.03
-      ..color = Colors.white.withValues(alpha: 0.45));
+      ..color = G.hi.withValues(alpha: 0.45));
     c.drawPath(shield, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1.0, w * 0.045)
       ..strokeJoin = StrokeJoin.round
       ..color = _ink);
     // Emblem.
-    final emblem = Colors.white;
+    final emblem = G.hi;
     final ew = math.max(1.2, w * 0.075);
     void chevron(double y, double half) {
       final path = Path()
@@ -326,19 +330,19 @@ class PowerUpIconPainter extends CustomPainter {
     final w = s.width, h = s.height;
     Offset p(double x, double y) => Offset(x * w, y * h);
     final (Color a, Color b) = switch (id) {
-      ShopCatalog.hint => (const Color(0xFF3B3410), const Color(0xFF1B180A)),
-      ShopCatalog.fiftyFifty => (const Color(0xFF1E2A44), const Color(0xFF111827)),
-      ShopCatalog.streakShield => (const Color(0xFF3A1E12), const Color(0xFF1C0F0A)),
-      ShopCatalog.timeFreeze => (const Color(0xFF123247), const Color(0xFF0A1724)),
-      ShopCatalog.comboShield => (const Color(0xFF3A1238), const Color(0xFF1A0A1A)),
-      _ => (const Color(0xFF2A3410), const Color(0xFF141A08)),
+      ShopCatalog.hint => (const Duo(0xFF3B3410, 0xFF3B3410, 0xFFFFFFFF), const Duo(0xFF1B180A, 0xFF1B180A, 0xFFFFFFFF)),
+      ShopCatalog.fiftyFifty => (const Duo(0xFF1E2A44, 0xFF1E2A44, 0xFFFFFFFF), const Duo(0xFF111827, 0xFF111827, 0xFFFFFFFF)),
+      ShopCatalog.streakShield => (const Duo(0xFF3A1E12, 0xFF3A1E12, 0xFFFFFFFF), const Duo(0xFF1C0F0A, 0xFF1C0F0A, 0xFFFFFFFF)),
+      ShopCatalog.timeFreeze => (const Duo(0xFF123247, 0xFF123247, 0xFFFFFFFF), const Duo(0xFF0A1724, 0xFF0A1724, 0xFFFFFFFF)),
+      ShopCatalog.comboShield => (const Duo(0xFF3A1238, 0xFF3A1238, 0xFFFFFFFF), const Duo(0xFF1A0A1A, 0xFF1A0A1A, 0xFFFFFFFF)),
+      _ => (const Duo(0xFF2A3410, 0xFF2A3410, 0xFFFFFFFF), const Duo(0xFF141A08, 0xFF141A08, 0xFFFFFFFF)),
     };
     final tile = RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(w * 0.26));
     c.drawRRect(tile, Paint()..shader = ui.Gradient.linear(p(0, 0), p(1, 1), [a, b]));
     c.drawRRect(tile.deflate(w * 0.015), Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.03
-      ..color = Colors.white.withValues(alpha: 0.1));
+      ..color = G.hi.withValues(alpha: 0.1));
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.045
@@ -349,15 +353,15 @@ class PowerUpIconPainter extends CustomPainter {
     switch (id) {
       case ShopCatalog.hint:
         // Light bulb.
-        c.drawCircle(p(0.5, 0.42), w * 0.3, Paint()
-          ..color = const Color(0xFFFFE066).withValues(alpha: 0.35)
+        if (!Plain.on) c.drawCircle(p(0.5, 0.42), w * 0.3, Paint()
+          ..color = const Duo(0xFFFFE066, 0xFFFFE066, 0xFF1457B8).withValues(alpha: 0.35)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.08));
         final bulb = Path()
           ..addOval(Rect.fromCircle(center: p(0.5, 0.4), radius: w * 0.2));
-        c.drawPath(bulb, Paint()..shader = ui.Gradient.radial(p(0.44, 0.33), w * 0.25, const [Color(0xFFFFF7C2), Color(0xFFFFD43B)]));
+        c.drawPath(bulb, Paint()..shader = ui.Gradient.radial(p(0.44, 0.33), w * 0.25, const [Duo(0xFFFFF7C2, 0xFFFFF7C2, 0xFFFFFFFF), Duo(0xFFFFD43B, 0xFFFFD43B, 0xFF1457B8)]));
         c.drawPath(bulb, stroke);
         final base = RRect.fromRectAndRadius(Rect.fromCenter(center: p(0.5, 0.68), width: w * 0.2, height: h * 0.14), Radius.circular(w * 0.04));
-        c.drawRRect(base, Paint()..color = const Color(0xFF9AA4B5));
+        c.drawRRect(base, Paint()..color = const Duo(0xFF9AA4B5, 0xFF9AA4B5, 0xFFB9C4D3));
         c.drawRRect(base, stroke);
         c.drawLine(p(0.42, 0.66), p(0.58, 0.66), stroke..strokeWidth = w * 0.025);
         final fil = Path()
@@ -369,14 +373,14 @@ class PowerUpIconPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = w * 0.03
           ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0xFFB7791F));
+          ..color = const Duo(0xFFB7791F, 0xFFB7791F, 0xFF1457B8));
       case ShopCatalog.fiftyFifty:
         // Four options: two struck out, two kept.
         for (var k = 0; k < 4; k++) {
           final y = 0.2 + k * 0.165;
           final keep = k == 0 || k == 2;
           final r = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.2, h * y, w * 0.6, h * 0.12), Radius.circular(w * 0.06));
-          c.drawRRect(r, Paint()..color = keep ? AvatarColors.lime : const Color(0xFF3A4252));
+          c.drawRRect(r, Paint()..color = keep ? AvatarColors.lime : const Duo(0xFF3A4252, 0xFF3A4252, 0xFF56657A));
           c.drawRRect(r, Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = w * 0.025
@@ -385,7 +389,7 @@ class PowerUpIconPainter extends CustomPainter {
             c.drawLine(Offset(w * 0.16, h * (y + 0.06)), Offset(w * 0.84, h * (y + 0.06)), Paint()
               ..strokeWidth = w * 0.05
               ..strokeCap = StrokeCap.round
-              ..color = const Color(0xFFFF6B6B));
+              ..color = const Duo(0xFFFF6B6B, 0xFFFF6B6B, 0xFFC62828));
           }
         }
       case ShopCatalog.streakShield:
@@ -395,7 +399,7 @@ class PowerUpIconPainter extends CustomPainter {
           ..quadraticBezierTo(w * 0.8, h * 0.66, w * 0.5, h * 0.88)
           ..quadraticBezierTo(w * 0.2, h * 0.66, w * 0.2, h * 0.25)
           ..close();
-        c.drawPath(sh, Paint()..shader = ui.Gradient.linear(p(0.5, 0.14), p(0.5, 0.88), const [Color(0xFF9AD2FF), Color(0xFF2B6CB0)]));
+        c.drawPath(sh, Paint()..shader = ui.Gradient.linear(p(0.5, 0.14), p(0.5, 0.88), const [Duo(0xFF9AD2FF, 0xFF9AD2FF, 0xFF1457B8), Duo(0xFF2B6CB0, 0xFF2B6CB0, 0xFF1457B8)]));
         c.drawPath(sh, stroke);
         final flame = Path()
           ..moveTo(w * 0.5, h * 0.3)
@@ -406,17 +410,17 @@ class PowerUpIconPainter extends CustomPainter {
           ..quadraticBezierTo(w * 0.47, h * 0.52, w * 0.52, h * 0.54)
           ..quadraticBezierTo(w * 0.55, h * 0.42, w * 0.5, h * 0.3)
           ..close();
-        c.drawPath(flame, Paint()..shader = ui.Gradient.linear(p(0.5, 0.3), p(0.5, 0.72), const [Color(0xFFFFD166), Color(0xFFFF7A2F)]));
+        c.drawPath(flame, Paint()..shader = ui.Gradient.linear(p(0.5, 0.3), p(0.5, 0.72), const [Duo(0xFFFFD166, 0xFFFFD166, 0xFF1457B8), Duo(0xFFFF7A2F, 0xFFFF7A2F, 0xFF1457B8)]));
         c.drawPath(flame, stroke..strokeWidth = w * 0.03);
       case ShopCatalog.timeFreeze:
         // Stopwatch with an ice-blue face and a frozen hand.
-        c.drawCircle(p(0.5, 0.56), w * 0.3, Paint()
-          ..color = const Color(0xFF8FE3FF).withValues(alpha: 0.25)
+        if (!Plain.on) c.drawCircle(p(0.5, 0.56), w * 0.3, Paint()
+          ..color = const Duo(0xFF8FE3FF, 0xFF8FE3FF, 0xFF1457B8).withValues(alpha: 0.25)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.06));
-        c.drawCircle(p(0.5, 0.56), w * 0.27, Paint()..shader = ui.Gradient.radial(p(0.42, 0.46), w * 0.32, const [Color(0xFFE6FAFF), Color(0xFF5BC0EB)]));
+        c.drawCircle(p(0.5, 0.56), w * 0.27, Paint()..shader = ui.Gradient.radial(p(0.42, 0.46), w * 0.32, const [Duo(0xFFE6FAFF, 0xFFE6FAFF, 0xFFFFFFFF), Duo(0xFF5BC0EB, 0xFF5BC0EB, 0xFF1457B8)]));
         c.drawCircle(p(0.5, 0.56), w * 0.27, stroke);
         final knob = RRect.fromRectAndRadius(Rect.fromCenter(center: p(0.5, 0.22), width: w * 0.16, height: h * 0.08), Radius.circular(w * 0.03));
-        c.drawRRect(knob, Paint()..color = const Color(0xFF9AA4B5));
+        c.drawRRect(knob, Paint()..color = const Duo(0xFF9AA4B5, 0xFF9AA4B5, 0xFFB9C4D3));
         c.drawRRect(knob, stroke);
         c.drawLine(p(0.5, 0.56), p(0.5, 0.38), stroke);
         c.drawLine(p(0.5, 0.56), p(0.63, 0.63), stroke);
@@ -424,7 +428,7 @@ class PowerUpIconPainter extends CustomPainter {
         final ice = Paint()
           ..strokeWidth = w * 0.025
           ..strokeCap = StrokeCap.round
-          ..color = Colors.white;
+          ..color = G.hi;
         for (var k = 0; k < 3; k++) {
           final a = k * math.pi / 3;
           c.drawLine(Offset(w * 0.78 + math.cos(a) * w * 0.07, h * 0.28 + math.sin(a) * w * 0.07), Offset(w * 0.78 - math.cos(a) * w * 0.07, h * 0.28 - math.sin(a) * w * 0.07), ice);
@@ -437,7 +441,7 @@ class PowerUpIconPainter extends CustomPainter {
           ..quadraticBezierTo(w * 0.78, h * 0.64, w * 0.5, h * 0.86)
           ..quadraticBezierTo(w * 0.22, h * 0.64, w * 0.22, h * 0.26)
           ..close();
-        c.drawPath(sh, Paint()..shader = ui.Gradient.linear(p(0.5, 0.16), p(0.5, 0.86), const [Color(0xFFFF9BE8), Color(0xFFB03AA0)]));
+        c.drawPath(sh, Paint()..shader = ui.Gradient.linear(p(0.5, 0.16), p(0.5, 0.86), const [Duo(0xFFFF9BE8, 0xFFFF9BE8, 0xFF1457B8), Duo(0xFFB03AA0, 0xFFB03AA0, 0xFF1457B8)]));
         c.drawPath(sh, stroke);
         final bolt = Path()
           ..moveTo(w * 0.55, h * 0.28)
@@ -447,7 +451,7 @@ class PowerUpIconPainter extends CustomPainter {
           ..lineTo(w * 0.63, h * 0.46)
           ..lineTo(w * 0.51, h * 0.46)
           ..close();
-        c.drawPath(bolt, Paint()..color = const Color(0xFFFFE066));
+        c.drawPath(bolt, Paint()..color = const Duo(0xFFFFE066, 0xFFFFE066, 0xFF1457B8));
         c.drawPath(bolt, stroke..strokeWidth = w * 0.03);
       default:
         // 2x coins: two coins + "2x".
@@ -459,7 +463,7 @@ class PowerUpIconPainter extends CustomPainter {
         }
         final tp = TextPainter(
           text: TextSpan(text: '2x', style: AvatarText.num(w * 0.3, color: AvatarColors.lime).copyWith(
-            shadows: [Shadow(color: Colors.black, blurRadius: w * 0.04, offset: Offset(0, w * 0.02))],
+            shadows: [OpTextGlow(color: Colors.black, blurRadius: w * 0.04, offset: Offset(0, w * 0.02))],
           )),
           textDirection: TextDirection.ltr,
         )..layout();

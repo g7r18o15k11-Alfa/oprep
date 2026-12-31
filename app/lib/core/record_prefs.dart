@@ -6,8 +6,10 @@ import 'l10n.dart';
 /// intro/outro के रूप (मौलिक डिज़ाइन — कोई झंडा, पुलिस-चिह्न या दूसरे खेल की कला नहीं)
 enum RecTheme { gold, neon, fire, police }
 
-/// चेहरे के गोले का कोना
-enum BubbleCorner { topRight, topLeft, bottomRight, bottomLeft }
+/// चेहरे के खाने का आकार: छूते ही गोल → चौकोर → आयत → गोल (निदेशक, 27 दिसं 2026)
+enum FaceShape { circle, square, tall }
+
+const faceScaleMin = .7, faceScaleMax = 2.0;
 
 /// रिकॉर्डिंग का प्रकार: खेल · ऐप-वीडियो · promo (सिर्फ़ निदेशक के खाते पर)
 enum RecMode { game, app, promo }
@@ -43,9 +45,16 @@ class RecordPrefs {
   bool showName = true;
   bool showDistrict = true;
   bool face = true;
-  bool faceLarge = false;
+  FaceShape faceShape = FaceShape.circle;
+  double faceScale = 1;
+
+  /// खाने की याद रखी जगह (स्क्रीन के अंश); null = ऊपर की पट्टी में
+  (double, double)? facePos;
   int ring = 0;
-  BubbleCorner corner = BubbleCorner.topRight;
+
+  /// "लंबा वीडियो" (YouTube पर समझाने के लिए, समय-सीमा नहीं) या "छोटी रील"; और उसमें MCQ की घड़ी
+  bool long = false;
+  bool longClock = false;
   bool mic = true;
   bool gameSounds = true;
   bool music = true;
@@ -84,9 +93,12 @@ class RecordPrefs {
         'nm': showName,
         'ds': showDistrict,
         'fc': face,
-        'fl': faceLarge,
+        'fs': faceShape.name,
+        'fz': faceScale,
+        if (facePos != null) 'fp': [facePos!.$1, facePos!.$2],
+        'lg': long,
+        'lc': longClock,
         'rg': ring,
-        'cn': corner.name,
         'mi': mic,
         'gs': gameSounds,
         'mu': music,
@@ -107,9 +119,13 @@ class RecordPrefs {
     p.showName = j['nm'] != false;
     p.showDistrict = j['ds'] != false;
     p.face = j['fc'] != false;
-    p.faceLarge = j['fl'] == true;
+    p.faceShape = FaceShape.values.where((x) => x.name == j['fs']).firstOrNull ?? FaceShape.circle;
+    p.faceScale = ((j['fz'] as num?)?.toDouble() ?? 1).clamp(faceScaleMin, faceScaleMax);
+    final fp = j['fp'];
+    if (fp is List && fp.length == 2 && fp.every((x) => x is num)) p.facePos = ((fp[0] as num).toDouble().clamp(.05, .95), (fp[1] as num).toDouble().clamp(.05, .95));
+    p.long = j['lg'] == true;
+    p.longClock = j['lc'] == true;
     p.ring = ((j['rg'] as num?)?.toInt() ?? 0).clamp(0, ringColors.length - 1);
-    p.corner = BubbleCorner.values.where((x) => x.name == j['cn']).firstOrNull ?? BubbleCorner.topRight;
     p.mic = j['mi'] != false;
     p.gameSounds = j['gs'] != false;
     p.music = j['mu'] != false;
@@ -170,6 +186,26 @@ String praiseKey(double accuracy) {
 List<String> examHashtags(String exam) => switch (exam) {
       'sipahi' => const ['#OPrep', '#BiharPolice', '#पढ़ाईचैलेंज'],
       'daroga' => const ['#OPrep', '#BiharDaroga', '#पढ़ाईचैलेंज'],
+      'ssc_chsl' => const ['#OPrep', '#SSCCHSL', '#पढ़ाईचैलेंज'],
+      'rpf' => const ['#OPrep', '#RPF', '#पढ़ाईचैलेंज'],
+      'alp' => const ['#OPrep', '#RRBALP', '#पढ़ाईचैलेंज'],
+      'rrb_groupd' => const ['#OPrep', '#RRBGroupD', '#पढ़ाईचैलेंज'],
+      'ntpc_cbt2' => const ['#OPrep', '#RRBNTPC', '#पढ़ाईचैलेंज'],
+      'ssc_cpo' => const ['#OPrep', '#SSCCPO', '#पढ़ाईचैलेंज'],
+      'bpsc' || 'bpsc_ldc' || 'bpsc_aedo' => const ['#OPrep', '#BPSC', '#पढ़ाईचैलेंज'],
+      'bihar_civil_court' => const ['#OPrep', '#BiharCivilCourt', '#पढ़ाईचैलेंज'],
+      'nda' => const ['#OPrep', '#NDA', '#पढ़ाईचैलेंज'],
+      'cds' => const ['#OPrep', '#CDS', '#पढ़ाईचैलेंज'],
+      'upsc_prelims' => const ['#OPrep', '#UPSC', '#पढ़ाईचैलेंज'],
+      'vidhan_parishad' => const ['#OPrep', '#BiharVidhanParishad', '#पढ़ाईचैलेंज'],
+      'patna_high_court' => const ['#OPrep', '#PatnaHighCourt', '#पढ़ाईचैलेंज'],
+      'bihar_fireman_homeguard' => const ['#OPrep', '#BiharPolice', '#पढ़ाईचैलेंज'],
+      'ssc_steno' => const ['#OPrep', '#SSCSteno', '#पढ़ाईचैलेंज'],
+      'ssc_matric' => const ['#OPrep', '#SSCSelectionPost', '#पढ़ाईचैलेंज'],
+      'ssc_mts' => const ['#OPrep', '#SSCMTS', '#पढ़ाईचैलेंज'],
+      'ssc_cgl' => const ['#OPrep', '#SSCCGL', '#पढ़ाईचैलेंज'],
+      'capf' => const ['#OPrep', '#UPSCCAPF', '#पढ़ाईचैलेंज'],
+      'bssc' || 'bssc_office_attendant' || 'bssc_field_assistant' || 'bssc_ldc_welfare' => const ['#OPrep', '#BSSC', '#पढ़ाईचैलेंज'],
       'ntpc' => const ['#OPrep', '#RRBNTPC', '#पढ़ाईचैलेंज'],
       'sscgd' => const ['#OPrep', '#SSCGD', '#पढ़ाईचैलेंज'],
       'agniveer' => const ['#OPrep', '#Agniveer', '#पढ़ाईचैलेंज'],

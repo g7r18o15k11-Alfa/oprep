@@ -4,7 +4,7 @@
 
 The Indian National Congress sessions are the turning points of the national movement: when, where, under whose presidency, and what decisions were made. Here, the sessions from 1885 to 1947, the Surat Split (1907), the Lucknow Pact (1916), the Purna Swaraj of Lahore (1929), and the Fundamental Rights resolution of Karachi (1931) are presented as a narrative. Facts from here are asked directly in every exam from SSC, Railways, and Police to UPSC Prelims.
 
-## 1. The early sessions of the Congress
+## 1. The early sessions of the Congress (1885–1899)
 
 In the initial decades, the tone of the Congress was one of demands and prayers. The venue of the session, the president, and the achievement of being 'first' are the three things most frequently asked in exams.
 
@@ -30,7 +30,7 @@ In the initial decades, the tone of the Congress was one of demands and prayers.
 | **1896, Calcutta** | — | Vande Mataram sung for the first time |
 | **1897, Amravati** | — | Ashwini Kumar Dutt: 'three-day tamasha' (BPSC 2019) |
 
-## 2. Moderates vs Extremists: Surat Split
+## 2. Moderates vs Extremists: Surat Split (1905–1908)
 
 At the beginning of the twentieth century, tension grew within the Congress. The issue was raised in 1905, the goal of Swaraj came in 1906, and the first split occurred in Surat in 1907.
 
@@ -62,7 +62,7 @@ At the beginning of the twentieth century, tension grew within the Congress. The
 | Communal Award | **1932** (UPSC 1997) |
 | Regulating Act (earlier for comparison) | **1773** (UPPSC 1992) |
 
-## 3. Reunion and the Lucknow Pact 1916
+## 3. Reunion and the Lucknow Pact 1916 (1909–1917)
 
 Nine years after the Surat split, two major things happened in Lucknow: the Moderates and Extremists of the Congress came together again, and the Congress-Muslim League pact was signed.
 
@@ -82,7 +82,7 @@ Nine years after the Surat split, two major things happened in Lucknow: the Mode
 > - Standard answer: The president of the session was **Ambika Charan Mazumdar**. The pact was between the **Congress and the Muslim League**, and in it, the Congress accepted a **separate electorate**. In some exams, Annie Besant is mentioned as the architect of the reunion, and the role of Tilak-Jinnah in the pact is also mentioned along with Besant; check the options and choose the one that matches the context of the question.
 > - In Lucknow, both the Moderate-Extremist reunion and the pact with the League took place; remember both points.
 
-## 4. Congress sessions in the Gandhian phase
+## 4. Congress sessions in the Gandhian phase (1917–1925)
 
 After the arrival of Gandhiji, the sessions were no longer just a platform for speeches; decisions on movements, the constitution, and the organization were made here. The first woman president was also elected during this period.
 
@@ -112,7 +112,7 @@ After the arrival of Gandhiji, the sessions were no longer just a platform for s
 > - Standard answer: The **first woman president** of the Congress was **Annie Besant** (1917); the **first Indian woman president** was **Sarojini Naidu** (1925). Look for the word 'Indian' in the question.
 > - The first woman president of the Congress in independent India was **Indira Gandhi**.
 
-## 5. Towards Purna Swaraj: Lahore Session 1929
+## 5. Towards Purna Swaraj: Madras 1927 to Lahore 1929
 
 The word Swaraj appeared in 1906, the demand for complete independence was raised in 1921, and the formal resolution was passed in 1929. This sequence is a favorite topic for exams.
 

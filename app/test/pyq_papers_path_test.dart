@@ -51,12 +51,19 @@ void main() {
       late List<MockMeta> papers;
       await t.runAsync(() async => papers = await st.repo.mocks(exam));
       final pyq = papers.where((m) => m.isPyq).toList();
-      // sscgd में PYQ पेपर नहीं — उसके पूरे (PRAHAR) पेपर
-      final pick = pyq.isEmpty ? papers.take(2).toList() : [pyq.first, pyq[pyq.length ~/ 2]];
+      // sscgd में PYQ पेपर नहीं (20 दिसं से उसका मॉक टेस्ट जनरेटर का है: test/papergen/pg_menu_test.dart में जाँचा)
+      if (pyq.isEmpty) {
+        expect(exam, 'sscgd');
+        await teardown(t);
+        return;
+      }
+      final pick = [pyq.first, pyq[pyq.length ~/ 2]];
       for (final m in pick) {
         await t.runAsync(() => st.repo.mock(exam, m.id));
         final key = rawKey(exam, m.id);
         await t.pumpWidget(app(st, PapersScreen(exam: exam)));
+        await pumpN(t, 4);
+        await t.tap(find.byKey(const ValueKey('mt_pyq_row'))); // 20 दिसं: PYQ ▾ सूची खोलें
         await pumpN(t, 4);
         final tile = find.text(m.title(st.lang));
         await t.scrollUntilVisible(tile, 400, scrollable: find.byType(Scrollable).first, maxScrolls: 500);
@@ -100,10 +107,8 @@ void main() {
         expect(allA, lessThan(.40), reason: '${m.id}: सब-A से $allA सही — उत्तर A पर झुके हैं');
         report.add('$exam | ${m.id} | n=$n | A/B/C/D=${pos.take(4).join('/')} | all-A score ${(allA * 100).round()}% | same order as file: $fromRaw/$n');
         // समीक्षा: ऊपर से 12 प्रश्न — हरा विकल्प = दिखने वाला सही अक्षर; बैनर वही अक्षर
-        await t.scrollUntilVisible(find.text(st.s.t('review_all')), 300, scrollable: find.descendant(of: find.byType(ResultScreen), matching: find.byType(Scrollable)).first);
-        Scrollable.ensureVisible(t.element(find.text(st.s.t('review_all'))), alignment: .5);
         await pumpN(t, 3);
-        await t.tap(find.text(st.s.t('review_all')));
+        await t.tap(find.byKey(const ValueKey('review_all')));
         await pumpN(t, 6);
         final checked = <int>{};
         for (var pass = 0; pass < 12 && checked.length < 12; pass++) {
@@ -120,7 +125,7 @@ void main() {
             expect(rows.firstWhere((r) => r.state == OptState.correct).text, rawOpts[raw.$3], reason: '${m.id} review q$i text');
             checked.add(i);
           }
-          await t.drag(find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first, const Offset(0, -500));
+          await t.drag(find.descendant(of: find.byType(ReviewScreen), matching: find.byType(ListView)), const Offset(0, -500));
           await pumpN(t, 2);
         }
         expect(checked.length, greaterThanOrEqualTo(6), reason: '${m.id}: समीक्षा में कम प्रश्न जाँचे');

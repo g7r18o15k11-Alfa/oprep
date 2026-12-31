@@ -1,19 +1,23 @@
 // v0.3.7 घंटी 🔔 (हर टैब के हेडर में, "आज" में भी): लाल गिनती; छूने पर ऊपर से खुलती सूची (आम ऐप जैसी) — हर पंक्ति
 // छूकर सीधे सही पन्ना, पढ़ी हुई हो जाती है; "सब पढ़ लिया"। डेटा: cloud/inbox_service.dart।
 // यहीं: सूचना/घंटी/पत्ते से "कहाँ जाना है" (openInboxTarget) — एक ही रास्ता, ताकि हर जगह एक जैसा खुले।
+import 'package:oprep_style/plain.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oprep_style/oprep_style.dart' show ChamferShape;
 
 import '../cloud/inbox_service.dart';
+import '../cloud/mod_service.dart';
 import '../cloud/qa_logic.dart' show qaAgo;
 import '../cloud/qa_service.dart';
 import '../cloud/together_service.dart';
 import '../widgets/common.dart';
 import 'challenges.dart' show openChallenges;
 import 'cloud_ui.dart' show GroupChatScreen;
-import 'coinloot.dart' show joinLootDirect, openCoinLoot;
+import 'coinloot.dart' show CoinLootScreen, joinLootDirect, openCoinLoot;
 import 'friends.dart' show FriendsScreen, acceptTogether;
+import 'mod_reports.dart' show ModReportsScreen;
 import 'qa.dart' show QaQuestionScreen, QaScreen;
 
 const _kindIcon = {
@@ -23,6 +27,7 @@ const _kindIcon = {
   InboxKind.together: (Icons.menu_book_rounded, C.ol),
   InboxKind.group: (Icons.forum_rounded, C.ol),
   InboxKind.qa: (Icons.question_answer_rounded, C.physical),
+  InboxKind.report: (Icons.flag_rounded, C.hard),
   InboxKind.remind: (Icons.alarm_rounded, C.mcq),
 };
 
@@ -50,10 +55,10 @@ class NotifyBell extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               key: const ValueKey('notify_bell'),
-              customBorder: const CircleBorder(),
+              customBorder: const ChamferShape(cut: 8),
               onTap: () => showInbox(context),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+                constraints: BoxConstraints(minWidth: 44, minHeight: Plain.h(48)),
                 child: Center(
                   child: Badge(
                     isLabelVisible: n > 0,
@@ -64,12 +69,12 @@ class NotifyBell extends StatelessWidget {
                     child: Container(
                       width: size,
                       height: size,
-                      decoration: BoxDecoration(
-                        color: n > 0 ? C.tint(C.gold, .22) : const Color(0xFF151C2A),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: n > 0 ? C.gold : C.line),
+                      // समीक्षा 12 🟠8(घ): गोला नहीं — कटे-कोने वाला चौकोर
+                      decoration: ShapeDecoration(
+                        color: n > 0 ? C.tint(C.gold, .22) : const Duo(0xFF151C2A, 0xFFFFFDF6, 0xFFFFFFFF),
+                        shape: ChamferShape(cut: size * .24, side: BorderSide(color: n > 0 ? C.gold : C.line)),
                       ),
-                      child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: 22),
+                      child: Icon(n > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, color: n > 0 ? C.gold : C.text, size: Plain.on ? 18 : 22),
                     ),
                   ),
                 ),
@@ -109,8 +114,8 @@ class InboxPanel extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
           child: Material(
-            color: const Color(0xFA121823),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.goldDeep, width: 1.4)),
+            color: const Duo(0xFA121823, 0xFAFFFDF6, 0xFAFFFFFF),
+            shape: RoundedRectangleBorder(borderRadius: opRadius(18), side: const BorderSide(color: C.goldDeep, width: 1.4)),
             clipBehavior: Clip.antiAlias,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .78, maxWidth: 520),
@@ -192,7 +197,7 @@ class InboxRow extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           width: 38,
-          height: 38,
+          height: Plain.h(38),
           decoration: BoxDecoration(shape: BoxShape.circle, color: C.tint(color, .25), border: Border.all(color: color)),
           child: Icon(icon, color: color, size: 20),
         ),
@@ -222,7 +227,10 @@ Future<void> openInboxTarget(BuildContext context, Map<String, String> go) async
       await openChallenges(context);
     case 'loot':
       final code = go['code'] ?? '';
-      if (code.isNotEmpty) {
+      if (code.isNotEmpty && go['link'] == '1') {
+        // v0.6 बाहर का न्योता-लिंक: एक बार प्रवेश-सिक्के दिखाकर हाँ (आगे भेजा गया लिंक बिना पूछे सिक्के न काटे)
+        await Navigator.push(context, page(CoinLootScreen(joinCode: code)));
+      } else if (code.isNotEmpty) {
         await joinLootDirect(context, code);
       } else {
         openCoinLoot(context);
@@ -242,6 +250,8 @@ Future<void> openInboxTarget(BuildContext context, Map<String, String> go) async
       g ??= (await st.cloud.loadGroups()).where((x) => x.id == gid).firstOrNull;
       if (!context.mounted || g == null) return;
       await Navigator.push(context, page(GroupChatScreen(group: g)));
+    case 'mod':
+      if (ModService.allowed(st.cloud)) await Navigator.push(context, page(const ModReportsScreen()));
     case 'qa':
       final exam = go['exam'] ?? st.exam;
       final qid = go['qid'];

@@ -46,7 +46,7 @@ NITI Aayog replaced the Planning Commission. Comparisons between the two appear 
 - The Central government decided to dissolve the Planning Commission in **2014**; the Narendra Modi government abolished it and NITI Aayog was formed the following year.
 - The Planning Commission, formed immediately after independence, remained the most influential institution determining the country's development path and strategy; in that era, there was a global trend in favor of a planned economy.
 - The **Governing Council** includes all **Chief Ministers of states** and **Lieutenant Governors of Union Territories**.
-- Vice-Chairperson: **Arvind Panagariya** was the first Vice-Chairperson of NITI Aayog; in November 2020, **Rajiv Kumar** was the Vice-Chairperson. (Now, **Suman Bery** has been the Vice-Chairperson since **1 May 2022**.)
+- Vice-Chairperson: **Arvind Panagariya** was the first Vice-Chairperson of NITI Aayog; in November 2020, **Rajiv Kumar** was the Vice-Chairperson. (**Suman Bery** held the post from **1 May 2022**; **Ashok Kumar Lahiri** has been the Vice-Chairperson since **8 May 2026**.)
 - The **Atal Innovation Mission** is under NITI Aayog; NITI Aayog is also the nodal agency for the implementation of **Sustainable Development Goals** (SDG) in India.
 - Initiatives associated with NITI Aayog: **Women Transforming India Awards** started in 2016; it also released the 'India's Booming Gig and Platform Economy' report.
 

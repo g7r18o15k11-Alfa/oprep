@@ -19,7 +19,7 @@ unzip -q /mnt/user-data/uploads/OPrep-v0.3.5-content-sipahi.zip  # content/sipah
 unzip -q /mnt/user-data/uploads/OPrep-v0.3.5-content-other.zip   # content/ बाकी (daroga, ntpc, sscgd, tags, _gaps, essentials, diagrams…)
 unzip -q /mnt/user-data/uploads/OPrep-v0.3.5-design.zip          # design_assets/ (वैकल्पिक)
 ```
-Goldens zip में नहीं हैं (230 MB)। पहली बार: हर package और app में `flutter test --update-goldens` चलाएँ, फिर `flutter test` — सब पास होने चाहिए (ऐप 681, arcade 370, avatar 65, physical 66, breakzone 41)।
+Goldens zip में नहीं हैं (230 MB)। पहली बार: हर package और app में `flutter test --update-goldens` चलाएँ, फिर `flutter test` — सब पास होने चाहिए (ऐप 681, arcade 370, avatar 65, physical 66; ब्रेक ज़ोन package दिसं 2026 में हटा)।
 
 ## 2. Toolchain
 - Flutter 3.50.1 stable (revision ae9b586f34): `git clone -b 3.50.1 --depth 1 https://github.com/flutter/flutter.git /home/claude/flutter`; `export PATH=/home/claude/flutter/bin:$PATH`।

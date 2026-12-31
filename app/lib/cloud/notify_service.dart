@@ -8,16 +8,18 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 
 import '../core/app_state.dart';
+import '../core/l10n.dart' show S;
 import 'cloud_service.dart';
 import 'coinloot_service.dart';
 import 'doc_store.dart';
 import 'inbox_service.dart';
 import 'live_logic.dart';
 import 'live_service.dart';
+import 'mod_service.dart';
 import 'qa_service.dart';
 import 'ticker_service.dart';
 import 'together_service.dart';
@@ -158,7 +160,7 @@ class NotifyService {
   /// login के बाद / ऐप खुलने पर (दोबारा बुलाना सुरक्षित)
   void start() {
     final me = cloud.uid;
-    if (!cloud.signedIn || me == null || cloud.store == null) {
+    if (!cloud.social || me == null || cloud.store == null) {
       stop();
       return;
     }
@@ -178,6 +180,7 @@ class NotifyService {
       await event('together', tag, t, b);
     };
     void onErr(Object e) => logCloudError('notify.listen', e);
+    _watchReports(db, onErr);
     // v0.3.6 लाइव चैलेंज: आए न्योते → ऊपर का पत्ता (ऐप खुला) या "स्वीकार करें" वाली सूचना (ऐप पीछे)
     _subs.add(db.watch(Q('duel', where: [Where('b', '==', me)], limit: 20)).listen((ds) {
       live.applyIncoming(ds);
@@ -272,7 +275,23 @@ class NotifyService {
       }
       _myGroups = now;
       _groupsBaseline = true;
+      cloud.applyGroups(ds);
       _watchGroupMessages(db, me, {for (final d in ds) d.id: '${d.data['name'] ?? ''}'});
+    }, onError: onErr));
+  }
+
+  /// केवल संचालक के फ़ोन पर: नई रिपोर्ट → घंटी, ऊपर का पत्ता, और ऐप पीछे हो तो फ़ोन की सूचना
+  void _watchReports(DocStore db, void Function(Object) onErr) {
+    if (!ModService.allowed(cloud)) return;
+    unawaited(ModService(cloud).registerForPush());
+    _subs.add(db.watch(const Q('reports', orderBy: 'at', desc: true, limit: 10)).listen((ds) {
+      final open = [for (final d in ds) ModReport.from(d)].where((r) => r.done == null && r.at != null && _now.difference(r.at!) < recent).toList();
+      for (final r in open) {
+        final title = st.s.t('md_new'), body = modWhy(st.s, r), tag = 'rp:${r.id}';
+        final added = inbox.add(InboxItem(id: tag, kind: InboxKind.report, title: title, body: body, atMs: r.at!.millisecondsSinceEpoch, go: const {'open': 'mod'}),
+            banner: foreground() && r == open.first);
+        if (added && !foreground()) unawaited(event('group', tag, title, body, at: r.at, go: const {'open': 'mod'}));
+      }
     }, onError: onErr));
   }
 
@@ -288,10 +307,58 @@ class NotifyService {
   /// अभी खुली ग्रुप-चैट (वहाँ के संदेश पर पत्ता नहीं — छात्र देख ही रहा है)
   static String? openChatGid;
 
+  /// ग्रुप-सूची के लिए: सबसे नया संदेश और बिना पढ़ी गिनती (बदले तो [groupTick] बढ़ता है)
+  static final ValueNotifier<int> groupTick = ValueNotifier(0);
+  final Map<String, ChatMsg> lastMsg = {};
+  final Map<String, int> _unread = {};
+  int unreadIn(String gid) => _unread[gid] ?? 0;
+  int get unreadGroups => _unread.entries.where((e) => !muted(e.key)).fold(0, (a, e) => a + e.value);
+
+  Map<String, dynamic> get _gseen => Map<String, dynamic>.from(_local['gseen'] as Map? ?? const {});
+
+  /// चैट खुली/बंद हुई: यहाँ तक सब पढ़ा
+  void markGroupSeen(String gid) {
+    final at = (lastMsg[gid]?.at ?? _now).millisecondsSinceEpoch;
+    if (_gseen[gid] == at && unreadIn(gid) == 0) return;
+    _save({..._local, 'gseen': {..._gseen, gid: at}});
+    _unread.remove(gid);
+    groupTick.value++;
+  }
+
+  // ग्रुप की घंटी बंद (इसी फ़ोन में): न पत्ता, न फ़ोन की सूचना; गिनती ग्रुप-सूची में दिखती रहती है
+  Set<String> get _muted => {for (final x in (_local['gmute'] as List? ?? const [])) '$x'};
+  bool muted(String gid) => _muted.contains(gid);
+  void setMuted(String gid, bool on) {
+    final m = _muted;
+    on ? m.add(gid) : m.remove(gid);
+    _save({..._local, 'gmute': m.toList()});
+    groupTick.value++;
+  }
+
+  Set<String> get _blocked => {...TogetherService.of(cloud).blocked, ...QaService.of(cloud).blocked};
+
+  Future<void> _countUnread(DocStore db, String gid, DateTime last) async {
+    final seen = _gseen[gid] as int?;
+    if (seen == null) {
+      // इस फ़ोन पर पहली बार: पुरानी बातें "नई" न दिखें
+      _save({..._local, 'gseen': {..._gseen, gid: last.millisecondsSinceEpoch}});
+      return;
+    }
+    if (last.millisecondsSinceEpoch <= seen) return;
+    try {
+      _unread[gid] = await db.count(Q('groups/$gid/messages', where: [Where('at', '>', DateTime.fromMillisecondsSinceEpoch(seen + 1))]));
+      groupTick.value++;
+    } catch (e) {
+      logCloudError('notify.count', e);
+    }
+  }
+
   void _watchGroupMessages(DocStore db, String me, Map<String, String> groups) {
     for (final gid in _msgSubs.keys.where((g) => !groups.containsKey(g)).toList()) {
       unawaited(_msgSubs.remove(gid)!.cancel());
       _lastMsg.remove(gid);
+      lastMsg.remove(gid);
+      _unread.remove(gid);
     }
     for (final e in groups.entries.take(10)) {
       if (_msgSubs.containsKey(e.key)) continue;
@@ -300,29 +367,42 @@ class NotifyService {
         final d = ds.firstOrNull;
         final first = !_lastMsg.containsKey(gid);
         if (d == null) {
+          if (lastMsg.remove(gid) != null) groupTick.value++;
           _lastMsg[gid] = null; // ख़ाली ग्रुप भी आधार — पहला संदेश छूटे नहीं
           return;
         }
+        final before = lastMsg[gid]?.at;
+        final when = d.data['at'] as DateTime?;
+        final own = '${d.data['uid']}' == me;
+        lastMsg[gid] = ChatMsg(id: d.id, uid: '${d.data['uid']}', name: '${d.data['name'] ?? ''}', text: '${d.data['text'] ?? ''}', at: when);
+        groupTick.value++;
         if (_lastMsg[gid] == d.id) return;
         _lastMsg[gid] = d.id;
+        if (first && when != null && !own) unawaited(_countUnread(db, gid, when));
+        // सबसे नया संदेश हटाया गया तो उससे पुराना "नया" बनकर आता है: सूचना नहीं
+        if (!first && before != null && when != null && when.isBefore(before)) return;
         // पहली झलक (पुराना संदेश) पर नहीं; अपना संदेश नहीं; सर्वर-समय अभी नहीं आया तो भी (अपना ही होता है)
         final at = d.data['at'] as DateTime?;
         if (first || '${d.data['uid']}' == me || at == null) return;
-        onGroupMessage(gid, groups[gid] ?? '', d.id, '${d.data['name'] ?? ''}', '${d.data['text'] ?? ''}', at);
+        onGroupMessage(gid, groups[gid] ?? '', d.id, '${d.data['name'] ?? ''}', '${d.data['text'] ?? ''}', at, uid: '${d.data['uid']}');
       }, onError: (Object e) => logCloudError('notify.msgs', e));
     }
   }
 
   /// नया संदेश (दूसरे का): घंटी + ऊपर का पत्ता (चैट खुली न हो तो) + ऐप पीछे हो तो फ़ोन की सूचना
-  void onGroupMessage(String gid, String gname, String mid, String name, String text, DateTime at) {
+  void onGroupMessage(String gid, String gname, String mid, String name, String text, DateTime at, {String uid = ''}) {
     final open = openChatGid == gid;
+    if (_blocked.contains(uid)) return;
+    open ? markGroupSeen(gid) : _unread[gid] = unreadIn(gid) + 1;
+    groupTick.value++;
+    final quiet = muted(gid);
     final short = text.length > 80 ? '${text.substring(0, 79)}…' : text;
     // v0.3.8 (निदेशक): पत्ते पर सिर्फ़ "@username: संदेश" (कोई "…ने ग्रुप में लिखा" वाक्य नहीं); घंटी में नीचे ग्रुप का नाम
     inbox.add(
         InboxItem(id: 'gm:$gid:$mid', kind: InboxKind.group, title: st.s.f('s8_gm_line', {'u': name, 't': short}), body: gname, atMs: at.millisecondsSinceEpoch,
-            read: open, go: {'open': 'group', 'gid': gid}),
-        banner: !open && foreground());
-    if (!foreground()) unawaited(event('group', 'gm:$gid:$mid', st.s.f('s7_gm_title', {'u': name, 'g': gname}), short, at: at, go: {'open': 'group', 'gid': gid}));
+            read: open || quiet, go: {'open': 'group', 'gid': gid}),
+        banner: !open && !quiet && foreground());
+    if (!quiet && !foreground()) unawaited(event('group', 'gm:$gid:$mid', st.s.f('s7_gm_title', {'u': name, 'g': gname}), short, at: at, go: {'open': 'group', 'gid': gid}));
   }
 
   // ------------------------------------------------------------ v0.3.7 समय-समय की जाँच (CloudService.tick से, हर ~30 s)
@@ -379,6 +459,8 @@ class NotifyService {
     }
     _msgSubs.clear();
     _lastMsg.clear();
+    lastMsg.clear();
+    _unread.clear();
     _for = null;
   }
 
@@ -391,4 +473,12 @@ class NotifyService {
 /// push_service.dart यहाँ जुड़ता है (cyclic import से बचने के लिए)
 class PushServiceHook {
   static Future<void> Function(List<String> off)? onPrefs;
+}
+
+/// रिपोर्ट का कारण, छात्र के चुने शब्दों में
+String modWhy(S s, ModReport r) {
+  final k = switch (r.kind) { 'message' || 'friend' => 'rb_why_', 'qa_q' || 'qa_a' => 'qa_why_', _ => '' };
+  final w = r.why ?? RegExp(r'^\[(\w+)\]').firstMatch(r.text)?.group(1);
+  if (k.isNotEmpty && w != null && s.has('$k$w')) return s.t('$k$w');
+  return s.t('md_k_${r.kind}');
 }

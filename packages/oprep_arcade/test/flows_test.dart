@@ -107,10 +107,10 @@ void main() {
 
       final c2 = Calls();
       await show(t, hubWith(c2, coins: 0, pro: true));
+      // मुफ़्त (Pro) = पूछने वाली खिड़की नहीं, सीधे खुलता है (समीक्षा 08)
       await t.tap(card(ArcadeGames.sentenceBuilder, 'hi'));
       await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.text('खोलें'));
-      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('खोलें'), findsNothing);
       expect(c2.unlocks, [(ArcadeGames.sentenceBuilder, 0)]);
       await teardownWidget(t);
     });
@@ -129,10 +129,10 @@ void main() {
 
       final c2 = Calls();
       await show(t, hubWith(c2, level: WarriorLevel.gold, coins: 500, unlocked: u, minutes: 3, bonus: 5));
-      expect(find.text('आज का खेल-समय: 10 + 5 (पढ़ाई से) मिनट'), findsOneWidget);
+      expect(find.text('आज 15 मिनट खेल सकते हैं'), findsOneWidget);
       final c3 = Calls();
       await show(t, hubWith(c3, lang: 'en', level: WarriorLevel.gold, unlocked: u, minutes: 3, pro: true));
-      expect(find.text("Today's play time: 60 min"), findsOneWidget);
+      expect(find.text('You can play 60 min today'), findsOneWidget);
       expect(find.text('Free'), findsWidgets, reason: 'Pro: energy shows Free');
       await teardownWidget(t);
     });
@@ -158,16 +158,12 @@ void main() {
       phone(t, size: const Size(360, 2200));
       final c = Calls();
       await show(t, hubWith(c));
-      final chips = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.right);
-      await t.scrollUntilVisible(find.byKey(const ValueKey('arcade_filter_fun')), 120, scrollable: chips);
-      await t.pump(const Duration(seconds: 1)); // let the fling settle, or the tap only stops it
+      // समीक्षा 09: chips अब मुड़ते हैं (Wrap) — सब बिना खिसकाए दिखते हैं
       await t.tap(find.byKey(const ValueKey('arcade_filter_fun')));
       await t.pump();
       expect(card(ArcadeGames.mathGym, 'hi'), findsNothing);
       expect(card(ArcadeGames.mathDash, 'hi'), findsOneWidget);
       expect(card(ArcadeGames.monsterBattle, 'hi'), findsOneWidget);
-      await t.scrollUntilVisible(find.byKey(const ValueKey('arcade_filter_hindi')), -120, scrollable: chips);
-      await t.pump(const Duration(seconds: 1));
       await t.tap(find.byKey(const ValueKey('arcade_filter_hindi')));
       await t.pump();
       expect(card(ArcadeGames.vocabBuilder, 'hi'), findsOneWidget);

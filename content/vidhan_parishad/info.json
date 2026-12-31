@@ -1,0 +1,64 @@
+{
+ "exam": "vidhan_parishad",
+ "name_hi": "बिहार विधान परिषद (सहायक, डेटा एंट्री ऑपरेटर)",
+ "name_en": "Bihar Vidhan Parishad (Assistant, Data Entry Operator)",
+ "checked": "2026-12-30",
+ "basis": "विधान परिषद का विज्ञापन 02/2025, पन्ना 8 और 9। असली पेपर: सहायक 2023, DEO 2023 और DEO 2026।",
+ "source": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/11/27104859/Advertisement_02_2025-1.pdf",
+ "sections": {
+  "eligibility": {
+   "education": {
+    "value": "डेटा एंट्री ऑपरेटर और निम्नवर्गीय लिपिक: 12वीं पास और टाइपिंग। सहायक, निजी सहायक और आशुलिपिक: स्नातक।",
+    "source_url": "https://sarkariresult.com.cm/bihar-vidhan-parishad-pa-deo-ldc-steno-recruitment-2025/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   },
+   "age": {
+    "value": "DEO और लिपिक: 18 से 37 वर्ष। निजी सहायक और आशुलिपिक: 21 से 37 वर्ष (1 अगस्त 2025 को)। महिला और पिछड़ा वर्ग 40, SC/ST 42 वर्ष तक।",
+    "source_url": "https://sarkariresult.com.cm/bihar-vidhan-parishad-pa-deo-ldc-steno-recruitment-2025/",
+    "secondary": true,
+    "note": "आधिकारिक सूचना का पन्ना इस जाँच में नहीं खुला; यह दूसरे स्रोत से है। फ़ैसले से पहले आधिकारिक सूचना देखें।"
+   }
+  },
+  "written_exam": {
+   "papers": {
+    "value": [
+     {
+      "post": "DEO, LDC, निजी सहायक, आशुलिपिक",
+      "stage": "प्रारंभिक: सामान्य अध्ययन 40, विज्ञान और गणित 30, मानसिक क्षमता 30",
+      "questions": 100,
+      "marks": 400,
+      "duration_min": 120,
+      "negative": "ग़लत पर 1 अंक",
+      "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/11/27104859/Advertisement_02_2025-1.pdf"
+     }
+    ],
+    "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/11/27104859/Advertisement_02_2025-1.pdf"
+   }
+  },
+  "official_website": {
+   "value": "https://vidhanparishad.bihar.gov.in",
+   "source_url": "https://vidhanparishad.bihar.gov.in"
+  }
+ },
+ "conflicts": [
+  "2023 के पर्चों का निर्देश-पन्ना हमारी प्रति में नहीं; उन पर समय और अंक 2025 के विज्ञापन के नियम से हैं।",
+  "आधिकारिक उत्तर-कुंजी सार्वजनिक नहीं मिली; उत्तर ALFA ने हल किए।"
+ ],
+ "rules": {
+  "written": {
+   "questions": 100,
+   "marks_per_q": 4,
+   "duration_min": 120,
+   "negative": 1,
+   "stage_hi": "प्रारंभिक परीक्षा",
+   "stage_en": "Preliminary exam",
+   "negative_note_hi": "हर ग़लत उत्तर पर 1 अंक कटेगा",
+   "negative_note_en": "1 mark deducted per wrong answer",
+   "source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/11/27104859/Advertisement_02_2025-1.pdf",
+   "negative_source_url": "https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/11/27104859/Advertisement_02_2025-1.pdf",
+   "secondary": false
+  },
+  "eligibility": []
+ }
+}

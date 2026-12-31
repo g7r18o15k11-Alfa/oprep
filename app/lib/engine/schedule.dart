@@ -21,6 +21,18 @@ class Schedule {
 
   static String weekKey(DateTime now) => dayKey(weekSunday(now));
 
+  /// "इस हफ़्ते के काम" और साप्ताहिक टेस्ट: हफ़्ता सोमवार से रविवार; पहचान = सोमवार का दिन
+  static String weekStart(DateTime now) {
+    final d = dateOnly(now);
+    return dayKey(DateTime(d.year, d.month, d.day - (d.weekday - 1)));
+  }
+
+  /// साप्ताहिक टेस्ट शनिवार और रविवार को खुलता है
+  static bool weekTestOpen(DateTime now) => now.weekday >= DateTime.saturday;
+
+  /// इस हफ़्ते के बचे दिन (आज समेत नहीं): रविवार = 0
+  static int weekDaysLeft(DateTime now) => DateTime.sunday - now.weekday;
+
   /// आज रविवार है और 23:00 से पहले?
   static bool mockWindowOpen(DateTime now) => now.weekday == DateTime.sunday && now.hour < mockCloseHour;
 

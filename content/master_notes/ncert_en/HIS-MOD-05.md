@@ -48,7 +48,7 @@ The Company was a merchant organization, but it had become the ruler of Bengal. 
 > **⚠ Confusion: Regulating Act vs Pitt's Act**
 > - **Supreme Court** = 1773 (established in 1774); **Board of Control** = 1784. The 'first time post of Governor-General' is in the Regulating Act, but 'Governor-General of India' was created in 1833. In exams, the years and institutions of both are often swapped.
 
-## 3. The Charter Acts
+## 3. The Charter Acts: 1813, 1833 and 1853
 
 The Company's charter (permit) was renewed every twenty years. With each renewal, Parliament reduced the Company's trade rights and tightened its grip on governance.
 
