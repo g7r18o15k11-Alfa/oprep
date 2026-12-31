@@ -17,8 +17,9 @@ def shot(n): subprocess.run(f"adb exec-out screencap -p > {OUT}/{n}.png", shell=
 def rx(): return sh(f"am broadcast -n {PKG}/.TestRx")[-300:]
 def up(): return "isForeground=true" in sh(f"dumpsys activity services {PKG}/.Bub")
 say("Android", sh("getprop ro.build.version.release")); time.sleep(30); sh("settings put secure show_ime_with_hard_keyboard 1; wm dismiss-keyguard")
-sh(f"am start -n {PKG}/.MainActivity"); time.sleep(4); tap("मेरी उम्र 18"); tap("शुरू करें"); sh(f"ime enable {PKG}/.WriterIme"); tap("तैरता बटन चालू करें"); time.sleep(2); shot("r1"); tap("Allow display over") or tap("Allow"); time.sleep(1); shot("r2")
+sh(f"am start -n {PKG}/.MainActivity"); time.sleep(4); tap("मेरी उम्र 18"); tap("शुरू करें"); sh(f"ime enable {PKG}/.WriterIme"); tap("तैरता बटन चालू करें"); time.sleep(2); shot("r1"); app0 = tap("AI Writer"); tap("Allow display over") or tap("Permit drawing"); time.sleep(1); shot("r2")
 sh(f"am start -n {PKG}/.MainActivity"); time.sleep(4); say("शुरू में:", up(), rx(), sh(f"appops get {PKG} SYSTEM_ALERT_WINDOW")); shot("r3")
+C = "com.google.android.youtube"; sh(f"appops set {C} SYSTEM_ALERT_WINDOW allow"); say("तुलना के लिए दूसरा ऐप:", sh(f"appops get {C} SYSTEM_ALERT_WINDOW")); say(sh("ls -la /data/system/appops*"), sh("su 0 ls -la /data/system | grep -i appops"))
 for how in ("reboot", "svc power reboot"):
     time.sleep(20); sh(how); time.sleep(15)
     for _ in range(60):
@@ -28,6 +29,6 @@ for how in ("reboot", "svc power reboot"):
     for _ in range(25):
         time.sleep(4)
         if up(): ok = True; break
-    fails += not ok; say("PASS" if ok else "FAIL", how, "" if ok else (sh(f"appops get {PKG} SYSTEM_ALERT_WINDOW"), rx())); say(adb("logcat", "-d")[-0:].count("\n"), "\n".join(x[:260] for x in adb("logcat", "-d").split("\n") if "aiwriter" in x or "AppOps" in x)[:5000]); shot("r_" + how.replace(" ", ""))
+    say("तुलना वाला ऐप, reboot के बाद:", sh(f"appops get {C} SYSTEM_ALERT_WINDOW"), sh("su 0 ls -la /data/system | grep -i appops")); fails += not ok; say("PASS" if ok else "FAIL", how, "" if ok else (sh(f"appops get {PKG} SYSTEM_ALERT_WINDOW"), rx())); say(adb("logcat", "-d")[-0:].count("\n"), "\n".join(x[:260] for x in adb("logcat", "-d").split("\n") if ("aiwriter" in x or "appops" in x.lower()) and "\tat " not in x)[:3000]); shot("r_" + how.replace(" ", ""))
     if not ok: sh(f"am start -n {PKG}/.MainActivity"); time.sleep(4); say("  ऐप खोलने पर:", up(), rx())
 say("कुल FAIL:", fails)
