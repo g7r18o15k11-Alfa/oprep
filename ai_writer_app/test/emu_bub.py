@@ -107,10 +107,10 @@ subprocess.run(f"cp {OUT}/aayi.aac {OUT}/emu_aac_{API}.aac", shell=True)
 suchi("2. Mic"); find("हो गया, लिखो"); time.sleep(3); tap("हो गया, लिखो"); time.sleep(2.5); check("दूसरी बार बीच में खाली जगह", val("PLAIN") == "मीटिंग 5 बजे रखो। मीटिंग 5 बजे रखो।", val("PLAIN"))
 # 3ख बटन से बार-बार, दोनों रास्ते; Writer अपनी चाबी से
 bura = []
-for k in range(6):
+for k in range(14):
     other(); a = suchi("2. Mic") and find("हो गया, लिखो", 10); time.sleep(2.5); tap("हो गया, लिखो", 3); time.sleep(2.5); v = val("PLAIN")
     if not a or v != "मीटिंग 5 बजे रखो।" or now() != OLD: bura.append((k, bool(a), v, now(), khoj())); shot(f"m_{k}")
-check("सूची से 6 में 6 बार Mic चला, लिखा और Gboard लौटा", not bura, bura); bura = []
+check("सूची से 6 में 6 बार Mic चला, लिखा और Gboard लौटा", not bura, bura); bura = []; say("कुल FAIL:", fails); sys.exit()
 for k in range(4):
     other(); sh(f"input text 'kal%sana{k}'"); time.sleep(.6); a = suchi("1. Writer") and find("✓ सुधारो", 10); shot("23_writer") if k == 0 else 0; tap("✓ सुधारो", 2); b = find("[apni]", 8); tap("✓ लगाएँ", 2); time.sleep(.6); v = val("PLAIN")
     if not a or (v or "").lower() != f"[apni] kal ana{k}": bura.append((k, bool(a), bool(b), v, khoj())); shot(f"w_{k}")

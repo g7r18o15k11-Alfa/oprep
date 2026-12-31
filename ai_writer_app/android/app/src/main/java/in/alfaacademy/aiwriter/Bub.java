@@ -52,8 +52,9 @@ public class Bub extends Service {
         K.of(c).edit().putBoolean("bub", on).commit();
         if (on) ensure(c); else c.stopService(new Intent(c, Bub.class));
     }
+    static void t(String s) { android.util.Log.i("ALFAT", s + " want=" + want); }
     static boolean wants() { return want != null && SystemClock.elapsedRealtime() - since < 60000; }
-    static String take() { String w = wants() ? want : null; want = null; if (live != null) live.unprobe(); return w; }
+    static String take() { t("take"); String w = wants() ? want : null; want = null; if (live != null) live.unprobe(); return w; }
     static void shade(boolean o) { ours = o; if (live != null) live.look(); }
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -81,7 +82,7 @@ public class Bub extends Service {
     }
     /** हमारा कीबोर्ड चुन लिया गया: अदृश्य खिड़की तुरंत हटे ताकि ध्यान (focus) वापस लिखने वाले बॉक्स पर जाए। Android 10 सूची बंद होने पर यह खिड़की को बताता ही नहीं। */
     private final android.database.ContentObserver turned = new android.database.ContentObserver(new Handler(Looper.getMainLooper())) {
-        @Override public void onChange(boolean self) { if (probe != null && chosen()) { unprobe(); later(1800); } }
+        @Override public void onChange(boolean self) { t("turned probe=" + (probe != null) + " chosen=" + chosen()); if (probe != null && chosen()) { unprobe(); later(1800); } }
     };
     @Override public void onDestroy() {
         getContentResolver().unregisterContentObserver(turned);
@@ -199,7 +200,7 @@ public class Bub extends Service {
     private void go(String what) {
         String id = mine();
         if (id == null) { toast("पहले AI Writer का कीबोर्ड चालू करें।"); startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
-        want = what; since = SystemClock.elapsedRealtime();
+        t("go " + what); want = what; since = SystemClock.elapsedRealtime();
         WriterIme w = WriterIme.live;
         if (chosen()) {
             if (w != null && w.isInputViewShown()) w.mode(take().equals("mic")); else if (w != null && w.boxed()) w.rise();
@@ -220,6 +221,7 @@ public class Bub extends Service {
         View v = new View(this) {
             @Override public void onWindowFocusChanged(boolean f) {
                 super.onWindowFocusChanged(f);
+                t("probe focus " + f + " mine=" + (probe == this) + " tries=" + tries[0]);
                 if (probe != this) return;
                 if (f && !shown[0]) list(this, tries, shown); else if (!f && tries[0] > 0) shown[0] = true; else if (f) ui.postDelayed(() -> { if (probe == this) { unprobe(); settled(); } }, 60);
             }
@@ -231,7 +233,7 @@ public class Bub extends Service {
         ui.postDelayed(() -> { if (probe == v) unprobe(); }, 45000);
     }
     /** सूची बंद हुई। Android 10 चुना हुआ कीबोर्ड पल भर बाद दर्ज करता है, इसलिए ज़रा रुककर ही मानें कि कुछ नहीं चुना */
-    private void settled() { long mine = since; ui.postDelayed(() -> { if (since == mine && !chosen()) want = null; }, 2000); later(1800); }
+    private void settled() { long mine = since; ui.postDelayed(() -> { t("settled chosen=" + chosen()); if (since == mine && !chosen()) want = null; }, 2000); later(1800); }
     private void list(View v, int[] tries, boolean[] shown) {
         if (probe != v || shown[0] || !v.hasWindowFocus() || tries[0] >= 5) return;
         tries[0]++; im.showInputMethodPicker(); ui.postDelayed(() -> list(v, tries, shown), 500);

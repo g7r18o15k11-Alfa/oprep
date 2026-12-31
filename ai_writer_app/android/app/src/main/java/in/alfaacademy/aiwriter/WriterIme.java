@@ -27,8 +27,8 @@ public class WriterIme extends InputMethodService implements Panel.Host {
     private boolean talk;                  // true = Mic वाला पैनल
     private String field = "";
 
-    @Override public void onCreate() { super.onCreate(); live = this; mic = new Mic(this); Bub.ensure(this); }
-    @Override public void onDestroy() { if (live == this) live = null; mic.over(); Bub.shade(false); super.onDestroy(); }
+    @Override public void onCreate() { super.onCreate(); live = this; Bub.t("ime create"); mic = new Mic(this); Bub.ensure(this); }
+    @Override public void onDestroy() { Bub.t("ime destroy"); if (live == this) live = null; mic.over(); Bub.shade(false); super.onDestroy(); }
 
     @Override public View onCreateInputView() {
         boolean wide = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
@@ -52,6 +52,7 @@ public class WriterIme extends InputMethodService implements Panel.Host {
     private View now() { return talk ? mic.pad : panel; }
     /** Writer | Mic: ऊपर के टैब से या तैरते बटन से */
     void mode(boolean m) {
+        Bub.t("mode " + m + " panel=" + (panel != null));
         boolean same = talk == m;
         talk = m;
         if (panel == null) return;
@@ -89,6 +90,7 @@ public class WriterIme extends InputMethodService implements Panel.Host {
 
     @Override public void onStartInput(EditorInfo e, boolean again) {
         super.onStartInput(e, again);
+        Bub.t("startInput type=" + e.inputType + " " + e.packageName + " again=" + again);
         if (!again) mic.input();
         if (Bub.wants() && e.inputType != InputType.TYPE_NULL) Api.UI.postDelayed(this::rise, 200);
     }
@@ -103,6 +105,7 @@ public class WriterIme extends InputMethodService implements Panel.Host {
 
     @Override public void onStartInputView(EditorInfo e, boolean again) {
         super.onStartInputView(e, again);
+        Bub.t("startView type=" + e.inputType + " " + e.packageName + " again=" + again + " boxed=" + boxed() + " talk=" + talk);
         Bub.shade(true);
         String want = boxed() ? Bub.take() : null;
         if (!boxed() && Bub.wants()) Api.UI.postDelayed(this::late, 900);
@@ -112,7 +115,7 @@ public class WriterIme extends InputMethodService implements Panel.Host {
         if (want != null) mode(want.equals("mic")); else if (talk) mic.view(false);
         now().requestApplyInsets();
     }
-    @Override public void onFinishInputView(boolean done) { super.onFinishInputView(done); mic.gone(); Bub.shade(false); }
+    @Override public void onFinishInputView(boolean done) { Bub.t("finishView " + done); super.onFinishInputView(done); mic.gone(); Bub.shade(false); }
 
     boolean secret() {
         EditorInfo e = getCurrentInputEditorInfo();
