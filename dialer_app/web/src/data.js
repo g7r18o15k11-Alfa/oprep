@@ -32,7 +32,7 @@ export const tpl = k => (tplOwn()[k] || {})[LG.en ? 'en' : 'hi'] || TPL[k][LG.en
 const LINK0 = [['web', 'वेबसाइट', 'Website', 'https://www.alfaacademy.in/'], ['tgc', 'Telegram चैनल', 'Telegram channel', 'https://t.me/alfaacademykne'], ['yt', 'YouTube', 'YouTube', 'https://youtube.com/@alfakne'], ['ig', 'Instagram', 'Instagram', 'https://instagram.com/alfaacademykne'], ['fb', 'Facebook', 'Facebook', 'https://www.facebook.com/alfaacademykne'], ['map', 'अकादमी का नक्शा', 'Academy map', 'https://maps.app.goo.gl/XVSvKPErbnoGsCCP9']];
 const uk = u => String(u).trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, ''), sid = u => 's:' + uk(u);
 // अकादमी और ऐप वाले लिंक बाहर की सूची से (निजी शीट, kaam_diary/chadhao.sh); पढ़ी न जा सके तो पिछली, वह भी न हो तो APK के साथ आई सूची
-const NOSEND = /^https:\/\/([\w-]+\.)*(drive|docs|console|script|accounts)\.google\.com|^https:\/\/play\.google\.com\/console|^https:\/\/([\w-]+\.)*(github\.com|claude\.ai|wix\.com|razorpay\.com|firebase\.google\.com|oracle\.com)(\/|$)/i;
+const NOSEND = /^https:\/\/([\w-]+\.)*(drive|docs|console|script|accounts|cloud)\.google\.com|^https:\/\/play\.google\.com\/console|^https:\/\/([\w-]+\.)*(github\.com|claude\.ai|wix\.com|razorpay\.com|firebase\.google\.com|oracle\.com)(\/|$)/i;
 function shRows(a) {
   if (!Array.isArray(a) || !a[0] || a[0][0] !== 'grp') return null;
   const o = [], seen = new Set(); for (const r of a.slice(1, 201)) { const [g, gh, ge, n, e, u, nt, ne, lim] = r.map(x => String(x == null ? '' : x).trim()); if (!g || !n || !/^https:\/\/[^\s/]+\S*$/.test(u) || NOSEND.test(u) || seen.has(uk(u))) continue; seen.add(uk(u)); o.push({ g, gh, ge, id: sid(u), n, e, u, nt, ne, lim: lim === '1' }); }
