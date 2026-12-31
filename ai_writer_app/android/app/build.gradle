@@ -6,10 +6,12 @@ android {
         applicationId 'in.alfaacademy.aiwriter'
         minSdk 26
         targetSdk 35
-        versionCode 8
-        versionName '0.4.0'
+        versionCode 9
+        versionName '0.5.0'
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { checkReleaseBuilds false; checkOnly 'NewApi'; fatal 'NewApi' }
+    testOptions { unitTests.returnDefaultValues = true }
 }
+dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.json:json:20240303' }

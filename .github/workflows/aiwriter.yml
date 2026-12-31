@@ -1,4 +1,4 @@
-# AI Writer का APK (unsigned) और emulator जाँच। नतीजे केवल draft release में: aiw-<run>, aiw-emu-<api>-<run>। कोई गुप्त चाबी नहीं।
+# AI Writer का APK (unsigned) और emulator जाँच। नतीजे केवल draft release में: aiw-<run>, aiw-emu-<bub|test>-<api>-<run>। कोई गुप्त चाबी नहीं।
 name: AI Writer
 on:
   push:
@@ -18,17 +18,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - working-directory: ai_writer_app/android
-        run: for i in 1 2 3; do gradle --no-daemon lintRelease assembleRelease && break; sleep 45; done; ls app/build/outputs/apk/release/app-release-unsigned.apk
+        run: for i in 1 2 3; do gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease && break; sleep 45; done; ls app/build/outputs/apk/release/app-release-unsigned.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp ai_writer_app/android/app/build/outputs/apk/release/app-release-unsigned.apk aiw-unsigned.apk
           gh release create "aiw-${{ github.run_number }}" aiw-unsigned.apk --draft --target "${{ github.sha }}" --title "AI Writer ${{ github.run_number }}" --notes "unsigned"
   emu:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     strategy:
       fail-fast: false
-      matrix: { api: ['29', '35'] }
+      matrix: { api: ['29', '35'], part: [bub, test] }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: 'ai_writer_app' }
@@ -53,11 +53,12 @@ jobs:
           script: |
             mkdir -p out
             adb install -r ai_writer_app/android/app/build/outputs/apk/debug/app-debug.apk
-            (python3 ai_writer_app/test/fake.py > out/fake.txt 2>&1 &) ; sleep 2 ; timeout 1500 python3 ai_writer_app/test/emu_test.py out || true
+            adb shell mkdir -p /sdcard/Android/data/in.alfaacademy.aiwriter/files && adb push ai_writer_app/test/bolo.pcm /sdcard/Android/data/in.alfaacademy.aiwriter/files/bolo.pcm
+            (python3 ai_writer_app/test/fake.py > out/fake.txt 2>&1 &) ; (python3 ai_writer_app/test/fake_google.py out > out/fake2.txt 2>&1 &) ; sleep 2 ; timeout 2100 python3 ai_writer_app/test/emu_${{ matrix.part }}.py out || true
       - if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           ls out || exit 0
-          tar czf aiw-emu-${{ matrix.api }}.tar.gz out
-          gh release create "aiw-emu-${{ matrix.api }}-${{ github.run_number }}" aiw-emu-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "AI Writer emulator ${{ matrix.api }} run ${{ github.run_number }}" --notes "नक़ली सर्वर पर जाँच"
+          tar czf aiw-emu-${{ matrix.part }}-${{ matrix.api }}.tar.gz out
+          gh release create "aiw-emu-${{ matrix.part }}-${{ matrix.api }}-${{ github.run_number }}" aiw-emu-${{ matrix.part }}-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "AI Writer emulator ${{ matrix.api }} run ${{ github.run_number }}" --notes "नक़ली सर्वर पर जाँच"
           grep -q 'कुल FAIL: 0' out/log.txt

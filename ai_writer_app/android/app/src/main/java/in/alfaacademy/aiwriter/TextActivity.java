@@ -42,5 +42,6 @@ public class TextActivity extends Activity implements Panel.Host {
     }
     @Override public boolean canPut() { return canPut; }
     @Override public void back() { finish(); }
-    @Override public void app(boolean pay) { startActivity(new Intent(this, MainActivity.class).putExtra("pay", pay).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); }
+    @Override public Runnable tabs() { return null; }
+    @Override public void app(String page) { startActivity((page.equals("mic") ? new Intent(this, MicActivity.class) : new Intent(this, MainActivity.class).putExtra("pay", page.equals("pay"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); }
 }

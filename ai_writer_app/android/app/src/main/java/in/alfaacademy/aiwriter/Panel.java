@@ -20,7 +20,8 @@ final class Panel extends LinearLayout {
         boolean put(String from, String to); // from की जगह to; बॉक्स का पाठ बदल चुका हो तो false
         boolean canPut();
         void back();
-        void app(boolean pay);
+        void app(String page);              // "" = मुख्य पन्ना, "pay" = Pro, "mic" = माइक और चाबी
+        Runnable tabs();                    // Mic पर जाने का रास्ता; null = यहाँ Mic नहीं (चुने पाठ वाला पन्ना)
     }
     private static final String[][] DO = {
         {"write", "✍ लिखो"}, {"fix", "✓ सुधारो"}, {"rewrite", "↻ बेहतर करो"}, {"formal", "औपचारिक"}, {"polite", "विनम्र"}, {"friendly", "दोस्ताना"},
@@ -41,11 +42,12 @@ final class Panel extends LinearLayout {
         int p = Ui.dp(c, 10);
         setPadding(p, Ui.dp(c, 8), p, Ui.dp(c, 8));
         LinearLayout head = Ui.row(c);
-        head.addView(Ui.text(c, "✨ AI Writer", 16, Ui.INK, true), Ui.lp(0, -2, 1));
+        Runnable mic = h.tabs();
+        head.addView(mic == null ? Ui.text(c, "✨ AI Writer", 16, Ui.INK, true) : Ui.tabs(c, false, mic));
         left = Ui.text(c, "", 12.5f, Ui.SOFT, false);
-        left.setPadding(0, 0, p, 0);
-        head.addView(left);
-        TextView b = Ui.button(c, "⌨ वापस", false, host::back);
+        left.setGravity(Gravity.END); left.setPadding(Ui.dp(c, 4), 0, Ui.dp(c, 8), 0); left.setMaxLines(2); left.setEllipsize(TextUtils.TruncateAt.END);
+        head.addView(left, Ui.lp(0, -2, 1));
+        TextView b = Ui.button(c, "⌨ वापस", false, host::back); b.setMaxLines(1);
         b.setContentDescription("पिछले कीबोर्ड पर वापस");
         head.addView(b, Ui.lp(-2, Ui.dp(c, 42), 0));
         addView(head);
@@ -58,15 +60,20 @@ final class Panel extends LinearLayout {
         last = new java.lang.ref.WeakReference<>(this);
         turn++; undoFrom = undoTo = null;
         idle(null);
-        if (P.agreed(getContext())) Api.call(getContext(), "/me", new JSONObject(), j -> left.setText(Api.left(Api.me(getContext()))));
+        if (P.agreed(getContext()) && !Own.on(getContext())) Api.call(getContext(), "/me", new JSONObject(), j -> left());
     }
 
+    /** Boss की अपनी चाबी से चल रहा हो तो वह दिखे, वरना सर्वर वाली गिनती */
+    private void left() {
+        Context c = getContext(); boolean own = Own.on(c), free = own && K.get(c, "which", K.OWN).equals(K.FREE);
+        left.setText(free ? "मुफ़्त चाबी: Google देख सकता है" : own ? "🔒 निजी चाबी" : Api.left(Api.me(c))); left.setTextColor(free ? Ui.ORANGE : Ui.SOFT);
+    }
     private void show(android.view.View v) { body.removeAllViews(); body.addView(v, new FrameLayout.LayoutParams(-1, -1)); }
 
     private void idle(String note) {
         Context c = getContext();
-        left.setText(Api.left(Api.me(c)));
-        if (!P.agreed(c)) { message("पहले ऐप खोलकर शर्तें देखें और \"शुरू करें\" दबाएँ।", "AI Writer खोलें", () -> host.app(false), false); return; }
+        left();
+        if (!P.agreed(c)) { message("पहले ऐप खोलकर शर्तें देखें और \"शुरू करें\" दबाएँ।", "AI Writer खोलें", () -> host.app(""), false); return; }
         String t = host.read();
         if (t == null) { message("यह पासवर्ड का बॉक्स है। यहाँ AI Writer कुछ नहीं पढ़ता।", null, null, false); return; }
         LinearLayout l = Ui.col(c);
@@ -135,14 +142,16 @@ final class Panel extends LinearLayout {
         show(l);
         JSONObject b = new JSONObject();
         try { b.put("task", task).put("lang", lang()).put("text", t.trim()).put("about", ABOUT.contains(task) ? P.get(c, "about") : "").put("rid", rid); } catch (Exception ignored) {}
-        Api.call(c, "/write", b, j -> {
+        Api.Cb done = j -> {
             if (mine != turn) return;
-            left.setText(Api.left(Api.me(c)));
+            left();
             if (j.optBoolean("ok")) { result(task, t, j.optString("text")); return; }
             String e = j.optString("error");
             boolean pay = e.equals("trial_over") || e.equals("day_over") && !"pro".equals(Api.me(c) == null ? "" : Api.me(c).optString("pool"));
-            message(Api.say(e, j), pay ? "Pro देखें" : e.equals("too_long") || e.equals("blocked") || e.equals("day_over") ? null : "दोबारा कोशिश", pay ? () -> host.app(true) : () -> send(task, t, rid), true);
-        });
+            if (j.has("say")) { boolean fix = j.optBoolean("set"); message(j.optString("say"), fix ? "चाबी और सीमा देखें" : "दोबारा कोशिश", fix ? () -> host.app("mic") : () -> send(task, t, rid), true); return; }
+            message(Api.say(e, j), pay ? "Pro देखें" : e.equals("too_long") || e.equals("blocked") || e.equals("day_over") ? null : "दोबारा कोशिश", pay ? () -> host.app("pay") : () -> send(task, t, rid), true);
+        };
+        if (Own.on(c)) Own.write(c, b, done); else Api.call(c, "/write", b, done);
     }
 
     private void result(String task, String from, String to) {

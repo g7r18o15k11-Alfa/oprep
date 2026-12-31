@@ -3,6 +3,7 @@ package in.alfaacademy.aiwriter;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputFilter;
@@ -20,15 +21,15 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** एक ही पन्ना: चालू करना, आज़माना, Pro, मेरी जानकारी, मदद। */
+/** एक ही पन्ना: चालू करना (कीबोर्ड, तैरता बटन, माइक), आज़माना, Pro, मेरी जानकारी, मदद। */
 public class MainActivity extends Activity {
     static final String PRIVACY = "https://www.alfaacademy.in/ai-writer-privacy.html", REFUND = "https://www.alfaacademy.in/refund-policy.html";
     private LinearLayout page;
     private ScrollView scroll;
     private View payCard;
-    private TextView plan, payNote, step1;
+    private TextView plan, payNote, step1, step2, step3, help2;
     private LinearLayout plans, pays;
-    private boolean seen;
+    private boolean seen, asked;
     private long pollTill;
     private final Runnable poll = this::poll;
 
@@ -77,7 +78,8 @@ public class MainActivity extends Activity {
         page.removeAllViews(); title();
         LinearLayout l = card("शुरू करने से पहले");
         l.addView(Ui.text(this, "• आप जिस पाठ पर बटन दबाते हैं, केवल वही पाठ हमारे सर्वर से होकर Google के AI (Gemini) तक जाता है और जवाब लौटता है। \"मेरी जानकारी\" भरी हो तो वह केवल \"लिखो\", \"जवाब दो\" और \"औपचारिक\" में साथ जाती है।\n"
-            + "• बिना बटन दबाए कुछ नहीं भेजा जाता। पासवर्ड वाले बॉक्स में ऐप कुछ नहीं पढ़ता।\n"
+            + "• बिना बटन दबाए कुछ नहीं भेजा जाता। पासवर्ड वाले बॉक्स में ऐप कुछ नहीं पढ़ता। तैरता बटन ख़ुद न सुनता है, न पढ़ता है।\n"
+            + "• माइक केवल तब चलता है जब आप Mic चुनें। Mic, और अपनी चाबी डली हो तो Writer भी, हमारे सर्वर से नहीं गुज़रता: सीधे Google के AI तक जाता है। आवाज़ फ़ोन में सहेजी नहीं जाती।\n"
             + "• आपका पाठ हम सहेजते नहीं। रोज़ की गिनती और भुगतान के लिए केवल फ़ोन की एक बदली हुई पहचान रखते हैं।\n"
             + "• AI से ग़लती हो सकती है। भेजने से पहले एक बार पढ़ लें।", 14.5f, Ui.INK, false), Ui.fill(this, 8));
         CheckBox k = new CheckBox(this);
@@ -102,16 +104,23 @@ public class MainActivity extends Activity {
         plan.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10)); plan.setBackground(Ui.box(this, Ui.PALE, 0, 12));
         page.addView(plan, Ui.fill(this, 10));
 
-        LinearLayout l = card("कैसे चलाएँ");
+        LinearLayout l = card("चालू करना");
         step1 = Ui.button(this, "", true, () -> startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)));
         l.addView(Ui.text(this, "1. कीबोर्ड की सूची में \"AI Writer\" चालू करें। फ़ोन एक सामान्य चेतावनी दिखाएगा, जो हर नए कीबोर्ड पर आती है।", 14, Ui.SOFT, false), Ui.fill(this, 6));
         l.addView(step1, Ui.fill(this, 8));
-        l.addView(Ui.text(this, "2. किसी भी ऐप में अपने कीबोर्ड से लिखें, फिर नीचे का ⌨ निशान दबाकर \"AI Writer\" चुनें। यहीं आज़माएँ:", 14, Ui.SOFT, false), Ui.fill(this, 12));
+        help2 = Ui.text(this, "", 14, Ui.SOFT, false); l.addView(help2, Ui.fill(this, 12));
+        step2 = Ui.button(this, "", true, this::button); l.addView(step2, Ui.fill(this, 8));
+        if (Build.MANUFACTURER.matches("(?i)xiaomi|poco|redmi")) l.addView(Ui.button(this, "POCO/Redmi: Autostart चालू करें ›", false, this::auto), Ui.fill(this, 8));
+        l.addView(Ui.text(this, "3. बोलकर लिखने के लिए माइक की अनुमति और अपनी Gemini चाबी:", 14, Ui.SOFT, false), Ui.fill(this, 12));
+        step3 = Ui.button(this, "", true, () -> startActivity(new Intent(this, MicActivity.class))); l.addView(step3, Ui.fill(this, 8));
+
+        l = card("कैसे चलाएँ");
+        l.addView(Ui.text(this, "किसी ऐप में लिखने वाले बॉक्स को छुएँ, फिर तैरता बटन दबाकर Writer या Mic चुनें। फ़ोन कीबोर्ड की सूची दिखाए तो उसमें \"AI Writer\" छुएँ। यहीं आज़माएँ:", 14, Ui.SOFT, false), Ui.fill(this, 6));
         EditText t = box("जैसे: सर को 2 दिन की छुट्टी का आवेदन", 3, 1500);
         t.setContentDescription("आज़माने का बॉक्स");
         l.addView(t, Ui.fill(this, 8));
         l.addView(Ui.button(this, "⌨ कीबोर्ड बदलें", false, () -> { t.requestFocus(); InputMethodManager m = getSystemService(InputMethodManager.class); m.showSoftInput(t, 0); m.showInputMethodPicker(); }), Ui.fill(this, 8));
-        l.addView(Ui.text(this, "दूसरा रास्ता: पाठ को दबाकर चुनें और छोटे मेन्यू में \"AI Writer\" दबाएँ। इसमें कीबोर्ड बदलना नहीं पड़ता।", 13.5f, Ui.SOFT, false), Ui.fill(this, 10));
+        l.addView(Ui.text(this, "बटन के बिना: नीचे का ⌨ निशान दबाकर \"AI Writer\" चुनें। या पाठ को दबाकर चुनें और छोटे मेन्यू में \"AI Writer\" दबाएँ, इसमें कीबोर्ड बदलना नहीं पड़ता।", 13.5f, Ui.SOFT, false), Ui.fill(this, 10));
 
         LinearLayout q = card("AI Writer Pro");
         payCard = q;
@@ -145,12 +154,34 @@ public class MainActivity extends Activity {
         return e;
     }
 
+    /** Android की "दूसरे ऐप के ऊपर दिखना" अनुमति, फिर बटन */
+    private void button() {
+        if (Bub.wanted(this)) { Bub.set(this, false); refresh(); return; }
+        if (Settings.canDrawOverlays(this)) { Bub.set(this, true); refresh(); return; }
+        asked = true; K.of(this).edit().putBoolean("bub", true).commit();
+        toast("सूची में AI Writer चालू करें, फिर लौट आएँ।");
+        try { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); } catch (Exception e) { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)); }
+    }
+    private void auto() {
+        try { startActivity(new Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")); }
+        catch (Exception e) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
+    }
+    private void step(TextView t, boolean ok, String no, String yes) { t.setText(ok ? yes : no); t.setTextColor(ok ? Ui.GREEN : Ui.WHITE); t.setBackground(Ui.box(this, ok ? 0xFFE3F5EA : Ui.MAIN, 0, 12)); }
+
     private void refresh() {
+        Bub.ensure(this);
+        boolean bub = Bub.wanted(this), over = Settings.canDrawOverlays(this);
+        step(step2, bub, "तैरता बटन चालू करें", "✓ तैरता बटन चालू है (छूकर बंद करें)");
+        help2.setText(asked && !over ? "2. अनुमति नहीं मिली। वहाँ बटन दबा हुआ (धुँधला) था तो: फ़ोन की Settings › Apps › AI Writer › ऊपर ⋮ › \"Allow restricted settings\" दबाएँ, फिर दोबारा कोशिश करें।"
+            : "2. हर ऐप के ऊपर एक छोटा बटन, जिसे छूने पर Writer और Mic खुलते हैं। खींचकर कहीं भी रखें; हटाना हो तो नीचे ✕ पर छोड़ें।");
+        help2.setTextColor(asked && !over ? Ui.RED : Ui.SOFT);
+        boolean mic = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED, key = !K.key(this, K.get(this, "which", K.OWN)).isEmpty();
+        step(step3, mic && key, !mic ? "माइक और अपनी चाबी ›" : "अपनी चाबी डालें ›", "✓ माइक और चाबी तैयार ›");
+        // बटन चालू हो तो ऐप Recent में न दिखे: वहाँ से हटाने पर POCO/Redmi बटन को भी बंद कर देता है। भुगतान के बीच में रहे, ताकि ब्राउज़र से लौट सकें।
+        for (android.app.ActivityManager.AppTask t : getSystemService(android.app.ActivityManager.class).getAppTasks()) t.setExcludeFromRecents(bub && System.currentTimeMillis() >= pollTill);
         boolean on = false;
         for (InputMethodInfo i : getSystemService(InputMethodManager.class).getEnabledInputMethodList()) on |= i.getPackageName().equals(getPackageName());
-        step1.setText(on ? "✓ AI Writer कीबोर्ड चालू है" : "कीबोर्ड चालू करें");
-        step1.setTextColor(on ? Ui.GREEN : Ui.WHITE);
-        step1.setBackground(Ui.box(this, on ? 0xFFE3F5EA : Ui.MAIN, 0, 12));
+        step(step1, on, "कीबोर्ड चालू करें", "✓ AI Writer कीबोर्ड चालू है");
         if (getIntent().getBooleanExtra("pay", false)) { getIntent().removeExtra("pay"); scroll.post(() -> scroll.smoothScrollTo(0, payCard.getTop())); }
         if (System.currentTimeMillis() < pollTill) poll(); else ask();
     }
@@ -160,7 +191,7 @@ public class MainActivity extends Activity {
             if (j.optBoolean("now_paid")) { pollTill = 0; toast("भुगतान मिल गया। Pro चालू है।"); }
             if (j.has("pays")) list(j.optJSONArray("pays"));
             paint();
-            if (j.has("error") && Api.me(this) == null) plan.setText(Api.say(j.optString("error"), j));
+            if (j.has("error") && Api.me(this) == null && !Own.on(this)) plan.setText(Api.say(j.optString("error"), j));
             if (seen && System.currentTimeMillis() < pollTill) { payNote.setText("भुगतान की पुष्टि देख रहे हैं… पैसा कट गया हो तो चिंता न करें, Pro अपने-आप खुलेगा।"); Api.UI.removeCallbacks(poll); Api.UI.postDelayed(poll, 5000); }
         });
     }
@@ -171,9 +202,11 @@ public class MainActivity extends Activity {
     private void paint() {
         JSONObject m = Api.me(this);
         plans.removeAllViews();
-        if (m == null) { plan.setText("जुड़ रहा है…"); payNote.setText("दाम देखने के लिए इंटरनेट चाहिए।"); return; }
+        String own = Own.on(this) ? String.format(java.util.Locale.US, "Writer और Mic आपकी अपनी चाबी पर" + (K.get(this, "which", K.OWN).equals(K.OWN) ? "  •  इस महीने ₹%.2f / ₹%d" : " (मुफ़्त वाली)"), K.spent(this), K.cap(this)) : null;
+        if (m == null) { plan.setText(own != null ? own : "जुड़ रहा है…"); payNote.setText("दाम देखने के लिए इंटरनेट चाहिए।"); return; }
         String pool = m.optString("pool");
         plan.setText((pool.equals("pro") ? "Pro चालू, " + day(m.optString("till")) + " तक" : pool.equals("free") ? "मुफ़्त, " + day(m.optString("till")) + " तक" : "मुफ़्त 30 दिन पूरे हुए") + (pool.equals("over") ? "" : "   •   " + Api.left(m)));
+        if (own != null) plan.setText(own);
         boolean pro = pool.equals("pro");
         payNote.setText((pro ? "✓ Pro चालू है, " + day(m.optString("till")) + " तक। " : "") + "रोज़ " + m.optInt("per_day") + " बार AI से लिखवाएँ, और लंबे पाठ पर भी।");
         payNote.setTextColor(pro ? Ui.GREEN : Ui.SOFT);
@@ -204,6 +237,7 @@ public class MainActivity extends Activity {
             if (!j.optBoolean("ok")) { toast(Api.say(j.optString("error"), j)); return; }
             if (j.optInt("rs") != rs) { toast("दाम बदल गया है: ₹" + j.optInt("rs") + "। दोबारा देखकर दबाएँ।"); ask(); return; }   // दिखा और कटा दाम हमेशा एक
             pollTill = System.currentTimeMillis() + 10 * 60000;
+            for (android.app.ActivityManager.AppTask t : getSystemService(android.app.ActivityManager.class).getAppTasks()) t.setExcludeFromRecents(false);
             web(j.optString("url"));
         });
     }

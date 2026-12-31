@@ -14,28 +14,49 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 
-/** कीबोर्ड वाला रूप। Android इसे ख़ुद चलाता है: Recent से ऐप हटाने या बैटरी-सेवर से यह बंद नहीं होता। */
+/** कीबोर्ड वाला रूप: Writer और Mic, एक बार में एक। Android इसे ख़ुद चलाता है: Recent से ऐप हटाने या बैटरी-सेवर से यह बंद नहीं होता। */
 public class WriterIme extends InputMethodService implements Panel.Host {
     private static final int MAX = 20000;
+    static WriterIme live;                 // चलता हुआ कीबोर्ड; तैरता बटन इसी से पूछता है
     private Panel panel;
+    private Mic mic;
+    private boolean talk;                  // true = Mic वाला पैनल
     private String field = "";
+
+    @Override public void onCreate() { super.onCreate(); live = this; mic = new Mic(this); Bub.ensure(this); }
+    @Override public void onDestroy() { if (live == this) live = null; mic.over(); Bub.shade(false); super.onDestroy(); }
 
     @Override public View onCreateInputView() {
         boolean wide = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         panel = new Panel(this, this, wide ? 150 : 270);
-        int bottom = panel.getPaddingBottom();
-        panel.setOnApplyWindowInsetsListener((v, i) -> {
-            int b = Build.VERSION.SDK_INT >= 30 ? i.getInsets(WindowInsets.Type.navigationBars()).bottom : i.getSystemWindowInsetBottom();
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom + b);
-            return i;
-        });
+        mic.pad = new Pad(this, mic, wide);
         field = "";
         FrameLayout all = new FrameLayout(this);
-        all.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        for (View p : new View[]{panel, mic.pad}) {
+            int bottom = p.getPaddingBottom();
+            p.setOnApplyWindowInsetsListener((v, i) -> {
+                int b = Build.VERSION.SDK_INT >= 30 ? i.getInsets(WindowInsets.Type.navigationBars()).bottom : i.getSystemWindowInsetBottom();
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom + b);
+                return i;
+            });
+            all.addView(p, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        }
+        show();
         return all;
+    }
+    private void show() { panel.setVisibility(talk ? View.GONE : View.VISIBLE); mic.pad.setVisibility(talk ? View.VISIBLE : View.GONE); }
+    private View now() { return talk ? mic.pad : panel; }
+    /** Writer | Mic: ऊपर के टैब से या तैरते बटन से */
+    void mode(boolean m) {
+        boolean same = talk == m;
+        talk = m;
+        if (panel == null) return;
+        show(); now().requestApplyInsets();
+        if (m) mic.view(true); else if (!same) panel.open();
     }
 
     /** खिड़की पूरी ऊँचाई की, पैनल उसके नीचे (Gboard भी ऐसा ही है)। छोटी खिड़की को Android 15, Gboard से आते समय, कभी-कभी स्क्रीन के ऊपर बना देता है और बटन नहीं दबते ("ALFA बोलो" की जाँच में मिला)। */
@@ -55,25 +76,39 @@ public class WriterIme extends InputMethodService implements Panel.Host {
     @Override public void updateFullscreenMode() { super.updateFullscreenMode(); tall(); }
     @Override public void onComputeInsets(Insets o) {
         super.onComputeInsets(o);
-        if (panel == null || !panel.isShown() || panel.getHeight() == 0) return;
+        View p = panel == null ? null : now();
+        if (p == null || !p.isShown() || p.getHeight() == 0) return;
         int[] at = new int[2];
-        panel.getLocationInWindow(at);
+        p.getLocationInWindow(at);
         o.contentTopInsets = o.visibleTopInsets = at[1];          // ऊपर की ख़ाली जगह ऐप की ही रहे: दिखे भी, छुए भी
         o.touchableInsets = Insets.TOUCHABLE_INSETS_REGION;
-        o.touchableRegion.set(0, at[1], panel.getWidth(), at[1] + panel.getHeight());
+        o.touchableRegion.set(0, at[1], p.getWidth(), at[1] + p.getHeight());
     }
 
     @Override public boolean onEvaluateFullscreenMode() { return false; }
 
+    @Override public void onStartInput(EditorInfo e, boolean again) {
+        super.onStartInput(e, again);
+        if (!again) mic.input();
+        if (Bub.wants() && e.inputType != InputType.TYPE_NULL) Api.UI.postDelayed(this::rise, 200);
+    }
+    /** तैरते बटन से चुनने पर Android कभी-कभी कीबोर्ड बदलता है पर दिखाता नहीं; तब ख़ुद सामने आना */
+    void rise() { if (live == this && Bub.wants() && !isInputViewShown() && Build.VERSION.SDK_INT >= 28) requestShowSelf(0); }
+    boolean boxed() { EditorInfo e = getCurrentInputEditorInfo(); return e != null && e.inputType != InputType.TYPE_NULL; }
+
     @Override public void onStartInputView(EditorInfo e, boolean again) {
         super.onStartInputView(e, again);
+        Bub.shade(true);
+        String want = Bub.take();
         String f = e.packageName + "|" + e.fieldId + "|" + e.inputType;
         if (panel != null && !f.equals(field)) panel.open();   // उसी बॉक्स पर लौटे तो बना हुआ जवाब बना रहे
         field = f;
-        panel.requestApplyInsets();
+        if (want != null) mode(want.equals("mic")); else if (talk) mic.view(false);
+        now().requestApplyInsets();
     }
+    @Override public void onFinishInputView(boolean done) { super.onFinishInputView(done); mic.gone(); Bub.shade(false); }
 
-    private boolean secret() {
+    boolean secret() {
         EditorInfo e = getCurrentInputEditorInfo();
         if (e == null) return true;
         int k = e.inputType & InputType.TYPE_MASK_CLASS, v = e.inputType & InputType.TYPE_MASK_VARIATION;
@@ -121,13 +156,22 @@ public class WriterIme extends InputMethodService implements Panel.Host {
 
     @Override public boolean canPut() { return true; }
 
+    /** पिछला कीबोर्ड; Android को वह याद न हो तो चालू कीबोर्डों में से Gboard या पहला लिखने वाला; वह भी न हो तभी सूची */
     @Override public void back() {
-        boolean ok = Build.VERSION.SDK_INT >= 28 && switchToPreviousInputMethod();
-        if (!ok) getSystemService(InputMethodManager.class).showInputMethodPicker();
+        if (Build.VERSION.SDK_INT >= 28 && switchToPreviousInputMethod()) return;
+        InputMethodManager m = getSystemService(InputMethodManager.class); String id = null;
+        for (InputMethodInfo i : m.getEnabledInputMethodList()) {
+            boolean types = i.getSubtypeCount() == 0;
+            for (int k = 0; k < i.getSubtypeCount(); k++) types |= "keyboard".equals(i.getSubtypeAt(k).getMode());
+            if (types && !i.getPackageName().equals(getPackageName()) && (id == null || i.getPackageName().equals("com.google.android.inputmethod.latin"))) id = i.getId();
+        }
+        if (id == null) m.showInputMethodPicker(); else switchInputMethod(id);
     }
 
-    @Override public void app(boolean pay) {
+    @Override public Runnable tabs() { return () -> mode(true); }
+
+    @Override public void app(String page) {
         requestHideSelf(0);
-        startActivity(new Intent(this, MainActivity.class).putExtra("pay", pay).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        startActivity((page.equals("mic") ? new Intent(this, MicActivity.class) : new Intent(this, MainActivity.class).putExtra("pay", page.equals("pay"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 }
