@@ -8,7 +8,7 @@ import 'version.dart';
 
 /// (चिह्न, हिंदी, English): केवल वही जो ऐप सच में करता है
 const features = [
-  (Icons.directions_run_rounded, 'GPS रनिंग घड़ी: दूरी, समय और रास्ता; स्क्रीन बंद हो तब भी चलती है', 'GPS running watch: distance, time and route, even with the screen off'),
+  (Icons.directions_run_rounded, 'GPS रनिंग घड़ी: दूरी, समय, लैप और रास्ता', 'GPS running watch: distance, time, laps and route'),
   (Icons.record_voice_over_rounded, 'दौड़ते समय बोलने वाला कोच, आपके चुने लक्ष्य के हिसाब से', 'A coach that speaks while you run, set to your target'),
   (Icons.fact_check_rounded, 'दौड़, ऊँची कूद, लंबी कूद और गोला: परीक्षा के मानक से तुरंत अंक', 'Run, high jump, long jump and shot put scored at once by your exam’s standards'),
   (Icons.show_chart_rounded, 'हर स्पर्धा का ग्राफ़, रिकॉर्ड और अगला लक्ष्य', 'A graph, records and the next goal for every event'),
