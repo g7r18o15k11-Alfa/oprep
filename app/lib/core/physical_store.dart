@@ -36,6 +36,9 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
   /// रनिंग घड़ी पर चुना लक्ष्य (सेकंड): "sipahi_male" → 300 (RunTarget.keyOf)। न हो = परीक्षा का अपना
   Map<String, int> runTargets = {};
 
+  /// रनिंग घड़ी की सेटिंग: आवाज़, हौसला, ट्रैक, धूप, घड़ी का रूप। पुराने डेटा में न हो तो शुरुआती मान
+  RunSettings runSettings = const RunSettings();
+
   void load() {
     final j = _store.read(key);
     if (j == null) return;
@@ -68,6 +71,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
         for (final MapEntry(:key, :value) in m.entries)
           if (key is String && value is int) key: value,
     };
+    runSettings = RunSettings.fromJson(j['runSettings']);
   }
 
   void _save() {
@@ -83,6 +87,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
       if (petExam != null) 'petExam': petExam,
       if (coachName != null) 'coachName': coachName,
       if (runTargets.isNotEmpty) 'runTargets': runTargets,
+      if (runSettings != const RunSettings()) 'runSettings': runSettings.toJson(),
     });
     notifyListeners();
   }
@@ -155,6 +160,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  void setRunSettings(RunSettings x) {
+    runSettings = x;
+    _save();
+  }
+
   void markNotifAsked() {
     notifAsked = true;
     _save();
@@ -172,6 +182,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     petExam = null;
     coachName = null;
     runTargets = {};
+    runSettings = const RunSettings();
     // सारा डेटा मिटाया गया (केवल दोबारा पढ़ना नहीं): फ़ोटो की फ़ाइलें भी हटें
     if (_store.read(key) == null) unawaited(PhysicalPhotoFiles.wipe());
     notifyListeners();

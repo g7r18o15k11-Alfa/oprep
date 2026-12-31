@@ -152,6 +152,10 @@ class _PhysicalScreenState extends State<PhysicalScreen> {
       onCoachNameChanged: p.setCoachName,
       runTargets: p.runTargets,
       onRunTargetChanged: p.setRunTarget,
+      runSettings: p.runSettings,
+      onRunSettingsChanged: p.setRunSettings,
+      // ऐप की परीक्षा में दौड़ है या पहले यहाँ चुनी जा चुकी: सूची अपने-आप नहीं खुलती
+      examChosen: p.petExam != null || exams.contains(st.exam),
       showAppBar: widget.showAppBar,
       // आवाज़ से मार्गदर्शन: रनिंग घड़ी पर 🔊 (पहली बार एक बार अपने-आप)
       guideButton: (id) => VoiceReplayButton(id, intro: true, size: 34),
