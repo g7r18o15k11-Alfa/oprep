@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart' show G;
 
+import '../clip_voice.dart';
 import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
@@ -39,6 +40,7 @@ class RunWatchScreen extends StatefulWidget {
     this.coinRules = const PhysicalCoinRules(),
     this.locationSource,
     this.voice,
+    this.recordedCoach = true,
     this.clock,
     this.guideAction,
     this.coachName,
@@ -81,8 +83,11 @@ class RunWatchScreen extends StatefulWidget {
   /// Defaults to [GeolocatorRunSource]. Override in tests.
   final RunLocationSource? locationSource;
 
-  /// Defaults to [TtsRunVoice]. Override in tests.
+  /// Defaults to [ClipRunVoice]. Override in tests.
   final RunVoice? voice;
+
+  /// false = the coach always speaks with the phone's own voice.
+  final bool recordedCoach;
 
   /// Monotonic clock override (tests only).
   @visibleForTesting
@@ -97,7 +102,7 @@ enum _Phase { checking, blocked, ready, live, done }
 class RunWatchScreenState extends State<RunWatchScreen> {
   PStrings get s => PStrings(widget.lang);
   late final RunLocationSource _src = widget.locationSource ?? const GeolocatorRunSource();
-  late final RunVoice _voice = widget.voice ?? TtsRunVoice();
+  late final RunVoice _voice = widget.voice ?? ClipRunVoice(recorded: widget.recordedCoach);
   late final ExamPetRules _rules = PetEngine.rules(widget.exam, widget.gender, region: widget.region);
   EventRule? get _run => _rules.run;
   late RunTarget _target = RunTarget.pick(widget.exam, widget.gender, _run!, widget.runTargets[RunTarget.keyOf(widget.exam, widget.gender)]);
@@ -218,6 +223,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       bestMs: bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!),
       target: _target,
       variant: _history.where((x) => x.exam == widget.exam).length,
+      lineMs: switch (_voice) { TimedRunVoice v => v.lineMs, _ => null },
       speak: (text) {
         if (_voiceOn) _voice.speak(text);
       },
