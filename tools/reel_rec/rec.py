@@ -8,6 +8,7 @@ import threading
 import time
 
 OUT, APK = sys.argv[1:3]
+GPS = (sys.argv + ["rec_test"])[3] == "rec_test"
 PKG = "in.alfaacademy.oprep.direct"
 rep = open(f"{OUT}/result.txt", "w", encoding="utf-8")
 T0 = time.time()
@@ -107,13 +108,17 @@ say("install", adb("install", "--no-incremental", "-g", APK, t=400).splitlines()
 D = "am broadcast -a com.android.systemui.demo -e command "
 for x in ["enter", "clock -e hhmm 0545", "battery -e level 86 -e plugged false", "network -e wifi show -e level 4 -e fully true", "network -e mobile show -e datatype none -e level 4 -e fully true", "notifications -e visible false"]:
     adb("shell", D + x)
-threading.Thread(target=gps, daemon=True).start()
+if GPS:
+    threading.Thread(target=gps, daemon=True).start()
+else:  # छोटी स्क्रीन = runner पर दुगने फ़्रेम
+    adb("shell", "wm size 810x1800; wm density 315")
+    time.sleep(4)
 adb("logcat", "-G", "16M"); adb("logcat", "-c")
 lc = subprocess.Popen(["adb", "logcat", "-v", "epoch"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
 q = queue.Queue()
 threading.Thread(target=lambda: [q.put(x) for x in lc.stdout] + [q.put(None)], daemon=True).start()
 adb("shell", "am", "start", "-n", f"{PKG}/com.alfaacademy.oprep.MainActivity", "--ez", "enable-impeller", "false")
-end = time.time() + 1100
+end = time.time() + 1500
 with open(f"{OUT}/logcat.txt", "w", encoding="utf-8") as log:
     while time.time() < end:
         try:

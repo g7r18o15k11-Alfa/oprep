@@ -8,6 +8,7 @@ permissions:
   contents: write
 env:
   SHA: da28d3a1
+  TEST: rec_mcq   # rec_test = GPS दौड़, rec_mcq = सवाल गेम
   DIRECT: --dart-define=OPREP_TRIAL=true --dart-define=OPREP_TRIAL_EPOCH=2026-12-26 --dart-define=RAZORPAY_KEY_ID=
 jobs:
   rec:
@@ -53,10 +54,10 @@ jobs:
           mkdir -p android/app/src/direct integration_test
           cp /tmp/rec/fake_firebase.json android/app/src/direct/google-services.json
           sed -i 's/requireLogin: true/requireLogin: false/' lib/main.dart
-          cp /tmp/rec/qa_common.dart /tmp/rec/rec_test.dart integration_test/
+          cp /tmp/rec/qa_common.dart /tmp/rec/$TEST.dart integration_test/
           flutter pub add 'dev:integration_test:{"sdk":"flutter"}' > /dev/null
           sed -i '/lib\/x86_64\/\*\*/d' android/app/build.gradle.kts
-          flutter build apk --profile --flavor direct --target-platform android-x64 $DIRECT -t integration_test/rec_test.dart > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
+          flutter build apk --profile --flavor direct --target-platform android-x64 $DIRECT -t integration_test/$TEST.dart > /tmp/build.log 2>&1 || { grep -v -i "key\|secret" /tmp/build.log | tail -60; exit 1; }
           mv build/app/outputs/flutter-apk/app-direct-profile.apk /tmp/rec.apk; rm -rf build
           (cd android && ./gradlew --stop) > /dev/null 2>&1 || true
           ls -la /tmp/rec.apk; df -h / | tail -1
@@ -73,7 +74,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            timeout -k 10 1700 python3 /tmp/rec/rec.py out /tmp/rec.apk || true
+            timeout -k 10 1700 python3 /tmp/rec/rec.py out /tmp/rec.apk $TEST || true
       - name: नतीजे (वीडियो, चित्र, लॉग; APK नहीं)
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
