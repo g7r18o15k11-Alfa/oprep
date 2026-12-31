@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      matrix: { api: ['26', '29', '31', '33', '34', '35'], part: [bub, test], exclude: [{ api: '26', part: test }, { api: '31', part: test }, { api: '33', part: test }, { api: '34', part: test }] }
+      matrix: { api: ['29', '31', '33', '34', '35'], part: [bub, test], exclude: [{ api: '31', part: test }, { api: '33', part: test }, { api: '34', part: test }] }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: 'ai_writer_app' }

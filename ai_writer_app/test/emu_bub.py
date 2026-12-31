@@ -91,7 +91,10 @@ check("Mic चुनने पर कीबोर्ड की सूची", ch
 mpage(); tap("माइक की अनुमति दें", src=nodes); time.sleep(1); shot("02_android_poochhta"); tap("While using", 6, nodes) or tap("Allow", 4, lambda: [x for x in nodes() if x[0].lower() == "allow"]); check("अनुमति मिली", app("✓ माइक की अनुमति है")); sh(f"pm grant {PKG} android.permission.RECORD_AUDIO")
 other(); suchi("2. Mic"); check("चाबी बिना साफ़ संदेश", find("निजी चाबी अभी नहीं डली")); shot("03_chabi_nahi"); check("चाबी बिना कुछ नहीं भेजा", srv()["ears"] == 0)
 sh(f"ime set {OLD}"); mpage(); scroll_to("निजी चाबी सहेजें"); tap("निजी चाबी का बॉक्स", src=nodes); sh("input text 'AIzaTESTGALAT00000000000000000'"); time.sleep(1); KHULA = "mInputShown=true" in sh("dumpsys input_method") and bool(app("निजी चाबी का बॉक्स", 2)) and bool(app("निजी चाबी सहेजें", 2)); say("  कीबोर्ड:", re.findall(r"mInputShown=\w+", sh("dumpsys input_method"))[:1], [x for x in nodes() if "चाबी" in x[1]]); tap("निजी चाबी सहेजें", src=nodes); check("ग़लत चाबी नहीं सहेजी", app("नहीं मानी") and "own= " in rx())
-main(); sh(f"am force-stop {PKG}"); mpage(); rx(gem="http://10.0.2.2:8793/models/"); scroll_to("निजी चाबी सहेजें"); tap("निजी चाबी का बॉक्स", src=nodes); sh(f"input text '{K1}'"); tap("निजी चाबी सहेजें", src=nodes); check("सही चाबी सहेजी, केवल आख़िरी 4 दिखे", app("…0001") and not [x for x in nodes() if K1 in x[0]])
+main(); sh(f"am force-stop {PKG}"); mpage(); rx(gem="http://10.0.2.2:8793/models/"); scroll_to("निजी चाबी सहेजें"); rx(clip="कल क्लास है"); tap("निजी चाबी चिपकाएँ", src=nodes); check("कॉपी में चाबी न हो तो कुछ नहीं सहेजता", "own= " in rx())
+sh(f"am start -n {PKG}/.ShotActivity"); time.sleep(2); shot("03b_chabi"); sh(f"input swipe {W//2} {int(HH*.75)} {W//2} {int(HH*.3)} 500"); time.sleep(1); shot("03c_chabi"); sh("input keyevent 4"); time.sleep(1); scroll_to("निजी चाबी सहेजें")
+tap("निजी चाबी बनाएँ", src=nodes); time.sleep(4); f = sh("dumpsys window displays | grep mCurrentFocus"); check("चाबी बनाएँ: ब्राउज़र में Google का पन्ना", PKG not in f and "aistudio.google.com/apikey" in sh("dumpsys activity activities"), f)
+mpage(); scroll_to("निजी चाबी सहेजें"); rx(clip=f" {K1}"); tap("निजी चाबी चिपकाएँ", src=nodes); time.sleep(1); check("सही चाबी सहेजी, केवल आख़िरी 4 दिखे", app("…0001") and not [x for x in nodes() if K1 in x[0]])
 check("कीबोर्ड खुला हो तब भी चाबी का बॉक्स और बटन दिखते हैं", KHULA)
 if "own= " in rx(): rx(own=K1)       # यहाँ चूके तो भी आगे की जाँचें अर्थ रखें
 r = rx(); check("चाबी फ़ोन में खुली नहीं पड़ी", f"own={K1}" in r and "khula=false" in r, r)
@@ -162,7 +165,7 @@ rx(rs="1"); tap("निजी चाबी"); check("मुफ़्त चा�
 # 10 पासवर्ड, छिपना, वेब, दोबारा बॉक्स पर
 n = srv()["ears"]; other("SECRET"); bolo(); check("पासवर्ड बॉक्स में माइक बंद", find("पासवर्ड का बॉक्स") and not find("हो गया", 1)); shot("16_password")
 other(); bolo(); find("हो गया"); time.sleep(3); sh("input keyevent 4"); time.sleep(1.5); mic = sh("dumpsys audio | grep -c 'pack:in.alfaacademy.aiwriter.*active'"); tap("PLAIN", src=nodes); check("छिपते ही रुका, भेजा नहीं, पूछता है", find("भेजी नहीं गई") and srv()["ears"] == n); shot("17_chhipa"); tap("अब लिखो"); time.sleep(2.5); check("पूछकर वही लिखा", val("PLAIN") == "मीटिंग 5 बजे रखो।", val("PLAIN"))
-other(); b = find("SECRET", src=nodes)[0][2]; sh(f"input tap {W//2} {b[3]+100}"); time.sleep(1.5); bolo(); find("हो गया"); time.sleep(3); tap("हो गया, लिखो"); time.sleep(3); shot("18_web"); check("वेब बॉक्स में लगा", app("मीटिंग 5 बजे रखो"))
+other(); b = find("SECRET", src=nodes)[0][2]; sh(f"input tap {W//2} {b[3]+100}"); time.sleep(1.5); bolo(); find("हो गया"); time.sleep(3); tap("हो गया, लिखो"); time.sleep(3); shot("18_web"); check("वेब बॉक्स में लगा", app("मीटिंग 5 बजे रखो", 25))
 # 11 अपने-आप रुकना, घुमाना
 rx(hush="1", home="0"); other(); bolo(); check("चुप होते ही अपने-आप लिखा", find("लिख दिया:", 30)); rx(hush="0")
 sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); tap("PLAIN", src=nodes); time.sleep(1); shot("19_aada"); check("आड़े फ़ोन पर पैनल", find("वापस")); sh("settings put system user_rotation 0"); time.sleep(3); rx(home="1")

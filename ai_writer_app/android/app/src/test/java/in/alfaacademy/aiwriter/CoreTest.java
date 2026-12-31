@@ -79,6 +79,7 @@ public class CoreTest {
         assertFalse(Own.body("tr_en", "hi", "क", "").toString().contains("Language:")); assertTrue(Own.body("write", "auto", "क", "नाम <b>").getJSONObject("systemInstruction").getJSONArray("parts").getJSONObject(0).getString("text").contains("नाम ‹b>"));
         for (String t : new String[]{"write", "fix", "rewrite", "formal", "polite", "friendly", "reply", "short", "long", "tr_hi", "tr_en", "tags"}) assertFalse(Own.task(t).isEmpty());
         assertArrayEquals(new String[]{"कल आना।", null}, Own.read(ans("<text>कल आना।</text>")));
+        assertTrue(Own.hindi("कल class में सब notebook लाना")); assertFalse(Own.hindi("please send the fees to राम today")); assertFalse(Own.hindi("")); assertFalse(Own.hindi("kal class hai")); assertFalse(Own.hindi("5 pm")); assertTrue(Own.body("long", "auto", "कल टेस्ट है", "").toString().contains("Devanagari letters")); assertTrue(Own.body("fix", "auto", "kal aana", "").toString().contains("in Roman letters"));
         assertEquals("long", Own.read(new JSONObject("{\"candidates\":[{\"finishReason\":\"MAX_TOKENS\"}]}"))[1]); assertEquals("blocked", Own.read(new JSONObject("{\"promptFeedback\":{}}"))[1]);
     }
 }

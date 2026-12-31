@@ -21,6 +21,7 @@ import java.util.Locale;
 /** माइक और अपनी चाबी: अनुमति, चाबियाँ और ख़र्च-सीमा (Writer और Mic दोनों की एक), मेरे शब्द, ढंग। */
 public class MicActivity extends Activity {
     private LinearLayout page, caps;
+    private static final java.util.regex.Pattern KEY = java.util.regex.Pattern.compile("[A-Za-z0-9._-]{20,200}");
     private TextView step1, use;
     private final TextView[] state = new TextView[2], pick = new TextView[2];
 
@@ -60,10 +61,9 @@ public class MicActivity extends Activity {
         a.addView(note("माइक केवल तब चलता है जब आप Mic चुनें। आवाज़ फ़ोन में सहेजी नहीं जाती और हमारे सर्वर पर नहीं जाती, सीधे Google के AI तक जाती है।"), Ui.fill(this, 6));
 
         LinearLayout k = card("चाबियाँ और ख़र्च");
-        k.addView(note("चाबी यहाँ एक बार चिपकाएँ। वह इसी फ़ोन में बंद ताले में रहती है। जिस पर ✓ है, Mic और Writer उसी से चलते हैं।"), Ui.fill(this, 6));
+        k.addView(note("\"चाबी बनाएँ\" छूने पर Google का पन्ना खुलेगा। वहाँ Create API key से चाबी बनाकर कॉपी करें, लौटकर \"चिपकाएँ\" छू दें, बस। चाबी इसी फ़ोन में बंद ताले में रहती है। जिस पर ✓ है, Mic और Writer उसी से चलते हैं।"), Ui.fill(this, 6));
         key(k, 0, K.OWN, "🔒 निजी चाबी (पैसे वाली)", "Default Gemini Project की चाबी। Google इस सामग्री को अपने सुधार में नहीं लेता।");
         key(k, 1, K.FREE, "मुफ़्त चाबी", "Google इस सामग्री को देख और इस्तेमाल कर सकता है। निजी बात, नाम, नंबर इससे न बोलें, न लिखवाएँ।");
-        k.addView(link("चाबी यहाँ बनती और मिलती है ›", "https://aistudio.google.com/api-keys"), Ui.fill(this, 6));
         use = Ui.text(this, "", 15, Ui.INK, true); k.addView(use, Ui.fill(this, 8));
         k.addView(note("निजी चाबी की महीने की एक ही सीमा, Mic और Writer दोनों मिलाकर। पूरी होते ही दोनों रुक जाएँगे:"), Ui.fill(this, 8));
         caps = Ui.row(this); k.addView(caps, Ui.fill(this, 6));
@@ -82,9 +82,13 @@ public class MicActivity extends Activity {
         toggle(d, "hush", false, "ढाई सेकंड चुप रहने पर अपने-आप लिख दे");
         toggle(d, "wr", true, "Writer भी इसी चाबी से चले (बंद करने पर AI Writer के सर्वर और उसकी रोज़ की गिनती से)");
     }
-    private TextView link(String s, String u) {
-        TextView t = Ui.text(this, s, 14.5f, Ui.MAIN, true); t.setMinHeight(Ui.dp(this, 44)); t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setOnClickListener(v -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { toast("फ़ोन में ब्राउज़र नहीं मिला।"); } }); return t;
+    private void web(String u) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { toast("फ़ोन में ब्राउज़र नहीं मिला।"); } }
+    /** कॉपी की हुई चाबी एक ही छूने में: उठाओ, परखो, सहेजो। केवल बटन छूने पर clipboard पढ़ा जाता है। */
+    private void paste(int i, String which, EditText e) {
+        android.content.ClipData d = getSystemService(android.content.ClipboardManager.class).getPrimaryClip();
+        CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).coerceToText(this); String k = t == null ? "" : t.toString().replaceAll("\\s", "");
+        if (!KEY.matcher(k).matches()) { toast("कॉपी की हुई चाबी नहीं मिली। Google के पन्ने पर चाबी के पास कॉपी वाला निशान छुएँ, फिर यहाँ लौटें।"); return; }
+        e.setText(k); save(i, which, e);
     }
     private void toggle(LinearLayout l, String k, boolean d, String s) {
         Switch w = new Switch(this); w.setText(s); w.setTextSize(15); w.setTextColor(Ui.INK); w.setMinHeight(Ui.dp(this, 52)); w.setChecked(K.on(this, k, d));
@@ -98,8 +102,11 @@ public class MicActivity extends Activity {
         l.addView(note(about), Ui.fill(this, 2));
         state[i] = Ui.text(this, "", 14, Ui.INK, true); l.addView(state[i], Ui.fill(this, 4));
         EditText e = new EditText(this); int p = Ui.dp(this, 12);
-        e.setHint("चाबी यहाँ चिपकाएँ"); e.setContentDescription(which.equals(K.OWN) ? "निजी चाबी का बॉक्स" : "मुफ़्त चाबी का बॉक्स"); e.setTextSize(15); e.setHintTextColor(0xFF7A8C90); e.setPadding(p, p, p, p); e.setBackground(Ui.box(this, Ui.BG, Ui.LINE, 12));
+        e.setHint("या चाबी यहाँ लिखें"); e.setContentDescription(which.equals(K.OWN) ? "निजी चाबी का बॉक्स" : "मुफ़्त चाबी का बॉक्स"); e.setTextSize(15); e.setHintTextColor(0xFF7A8C90); e.setPadding(p, p, p, p); e.setBackground(Ui.box(this, Ui.BG, Ui.LINE, 12));
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD); e.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        String kind = which.equals(K.OWN) ? "निजी चाबी" : "मुफ़्त चाबी"; LinearLayout q2 = Ui.row(this);
+        TextView make = Ui.button(this, "1. चाबी बनाएँ ›", false, () -> web("https://aistudio.google.com/apikey")), paste = Ui.button(this, "2. चिपकाएँ", true, () -> paste(i, which, e));
+        make.setContentDescription(kind + " बनाएँ"); paste.setContentDescription(kind + " चिपकाएँ"); q2.addView(make, Ui.part(this, 0)); q2.addView(paste, Ui.part(this, 8)); l.addView(q2, Ui.fill(this, 8));
         LinearLayout a = Ui.row(this); a.addView(e, Ui.lp(0, -2, 1));
         TextView s = Ui.button(this, "सहेजें", true, () -> save(i, which, e)); s.setContentDescription(which.equals(K.OWN) ? "निजी चाबी सहेजें" : "मुफ़्त चाबी सहेजें");
         e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE); e.setOnEditorActionListener((v, q, x) -> { if (q == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) save(i, which, e); return false; });
@@ -111,7 +118,7 @@ public class MicActivity extends Activity {
             if (!K.key(this, which).isEmpty()) new android.app.AlertDialog.Builder(this).setMessage("यह चाबी इस फ़ोन से हटा दें?").setPositiveButton("हटाएँ", (d, x) -> put(which, "")).setNegativeButton("रहने दें", null).show();
             return;
         }
-        if (!k.matches("[A-Za-z0-9._-]{20,200}")) { toast("यह चाबी जैसी नहीं लगती। पूरी चाबी चिपकाएँ।"); return; }
+        if (!KEY.matcher(k).matches()) { toast("यह चाबी जैसी नहीं लगती। पूरी चाबी चिपकाएँ।"); return; }
         if (k.equals(other)) { toast("यही चाबी दूसरी जगह डली है। दोनों जगह अलग चाबी चाहिए।"); return; }
         state[i].setText("Google से पूछ रहा हूँ…"); state[i].setTextColor(Ui.SOFT);
         Gem.check(k, err -> {

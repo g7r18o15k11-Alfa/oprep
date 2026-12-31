@@ -16,6 +16,7 @@ public class TestRx extends BroadcastReceiver {
             if (i.hasExtra("gem")) Gem.base = i.getStringExtra("gem");
             if (i.hasExtra("pcm")) { String f = i.getStringExtra("pcm"); Rec.fake = f.equals("mic") ? null : () -> { try { return new FileInputStream(c.getExternalFilesDir(null) + "/" + f); } catch (Exception e) { throw new RuntimeException(e); } }; }
             for (String k : new String[]{K.OWN, K.FREE}) if (i.hasExtra(k)) K.setKey(c, k, i.getStringExtra(k).equals("-") ? "" : i.getStringExtra(k));
+            if (i.hasExtra("clip")) Ui.copy(c, i.getStringExtra("clip"));
             if (i.hasExtra("which")) K.put(c, "which", i.getStringExtra("which"));
             if (i.hasExtra("rs")) K.of(c).edit().putFloat(K.month() + "_rs", Float.parseFloat(i.getStringExtra("rs"))).commit();
             for (String k : new String[]{"auto", "home", "hush", "wr"}) if (i.hasExtra(k)) K.of(c).edit().putBoolean(k, i.getStringExtra(k).equals("1")).commit();
