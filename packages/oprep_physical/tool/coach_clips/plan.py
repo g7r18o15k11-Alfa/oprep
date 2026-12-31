@@ -35,15 +35,17 @@ def words(n):
 clips = {}
 
 
-def add(key, text):
-    say = re.sub(r"\d+", lambda m: words(int(m[0])), text)
+def add(key, text, say=None, extra=False):
+    """extra: the coach has another recorded line, or is silent, until this one is recorded; it does not count as missing."""
+    say = say or re.sub(r"\d+", lambda m: words(int(m[0])), text)
     assert key not in clips and text not in (c["text"] for c in clips.values()), key
-    clips[key] = {"text": text, "say": say if say[-1] in "।,?" else say + "।"}
+    clips[key] = {"text": text, "say": say if say[-1] in "।,?!" else say + "।"} | ({"extra": True} if extra else {})
 
 
 # numbers
 for n in range(100):
     add(f"sec_{n}", f"{n} सेकंड")
+# no time from 41 minutes on is spoken (RunCoach.maxForecastSec, maxFinishSec)
 for n in range(1, 41):
     add(f"min_{n}", f"{n} मिनट")
 for d in sorted({*range(200, 5001, 200), *range(100, 1601, 100)}):
@@ -99,6 +101,14 @@ FIXED = {
 }
 for k, v in FIXED.items():
     add(k, v)
+
+# laps of a 400 m track (5 km = 12.5), the countdown (one clip a number: the joiner sets one second between them)
+for n in range(1, 13):
+    add(f"lap_{n}", f"चक्कर {n} पूरा", extra=True)
+for k, v in {"count_3": "तीन", "count_2": "दो", "count_1": "एक", "go": "दौड़ो!",
+             "vehicle": "यह रफ़्तार दौड़ की नहीं, किसी वाहन की लगती है", "not_counted": "यह दौड़ गिनी नहीं जाएगी"}.items():
+    add(k, v, extra=True)
+add("not_track", "यह ट्रैक 400 मीटर का नहीं लगता, GPS से नाप रहा हूँ", "यह ट्रैक चार सौ मीटर का नहीं लगता, जी पी एस से नाप रहा हूँ।", extra=True)
 
 if __name__ == "__main__":
     p = pathlib.Path(__file__).with_name("clips.json")

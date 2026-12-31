@@ -1,4 +1,5 @@
 // कोच की रिकॉर्ड की हुई आवाज़: हर पंक्ति क्लिप से वही बनती है जो लिखी है; न बने तो फ़ोन की आवाज़।
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -13,8 +14,11 @@ import 'package:oprep_physical/src/run_coach.dart';
 const _dir = '../oprep_coach_voice/assets/coach/hi', _hi = PStrings('hi');
 const _sipahi = PetExam.sipahi, _m = PetGender.male;
 
-final _plan = (jsonDecode(File('tool/coach_clips/clips.json').readAsStringSync()) as Map<String, dynamic>)
-    .map((k, v) => MapEntry(k, v['text'] as String));
+final _list = jsonDecode(File('tool/coach_clips/clips.json').readAsStringSync()) as Map<String, dynamic>;
+final _plan = _list.map((k, v) => MapEntry(k, v['text'] as String));
+
+/// Clips the coach can do without until they are recorded: it has another recorded line, or the phone says that one line.
+final _extra = {for (final MapEntry(:key, :value) in _list.entries) if (value['extra'] == true) key};
 Future<ByteData> _file(String key) async => ByteData.sublistView(File('$_dir/$key.wav').readAsBytesSync());
 
 /// What is recorded now.
@@ -22,7 +26,7 @@ final recorded = CoachClips.fromManifest(File('$_dir/manifest.json').readAsStrin
 
 /// The whole list; a clip that is not recorded yet counts with an estimated length.
 final planned = CoachClips(
-    {for (final MapEntry(:key, :value) in _plan.entries) key: (text: value, ms: recorded.clips[key]?.ms ?? speechMs(value, 'hi') - 400)},
+    {for (final MapEntry(:key, :value) in _plan.entries) key: (text: value, ms: recorded.clips[key]?.ms ?? speechMs(value, 'hi') - 400, pre: 30, post: 40)},
     rate: recorded.rate, missing: 0, read: _file);
 
 /// Letters and digits only.
@@ -73,7 +77,7 @@ final _four = [
 Set<String> _everyLine() {
   final out = <String>{
     'मनोज, दौड़ शुरू।',
-    for (final k in ['v_start', 'v_safety', 'v_cool_stretch', 'v_drop_fail', 'v_c_unsteady', 'v_c_steady', for (final q in RunCoach.quarterCues) ...q]) ...[_hi.t(k), if (k.startsWith('v_c_')) 'मनोज, ${_hi.t(k)}'],
+    for (final k in ['v_start', 'v_safety', 'v_vehicle', 'v_not_track', 'v_countdown', 'v_cool_stretch', 'v_drop_fail', 'v_c_unsteady', 'v_c_steady', for (final q in RunCoach.quarterCues) ...q]) ...[_hi.t(k), if (k.startsWith('v_c_')) 'मनोज, ${_hi.t(k)}'],
     'शाबाश मनोज, लय बढ़िया है, यही बनाए रखें।',
     'मनोज, ${_hi.f('v_c_final', {'k': 200})}',
   };
@@ -114,9 +118,9 @@ Set<String> _everyLine() {
       }
     }
   }
-  // Not in the recorded list on purpose: the phone's own voice reads it. (In the list but not recorded, it would turn the
-  // whole coach to English on a phone without a Hindi voice: CoachClips.missing.)
-  out.remove(_hi.t('v_vehicle'));
+  for (var n = 1; n <= RunCoach.maxLaps; n++) {
+    out.add(_hi.f('v_lap', {'n': n, 't': '1 मिनट 15 सेकंड'}));
+  }
   return out;
 }
 
@@ -139,14 +143,20 @@ class _Bundle extends CachingAssetBundle {
 
 class _Tts implements RunVoice {
   _Tts(this.log, {this.speaks});
+  Completer<void>? gate;
   final List<String> log;
   final String? speaks;
   @override
   Future<String> init(String lang) async => speaks ?? lang;
   @override
-  Future<void> speak(String text) async => log.add('tts: $text');
+  Future<void> speak(String text) async {
+    log.add('tts: $text');
+    await gate?.future;
+  }
+
   @override
-  Future<void> stop() async {}
+  Future<void> stop() async => stops++;
+  int stops = 0;
 }
 
 class _Player implements ClipPlayer {
@@ -157,12 +167,22 @@ class _Player implements ClipPlayer {
   @override
   Future<void> play(Uint8List x) async {
     if (fails) throw StateError('no player');
+    // like the real one: [stop] during the start means no sound
+    final turn = _turn;
+    await gate?.future;
+    if (turn != _turn) return;
     wav = x;
     log.add('clips');
   }
 
+  Completer<void>? gate;
+  int get stops => _turn;
+  int _turn = 0;
+
   @override
-  Future<void> stop() async {}
+  Future<void> stop() async {
+    _turn++;
+  }
 }
 
 void main() {
@@ -191,12 +211,21 @@ void main() {
   test('the parts of a 200 m line, and the pauses', () {
     final x = planned.lineOf('1000 मीटर। 200 मीटर 35 सेकंड। पूरी दौड़ 4 मिनट 42 सेकंड, 50 अंक। मनोज, रफ़्तार लक्ष्य से तेज़ है। 35 सेकंड की लय रखें।')!;
     expect(x.name, 'मनोज');
-    expect([for (final p in x.parts) (p.key, p.gapMs)], [
-      ('d_1000', 220), ('k200', 40), ('sec_35', 220), ('whole_4', 40), ('sec_42', 110), ('marks_50', 220), ('too_fast', 220), ('pace_35', 0), //
+    // what is heard: the clips' own silence counts
+    const stop = CoachClips.stopMs, comma = CoachClips.commaMs, join = CoachClips.joinMs;
+    int heard(int i) => i == x.parts.length - 1 ? 0 : planned.clips[x.parts[i].key]!.post + x.parts[i].gapMs + planned.clips[x.parts[i + 1].key]!.pre;
+    expect([for (final (i, p) in x.parts.indexed) (p.key, heard(i))], [
+      ('d_1000', stop), ('k200', join), ('sec_35', stop), ('whole_4', join), ('sec_42', comma), ('marks_50', stop), ('too_fast', stop), ('pace_35', 0), //
     ]);
+    // the countdown: a number a second, from voice to voice
+    final count = planned.lineOf(RunCoach.countdown('hi'))!;
+    expect([for (final p in count.parts) p.key], ['count_3', 'count_2', 'count_1', 'go']);
+    for (final (i, p) in count.parts.take(3).indexed) {
+      final a = planned.clips[p.key]!, b = planned.clips[count.parts[i + 1].key]!;
+      expect(a.ms - a.pre + p.gapMs + b.pre, CoachClips.beatMs);
+    }
     expect(planned.lineOf('कुछ और।'), isNull);
     expect(planned.lineOf('Run started.'), isNull);
-    expect(recorded.lineOf(_hi.t('v_vehicle')), isNull);
     expect(planned.lineOf('5000 मीटर। 200 मीटर 35 सेकंड। पूरी दौड़ 61 मिनट 2 सेकंड, पास।'), isNull);
   });
 
@@ -204,7 +233,7 @@ void main() {
     final files = {for (final f in Directory(_dir).listSync()) if (f.path.endsWith('.wav')) f.uri.pathSegments.last.replaceAll('.wav', '')};
     expect(files, recorded.clips.keys.toSet());
     expect(_plan.keys, containsAll(files));
-    expect(recorded.missing, _plan.length - files.length);
+    expect(recorded.missing, _plan.keys.where((k) => !files.contains(k) && !_extra.contains(k)).length);
     var ms = 0, bytes = 0;
     for (final MapEntry(:key, :value) in recorded.clips.entries) {
       expect(value.text, _plan[key]);
@@ -236,6 +265,12 @@ void main() {
     expect(w.length, 44 + (80 + 100 + 160 + 50 + 32) * 2);
     final pcm = Int16List.sublistView(Uint8List.fromList(pcmOf(ByteData.sublistView(w), rate)));
     expect([pcm[79], pcm[80], pcm[179], pcm[180], pcm[339], pcm[340], pcm[389], pcm[390]], [0, 7, 7, 0, 0, 9, 9, 0]);
+    // below 0: the end is cut off and faded, the next part follows at once
+    final c = joinWav([(tone(200, 1000), -5), (tone(50, 9), 0)], rate);
+    expect(c.length, 44 + (120 + 50) * 2);
+    final cut = Int16List.sublistView(Uint8List.fromList(pcmOf(ByteData.sublistView(c), rate)));
+    expect([cut[0], cut[39], cut[119], cut[120]], [1000, 1000, 0, 9]);
+    expect(cut[80], inExclusiveRange(400, 600));
     expect(() => pcmOf(ByteData.sublistView(w), 24000), throwsFormatException);
     expect(() => pcmOf(ByteData(60), rate), throwsFormatException);
     final line = recorded.lineOf('शाबाश, लय बढ़िया है, यही बनाए रखें।')!;
@@ -272,10 +307,12 @@ void main() {
     const cue = 'गहरी साँस लें, शरीर ढीला रखें।';
     late List<String> log;
     late _Player player;
+    late _Tts tts;
     ClipRunVoice voice({_Bundle? bundle, String? speaks, bool recorded = true}) {
       log = [];
       player = _Player(log);
-      return ClipRunVoice(tts: _Tts(log, speaks: speaks), player: player, bundle: bundle ?? _Bundle(), recorded: recorded);
+      tts = _Tts(log, speaks: speaks);
+      return ClipRunVoice(tts: tts, player: player, bundle: bundle ?? _Bundle(), recorded: recorded);
     }
 
     test('a recorded line is played; the name comes first, from the phone', () async {
@@ -345,6 +382,55 @@ void main() {
       await v.stop();
       await last;
       expect(log, ['clips']);
+    });
+
+    test('voice off in the middle of a line: silent at once; on again: only what comes next, no old line', () async {
+      final v = voice();
+      await v.init('hi');
+      await v.speak('मनोज, $cue');
+      log.clear();
+      final before = (player.stops, tts.stops);
+      await v.stop();
+      expect((player.stops, tts.stops), (before.$1 + 1, before.$2 + 1));
+      // while the voice was off the coach went on, but nothing was handed over; nothing is kept here either
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(log, isEmpty);
+      await v.speak('दौड़ शुरू।');
+      expect(log, ['clips']);
+      expect(player.wav!.length, 44 + recorded.msOf(recorded.lineOf('दौड़ शुरू।')!) * 32);
+    });
+
+    test('off at every moment of a line on its way (name, file, player): nothing starts afterwards, and the clips stay in use', () async {
+      for (final hold in ['name', 'player', 'fails late']) {
+        final v = voice();
+        await v.init('hi');
+        final gate = Completer<void>();
+        if (hold == 'name') tts.gate = gate;
+        if (hold != 'name') player.gate = gate;
+        final line = v.speak('मनोज, $cue');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        log.clear();
+        await v.stop();
+        hold == 'fails late' ? gate.completeError(StateError('player is gone')) : gate.complete();
+        await line;
+        expect(log, isEmpty, reason: hold);
+        tts.gate = player.gate = null;
+        await v.speak(cue);
+        expect(log, ['clips'], reason: hold);
+      }
+    });
+
+    test('switched on for the first time during the run: the voice gets ready by itself', () async {
+      final v = voice();
+      await v.speak(cue);
+      expect(log, ['clips']);
+    });
+
+    test('a phone without a Hindi voice says nothing for a line that is not recorded', () async {
+      final v = voice(speaks: 'en');
+      await v.init('hi');
+      await v.speak('एक नई बात।');
+      expect(log, isEmpty);
     });
   });
 
