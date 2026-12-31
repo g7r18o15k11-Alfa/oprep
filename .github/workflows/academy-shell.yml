@@ -22,7 +22,8 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - name: Build unsigned release APK
         working-directory: academy_app/android
-        run: gradle --no-daemon assembleRelease
+        run: |
+          for n in 1 2 3; do gradle --no-daemon assembleRelease && break; [ $n = 3 ] && exit 1; sleep $((n*45)); done   # Maven कभी 429 देता है
       - name: Collect APK + signing tools
         run: |
           set -e
@@ -50,7 +51,8 @@ jobs:
       - name: Debug APK (नकली config, नकली छात्र)
         run: |
           rm -rf academy_app/android/app/src/main/assets/www && mkdir -p academy_app/android/app/src/main/assets && cp -r academy_app/web academy_app/android/app/src/main/assets/www
-          cd academy_app/android && gradle --no-daemon assembleDebug
+          cd academy_app/android
+          for n in 1 2 3; do gradle --no-daemon assembleDebug && break; [ $n = 3 ] && exit 1; sleep $((n*45)); done   # Maven कभी 429 देता है
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -90,7 +92,8 @@ jobs:
       - name: Release APK (नकली config, जाँच की चाबी)
         run: |
           rm -rf academy_app/android/app/src/main/assets/www && mkdir -p academy_app/android/app/src/main/assets && cp -r academy_app/web academy_app/android/app/src/main/assets/www
-          cd academy_app/android && gradle --no-daemon assembleRelease
+          cd academy_app/android
+          for n in 1 2 3; do gradle --no-daemon assembleRelease && break; [ $n = 3 ] && exit 1; sleep $((n*45)); done   # Maven कभी 429 देता है
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); cd app/build/outputs/apk/release
           keytool -genkeypair -keystore t.jks -storepass jaanch1 -keypass jaanch1 -alias t -keyalg RSA -validity 30 -dname CN=t
           $BT/zipalign -p 4 app-release-unsigned.apk al.apk && $BT/apksigner sign --ks t.jks --ks-pass pass:jaanch1 --out rel.apk al.apk
