@@ -21,3 +21,6 @@
 @media (min-width:1161px){.top .topnav a{white-space:nowrap}html.lang-en .top .topnav{gap:.7rem;font-size:.92rem}}
 @media (min-width:860px){.top .logo{flex:none;white-space:nowrap}.top .topnav{margin-left:auto}}
 @media (min-width:860px) and (max-width:1023px){.top .topnav{gap:.5rem}html.lang-en .top .logo{font-size:0;gap:0}html.lang-en .top .logo span{display:none}}
+/* गुरुकुल: चौड़ी स्क्रीन पर ऊपर की पट्टी में, उससे कम पर "मेन्यू" की सूची में */
+@media (max-width:1160px){.topnav a[href="/gurukul"]{display:none}}
+@media (min-width:1161px){html.lang-en .top .topnav{gap:.55rem}}

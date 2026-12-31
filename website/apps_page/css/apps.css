@@ -97,3 +97,7 @@
 }
 @media(prefers-reduced-motion:reduce){.ap-bar{transition:none}}
 @media(min-width:860px){.ap-bar{bottom:0;padding-inline:max(1rem,calc((100% - 820px)/2))}}
+/* हिंदी नाम: नीचे की मात्राओं के लिए जगह; लंबी तस्वीरें (9:20) */
+.ap-id h1.hi{font-size:1.75rem;line-height:1.4}
+@media (min-width:860px){.ap-id h1.hi{font-size:2.5rem}}
+.ap-row.gk img{aspect-ratio:9/20}

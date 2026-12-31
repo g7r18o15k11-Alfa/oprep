@@ -15,6 +15,21 @@
       "minAndroid": "7",
       "file": "OPrep-0.6.6.apk",
       "url": "https://github.com/g7r18o15k11-Alfa/oprep/releases/download/direct-v0.6.6/OPrep-0.6.6.apk"
+    },
+    {
+      "id": "gurukul",
+      "mode": "soon",
+      "name": "ALFA गुरुकुल",
+      "package": "in.alfaacademy.oprep.gurukul",
+      "version": "0.7.0",
+      "versionCode": 124,
+      "date": "31 दिसंबर 2026",
+      "dateISO": "2026-12-31",
+      "bytes": 91851989,
+      "sha256": "8e09fb42af09259ce569f5ec87603c3224f18055eee6c659ec59ec019065d70b",
+      "minAndroid": "7",
+      "file": "ALFA-Gurukul-0.7.0.apk",
+      "url": "https://63a72b86-30dc-41f5-942c-c4bd8ccdd004.usrfiles.com/archives/0d8e50_72b31613e04346d6a1eb8bce93f79b66.apk?dn=ALFA-Gurukul-0.7.0.apk"
     }
   ]
 }
