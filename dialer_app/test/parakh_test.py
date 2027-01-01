@@ -18,6 +18,7 @@ def main():
     sh(f'am start -W -n {PKG}/in.alfaacademy.dialer.MainActivity'); ok = wait(lambda: 'फ़ोन की अनुमतियाँ' in texts(), 60); shot('p1_open'); check('खुला, अनुमति का पन्ना आया', ok and 'कॉलर ID बनाएँ' in texts(), texts()[:300])
     tap('^अगला: कॉलर ID'); time.sleep(2); shot('p2_cid'); tap('^ALFA फ़ोन परख$'); tap('(?i)^set as default$'); check('कॉलर ID बना (असली बटन से)', wait(scr), texts()[:300]); check('डायलर वही पुराना रहा', role() == old, role())
     time.sleep(1); tap('^अगला: कॉन्टैक्ट', 2) or tap('^दें$')
+    wait(lambda: 'फ़ोन की अनुमतियाँ' not in texts(), 12)     # पूछने वाला डिब्बा आने तक
     for _ in range(9):
         if 'फ़ोन की अनुमतियाँ' in texts(): break
         tap('(?i)^(allow|while using the app|allow all)$', 2)

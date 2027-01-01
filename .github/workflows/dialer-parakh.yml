@@ -53,5 +53,5 @@ jobs:
           ls out || exit 0
           tar czf dl-parakh-${{ matrix.api }}.tar.gz out
           cp parakh.apk "ALFA-phone-parakh-1.3.0.apk"
-          gh release create "dl-parakh-${{ matrix.api }}-${{ github.run_number }}" dl-parakh-${{ matrix.api }}.tar.gz ALFA-phone-parakh-1.3.0.apk --draft --target "${{ github.sha }}" --title "Dialer parakh api ${{ matrix.api }} run ${{ github.run_number }}" --notes "परखने की अलग प्रति की जाँच (सब नंबर नक़ली)।"
+          for i in 1 2 3; do gh release create "dl-parakh-${{ matrix.api }}-${{ github.run_number }}" dl-parakh-${{ matrix.api }}.tar.gz ALFA-phone-parakh-1.3.0.apk --draft --target "${{ github.sha }}" --title "Dialer parakh api ${{ matrix.api }} run ${{ github.run_number }}" --notes "परखने की अलग प्रति की जाँच (सब नंबर नक़ली)।" && break; sleep 40; done      # GitHub कभी-कभी पहली बार में मना करता है
           ! grep -q '^FAIL' out/log.txt
