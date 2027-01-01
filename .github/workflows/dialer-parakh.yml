@@ -2,7 +2,7 @@
 name: Dialer parakh
 on:
   push:
-    paths: ['dialer_app/test/parakh_test.py', '.github/workflows/dialer-parakh.yml']
+    paths: ['dialer_app/android/**', 'dialer_app/web/src/**', 'dialer_app/test/parakh_test.py', '.github/workflows/dialer-parakh.yml']
   workflow_dispatch:
 permissions:
   contents: write
