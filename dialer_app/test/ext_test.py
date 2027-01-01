@@ -24,6 +24,7 @@ def box():
     l = [b for _, _, b in own()]; f = [int(m[2]) for m in re.finditer(r'(?i)\bm?frame=\[\d+,(\d+)\]\[\d+,(\d+)\]', win_()) if int(m[2]) > 0]
     return (min(b[1] for b in l), min(max(b[3] for b in l), f[0] if f else 9999)) if l else (0, 0)
 def win_(): x = sh('dumpsys window windows'); i = x.find('ALFA-ext}'); i = i if i >= 0 else x.find('ALFA-ext'); return x[i:i + 6000] if i >= 0 else ''
+def fl_(): return win_().split('Requested w')[0]     # केवल अपनी खिड़की के झंडे
 def up(): return 'ALFA-ext' in sh('dumpsys window windows')
 def H(): m = re.findall(r'(\d+)x(\d+)', sh('wm size')); return int(m[-1][1])
 def call(n): emu('gsm', 'call', n)
@@ -50,7 +51,7 @@ def ident():
 def ring_answer():
     h = H(); call(A); ok = wait(up); time.sleep(4); shot('e01_ring'); t = tx(); y = box(); say('  ', ex())
     check('घंटी: मूल डायलर के ऊपर पट्टी आई', ok and 'जाँच कुमार' in t and 'कॉल आ रही है' in t, t[:300]); check('पिछले नोट की झलक', 'पहली पंक्ति' in t, t[:300])
-    check('पट्टी बीच की ख़ाली जगह में (ऊपर की सूचना और नीचे के बटन खुले)', .24 * h < y[0] and y[1] < .5 * h, (y, h)); check('घंटी के समय कीबोर्ड या फ़ोकस नहीं लेती', 'NOT_FOCUSABLE' in win_(), win_()[:300])
+    check('पट्टी बीच की ख़ाली जगह में (ऊपर की सूचना और नीचे के बटन खुले)', .24 * h < y[0] and y[1] < .5 * h, (y, h)); check('घंटी के समय कीबोर्ड या फ़ोकस नहीं लेती', 'NOT_FOCUSABLE' in fl_(), fl_())
     nn = [(t or d, b) for t, d, b in nodes(ui()) if re.fullmatch(r'(?i)(answer|decline|answer call|decline call)', t or d)]; say('  मूल डायलर के बटन', nn)
     if nn: check('उठाएँ/काटें नहीं ढके', all(b[3] <= y[0] or b[1] >= y[1] for _, b in nn), (nn, y)); q = [b for l, b in nn if l.lower().startswith('answer')]; q and sh(f'input tap {(q[0][0] + q[0][2]) // 2} {(q[0][1] + q[0][3]) // 2}')
     if not wait(lambda: state() == 2, 4): pick(A)
@@ -60,9 +61,9 @@ def ring_answer():
     hit('नोट'); time.sleep(1); shot('e03_open'); t = tx(); y = box(); check('खुला कार्ड: गिनती, पिछला नोट, नया नोट, ज़रूरी बटन', all(x in t for x in ['बार बात', 'पहली पंक्ति', 'नया नोट', 'लीड', 'WhatsApp', 'याद दिलाएँ', 'SMS', 'पता भेजें', 'छोटा करें']), t[:600]); check('बैच और हॉस्टल भी', 'कॉम्बो' in t and 'हॉस्टल' in t, t[:300])
     check('कार्ड ऊपर के हिस्से में ही', y[1] < .415 * h, (y, h)); bt and check('खुले कार्ड से भी बटन नहीं ढके', all(b[1] >= y[1] for _, b in bt), (bt, y))
     # वहीं नोट लिखना
-    hit('नया नोट'); check('कीबोर्ड खुला', wait(lambda: 'mInputShown=true' in sh('dumpsys input_method'), 8)); check('अब खिड़की लिखावट लेती है', 'NOT_FOCUSABLE' not in re.sub(r'ALT_FOCUSABLE_IM', '', win_()), win_()[:500]); sh('input text somvar-ko-aayega'); check('लिखते ही सहेजा, पुराना नोट नीचे बचा', wait(lambda: re.search(r'note=\[\d+ \S+: somvar-ko-aayega\n.*पहली पंक्ति', ex(), re.S), 6), ex()[-300:]); shot('e04_type')
-    sh('input keyevent BACK'); time.sleep(1.5); check('"वापस" से लिखना ख़त्म, कार्ड और कॉल वहीं', g('typing') == 'false' and up() and state() == 2 and 'NOT_FOCUSABLE' in win_(), ex()); check('कीबोर्ड बंद', wait(lambda: 'mInputShown=true' not in sh('dumpsys input_method'), 5))
-    hit('नया नोट'); time.sleep(1); sh('input text -subah'); time.sleep(1); end(A); wait(lambda: state() == 0); time.sleep(2); shot('e04b_type_end'); check('लिखते-लिखते कॉल कटी: लिखना नहीं टूटा', g('typing') == 'true' and 'subah' in ex(), ex()); sh('input keyevent BACK'); time.sleep(2); shot('e05_after'); t = tx(); check('कॉल के बाद कार्ड टिका, कितनी देर बात हुई', wait(lambda: 'बात हुई' in tx(), 12), t[:300]); check('कॉल के बाद: हटाएँ', 'हटाएँ' in t, t[:500]); check('छात्र/अभिभावक की पहचान पर शीट वाला नाम', 'जाँच कुमार' in t)
+    hit('नया नोट'); check('कीबोर्ड खुला', wait(lambda: 'mInputShown=true' in sh('dumpsys input_method'), 8)); check('अब खिड़की लिखावट लेती है', 'NOT_FOCUSABLE' not in fl_(), fl_()); sh('input text somvar-ko-aayega'); check('लिखते ही सहेजा, पुराना नोट नीचे बचा', wait(lambda: re.search(r'note=\[\d+ \S+: somvar-ko-aayega\n.*पहली पंक्ति', ex(), re.S), 6), ex()[-300:]); shot('e04_type')
+    sh('input keyevent BACK'); time.sleep(1.5); check('"वापस" से लिखना ख़त्म, कार्ड और कॉल वहीं', g('typing') == 'false' and up() and state() == 2 and 'NOT_FOCUSABLE' in fl_(), ex()); check('कीबोर्ड बंद', wait(lambda: 'mInputShown=true' not in sh('dumpsys input_method'), 5))
+    hit('नया नोट'); time.sleep(1); sh('input text subah'); time.sleep(1); end(A); wait(lambda: state() == 0); time.sleep(2); shot('e04b_type_end'); check('लिखते-लिखते कॉल कटी: लिखना नहीं टूटा', g('typing') == 'true' and 'subah' in ex(), ex()); sh('input keyevent BACK'); time.sleep(2); shot('e05_after'); t = tx(); check('कॉल के बाद कार्ड टिका, कितनी देर बात हुई', wait(lambda: 'बात हुई' in tx(), 12), t[:300]); check('कॉल के बाद: हटाएँ', 'हटाएँ' in t, t[:500]); check('छात्र/अभिभावक की पहचान पर शीट वाला नाम', 'जाँच कुमार' in t)
     hit('हटाएँ'); check('हटाने पर गया', wait(lambda: not up()), ex()); check('सूचना भी गई', wait(lambda: '#2 ' not in nt(), 6), nt())
 
 

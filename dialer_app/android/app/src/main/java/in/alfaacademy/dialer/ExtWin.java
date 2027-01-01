@@ -198,7 +198,7 @@ final class ExtWin {
             if (!w.known) Ui.add(in, Ui.btn(c, Ui.P_USER, L.t("नाम सहेजें", "Save name"), Ui.TEAL, 0xffffffff, 16, 46, v -> page("save")), 7);
             Ui.add(in, Ui.btn(c, Ui.P_X, L.t("हटाएँ", "Dismiss"), Ui.SLATE, 0xffffffff, 18, 48, v -> gone.run()), 9);
         }
-        int cap = Math.round(high() * (live ? LIVE : AFTER)) - bar() - Ui.dp(c, live ? 88 : 90);
+        int cap = Math.round(high() * (live ? LIVE : AFTER)) - bar() - Ui.dp(c, live ? 96 : 90);
         ScrollView sc = new ScrollView(c) { @Override protected void onMeasure(int ww, int hh) { super.onMeasure(ww, MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST)); } };
         sc.setScrollbarFadingEnabled(false);
         sc.setFocusable(false);
