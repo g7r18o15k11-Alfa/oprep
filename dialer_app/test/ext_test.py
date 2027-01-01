@@ -19,8 +19,11 @@ def hit(label):
             if label in (t, d): sh(f'input tap {(a + c) // 2} {(b + e) // 2}'); time.sleep(1.3); return True
         time.sleep(.8)
     say('  (नहीं मिला:', label, ')', tx()[:200]); return False
-def box(): l = [b for _, _, b in own()]; return (min(b[1] for b in l), max(b[3] for b in l)) if l else (0, 0)
-def win_(): x = sh('dumpsys window windows'); i = x.find('ALFA-ext}'); i = i if i >= 0 else x.find('ALFA-ext'); return x[i:i + 2600] if i >= 0 else ''
+def box():
+    """कार्ड की असली जगह: भीतर खिसकने वाले, कटे हुए बटन खिड़की के नीचे नहीं गिने जाते"""
+    l = [b for _, _, b in own()]; f = [int(m[2]) for m in re.finditer(r'(?i)\bm?frame=\[\d+,(\d+)\]\[\d+,(\d+)\]', win_()) if int(m[2]) > 0]
+    return (min(b[1] for b in l), min(max(b[3] for b in l), f[0] if f else 9999)) if l else (0, 0)
+def win_(): x = sh('dumpsys window windows'); i = x.find('ALFA-ext}'); i = i if i >= 0 else x.find('ALFA-ext'); return x[i:i + 6000] if i >= 0 else ''
 def up(): return 'ALFA-ext' in sh('dumpsys window windows')
 def H(): m = re.findall(r'(\d+)x(\d+)', sh('wm size')); return int(m[-1][1])
 def call(n): emu('gsm', 'call', n)
@@ -28,7 +31,7 @@ def end(n): emu('gsm', 'cancel', n)
 def pick(n): emu('gsm', 'accept', n)
 def wipe():
     for n in (A, B, D): end(n)
-    wait(lambda: state() == 0, 6) or (sh('input keyevent 6'), wait(lambda: state() == 0, 6)); time.sleep(1)
+    wait(lambda: state() == 0, 6) or (rx('end'), sh('input keyevent 6'), wait(lambda: state() == 0, 6)); time.sleep(1)
     if up(): nt(0, 2); time.sleep(1)
     sh('input keyevent HOME'); time.sleep(.5)
 def part(f):
@@ -104,8 +107,15 @@ def quiet():
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW deny'); call(A); time.sleep(4); check('"दूसरे ऐप के ऊपर" न हो तो चुप, कॉल पर असर नहीं', not up() and state() == 1, ex()); end(A); time.sleep(2); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow')
 
 
+def call2(n):
+    """बातचीत के बीच दूसरी कॉल; emulator कभी-कभी नहीं देता, तब नक़ली SIM 2 से (emu_test जैसा ही)"""
+    call(n)
+    if not wait(lambda: n in g('num') + g('other'), 6): say('  emulator ने दूसरी कॉल नहीं दी, नक़ली SIM 2 से'); end(n); rx('in', '--es num', n); time.sleep(4)
+
+
 def two_calls():
-    call(A); wait(up); pick(A); wait(lambda: g('st') == '2'); time.sleep(1); call(B); time.sleep(4); say('  ', ex()); check('बीच में दूसरी कॉल: कार्ड पहली का ही', g('num').endswith(A) and g('other').endswith(B), ex()); hit('नोट'); time.sleep(1); shot('e19_two'); t = tx(); check('दूसरी कॉल का बटन', 'दूसरी कॉल' in t, t[:500]); q = next((t for t, d, b in own() if t.startswith('दूसरी कॉल')), ''); q and hit(q); check('छूने पर कार्ड दूसरी का', g('num').endswith(B), ex()); end(B); time.sleep(3); check('एक कटी, दूसरी चालू: कार्ड बना रहा', up() and g('st') == '2', ex()); nt(0, 2); check('कार्ड हटाया', wait(lambda: not up(), 6)); call(D); check('हटाने के बाद नई कॉल अपना कार्ड लाए', wait(up, 8) and g('num').endswith(D), ex()); end(D); time.sleep(1); end(A); check('दोनों कटीं', wait(lambda: g('st') == '0', 8), ex())
+    rx('reg'); time.sleep(1); sh(f'telecom set-phone-account-enabled {PKG}/{PKG}.TestConn sim2 0')
+    call(A); wait(up); pick(A); wait(lambda: g('st') == '2'); time.sleep(1); call2(B); time.sleep(1); say('  ', ex()); check('बीच में दूसरी कॉल: कार्ड पहली का ही', g('num').endswith(A) and g('other').endswith(B), ex()); hit('नोट'); time.sleep(1); shot('e19_two'); t = tx(); check('दूसरी कॉल का बटन', 'दूसरी कॉल' in t, t[:500]); q = next((t for t, d, b in own() if t.startswith('दूसरी कॉल')), ''); q and hit(q); check('छूने पर कार्ड दूसरी का', g('num').endswith(B), ex()); end(B); rx('end'); time.sleep(3); check('एक कटी, दूसरी चालू: कार्ड बना रहा', up() and g('st') == '2', ex()); nt(0, 2); check('कार्ड हटाया', wait(lambda: not up(), 6)); call2(D); check('हटाने के बाद नई कॉल अपना कार्ड लाए', wait(up, 8) and g('num').endswith(D), ex()); end(D); rx('end'); time.sleep(1); end(A); check('दोनों कटीं', wait(lambda: g('st') == '0', 8), ex())
 
 
 def own_dialer():

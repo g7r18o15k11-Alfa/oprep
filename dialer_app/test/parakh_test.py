@@ -15,7 +15,7 @@ def main():
     sh(f"am broadcast -n {OLDP}/.TestRx --es do note --es num {A} --es txt 'puraana-note'"); sh(f'am start -n {OLDP}/.MainActivity'); time.sleep(6); sh('input keyevent HOME')
     check('परख वाली प्रति 1.2.3 के साथ लगी', 'Success' in adb('install', APK, t=180)); check('दोनों ऐप फ़ोन में', all(re.search(r'package:' + re.escape(p) + r'\s', sh('pm list packages') + '\n') for p in (OLDP, PKG)))
     x = sh(f'dumpsys package {PKG}'); check('जाँच वाला दरवाज़ा नहीं', 'TestRx' not in x and 'DEBUGGABLE' not in x)
-    sh(f'am start -W -n {PKG}/.MainActivity'); ok = wait(lambda: 'फ़ोन की अनुमतियाँ' in texts(), 60); shot('p1_open'); check('खुला, अनुमति का पन्ना आया', ok and 'कॉलर ID बनाएँ' in texts(), texts()[:300])
+    sh(f'am start -W -n {PKG}/in.alfaacademy.dialer.MainActivity'); ok = wait(lambda: 'फ़ोन की अनुमतियाँ' in texts(), 60); shot('p1_open'); check('खुला, अनुमति का पन्ना आया', ok and 'कॉलर ID बनाएँ' in texts(), texts()[:300])
     tap('^अगला: कॉलर ID'); time.sleep(2); shot('p2_cid'); tap('^ALFA फ़ोन परख$'); tap('(?i)^set as default$'); check('कॉलर ID बना (असली बटन से)', wait(scr), texts()[:300]); check('डायलर वही पुराना रहा', role() == old, role())
     time.sleep(1); tap('^अगला: कॉन्टैक्ट')
     for _ in range(6):

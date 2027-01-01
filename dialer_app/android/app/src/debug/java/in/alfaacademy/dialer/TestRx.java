@@ -21,6 +21,7 @@ public class TestRx extends BroadcastReceiver {
         switch (String.valueOf(i.getStringExtra("do"))) {
             case "reg": t.registerPhoneAccount(PhoneAccount.builder(handle(c), "TestSIM").setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER).addSupportedUriScheme("tel").build()); break;
             case "in": { Bundle b = new Bundle(); b.putParcelable(TelecomManager.EXTRA_INCOMING_CALL_ADDRESS, Uri.parse("tel:" + i.getStringExtra("num"))); t.addNewIncomingCall(handle(c), b); break; }
+            case "end": TestConn.end(); break;
             case "sch": Db.schSet(c, i.getStringExtra("num"), i.getStringExtra("name"), System.currentTimeMillis() + 1000L * i.getIntExtra("sec", 10)); RemReceiver.plan(c); break;
             case "note": Db.noteSet(c, i.getStringExtra("num"), i.getStringExtra("txt")); break;
             case "kv": Db.kvSet(c, i.getStringExtra("k"), i.getStringExtra("v")); break;
