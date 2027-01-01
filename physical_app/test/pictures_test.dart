@@ -47,6 +47,10 @@ void main() {
       expectClean(t, 'PRO', within: find.byType(ProScreen));
       await shot(t, '${id}app_3_pro');
       expect(AppScope.read(t.element(find.byType(ProScreen))).locked, isFalse);
+      await tap(t, key('pro_elite'));
+      expectClean(t, 'एलिट', within: find.byType(ProScreen));
+      expect(key('pro_pay'), findsNothing, reason: 'दाम पक्का होने तक एलिट की ख़रीद बंद');
+      await shot(t, '${id}app_5_elite');
     });
   }
 

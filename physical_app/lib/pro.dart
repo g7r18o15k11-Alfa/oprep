@@ -15,11 +15,18 @@ const kPlans = <ProPlan>[
   (id: 'pet_365', food: '🍛', hi: 'बिरयानी पार्टी हो जाए!', en: 'Biryani party!', rupees: 500, daysHi: '1 साल', daysEn: '1 year'),
 ];
 
+/// एलिट = PRO की हर चीज़ + AI कोच से बातचीत। दाम और सवालों की गिनती Boss से पक्की होने तक खाली: तब तक ख़रीद बंद।
+const kElitePlans = <ProPlan>[];
+
+/// PRO में AI कोच से कुल इतने सवाल; फ़्री में शून्य।
+const kProQuestions = 3;
+
 void openPro(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen()));
 
 /// PRO: क्या खुलेगा, कितने दिन, कितने में। एक ही मुख्य बटन।
 class ProScreen extends StatefulWidget {
-  const ProScreen({super.key, this.onPay, this.onCheck});
+  const ProScreen({super.key, this.onPay, this.onCheck, this.elite = false});
+  final bool elite;
   final ValueChanged<ProPlan>? onPay;
   final VoidCallback? onCheck;
   @override
@@ -28,13 +35,15 @@ class ProScreen extends StatefulWidget {
 
 class _ProScreenState extends State<ProScreen> {
   ProPlan _plan = kPlans[1];
+  late bool _elite = widget.elite;
 
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context);
+    final plans = _elite ? kElitePlans : kPlans;
     return themed(Scaffold(
       backgroundColor: G.page,
-      appBar: pAppBar(context, 'PRO', actions: const [GuideSwitch('pro')]),
+      appBar: pAppBar(context, st.s('अपना प्लान', 'Your plan'), actions: const [GuideSwitch('pro')]),
       body: PageBack(
         stadium: true,
         child: SafeArea(
@@ -42,7 +51,14 @@ class _ProScreenState extends State<ProScreen> {
           child: Column(children: [
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), children: [
-                GoldHead(st.s('कोच साथ, तो हर कदम पर बात', 'Your coach on every lap'), size: 22),
+                Row(children: [
+                  for (final (i, e) in const [false, true].indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: PlaceBtn(key: ValueKey(e ? 'pro_elite' : 'pro_pro'), icon: e ? Icons.diamond_rounded : Icons.workspace_premium_rounded, label: e ? st.s('एलिट', 'ELITE') : 'PRO', on: _elite == e, height: 48, onTap: () => setState(() => _elite = e))),
+                  ],
+                ]),
+                const SizedBox(height: 14),
+                GoldHead(_elite ? st.s('PRO की हर चीज़, और कोच से बातचीत', 'All of PRO, and talk to the coach') : st.s('कोच साथ, तो हर कदम पर बात', 'Your coach on every lap'), size: 22),
                 const SizedBox(height: 10),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   for (final (icon, hi, en, color) in const [
@@ -54,14 +70,24 @@ class _ProScreenState extends State<ProScreen> {
                     Expanded(child: _gain(icon, st.s(hi, en), color)),
                 ]),
                 const SizedBox(height: 14),
-                for (final p in kPlans) ...[_card(p, st), const SizedBox(height: 9)],
-                Text(st.s('यह PRO की ख़रीद है। पहले से सहेजी सारी दौड़ें भी एक साथ खुलेंगी।', 'This is a purchase of PRO. All runs already saved open too.'),
+                if (_elite) ...[
+                  _talk(Icons.forum_rounded, st.s('अपनी दौड़ पर सवाल पूछो', 'Ask about your own runs'), st.s('"मेरा तीसरा चक्कर कहाँ सुधरे?"', '"Where can my third lap improve?"')),
+                  const SizedBox(height: 10),
+                  _talk(Icons.event_repeat_rounded, st.s('हर हफ़्ते नए सवाल', 'New questions every week'), st.s('ज़्यादा पूछना हो तो अलग रिचार्ज', 'Recharge if you need more')),
+                  const SizedBox(height: 14),
+                  if (plans.isEmpty) GoldHead(st.s('जल्द आ रहा है', 'Coming soon'), size: 26),
+                ] else ...[
+                  Text(st.s('साथ में AI कोच से $kProQuestions सवाल', 'With $kProQuestions questions to the AI coach'), textAlign: TextAlign.center, style: wRow.copyWith(fontWeight: FontWeight.w700, color: PC.text.pg)),
+                  const SizedBox(height: 10),
+                ],
+                for (final p in plans) ...[_card(p, st), const SizedBox(height: 9)],
+                if (!_elite) Text(st.s('यह PRO की ख़रीद है। पहले से सहेजी सारी दौड़ें भी एक साथ खुलेंगी।', 'This is a purchase of PRO. All runs already saved open too.'),
                     textAlign: TextAlign.center, style: wSmall.copyWith(color: PC.text.pg)),
               ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-              child: ActionBtn(
+              child: plans.isEmpty ? const SizedBox.shrink() : ActionBtn(
                   key: const ValueKey('pro_pay'),
                   label: st.s('गिफ्ट कीजिए  ₹${_plan.rupees}', 'Gift  ₹${_plan.rupees}'),
                   icon: Icons.card_giftcard_rounded,
@@ -100,6 +126,30 @@ class _ProScreenState extends State<ProScreen> {
         const SizedBox(height: 5),
         Text(text, textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, height: 1.2, fontWeight: FontWeight.w700, color: PC.text.pg)),
       ]);
+
+  Widget _talk(IconData icon, String title, String line) {
+    const shape = SlantBorder(slant: 10, side: BorderSide(color: Color(0xFFC9B3FF), width: 1.2));
+    return Container(
+      constraints: const BoxConstraints(minHeight: 84),
+      decoration: const ShapeDecoration(shape: shape, gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7D4BE0), Color(0xFF2F1470)]), shadows: [OpGlow(color: Color(0x8C000000), offset: Offset(0, 4), blurRadius: 3)]),
+      child: CustomPaint(
+        foregroundPainter: const Emboss(shape, depth: 4, light: .4, gloss: .08),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+          child: Row(children: [
+            Icon(icon, size: 38, color: const Color(0xFFFFE27A)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: wRow.copyWith(fontSize: 18, height: 1.25, fontWeight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+                Text(line, style: wSmall.copyWith(height: 1.3, color: const Color(0xFFFFFFFF))),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 
   Widget _card(ProPlan p, AppState st) {
     final on = p.id == _plan.id;
