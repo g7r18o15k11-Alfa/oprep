@@ -10,6 +10,15 @@ abstract final class Device {
     } catch (_) {}
   }
 
+  /// WhatsApp, ब्राउज़र या डायलर खोलना। false = फ़ोन में खोलने वाला ऐप नहीं।
+  static Future<bool> open(String uri) async {
+    try {
+      return await channel.invokeMethod<bool>('open', uri) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<bool> silent() async {
     try {
       return await channel.invokeMethod<bool>('silent') ?? false;

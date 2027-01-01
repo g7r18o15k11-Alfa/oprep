@@ -145,6 +145,7 @@ void main() {
           'report',
           CoachReportScreen(
             s: s,
+            onMentor: (_, _) {},
             picked: const {'tired'},
             runs: [
               for (final (d, l) in [(12, [74, 79, 88, 80]), (18, [73, 78, 86, 79]), (24, [72, 78, 87, 78]), (30, [72, 77, 85, 76])])
@@ -160,7 +161,7 @@ void main() {
         ('friend', FriendScreen(s: s, exam: PetExam.sipahi, name: 'रोहन', onStart: (_) {})),
         ('warmup', WarmupScreen(s: s, onReady: () {})),
         ('cool', themed(Scaffold(body: CooldownView(s: s, ms: 309600, left: 32, onResult: () {})))),
-        ('rhythm', PracticeScreen(key: const ValueKey(3), s: s, exam: PetExam.sipahi, rule: rule, target: null, rhythm: true)),
+        ('rhythm', PracticeScreen(key: const ValueKey(3), s: s, exam: PetExam.sipahi, rule: rule, target: null, rhythm: true, onMentor: (_, _) {})),
         ('level', LevelScreen(s: s, onDone: (_) {})),
         ('lapmode', LapModeScreen(s: s, even: const [78, 77, 79, 79], goal: 313, bank: bankLaps(limit: 360, lap: 80, ability: 320, mile: true), limit: 360, advised: LapMode.bank, onDone: (_) {})),
         ('measure_2', MeasureScreen(s: s, accuracy: 4, walked: 1040, onEnd: () {})),
@@ -173,6 +174,42 @@ void main() {
       }
     }
   });
+
+  // laps of 400 m at these seconds; the card under the laps table
+  for (final (id, laps, card) in [
+    ('base', [86, 88, 100, 125], 'mentor'),
+    ('small', [88, 88, 90, 92], 'mentor'),
+    ('fast', [72, 84, 98, 104], 'fast_start'),
+    ('good', [76, 78, 80, 84], ''),
+  ]) {
+    testWidgets('आख़िरी चक्कर टूटा तो एक ही कार्ड ($id)', (t) async {
+      theme('dark');
+      final x = await host(t, left: 2);
+      await x.start();
+      for (final (i, l) in laps.indexed) {
+        await x.go(i == 3 ? 1625 : (i + 1) * 400, 400 / l);
+      }
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      final list = find.byType(Scrollable).first;
+      await t.scrollUntilVisible(key('rw_laps'), 120, scrollable: list);
+      for (final k in ['mentor', 'fast_start']) {
+        if (k != card) expect(key(k), findsNothing);
+      }
+      if (card.isNotEmpty) {
+        await t.scrollUntilVisible(key(card), 120, scrollable: list);
+        await t.drag(list, const Offset(0, -220));
+        await t.pump();
+        neat(t, card);
+        await shot('why_$id');
+      }
+      if (id == 'base') {
+        expect(find.descendant(of: key('mentor'), matching: find.textContaining('एरोबिक बेस')), findsWidgets);
+        await x.tap(key('mn_call'));
+        expect(x.mentor, [(MentorWay.call, MentorTopic.base)]);
+      }
+    });
+  }
 
   testWidgets('फ़्री मोड: घड़ी चलती है, कोच चुप, केवल समय; ताले पर PRO', (t) async {
     final x = await host(t, locked: true);

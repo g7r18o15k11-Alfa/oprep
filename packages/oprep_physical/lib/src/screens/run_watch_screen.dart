@@ -20,6 +20,7 @@ import '../run_tracker.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/mentor_card.dart';
 import '../widgets/route_map.dart';
 import '../widgets/watch_faces.dart';
 import '../widgets/game.dart';
@@ -58,6 +59,7 @@ class RunWatchScreen extends StatefulWidget {
     this.runTargets = const {},
     this.onRunTargetChanged,
     this.onShareRun,
+    this.onMentor,
     this.settings = const RunSettings(),
     this.onSettingsChanged,
     this.autoStart = false,
@@ -103,6 +105,9 @@ class RunWatchScreen extends StatefulWidget {
 
   /// Share the picture of this run (the host builds it with buildRunCard); null = no share button.
   final ValueChanged<RunSession>? onShareRun;
+
+  /// The academy's trainer, offered on the result when the last lap broke (see [MentorCard]); null = not offered.
+  final OnMentor? onMentor;
 
   /// The chosen target finish time in seconds, by [RunTarget.keyOf]; a missing or unknown one = the exam's default.
   final Map<String, int> runTargets;
@@ -903,6 +908,18 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (mounted) setState(() {});
   }
 
+  /// At most one card: why the end was slower, and the trainer who can help with it.
+  List<Widget> _why(RunTracker t, EventScore sc) {
+    final open = belowAverage(sc) ? widget.onMentor : null, rhythm = _target.coachLapSec;
+    final card = switch (fadeOf(t.lapsMs, rhythm)) {
+      Fade.fastStart => FastStartCard(s: s, lapsMs: t.lapsMs, rhythmSec: rhythm),
+      Fade.base when open != null => MentorCard(s: s, onOpen: open, lapsMs: t.lapsMs),
+      Fade.small when open != null => MentorCard(s: s, onOpen: open),
+      _ => null,
+    };
+    return [if (card != null) ...[card, const SizedBox(height: 12)]];
+  }
+
   /// A finished run: the time and its marks first, then today's test, then the two ways on. The details lie below.
   Widget _result(RunTracker t, EventRule r, EventScore sc) {
     final day = widget.day!(), run = _session();
@@ -938,8 +955,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                 onTap: widget.onProgress),
           const SizedBox(height: 12),
           if (!_locked) ...[
-            for (final card in [_lapsCard(t), _splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs))])
-              if (card is! SizedBox) ...[card, SizedBox(height: PS.gap)],
+            if (_lapsCard(t) case final c when c is! SizedBox) ...[c, SizedBox(height: PS.gap)],
+            if (widget.day != null) ..._why(t, sc),
+            if (_splitsCard(t.splitsMs, t.splitMeters, partial: (t.distance, t.elapsedMs)) case final c when c is! SizedBox) ...[c, SizedBox(height: PS.gap)],
             Text(s.t('route'), style: pH3.copyWith(color: Plain.title(PC.text.pg))),
             const SizedBox(height: 4),
             SizedBox(height: 300, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),

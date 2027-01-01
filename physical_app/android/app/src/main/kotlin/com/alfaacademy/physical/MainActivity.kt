@@ -1,9 +1,12 @@
 package com.alfaacademy.physical
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -27,6 +30,17 @@ class MainActivity : FlutterActivity() {
                 "silent" -> {
                     val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
                     result.success(am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL)
+                }
+                // WhatsApp/ब्राउज़र या डायलर (डायलर केवल नंबर भरता है, कॉल छात्र ख़ुद लगाता है)
+                "open" -> {
+                    val uri = Uri.parse(call.arguments as? String ?: "")
+                    val action = when (uri.scheme) { "tel" -> Intent.ACTION_DIAL; "https" -> Intent.ACTION_VIEW; else -> null }
+                    result.success(try {
+                        if (action != null) startActivity(Intent(action, uri))
+                        action != null
+                    } catch (e: ActivityNotFoundException) {
+                        false
+                    })
                 }
                 else -> result.notImplemented()
             }

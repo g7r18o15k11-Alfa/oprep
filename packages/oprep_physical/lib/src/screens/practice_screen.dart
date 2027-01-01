@@ -11,6 +11,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
 import '../widgets/game.dart';
+import '../widgets/mentor_card.dart';
 import '../widgets/watch_faces.dart' show LcdDigits;
 import '../widgets/watch_ui.dart';
 import 'home_widgets.dart' show PFit;
@@ -21,12 +22,13 @@ const practiceMeters = [100, 400, 800, 1600, 5000, 0];
 String metersName(PStrings s, int m) => m == 0 ? s.t('pc_own') : (m >= 5000 && m % 1000 == 0 ? '${m ~/ 1000} ${s.t('km')}' : '$m ${s.t('rn_m')}');
 
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({super.key, required this.s, required this.exam, required this.rule, required this.target, this.onStart, this.onRhythm, this.rhythm = false});
+  const PracticeScreen({super.key, required this.s, required this.exam, required this.rule, required this.target, this.onStart, this.onRhythm, this.onMentor, this.rhythm = false});
 
   /// Two laps in a row at one time per lap.
   final ValueChanged<int>? onRhythm;
   final bool rhythm;
   final PStrings s;
+  final OnMentor? onMentor;
   final PetExam exam;
   final EventRule? rule;
   final RunTarget? target;
@@ -128,6 +130,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   const SizedBox(height: 14),
                   Text(s.t('pc_rhythm_how'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 16, height: 1.35, color: PC.text.pg)),
                 ],
+                if (_two && widget.onMentor != null) ...[const SizedBox(height: 18), MentorCard(s: s, onOpen: widget.onMentor!)],
                 if (_meters <= 100 && !_two) Padding(padding: const EdgeInsets.only(top: 10), child: Text(s.t('pc_100'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 16, color: PC.text.pg))),
               ]),
             ),

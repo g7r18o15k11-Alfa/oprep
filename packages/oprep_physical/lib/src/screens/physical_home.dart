@@ -19,6 +19,7 @@ import '../run_tracker.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/mentor_card.dart';
 import '../widgets/celebration.dart';
 import '../widgets/game.dart';
 import '../widgets/watch_ui.dart';
@@ -37,6 +38,7 @@ import 'coach_report_screen.dart';
 import 'level_panel.dart';
 import 'pain_check_screen.dart';
 import 'start_choices.dart';
+import 'warmup_screen.dart';
 import 'practice_screen.dart';
 import 'measure_screen.dart';
 import 'test_board.dart';
@@ -67,6 +69,7 @@ class PhysicalHome extends StatefulWidget {
     this.onRunDeleted,
     this.onAnnounce,
     this.onShareReport,
+    this.onMentor,
     this.photos = const [],
     this.onAddPhoto,
     this.onDeletePhoto,
@@ -133,6 +136,9 @@ class PhysicalHome extends StatefulWidget {
   final RunVoice? voice;
   @visibleForTesting
   final Duration Function()? clock;
+
+  /// Opens WhatsApp or a call to the academy's trainer (see [MentorCard]); null = never offered.
+  final OnMentor? onMentor;
 
   /// Share the picture of one run (see [buildRunCard]); null = no share button on the result and saved-run pages.
   final ValueChanged<RunSession>? onShareRun;
@@ -639,6 +645,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         recordedCoach: widget.recordedCoach,
         onCoachNameChanged: _setName,
         onShareRun: widget.onShareRun,
+        onMentor: widget.board ? widget.onMentor : null,
         runTargets: {...widget.runTargets, ..._runTargets},
         onRunTargetChanged: _setTarget,
         settings: _set,
@@ -720,6 +727,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             pro: widget.pro,
             onLast: () => _openProgress(null),
             track: _set.track,
+            startLabel: widget.board ? s.t('start_test') : null,
             onPain: widget.board ? _openPain : null,
             onFriend: widget.board ? _openFriend : null,
             friend: _trial != null,
@@ -805,10 +813,6 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
     return [
       (id: 'progress', icon: Icons.insights_rounded, color: WC.blue, label: s.t('pn_progress'), open: () => _openProgress(null)),
       if (_rules.available) (id: 'full_test', icon: Icons.edit_note_rounded, color: WC.green, label: s.t('pn_full'), open: _openEntry),
-      if (widget.board && !_locked) ...[
-        (id: 'practice', icon: Icons.timer_rounded, color: WC.red, label: s.t('pc_run'), open: () => _push(PracticeScreen(s: s, exam: _exam, rule: _rules.run, target: _rules.run == null ? null : _target))),
-        (id: 'measure', icon: Icons.straighten_rounded, color: WC.tealBadge, label: s.t('mt_title'), open: () => _push(MeasureScreen(s: s))),
-      ],
       if (events.isNotEmpty)
         (
           id: 'events',
@@ -828,6 +832,12 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
           label: s.t('l_workout'),
           open: () => _push(WorkoutsScreen(lang: widget.lang, focus: _log.standing.weakest, events: [for (final e in _rules.events) e.event])),
         ),
+      // practice stands behind the test
+      if (widget.board && !_locked) ...[
+        (id: 'warmup', icon: Icons.self_improvement_rounded, color: WC.orange, label: s.t('wu_title'), open: () => _push(WarmupScreen(s: s, onReady: () => Navigator.of(context).pop()))),
+        (id: 'practice', icon: Icons.timer_rounded, color: WC.red, label: s.t('pc_run'), open: () => _push(PracticeScreen(s: s, exam: _exam, rule: _rules.run, target: _rules.run == null ? null : _target, onMentor: widget.onMentor))),
+        (id: 'measure', icon: Icons.straighten_rounded, color: WC.tealBadge, label: s.t('mt_title'), open: () => _push(MeasureScreen(s: s))),
+      ],
       if (_rules.run != null) (id: 'settings', icon: Icons.settings_rounded, color: WC.slate, label: s.t('rd_settings'), open: _openSettings),
     ];
   }
@@ -881,7 +891,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
 
   // the advice table is still to come; until then the page shows the laps only
   void _openReport() => _push(CoachReportScreen(
-      s: s, runs: [for (final r in _runs) if (r.exam == _exam && r.gender == widget.gender && r.reachedTarget && !r.vehicle) r]..sort((a, b) => a.startedAt.compareTo(b.startedAt)), advise: (_) => const []));
+      s: s, runs: [for (final r in _runs) if (r.exam == _exam && r.gender == widget.gender && r.reachedTarget && !r.vehicle) r]..sort((a, b) => a.startedAt.compareTo(b.startedAt)), advise: (_) => const [], onMentor: widget.onMentor));
 
   /// A friend's trial run; null = the owner runs.
   TrialRun? _trial;

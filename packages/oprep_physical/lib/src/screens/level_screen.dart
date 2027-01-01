@@ -26,9 +26,9 @@ class LevelScreen extends StatefulWidget {
 }
 
 class _LevelScreenState extends State<LevelScreen> {
-  /// 400, 1600, or 0 = in one go
+  /// 400, 800, 1600, or 0 = in one go
   int _m = 1600;
-  final _sec = {400: 90, 1600: 400};
+  final _sec = {400: 90, 800: 190, 1600: 400};
   int _once = 800;
   PStrings get s => widget.s;
 
@@ -49,13 +49,13 @@ class _LevelScreenState extends State<LevelScreen> {
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 26, 16, 8), children: [
                   GoldHead(s.t('lv_ask'), size: 26),
                   const SizedBox(height: 18),
-                  Row(children: [
-                    for (final (i, m) in const [400, 1600, 0].indexed) ...[
-                      if (i > 0) const SizedBox(width: 6),
+                  for (final row in const [[400, 800], [1600, 0]]) ...[Row(children: [
+                    for (final (i, m) in row.indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
                       Expanded(child: PlaceBtn(key: ValueKey('lv_$m'), icon: null, label: m == 0 ? s.t('lv_once') : metersName(s, m), on: m == _m, height: 50, onTap: () => setState(() => _m = m))),
                     ],
-                  ]),
-                  const SizedBox(height: 26),
+                  ]), const SizedBox(height: 8)],
+                  const SizedBox(height: 18),
                   Row(children: [
                     _pair(s.t(_m == 0 ? 'rn_m' : 'pc_min'), _m == 0 ? 500 : 60),
                     const SizedBox(width: 8),

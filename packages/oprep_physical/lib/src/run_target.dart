@@ -29,14 +29,23 @@ class RunTarget {
   /// GPS error allowed on both sides of the band.
   static const tolerance = .02;
 
-  /// ASSUMPTION, waiting for the director's confirmation: he gave the lap for two targets only (see [_directorLap]); for
-  /// every other one the coach's lap is this share of the even lap (his own two are .89 and .94), to the nearest second.
+  /// ASSUMPTION, waiting for the director's confirmation: for a target without a lap of his own (see [_directorLap])
+  /// the coach's lap is this share of the even lap, to the nearest second.
   static const coachShare = .93;
 
-  /// The director's own numbers: Home Guard men 6:00 → 80 s a lap, Sipahi men under 5:00 → 70 s.
+  /// The director's own rhythm for the first laps, the time in hand left for a tired end (1 Jan 2027). Men: 6:00 → 80 s,
+  /// Sipahi under 5:00 → 67. Women: Sipahi 1000 m in 4:00 → 90, just passing in 5:00 → 100 (4:20 and 4:40 lie between,
+  /// our sum); Home Guard 800 m → the first lap inside 2:15.
   static int? _directorLap(PetExam exam, PetGender gender, int seconds) => switch ((exam, gender, seconds)) {
         (PetExam.homeguard, PetGender.male, 360) => 80,
-        (PetExam.sipahi, PetGender.male, 300) => 70,
+        (PetExam.sipahi, PetGender.male, 300) => 67,
+        (PetExam.sipahi, PetGender.male, 320) => 75,
+        (PetExam.sipahi, PetGender.male, 340 || 360) => 80,
+        (PetExam.sipahi, PetGender.female, 240) => 90,
+        (PetExam.sipahi, PetGender.female, 260) => 93,
+        (PetExam.sipahi, PetGender.female, 280) => 97,
+        (PetExam.sipahi, PetGender.female, 300) => 100,
+        (PetExam.homeguard, PetGender.female, 300) => 135,
         _ => null,
       };
 

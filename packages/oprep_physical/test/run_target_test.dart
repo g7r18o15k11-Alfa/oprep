@@ -127,10 +127,10 @@ void main() {
   });
 
   group('target and lap band', () {
-    test('the director\'s two cases, and .93 of the even lap for the rest', () {
+    test('the director\'s own laps, and .93 of the even lap for the rest', () {
       final hg = _target(PetExam.homeguard, m), sp = _target(PetExam.sipahi, m);
       expect((hg.seconds, hg.coachLapSec, hg.evenLapSec), (360, 80, 90));
-      expect((sp.seconds, sp.coachLapSec, sp.evenLapSec.round(), sp.lastSecond), (300, 70, 75, 299));
+      expect((sp.seconds, sp.coachLapSec, sp.evenLapSec.round(), sp.lastSecond), (300, 67, 75, 299));
       for (final e in PetExam.values) {
         for (final g in PetGender.values) {
           final rule = PetEngine.rules(e, g).run;
@@ -138,11 +138,17 @@ void main() {
           for (final t in RunTarget.choices(e, g, rule)) {
             expect(t.evenLapSec, closeTo(t.seconds * 400 / rule.distanceMeters!, 1e-9));
             expect(t.coachLapSec, lessThan(t.evenLapSec));
-            if (identical(t.seconds, 360) && e == PetExam.homeguard || t.seconds == 300 && e == PetExam.sipahi && g == m) continue;
+            if (e == PetExam.sipahi || e == PetExam.homeguard && t.seconds == (g == m ? 360 : 300)) continue;
             expect(t.coachLapSec, (t.evenLapSec * .93).round(), reason: '${e.id} ${g.id} ${t.seconds}');
           }
         }
       }
+    });
+
+    test('women: 90 for 50 marks, 100 to pass; Home Guard 2:15', () {
+      expect([for (final t in RunTarget.choices(PetExam.sipahi, f, _rule(PetExam.sipahi, f))) t.coachLapSec], [90, 93, 97, 100]);
+      expect([for (final t in RunTarget.choices(PetExam.sipahi, m, _rule(PetExam.sipahi, m))) t.coachLapSec], [67, 75, 80, 80]);
+      expect(_target(PetExam.homeguard, f).coachLapSec, 135);
     });
 
     test('choices come from the exam\'s bands; pass/fail exams: the limit and two harder times', () {
@@ -171,14 +177,14 @@ void main() {
       final r = Runner(t);
       await r.open(PetExam.sipahi, m, h: 1800);
       expect([on(300), on(320), on(340), on(360)], [true, false, false, false]);
-      expect(await band(), 'लक्ष्य 5:00 · हर 400 मीटर 70 से 75 सेकंड में');
+      expect(await band(), 'लक्ष्य 5:00 · 400 मीटर की लय 67 सेकंड');
       await t.tap(_key('rw_target_340'));
       await t.pump();
       await t.tap(_key('rw_target_340'));
       await t.pump();
       expect(r.chosen, [('sipahi_male', 340)]);
       expect([on(300), on(320), on(340), on(360)], [false, false, true, false]);
-      expect(await band(), 'लक्ष्य 5:40 · हर 400 मीटर 79 से 85 सेकंड में');
+      expect(await band(), 'लक्ष्य 5:40 · 400 मीटर की लय 80 सेकंड');
       await r.start();
       await r.run(420, 200 / 41); // 5:30: inside 39.5–42 for 5:40
       expect(r.said.last.$3, endsWith('30 अंक। लय ठीक है।'));
@@ -273,7 +279,7 @@ void main() {
       final rule = _rule(PetExam.sipahi, m), t = _target(PetExam.sipahi, m);
       PointVerdict v(double mark, double last, double before, {bool mayWarn = true}) =>
           RunCoach.verdictOf(rule, 'hi', t, at(t, mark, last, before: before), beforeMs: (before * 1000).round(), mayWarn: mayWarn, name: 'मनोज');
-      expect((v(400, 31, 31).kind, v(400, 31, 31).line), (PaceVerdict.tooFast, 'मनोज, रफ़्तार लक्ष्य से तेज़ है। 35 सेकंड की लय रखें।'));
+      expect((v(400, 31, 31).kind, v(400, 31, 31).line), (PaceVerdict.tooFast, 'मनोज, रफ़्तार लक्ष्य से तेज़ है। 34 सेकंड की लय रखें।'));
       for (final x in [v(400, 31, 36), v(400, 34, 31), v(400, 33.4, 33.4), v(1200, 31, 31), v(1400, 28, 28), v(600, 31, 31, mayWarn: false), v(800, 32, 60)]) {
         expect((x.kind, x.line), (PaceVerdict.none, null));
       }

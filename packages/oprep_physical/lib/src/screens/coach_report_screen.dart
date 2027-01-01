@@ -12,6 +12,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
 import '../widgets/game.dart';
+import '../widgets/mentor_card.dart';
 import '../widgets/watch_ui.dart';
 import 'home_widgets.dart' show PFit;
 
@@ -29,13 +30,14 @@ List<double> lapAverages(List<RunSession> runs) {
 }
 
 class CoachReportScreen extends StatefulWidget {
-  const CoachReportScreen({super.key, required this.s, required this.runs, required this.advise, this.onListen, this.picked = const {}});
+  const CoachReportScreen({super.key, required this.s, required this.runs, required this.advise, this.onListen, this.onMentor, this.picked = const {}});
   final PStrings s;
 
   /// Finished runs of one exam, oldest first; the last four count.
   final List<RunSession> runs;
   final List<CoachAdvice> Function(Set<String> pains) advise;
   final VoidCallback? onListen;
+  final OnMentor? onMentor;
   final Set<String> picked;
   @override
   State<CoachReportScreen> createState() => _CoachReportScreenState();
@@ -78,6 +80,7 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
                   const SizedBox(height: 8),
                   for (final a in advice) ...[_advice(a), const SizedBox(height: 7)],
                 ],
+                if (widget.onMentor != null) ...[const SizedBox(height: 12), MentorCard(s: s, onOpen: widget.onMentor!)],
               ]),
             ),
             Padding(

@@ -60,6 +60,21 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// अकादमी का वही नंबर जो वेबसाइट पर है।
+  static const academyPhone = '9955150786';
+
+  Future<void> _mentor(MentorWay way, MentorTopic topic, String lang) async {
+    final hi = lang == 'hi';
+    final text = Uri.encodeComponent(switch (topic) {
+      MentorTopic.bounding => hi ? 'नमस्ते जौहर सर, मुझे बाउंडिंग रनिंग सीखनी है।' : 'Hello Jauhar Sir, I want to learn bounding running.',
+      MentorTopic.base => hi ? 'नमस्ते जौहर सर, आख़िरी चक्कर में मेरी रफ़्तार गिर जाती है। मुझे एरोबिक बेस बनाना है।' : 'Hello Jauhar Sir, I slow down on the last lap. I want to build my aerobic base.',
+    });
+    final ok = await Device.open(way == MentorWay.call ? 'tel:+91$academyPhone' : 'https://wa.me/91$academyPhone?text=$text');
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(hi ? 'जौहर सर, ALFA ACADEMY: $academyPhone' : 'Jauhar Sir, ALFA ACADEMY: $academyPhone')));
+    }
+  }
+
   Widget _physical(AppState st, VoidCallback menu) {
     final p = st.physical, docs = _docs, photos = PhysicalPhotos(p);
     final gender = petGenderOf(st.gender);
@@ -85,6 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
           format),
       photos: docs == null ? const [] : [for (final x in p.photos) x.withPath('$docs/${x.path}')],
       onAddPhoto: docs == null ? null : (e, ev) => photos.add(context, e, ev, day: st.now, lang: st.lang),
+      onMentor: (way, topic) => _mentor(way, topic, st.lang),
       onDeletePhoto: (x) => photos.delete(x.withPath(x.path.substring(docs!.length + 1))),
       onSharePhoto: (x) => PhysicalPhotos.share(context, x, st.lang),
       onRunSaved: (r) {

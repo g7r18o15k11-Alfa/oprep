@@ -73,6 +73,7 @@ class Host {
   bool bar = true, board = false;
   ProGate? pro;
   String? player;
+  final mentor = <(MentorWay, MentorTopic)>[];
 
   Future<void> open() async {
     t.view.physicalSize = Size(w * 3, h * 3);
@@ -96,7 +97,8 @@ class Host {
           playerName: player,
           onShareReport: board ? (_, _) {} : null,
           onPetTestSaved: (e) => set(() => pet = [...pet, e]),
-          now: DateTime(2026, 12, 31),
+          now: DateTime.now(), // the same day as the run's own start
+          onMentor: board ? (w, x) => mentor.add((w, x)) : null,
           petHistory: pet,
           runHistory: runs,
           coachName: name,
