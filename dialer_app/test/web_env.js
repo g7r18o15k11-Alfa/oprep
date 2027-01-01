@@ -1,6 +1,6 @@
 /* पन्ने की जाँच का माहौल: नकली Android पुल + नकली Google (याद में)। सब नाम-नंबर नकली */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const FAKE = process.env.FAKE || '/mnt/project-files/papergen_app/v1.9/qa/sync/fake.js', DIST = path.join(__dirname, '../web/dist');
+const FAKE = process.env.FAKE || path.join(__dirname, 'fake.js'), DIST = path.join(__dirname, '../web/dist');
 exports.COLS = null;
 exports.LH = ['Key', 'AppStatus', 'FollowUpDate', 'FollowUpTime', 'AppNote', 'LastCalled', 'CalendarEventId', 'UpdatedAt', 'UpdatedBy', 'Naam', 'Number', 'AltNumber', 'Pariksha', 'Zila', 'Pata', 'Source', 'PehliTareekh', 'Hot', 'Origin', 'Edited', 'LastWA', 'FirstContact'];
 const NM = ['Ravi Kumar', 'Suman Kumari', 'Pooja Kumari', 'Amit Kumar', 'Md Arif', 'Neha Kumari', 'Vikash Yadav', 'Raju Das', 'Sonu Kumar', 'Priya Singh', 'Karan Lal', 'Anjali Roy', 'Deepak Sah', 'Rina Devi', 'Mohan Lal', 'Sweta Kumari', 'Gautam Kumar', 'Imran Alam', 'Khushi Kumari', 'Rohit Raj'];
@@ -43,13 +43,14 @@ exports.env = async (o = {}) => {
     return r.abort();
   });
   await p.addInitScript(o => {
-    const ls = k => localStorage.getItem(k), L = window.__log = [], st = window.__st = JSON.parse(ls('__st') || 'null') || { phone: o.phone, calls: o.calls, note: {}, meta: {}, sch: {}, done: {}, blocked: [], info: Object.assign({ version: '1.0', sdk: 34, role: true, perms: true, notif: true, overlay: true, battery: true, safe: false, sims: ['Jio', 'Airtel'] }, o.info) };
+    const ls = k => localStorage.getItem(k), L = window.__log = [], st = window.__st = JSON.parse(ls('__st') || 'null') || { phone: o.phone, calls: o.calls, note: {}, meta: {}, sch: {}, done: {}, blocked: [], info: Object.assign({ version: '1.0', sdk: 34, role: true, cid: false, phone: true, perms: true, notif: true, overlay: true, battery: true, safe: false, sims: ['Jio', 'Airtel'] }, o.info) };
     const keep = () => localStorage.setItem('__st', JSON.stringify(st)); window.__ph = {}; window.__clip = '';
     for (const k in o.kv || {}) if (ls('kv_' + k) === null) localStorage.setItem('kv_' + k, o.kv[k]);
     const key = s => { const x = String(s).replace(/\D/g, ''); return x.length >= 10 ? x.slice(-10) : x; }, cb = (id, v, ex) => setTimeout(() => window.__nb(id, JSON.stringify(Object.assign({ ok: true, v }, ex))), 5), log = (...a) => { L.push(a); return true; };
     window.Android = {
       ready() { log('ready'); }, info: () => JSON.stringify(st.info), setup(k) { log('setup', k); }, storeGet: n => ls('s_' + n) || '', storePut(n, v) { localStorage.setItem('s_' + n, v); return true; }, kvGet: k => ls('kv_' + k) || '', kvSet(k, v) { localStorage.setItem('kv_' + k, v); },
       db: () => JSON.stringify({ note: Object.values(st.note), meta: Object.values(st.meta), sch: Object.values(st.sch), done: Object.values(st.done) }),
+      cardBack() { log('cardBack'); },
       noteSet(n, t) { n = key(n); if (t) st.note[n] = { num: n, txt: t, at: Date.now() }; else delete st.note[n]; keep(); }, metaSet(n, c, v) { n = key(n); st.meta[n] = Object.assign({ num: n, kind: '', fav: 0, name: '' }, st.meta[n], { [c]: c === 'fav' ? +v : v, at: Date.now() }); keep(); }, schSet(n, name, at) { const tel = n; n = key(n); st.sch[n] = { num: n, tel, name, at: +at }; delete st.done[n]; keep(); }, schDel(n) { delete st.sch[key(n)]; keep(); }, doneSet(n, on) { n = key(n); if (on) st.done[n] = { num: n }; else delete st.done[n]; keep(); },
       idxPut(id, j) { window.__idx = JSON.parse(j); cb(id, 1); }, contacts(id) { cb(id, st.phone); }, thumb(id, c) { cb(id, (st.phone.find(p => String(p.id) === c).f || {}).photo || ''); }, calls(id) { cb(id, st.calls); },
       saveContacts(id, j) { const a = JSON.parse(j); a.forEach(c => st.phone.push({ id: st.phone.length + 100, name: c.name, nums: c.nums, ph: '' })); keep(); cb(id, a.length); },

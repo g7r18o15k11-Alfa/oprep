@@ -67,7 +67,7 @@ def main():
     check('ऐप खुला, पहला पन्ना आया', 'फ़ोन की अनुमतियाँ' in t, t[:200])
 
     # डायलर बनाना: वही रास्ता जो फ़ोन पर होगा
-    tap('^अगला: डायलर', 2) or tap('^दें$'); time.sleep(2); shot('02_role'); tap('^ALFA फ़ोन$'); tap('(?i)^set as default$'); time.sleep(3)
+    any(tap('ALFA फ़ोन को डायलर बनाएँ', 1) or sh('input swipe 400 1700 400 500 300; sleep 1') for _ in range(4)); time.sleep(2); shot('02_role'); tap('^ALFA फ़ोन$'); tap('(?i)^set as default$'); time.sleep(3)
     check('डायलर बना (बटन से)', wait(lambda: PKG in role()), role())
     tap('^अगला: कॉन्टैक्ट', 2) or tap('^दें$')
     for i in range(9):

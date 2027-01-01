@@ -128,7 +128,7 @@ public class MainActivity extends Activity {
                     File d = new File(getCacheDir(), "cam");
                     d.mkdirs();
                     cam = new File(d, "p" + System.currentTimeMillis() + ".jpg");
-                    c.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, FileProvider.getUriForFile(MainActivity.this, "in.alfaacademy.dialer.files", cam)).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)});
+                    c.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", cam)).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)});
                 } catch (Exception ignored) {}
                 try { startActivityForResult(c, RC_FILE); } catch (Exception e) { files = null; return false; }
                 return true;
@@ -167,7 +167,20 @@ public class MainActivity extends Activity {
         super.onResume();
         L.load(this);
         watch();
+        phoneState();
+        card("again");
         evt("resume");
+    }
+
+    /** मूल डायलर वाली कॉल का कार्ड (:call प्रक्रिया): again = कॉल के बीच ऐप खुला, back = कार्ड से खुला काम पूरा */
+    private void card(String act) { if (!Tel.isDefault(this)) sendBroadcast(new Intent(this, ActReceiver.class).setAction(act)); }
+    @Override protected void onStop() { super.onStop(); card("back"); }
+
+    /** READ_PHONE_STATE उसी समूह की है जिसमें "कॉल करना" है; वह मिली हो तो फ़ोन यह बिना कुछ पूछे दे देता है। 1.2.3 से ऊपर आने वालों के लिए */
+    private void phoneState() {
+        if (!has(Manifest.permission.CALL_PHONE) || has(Manifest.permission.READ_PHONE_STATE) || "1".equals(Db.kv(this, "askedS", "0"))) return;
+        Db.kvSet(this, "askedS", "1");
+        requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE}, RP);
     }
 
     private void watch() {
@@ -235,7 +248,7 @@ public class MainActivity extends Activity {
         } else if (rc == RC_FILE) {
             Uri[] u = null;
             if (res == RESULT_OK) { if (d != null && d.getData() != null) u = new Uri[]{d.getData()}; else if (cam != null && cam.length() > 0) u = new Uri[]{Uri.fromFile(cam)}; }
-            if (u != null && "file".equals(u[0].getScheme())) u[0] = FileProvider.getUriForFile(this, "in.alfaacademy.dialer.files", cam);
+            if (u != null && "file".equals(u[0].getScheme())) u[0] = FileProvider.getUriForFile(this, getPackageName() + ".files", cam);
             if (files != null) files.onReceiveValue(u);
             files = null;
             cam = null;
@@ -358,6 +371,7 @@ public class MainActivity extends Activity {
 
     private static boolean xiaomi() { return (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(java.util.Locale.ROOT).matches(".*(xiaomi|redmi|poco).*"); }
     private boolean fsi() { return Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent(); }
+    private boolean cid() { RoleManager r = getSystemService(RoleManager.class); return r != null && r.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && r.isRoleHeld(RoleManager.ROLE_CALL_SCREENING); }
     private static final String[] PERMS = {Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE};
 
     // ================= JS पुल =================
@@ -376,6 +390,8 @@ public class MainActivity extends Activity {
                 o.put("perms", p);
                 o.put("notif", getSystemService(NotificationManager.class).areNotificationsEnabled() && fsi());
                 o.put("overlay", PopService.overlay(MainActivity.this));
+                o.put("cid", cid());
+                o.put("phone", has(Manifest.permission.READ_PHONE_STATE));
                 o.put("xm", !xiaomi() ? 0 : "1".equals(Db.kv(MainActivity.this, "xm", "0")) ? 2 : 1);
                 o.put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
                 o.put("safe", App.safe(MainActivity.this));
@@ -397,10 +413,18 @@ public class MainActivity extends Activity {
                             App.unsafe(MainActivity.this);
                             startActivityForResult(getSystemService(RoleManager.class).createRequestRoleIntent(RoleManager.ROLE_DIALER), RC_ROLE);
                             break;
+                        case "cid":      // केवल कॉल की ख़बर और नाम; कॉल उठाना, काटना और रिकॉर्डिंग फ़ोन के अपने डायलर के पास ही रहती है
+                            startActivityForResult(getSystemService(RoleManager.class).createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), RC_ROLE);
+                            break;
+                        case "phone":
+                            if (!"2".equals(Db.kv(MainActivity.this, "askedS", "0")) || shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE)) { Db.kvSet(MainActivity.this, "askedS", "2"); requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE}, RP); }
+                            else startActivityForResult(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), RC_SET);
+                            break;
                         case "perms": {
                             boolean blocked = true;
                             List<String> l = new ArrayList<>();
                             for (String p : PERMS) if (!has(p)) { l.add(p); if (shouldShowRequestPermissionRationale(p) || !"1".equals(Db.kv(MainActivity.this, "asked", "0"))) blocked = false; }
+                            if (!l.isEmpty() && !has(Manifest.permission.READ_PHONE_STATE)) l.add(Manifest.permission.READ_PHONE_STATE);       // उसी सवाल में; अकेले इसके न मिलने से कदम अधूरा नहीं गिना जाता
                             Db.kvSet(MainActivity.this, "asked", "1");
                             if (blocked) startActivityForResult(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), RC_SET);
                             else requestPermissions(l.toArray(new String[0]), RP);
@@ -448,6 +472,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void noteSet(String n, String t) { Db.noteSet(MainActivity.this, n, t); sendBroadcast(new Intent(MainActivity.this, ActReceiver.class).setAction("poke")); }
         @JavascriptInterface public void metaSet(String n, String col, String v) { if (col.matches("kind|name")) Db.meta(MainActivity.this, n, col, v); else if (col.equals("fav")) Db.meta(MainActivity.this, n, "fav", "1".equals(v) ? 1 : 0); }
         @JavascriptInterface public void schSet(String n, String name, String at) { Db.schSet(MainActivity.this, n, name, Long.parseLong(at)); Db.doneSet(MainActivity.this, n, Db.today(), false); RemReceiver.plan(getApplicationContext()); }
+        /** कार्ड से खुला पन्ना (लीड, नाम, याद) बंद हुआ: कार्ड लौटे और नया नाम दिखाए */
+        @JavascriptInterface public void cardBack() { card("back"); }
         @JavascriptInterface public void schDel(String n) { Db.schDel(MainActivity.this, n); RemReceiver.plan(getApplicationContext()); }
         @JavascriptInterface public void doneSet(String n, boolean on) { Db.doneSet(MainActivity.this, n, Db.today(), on); }
         @JavascriptInterface public void idxPut(String id, String json) { bg(id, () -> { Db.idxPut(MainActivity.this, new JSONArray(json)); return 1; }); }

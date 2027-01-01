@@ -72,7 +72,7 @@ export default function (E) {
     if (x.num && !t.R.phone.some(r => key(r.v) === key(x.num))) { t.R.phone.push(Object.assign(mk('phone'), { v: x.num })); t.dirty = 1; }
     open('edit', Object.assign(t, { p })); if (x.pick) pickP(t);
   }
-  const quit = () => { const t = S.st[S.st.length - 1]; if (t && t.n === 'edit' && t.dirty) open('ask', { t: T('बदलाव छोड़ दें?', 'Discard changes?'), s: T('अभी जो बदला है वह सहेजा नहीं गया है।', 'What you changed has not been saved.'), y: T('छोड़ें', 'Discard'), f: () => { t.dirty = 0; S.st = S.st.filter(z => z !== t && z.n !== 'ask'); draw(); } }); else back(); };
+  const quit = () => { const t = S.st[S.st.length - 1]; if (t && (t.n === 'edit' || t.n === 'lead') && t.dirty) open('ask', { t: T('बदलाव छोड़ दें?', 'Discard changes?'), s: T('अभी जो बदला है वह सहेजा नहीं गया है।', 'What you changed has not been saved.'), y: T('छोड़ें', 'Discard'), f: () => { t.dirty = 0; S.st = S.st.filter(z => z !== t && z.n !== 'ask'); draw(); } }); else back(); };
 
   function TypeSel(t, k, r) {
     const l = KT()[k], own = r.t === 0, kn = l.some(z => z[0] === r.t);

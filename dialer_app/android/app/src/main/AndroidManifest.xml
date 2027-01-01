@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
@@ -76,7 +77,7 @@
             android:exported="false"
             android:theme="@style/CallTheme"
             android:launchMode="singleInstance"
-            android:taskAffinity="in.alfaacademy.dialer.call"
+            android:taskAffinity="${applicationId}.call"
             android:excludeFromRecents="true"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
@@ -86,7 +87,7 @@
             android:name=".NoteActivity"
             android:process=":call"
             android:exported="false"
-            android:taskAffinity="in.alfaacademy.dialer.note"
+            android:taskAffinity="${applicationId}.note"
             android:excludeFromRecents="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
@@ -96,10 +97,20 @@
             android:exported="false"
             android:theme="@style/BoxTheme"
             android:launchMode="singleInstance"
-            android:taskAffinity="in.alfaacademy.dialer.box"
+            android:taskAffinity="${applicationId}.box"
             android:excludeFromRecents="true"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".UnlockActivity"
+            android:process=":call"
+            android:exported="false"
+            android:theme="@style/BoxTheme"
+            android:taskAffinity="${applicationId}.unlock"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:showWhenLocked="true"
             android:screenOrientation="portrait" />
         <service
             android:name=".CallService"
@@ -123,6 +134,10 @@
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="कॉल और शेड्यूल का बॉक्स, जो उपयोगकर्ता के हटाने तक ऊपर टिका रहता है" />
         </service>
+        <!-- फ़ोन का अपना डायलर डिफ़ॉल्ट हो तब भी कॉल की ख़बर; यह प्रसारण केवल Android भेज सकता है -->
+        <receiver android:name=".PhoneReceiver" android:process=":call" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.PHONE_STATE" /></intent-filter>
+        </receiver>
         <receiver android:name=".ActReceiver" android:process=":call" android:exported="false" />
         <receiver android:name=".RemReceiver" android:process=":call" android:exported="true">
             <intent-filter>
@@ -134,7 +149,7 @@
         </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="in.alfaacademy.dialer.files"
+            android:authorities="${applicationId}.files"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />

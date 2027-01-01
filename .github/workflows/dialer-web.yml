@@ -1,0 +1,40 @@
+# ALFA फ़ोन के पन्ने (UI) की जाँच असली Chromium में: नकली Android पुल, नकली Google Sheets/Drive, नकली नाम-नंबर।
+# नतीजे draft release dl-web-<run> में (चित्र और लॉग)।
+name: Dialer web
+on:
+  push:
+    paths: ['dialer_app/web/**', 'dialer_app/test/web_*.js', 'dialer_app/test/fake.js', '.github/workflows/dialer-web.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'dialer_app' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: पन्ना बनाना
+        working-directory: dialer_app/web
+        run: |
+          npm ci --no-audit --no-fund
+          NODE_MODULES=$PWD/node_modules bash build.sh
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: जाँच
+        working-directory: dialer_app/test
+        env: { NODE_PATH: '${{ github.workspace }}/dialer_app/web/node_modules' }
+        run: |
+          mkdir -p out
+          # web_import_test को एक Excel नमूना चाहिए जो इस repo में नहीं है, इसलिए वह यहाँ नहीं चलता
+          ls web_*_test.js web_test.js | sort -u | grep -v web_import | xargs -P 3 -I{} bash -c 'n=$(basename {} .js); mkdir -p out/$n; s=$(date +%s); OUT=$PWD/out/$n timeout 900 node {} > out/$n.log 2>&1; echo "$? $n $(( $(date +%s) - s ))s $(tail -1 out/$n.log | cut -c1-120)" >> out/summary.txt' || true
+          cat out/summary.txt; grep -h FAIL out/*.log || true
+      - name: नतीजे
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd dialer_app/test && tar czf dl-web.tar.gz out
+          gh release create "dl-web-${{ github.run_number }}" dl-web.tar.gz --draft --target "${{ github.sha }}" --title "Dialer web run ${{ github.run_number }}" --notes "पन्ने की जाँच के नतीजे (सब नकली)।"
+          ! grep -qv '^0 ' out/summary.txt

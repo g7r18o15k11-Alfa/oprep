@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: 'dialer_app' }
       - uses: actions/checkout@v4
-        with: { sparse-checkout: 'dialer_app', path: 'old', ref: '113cf04e1862a33f5b53b308f39f5c66c30a96b0' }      # जारी 1.2.2
+        with: { sparse-checkout: 'dialer_app', path: 'old', ref: 'f85d2a599f9f88555bb584ed01affd7a0750e62e' }      # जारी 1.2.3
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4

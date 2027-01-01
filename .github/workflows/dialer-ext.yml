@@ -1,0 +1,54 @@
+# मूल डायलर डिफ़ॉल्ट (रिकॉर्डिंग उसी की), ALFA फ़ोन केवल कॉल के ऊपर कार्ड दिखाए: असली Android पर, नकली कॉल और नंबर।
+name: Dialer ext
+on:
+  push:
+    paths: ['dialer_app/android/**', 'dialer_app/test/emu_test.py', 'dialer_app/test/ext_test.py', 'dialer_app/web/**', '.github/workflows/dialer-ext.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ext:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { api: ['30', '34'] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'dialer_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Debug APK
+        run: |
+          (cd dialer_app/web && npm ci --no-audit --no-fund && NODE_MODULES=$PWD/node_modules bash build.sh)
+          mkdir -p dialer_app/android/app/src/main/assets/www && cp -r dialer_app/web/dist/. dialer_app/android/app/src/main/assets/www/
+          cd dialer_app/android && for i in 1 2 3; do gradle --no-daemon assembleDebug && break; sleep 45; done; ls app/build/outputs/apk/debug/app-debug.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p out
+            adb install -r -g dialer_app/android/app/build/outputs/apk/debug/app-debug.apk
+            timeout 2100 python3 dialer_app/test/emu_test.py out ext || true
+      - name: नतीजे
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls out || exit 0
+          tar czf dl-ext-${{ matrix.api }}.tar.gz out
+          gh release create "dl-ext-${{ matrix.api }}-${{ github.run_number }}" dl-ext-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "Dialer emulator ext api ${{ matrix.api }} run ${{ github.run_number }}" --notes "कॉल की जाँच के नतीजे (सब नंबर नक़ली)।"
+          ! grep -q '^FAIL' out/log.txt

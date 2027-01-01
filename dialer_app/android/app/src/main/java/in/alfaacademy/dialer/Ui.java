@@ -216,6 +216,7 @@ final class Ui {
             P_PEN = "M4 20l1 -5L16 4l4 4L9 19zM14 6l4 4", P_SAY = "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1 -6 0V6a3 3 0 0 1 3 -3zM6 11a6 6 0 0 0 12 0M12 17v4", P_OK = "M5 13l5 5L20 7", P_X = "M6 6l12 12M18 6L6 18", P_DN = "M6 9l6 6l6 -6", P_UPV = "M6 15l6 -6l6 6",
             P_MIC = "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1 -6 0V6a3 3 0 0 1 3 -3zM6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16", P_SPK = "M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11",
             P_PAD = "M6 5h.01M12 5h.01M18 5h.01M6 12h.01M12 12h.01M18 12h.01M6 19h.01M12 19h.01M18 19h.01", P_HOLD = "M8 5v14M16 5v14", P_PLAY = "M8 5l11 7l-11 7z", P_ADD = "M12 5v14M5 12h14", P_CAM = "M3 7h12v11H3zM15 11l6 -3v9l-6 -3",
+            P_LEAD = "M4 4h16l-6 8v6l-4 3v-9z",
             P_NOTE = "M5 3h14v18l-4 -3H5zM9 8h6M9 12h6", P_BELL = "M12 7v5l3 2M12 21a9 9 0 1 0 0 -18a9 9 0 0 0 0 18z", P_GIFT = "M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-5 0 -5 -5 -2 -4s2 4 2 4s0 -3 2 -4s3 4 -2 4", P_RS = "M7 4h11M7 9h11M7 4c8 0 8 9 0 9l8 8",
             P_MAP = "M12 21s7 -7 7 -12a7 7 0 0 0 -14 0c0 5 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0 -5a2.5 2.5 0 0 0 0 5z",
             F_CALL = "M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2 -2.2c.3 -.3 .7 -.4 1 -.2c1.1 .4 2.3 .6 3.6 .6c.6 0 1 .4 1 1V20c0 .6 -.4 1 -1 1C10.6 21 3 13.4 3 4c0 -.6 .4 -1 1 -1h3.5c.6 0 1 .4 1 1c0 1.3 .2 2.5 .6 3.6c.1 .4 0 .8 -.2 1z",
@@ -336,12 +337,16 @@ final class Ui {
         private float x0, y0;
         private int dir;                                                // 0 तय नहीं, 1 दाएँ-बाएँ, 2 ऊपर
         private boolean out;
+        /** बाहरी कॉल की पट्टी: ऊपर-नीचे खींचने पर हटे नहीं, खिसके */
+        interface Move { void by(float dy); void end(); }
+        Move move;
         /** up: ऊपर खिसकाने पर भी हटे (छोटी पट्टी) */
         Slide(Context c, boolean up, Runnable gone) { super(c); this.up = up; this.gone = gone; slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop(); }
 
         private boolean track(MotionEvent e) {
             float dx = e.getRawX() - x0, dy = e.getRawY() - y0;
             if (dir == 0 && Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy) * 1.2f) dir = 1;
+            else if (dir == 0 && move != null && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx)) dir = 3;
             else if (dir == 0 && up && dy < -slop && -dy > Math.abs(dx)) dir = 2;
             return dir != 0;
         }
@@ -354,6 +359,11 @@ final class Ui {
             View v = getChildAt(0);
             int a = e.getActionMasked();
             if (a == MotionEvent.ACTION_DOWN) return true;               // दबी जगह onIntercept में दर्ज है
+            if (dir == 3) {
+                if (a == MotionEvent.ACTION_MOVE) move.by(e.getRawY() - y0);
+                else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { dir = 0; move.end(); }
+                return true;
+            }
             float dx = e.getRawX() - x0, dy = Math.min(0, e.getRawY() - y0);
             if (a == MotionEvent.ACTION_MOVE && track(e)) {
                 v.setTranslationX(dir == 1 ? dx : 0);

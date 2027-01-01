@@ -96,7 +96,7 @@ svg{display:block;flex:none}
 @keyframes sp{to{transform:rotate(1turn)}}@keyframes up{from{transform:translateY(60%)}}@keyframes side{from{transform:translateX(-100%)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:translateY(24px) scale(.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* बहुत कम चौड़ाई या बड़े अक्षर */
-.nar .tile{font-size:13px}.nar .tile>span:first-child{height:54px;border-radius:19px}.nar .g4.nr{gap:6px}.nar .mini,.nar .kd{font-size:12.5px}
+.nar .tile{font-size:13px}.nar .tile>span:first-child{height:54px;border-radius:19px}.nar .g4.nr{gap:6px}.kd5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.nar .mini,.nar .kd{font-size:12.5px}.kd5 .kd{font-size:13px;padding-left:1px;padding-right:1px}.nar .kd5 .kd{font-size:11.5px}
 .sho .tile>span:first-child{height:54px;border-radius:19px}.sho .mini{min-height:56px;padding:6px 2px 4px;gap:2px}.sho .kd{min-height:48px;padding:4px 2px 2px;gap:0}
 .mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:64px;padding:8px 2px 6px;border-radius:18px;font-size:14px;line-height:1.3;font-weight:600;text-align:center}.mini.on{box-shadow:inset 0 0 0 2.5px var(--hi),var(--v2)}.mini.on svg{color:var(--hi)}
 .pick{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:5px 4px 5px 10px;box-sizing:border-box}.pick+.pick,.pk+.pk{box-shadow:inset 0 1px 0 var(--ln)}

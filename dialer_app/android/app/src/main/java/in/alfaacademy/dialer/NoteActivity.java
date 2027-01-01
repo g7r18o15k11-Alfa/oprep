@@ -78,6 +78,7 @@ public class NoteActivity extends Activity {
         Calls.changed();
     }
 
+    @Override protected void onStop() { super.onStop(); Ext.back(this); }
     @Override public void onBackPressed() { save(); super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("t", e.getText().toString()); }
 

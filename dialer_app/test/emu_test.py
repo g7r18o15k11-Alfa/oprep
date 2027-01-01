@@ -336,6 +336,8 @@ def logdel():
 
 
 def main():
+    if sys.argv[2:] == ['ext']:             # मूल डायलर डिफ़ॉल्ट, ALFA फ़ोन केवल कार्ड दिखाए (dialer-ext.yml)
+        import os; exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ext_test.py'), encoding='utf-8').read(), 'ext_test.py', 'exec'), globals()); return ext()
     say('sdk', sh('getprop ro.build.version.sdk'), 'पुराना डायलर', sh('cmd role get-role-holders android.app.role.DIALER'))
     sh('settings put system screen_off_timeout 1800000')
     sh('wm dismiss-keyguard')

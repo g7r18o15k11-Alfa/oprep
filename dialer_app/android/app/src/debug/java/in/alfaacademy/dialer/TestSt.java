@@ -25,6 +25,11 @@ public class TestSt extends BroadcastReceiver {
         if ("nofg".equals(i.getStringExtra("do"))) { PopService.starter = x -> { throw new IllegalStateException("जाँच: service शुरू नहीं होने दी"); }; c.stopService(new Intent(c, PopService.class)); return; }
         if ("fg".equals(i.getStringExtra("do"))) { PopService.starter = x -> x.startForegroundService(new Intent(x, PopService.class)); return; }
         if ("miss".equals(i.getStringExtra("do"))) { try (android.database.Cursor q = c.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI, null, "new=1 AND type=3", null, null)) { setResultData("new=" + q.getCount()); } return; }
+        if ("ext".equals(i.getStringExtra("do"))) {                      // मूल डायलर वाली कॉल का कार्ड
+            String o = "st=" + Ext.st + " num=" + Ext.num + " other=" + Ext.other + " in=" + Ext.in + " mini=" + Ext.mini + " gone=" + Ext.dismissed + " away=" + Ext.away + " up=" + Ext.up() + " typing=" + (ExtWin.one != null && ExtWin.one.typing()) + " ms=" + Ext.talkMs + " popY=" + Db.kv(c, "popY", "") + " hist=[" + Ext.hist + "] note=[" + Db.note(c, Ext.num) + "]";
+            setResultData(android.util.Base64.encodeToString(o.getBytes(java.nio.charset.StandardCharsets.UTF_8), android.util.Base64.NO_WRAP));
+            return;
+        }
         if ("win".equals(i.getStringExtra("do"))) { setResultData(android.util.Base64.encodeToString(win().getBytes(java.nio.charset.StandardCharsets.UTF_8), android.util.Base64.NO_WRAP)); return; }
         StringBuilder s = new StringBuilder("calls=");
         for (Call x : Calls.list) { int t = Calls.st(x); s.append(t == Call.STATE_RINGING ? "inbound" : t == Call.STATE_ACTIVE ? "active" : t == Call.STATE_HOLDING ? "held" : t == Call.STATE_DISCONNECTED || t == Call.STATE_DISCONNECTING ? "gone" : "outbound").append(':').append(Calls.num(x)).append(' '); }

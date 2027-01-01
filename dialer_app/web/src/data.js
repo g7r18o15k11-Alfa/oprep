@@ -175,9 +175,9 @@ export function build() {
   }
   for (const l of leadList()) if (!by.has(l.num)) {
     const c = G.phone.find(p => p.nums.some(n => key(n) === l.num)), nm = (c && c.name) || l.name || (G.db.meta[l.num] || {}).name || pretty(l.num);
-    add({ name: nm, kind: 'नया छात्र', info: T('नई पूछताछ', 'New enquiry') + (l.exam ? ', ' + val(l.exam) : ''), lead: l, cid: c && c.id, ph: c && c.ph }, [l.num]); if (l.name && l.name !== nm) { const q = out[out.length - 1]; q.s = prep(nm + ' ' + l.name); if (!priv(q)) q.info += ', ' + l.name; }
+    add({ name: nm, kind: 'नया छात्र', info: T('नई पूछताछ', 'New enquiry') + (l.exam ? ', ' + val(l.exam) : '') + (l.who && l.who.length ? ', ' + l.who.map(whoT).join(' + ') : ''), lead: l, cid: c && c.id, ph: c && c.ph }, [l.num]); if (l.name && l.name !== nm) { const q = out[out.length - 1]; q.s = prep(nm + ' ' + l.name); if (!priv(q)) q.info += ', ' + l.name; }
     const cd = en => JSON.stringify([[en ? 'New enquiry' : 'नई पूछताछ', val(l.exam, en) || '—'], [en ? 'Source' : 'कहाँ से', l.src || (en ? 'Phone' : 'फ़ोन')]].concat(l.first ? [[en ? 'First contact' : 'पहली बात', dhi(iso(new Date(l.first)))]] : []));
-    idx.push({ num: l.num, name: nm, kind: 'नया छात्र', info: 'नई पूछताछ' + (l.exam ? ', ' + l.exam : ''), info_en: 'New enquiry' + (l.exam ? ', ' + val(l.exam, true) : ''), card: cd(false), card_en: cd(true), photo: '', dob: '' });
+    idx.push({ num: l.num, name: nm, kind: 'नया छात्र', info: 'नई पूछताछ' + (l.exam ? ', ' + l.exam : '') + (l.who && l.who.length ? ', ' + l.who.join(' + ') : ''), info_en: 'New enquiry' + (l.exam ? ', ' + val(l.exam, true) : '') + (l.who && l.who.length ? ', ' + l.who.join(' + ') : ''), card: cd(false), card_en: cd(true), photo: '', dob: '' });
   }
   for (const c of G.phone) {
     const o = c.nums.map(n => by.get(key(n))).find(Boolean); if (o) { if (!o.cid) { o.cid = c.id; o.ph = c.ph; } c.nums.forEach(n => { if (!by.has(key(n))) { by.set(key(n), o); o.nums.push(n); } }); continue; }
@@ -318,11 +318,44 @@ function leadsInit() {
 const lNum = l => tel(l.num) || key(l.num), lAt = l => l.day ? +new Date(l.day + 'T' + (l.at || '00:00')) || 0 : 0;
 export const stepOf = k => LD.step(k);
 export const leadSts = () => LD.sts().map(([k]) => [k, LD.stT(k)]), leadStT = k => LD.stT(k), leadWait = () => LD.n;
+// ---------- लीड का छोटा फ़ॉर्म: किसके लिए, उद्देश्य, ज़िला, नोट ----------
+/* पहले इसी फ़ोन में (kv leadf), फिर उसी कतार से शीट में; इंटरनेट या खाता न हो तो pend रहता है और अगली बार जाता है */
+export const LWHO = ['फ़िज़िकल', 'कोचिंग', 'कॉम्बो', 'हॉस्टल'], LAIM = ['होमगार्ड', 'सिपाही', 'दरोगा', 'SSC', 'अग्निवीर', 'रेलवे'], LZILA = ['किशनगंज', 'अररिया', 'पूर्णिया', 'कटिहार'];
+export const whoT = w => LG.en ? { 'फ़िज़िकल': 'Physical', 'कोचिंग': 'Coaching', 'कॉम्बो': 'Combo', 'हॉस्टल': 'Hostel' }[w] || w : w;
+const lf = () => kv('leadf', {});
+/** '' = बन सकती है; वरना वजह */
+export function leadNo(num) { const k = key(num), p = G.by.get(k); return !/^[6-9]\d{9}$/.test(k) ? T('10 अंक का सही मोबाइल नंबर लिखिए', 'Enter a correct 10-digit mobile number') : p && p.x ? p.x.name + T(' पहले से छात्र हैं, इनकी लीड नहीं बनेगी', ' is already a student, so no lead is made') : p && p.of || (Y ? Y.list : []).some(x => guards(x).some(g => key(g) === k)) ? T('यह नंबर एक छात्र के अभिभावक का है, इसलिए लीड नहीं बनेगी। नए बच्चे का अपना नंबर लिखिए।', "This number belongs to a student's guardian, so no lead is made. Enter the new child's own number.") : ''; }
+export function leadForm(num) {
+  const k = key(num), l = G.leads.find(z => z.num === k), f = lf()[k] || {}, m = G.db.meta[k] || {}, p = G.by.get(k), r = G.db.note[k] || {}, nt = /^(\d{1,2}) [^\s:]+: (.+)$/.exec(String(r.txt || '').split('\n')[0]);
+  return { num: k, name: l && l.name || m.name || (p && p.cid ? p.name : ''), zila: l && l.zila && !noVal(l.zila) ? l.zila : f.zila || '', who: (f.who || []).slice(), aim: short(l && l.exam || f.aim), note: !l && nt && +nt[1] === new Date().getDate() && iso(new Date(r.at || 0)) === iso() ? nt[2].trim() : '', old: l ? 1 : 0 };      // कार्ड में अभी लिखा नोट दोबारा न लिखना पड़े
+}
+export function leadPut(f) {
+  const k = key(f.num), c = s => window.ALFASync.no12(String(s || '').replace(/\s+/g, ' ').trim()), a = lf(), was = a[k] || {}, who = LWHO.filter(w => f.who.includes(w)), nw = who.join(', ');
+  const line = [was.pend && was.line, nw && nw !== (was.who || []).join(', ') && 'किसके लिए: ' + nw, c(f.note)].filter(Boolean).join('; ');
+  a[k] = { name: c(f.name), zila: c(f.zila), who, aim: c(f.aim), at: Date.now(), line, pend: 1 }; kvs('leadf', a);
+  const st = kv('leadst', {}); if ((st[k] || {}).off) { delete st[k].off; kvs('leadst', st); }
+  if ((G.db.meta[k] || {}).kind !== 'नया छात्र') A.metaSet(k, 'kind', 'नया छात्र'); if (a[k].name) A.metaSet(k, 'name', a[k].name);
+  readDb(); leadfPush(); G.leads = leadAll(); build(); G.redraw(); soon(1500);
+}
+/** शीट की कतार में: नई हो तो पंक्ति, पुरानी हो तो केवल बदले खाने। कतार तैयार न हो तो रुका रहता है, खोता नहीं */
+function leadfPush() {
+  if (!LD || !CFG.leadsId) return; const a = lf(), find = k => LS.leads.find(z => lNum(z) === k); let ch = 0;
+  for (const k in a) {
+    const f = a[k]; if (!f.pend || priv({ nums: [k] }) || stuNums().has(k)) continue; let l = find(k);
+    if (!l) {
+      const t = window.ALFASync.ist(f.at), ad = coLeads(new Set(), new Set()).some(z => z.num === k);
+      LD.mix([{ id: 'lf' + k + f.at, num: k, name: f.name || k, want: f.aim, src: ad ? 'wa' : 'call', step: LD.step('Call kiya'), st: 'Call kiya', next: '', day: t.slice(0, 10), at: t.slice(11, 16), note: f.line }]);
+      LS.leads = LD.mix([]).filter(z => z.ws); l = find(k); if (!l) continue; if (f.zila) LD.set(l, { zila: f.zila });
+    } else { const c = {}; if (f.name) c.name = f.name; if (f.zila) c.zila = f.zila; if (f.aim) c.want = LD.exT(f.aim); if (f.line) c.note = f.line; if (l.st === 'Naya') c.st = 'Call kiya'; LD.set(l, c); }
+    LS.leads = LS.leads.filter(z => z.ws); f.pend = 0; f.line = ''; ch = 1;
+  }
+  if (ch) { mxF = 1; kvs('leadf', a); }
+}
 /** जिन्हें कॉल के बाद "नया छात्र" चुना और जो अभी शीट में नहीं हैं */
 function ownLeads(has, nums) {
-  const st = kv('leadst', {}), o = [];
-  for (const k in G.db.meta) { const m = G.db.meta[k], s = st[k] || {}; if (m.kind === 'नया छात्र' && !s.off && !has.has(k) && !nums.has(k) && /^[6-9]\d{9}$/.test(k)) o.push({ num: k, name: m.name || '', exam: '', zila: '', src: '', first: m.at || 0, called: 0, st: s.st || 'Call kiya', next: '', note: '', own: 1 }); }
-  if (o.length) for (const c of coLeads(has, nums)) { const l = o.find(z => z.num === c.num); if (l) Object.assign(l, { first: c.first, src: c.src, exam: c.exam, ad: 1 }); }      // WhatsApp से आई थी, कॉल से नहीं
+  const st = kv('leadst', {}), F = lf(), o = [];
+  for (const k in G.db.meta) { const m = G.db.meta[k], s = st[k] || {}; if (m.kind === 'नया छात्र' && !s.off && !has.has(k) && !nums.has(k) && /^[6-9]\d{9}$/.test(k)) o.push({ num: k, name: m.name || '', exam: (F[k] || {}).aim || '', zila: (F[k] || {}).zila || '', src: '', first: m.at || 0, called: 0, st: s.st || 'Call kiya', next: '', note: (F[k] || {}).line || '', own: 1 }); }
+  if (o.length) for (const c of coLeads(has, nums)) { const l = o.find(z => z.num === c.num); if (l) Object.assign(l, { first: c.first, src: c.src, exam: l.exam || c.exam, ad: 1 }); }      // WhatsApp से आई थी, कॉल से नहीं
   return o;
 }
 const stuNums = () => { const s = new Set(); for (const x of Y ? Y.list : []) { s.add(stuNum(x)); s.add(tel(x.wa)); } return s; };
@@ -332,6 +365,7 @@ export function leadAll() {
   for (const l of LS.leads) { const n = lNum(l); if (!n || nums.has(n) || priv({ nums: [n] }) || (st[n] || {}).off) continue; m.set(n, { num: n, name: l.nn ? '' : l.name, exam: l.want, zila: l.zila, src: l.src, first: lAt(l), called: l.called ? Date.parse(l.called) || 0 : 0, st: l.st, next: l.fu || '', note: String(l.note || '').split(' ⏎ ').join(' '), ask: l.ask || '', ws: l.id }); }
   for (const l of ownLeads(m, nums)) m.set(l.num, l);
   for (const l of coLeads(m, nums)) if (!m.has(l.num)) m.set(l.num, l);
+  const F = lf(); for (const l of m.values()) if (F[l.num] && F[l.num].who) l.who = F[l.num].who;
   return [...m.values()].map(l => Object.assign(l, { step: LD.step(l.st) })).map(l => Object.assign(l, { shut: l.step >= 5 ? 1 : 0 })).sort((a, b) => b.first - a.first);
 }
 export const leadList = () => leadAll().filter(l => !l.shut);
@@ -352,9 +386,9 @@ async function leadsPull() {
   const q = lStore.get('ld_q', []), ok = q.filter(o => o.sent || !priv({ nums: [key(o.k)] })); if (ok.length !== q.length) { lStore.put('ld_q', ok); leadsInit(); }        // भेजने से पहले निजी चुना गया
   try {
     await LD.sync(1); LS.leads = LD.mix([]).filter(l => l.ws); if (LD.err) { G.leadErr = LD.err; return; }
-    leadsOld(); const has = new Set(LS.leads.map(lNum)), no12 = window.ALFASync.no12;
+    leadsOld(); leadfPush(); const has = new Set(LS.leads.map(lNum)), no12 = window.ALFASync.no12;
     const own = ownLeads(has, stuNums()).filter(l => Date.now() - l.first > 120e3 && !priv({ nums: [l.num] }));                                             // कॉल के बाद "निजी" चुनने का समय
-    LD.mix(own.map(l => { const t = window.ALFASync.ist(l.first || Date.now()); return { id: 'dl' + l.num, num: l.num, name: no12(l.name) || l.num, want: l.exam || '', src: l.ad ? 'wa' : 'call', step: LD.step(l.st), st: l.st, next: '', day: t.slice(0, 10), at: t.slice(11, 16), note: '' }; }));
+    LD.mix(own.map(l => { const t = window.ALFASync.ist(l.first || Date.now()); return { id: 'dl' + l.num, num: l.num, name: no12(l.name) || l.num, want: l.exam || '', src: l.ad ? 'wa' : 'call', step: LD.step(l.st), st: l.st, next: '', day: t.slice(0, 10), at: t.slice(11, 16), note: l.note || '' }; }));
     LS.leads = LD.mix([]).filter(l => l.ws); const from = kv('diary0', 0) || Date.now();
     for (const l of LS.leads) { const n = lNum(l); if (l.step >= 5 || !n || priv({ nums: [n] })) continue; const c = G.calls.find(z => z.d > 0 && key(z.n) === n); if (c && c.at >= from && c.at > (l.called ? Date.parse(l.called) + 60e3 : 0)) { clkAt = c.at; try { LD.set(l, { call: 1 }); } finally { clkAt = 0; } } }      // फ़ोन हो चुका: लीड्स और अकादमी ऐप को भी पता चले
     if (LD.n) await LD.sync(1); LS.leads = LD.mix([]).filter(l => l.ws); G.leadErr = LD.err; G.leadAt = Date.now(); G.leads = leadAll();
@@ -419,7 +453,7 @@ async function diary() {
 
 // ================= बैकअप (केवल अपनी Drive) =================
 const BN = 'ALFA फ़ोन बैकअप ';
-export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : noteClean(n, true).trim()).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'rules', 'meet', 'sim', 'links', 'linkx', 'rpl'].map(k => [k, A.kvGet(k)])) });
+export const backData = () => JSON.stringify({ app: 'ALFA फ़ोन', v: 1, at: new Date().toISOString(), phone: G.phone.map(c => ({ name: window.ALFASync.no12(c.name), nums: c.nums.map(n => /^\s*(\+|00)/.test(n) ? n : noteClean(n, true).trim()).filter(Boolean) })), note: Object.values(G.db.note), meta: Object.values(G.db.meta), sch: Object.values(G.db.sch), kv: Object.fromEntries(['look', 'lang', 'tplx', 'leadst', 'leadf', 'rules', 'meet', 'sim', 'links', 'linkx', 'rpl'].map(k => [k, A.kvGet(k)])) });
 export async function backup(force) {
   readDb(); const b = G.back; if (!b.on || !linked()) return; if (!force && b.at && iso(new Date(b.at)) === iso()) return;
   if (!G.phone.length && !Object.keys(G.db.note).length) return;             // ख़ाली ऐप कभी पुराने बैकअप की जगह न ले

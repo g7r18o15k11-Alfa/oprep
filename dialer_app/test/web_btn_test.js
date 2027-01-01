@@ -14,7 +14,7 @@ const low = p => p.evaluate(sel => {
     const v = await E.env({ dsf: 1, w, h }), { p } = v; E.seed(v.F, v.cs); const S = (f, x) => p.evaluate(f, x);
     await S(() => ALFA.D.link()); await p.waitForTimeout(400); await S(() => ALFA.D.sync(true)); await S(() => ALFA.go('s', { p: ALFA.D.who('9876500001') })); await p.waitForTimeout(400);
     const u = await S(() => { const q = s => [...document.querySelectorAll('.sheet ' + s)], bg = e => getComputedStyle(e).backgroundColor, s = document.querySelector('.sheet'); return { kd: q('.kd').map(e => [e.textContent, !!e.querySelector('svg')]), mi: q('.mini').map(e => [e.textContent, bg(e), !!e.querySelector('svg')]), over: s.scrollHeight - s.clientHeight }; });
-    ok(u.kd.length === 4 && u.kd.every(x => x[1]) && u.kd.map(x => x[0]).join() === 'नया छात्र,अभिभावक,सप्लायर,निजी', 'चार पहचान-बटन, चिह्न सहित, उसी क्रम में', u.kd);
+    ok(u.kd.length === 5 && u.kd.every(x => x[1]) && u.kd.map(x => x[0]).join() === 'लीड,नया छात्र,अभिभावक,सप्लायर,निजी', 'लीड और चार पहचान-बटन, चिह्न सहित, उसी क्रम में', u.kd);
     ok(u.mi.map(x => x[0]).join() === 'वीडियो,नोट,शेड्यूल,इतिहास,पसंदीदा,तस्वीर,नाम सहेजें,कॉपी,UPI,शेयर,लॉग हटाएँ,ब्लॉक' && u.mi.every(x => x[2]) && new Set(u.mi.map(x => x[1])).size === 11 && u.mi[11][1] === 'rgb(197, 40, 31)', 'बारह बटन, अलग रंग (हटाना और ब्लॉक दोनों लाल)', u.mi);
     ok(u.over <= 1, `अनजान नंबर का पन्ना ${w}×${h} पर बिना खिसकाए पूरा`, u.over);
     if (w !== 320) for (let th = 0; th < 6; th++) for (const d of [0, 1]) for (const z of sizes) {

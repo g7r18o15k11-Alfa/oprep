@@ -45,7 +45,7 @@ public class PopService extends Service {
     /** कॉल शुरू: छोटी पट्टी ऊपर */
     static void drop(Context c) { dismissed = true; mini = auto = false; poke(c); Calls.changed(); }     // हर नोट लिखते ही भंडार में सहेजा जा चुका होता है
     static void call(Context c) { dismissed = auto = false; mini = true; keep(c); }          // हमेशा छोटी पट्टी; पूरा केवल छूने पर (निदेशक, 30 दिसं)
-    static void poke(Context c) { if (win != null) win.render(); }
+    static void poke(Context c) { if (win != null) win.render(); if (ExtWin.one != null) Ext.render(c); }
     static void rem(Context c, String num, String name, long at) { remNum = num; remName = name; remAt = at; remMini = false; keep(c); }
 
     /** खिड़की पहले, service बाद में: Android service शुरू न करने दे तब भी बॉक्स दिखे */
@@ -56,6 +56,10 @@ public class PopService extends Service {
         if (me == null) try { starter.accept(c); } catch (RuntimeException e) { android.util.Log.e("alfa", "pop", e); }
         win.render();
     }
+
+    /** बाहरी कॉल का कार्ड (ExtWin) भी इसी service के सहारे टिका रहता है */
+    static void hold(Context c) { if (me == null) try { starter.accept(c); } catch (RuntimeException e) { android.util.Log.e("alfa", "pop", e); } }
+    static void free() { if (me != null && win == null && ExtWin.one == null) me.stopSelf(); }
 
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public void onCreate() { super.onCreate(); me = this; }
@@ -70,7 +74,7 @@ public class PopService extends Service {
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(2, n);
         } catch (Exception e) { android.util.Log.e("alfa", "fgs", e); }
-        if (win == null) stopSelf();
+        if (win == null && ExtWin.one == null) stopSelf();
         return START_NOT_STICKY;
     }
 
@@ -102,7 +106,7 @@ public class PopService extends Service {
             h.removeCallbacks(tick);
             drop(callV);
             drop(remV);
-            if (me != null) me.stopSelf();
+            free();
         }
 
         private void draw() {
@@ -124,7 +128,7 @@ public class PopService extends Service {
                     time(clock);
                 }
             }
-            boolean rs = !remNum.isEmpty() && Calls.ringing() == null && !(Calls.main() != null && CallActivity.visible);
+            boolean rs = !remNum.isEmpty() && Calls.ringing() == null && !(Calls.main() != null && CallActivity.visible) && !Ext.on();       // मूल डायलर वाली कॉल में उसके बटन न ढकें; कॉल कटते ही आएगा
             String r = rs ? remNum + remMini + remAt + noteStamp : "";
             if (!r.equals(remSig)) {
                 remSig = r;
@@ -238,24 +242,32 @@ public class PopService extends Service {
             if (!w.kind.equals("छात्र")) {
                 Ui.add(p, Ui.text(c, L.t("यह कौन है", "Who is this"), 15, Ui.ac, true), 7);
                 List<View> k = new ArrayList<>();
-                String[] nn = {"नया छात्र", "अभिभावक", "सप्लायर", "निजी"}, ki = {Ui.P_CAP, Ui.P_DUO, Ui.P_VAN, Ui.P_LOCK};
-                int[] kc = {0xff0f6b45, Ui.TEAL, 0xff8a4b08, Ui.BLUE};
-                for (int i = 0; i < 4; i++) {
-                    String n = nn[i];
-                    boolean on = n.equals(w.kind);
-                    View v = Ui.pad(c, on ? Ui.P_OK : ki[i], Who.kindT(n), on ? kc[i] : Ui.soft(kc[i]), on ? 0xffffffff : Ui.softInk(kc[i]), fs, 52, x -> { w.kind = n; Db.meta(c, w.num, "kind", n); redraw.run(); });
-                    v.setSelected(on);
-                    k.add(v);
-                }
-                Ui.add(p, Ui.grid(c, 4, 6, k.toArray(new View[0])), 2);
+                k.add(Ui.pad(c, Ui.P_LEAD, L.t("लीड", "Lead"), LEAD, 0xffffffff, fs, 52, x -> { small.run(); Tel.start(c, Ui.main(c, "lead", w.num)); }));
+                kinds(c, w, fs, 52, k, redraw);
+                if (!w.known && !w.key.isEmpty()) k.add(Ui.pad(c, Ui.P_USER, L.t("नाम सहेजें", "Save name"), Ui.TEAL, 0xffffffff, fs, 52, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }));
+                Ui.add(p, Ui.grid(c, 3, 6, k.toArray(new View[0])), 2);
             }
-            if (!w.known && !w.key.isEmpty()) Ui.add(p, Ui.btn(c, Ui.P_USER, L.t("नाम सहेजें", "Save name"), Ui.TEAL, 0xffffffff, 16, 48, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }), 7);
             Ui.add(p, Ui.btn(c, Ui.P_X, L.t("हटाएँ", "Dismiss"), Ui.SLATE, 0xffffffff, 18, 50, v -> off.run()), 9);
         }
         return f;
     }
 
-    private static void miss(Context c, boolean ok) { if (!ok) Toast.makeText(c, L.t("यह ऐप फ़ोन में नहीं मिला", "App not found"), Toast.LENGTH_SHORT).show(); }
+    static final int LEAD = 0xffb0380b;
+
+    /** "यह कौन है" के चार निशान, दोनों कार्ड में एक जैसे */
+    static void kinds(Context c, Who w, float fs, float hh, List<View> to, Runnable redraw) {
+        String[] nn = {"नया छात्र", "अभिभावक", "सप्लायर", "निजी"}, ki = {Ui.P_CAP, Ui.P_DUO, Ui.P_VAN, Ui.P_LOCK};
+        int[] kc = {0xff0f6b45, Ui.TEAL, 0xff8a4b08, Ui.BLUE};
+        for (int i = 0; i < 4; i++) {
+            String n = nn[i];
+            boolean on = n.equals(w.kind);
+            View v = Ui.pad(c, on ? Ui.P_OK : ki[i], Who.kindT(n), on ? kc[i] : Ui.soft(kc[i]), on ? 0xffffffff : Ui.softInk(kc[i]), fs, hh, x -> { w.kind = n; Db.meta(c, w.num, "kind", n); redraw.run(); });
+            v.setSelected(on);
+            to.add(v);
+        }
+    }
+
+    static void miss(Context c, boolean ok) { if (!ok) Toast.makeText(c, L.t("यह ऐप फ़ोन में नहीं मिला", "App not found"), Toast.LENGTH_SHORT).show(); }
 
     static final String BDAY = "जन्मदिन की हार्दिक शुभकामनाएँ! आपका चयन जल्द हो, यही कामना है। ALFA Academy";
     static final String FEE = "नमस्ते, इस महीने की फ़ीस बाकी है। कृपया जल्द जमा करें। ALFA Academy";
