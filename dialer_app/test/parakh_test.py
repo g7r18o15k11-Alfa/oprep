@@ -3,6 +3,9 @@
 import os, sys
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'signed_test.py'), encoding='utf-8').read().split('\ndef main():')[0])
 OLDP, PKG, OLD = 'in.alfaacademy.dialer', 'in.alfaacademy.dialer.parakh', sys.argv[3]
+SDK = int(sh('getprop ro.build.version.sdk') or 0)
+
+
 def win(): x = sh('dumpsys window windows'); i = x.find('ALFA-ext'); return x[i:i + 500] if i >= 0 else ''
 def scr(): return PKG in (sh('cmd role get-role-holders android.app.role.CALL_SCREENING') if SDK >= 31 else (lambda x: x[x.find('name=android.app.role.CALL_SCREENING'):][:200])(sh('dumpsys role')))
 
