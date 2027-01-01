@@ -242,11 +242,11 @@ public class PopService extends Service {
             if (!w.kind.equals("छात्र")) {
                 Ui.add(p, Ui.text(c, L.t("यह कौन है", "Who is this"), 15, Ui.ac, true), 7);
                 List<View> k = new ArrayList<>();
-                k.add(Ui.pad(c, Ui.P_LEAD, L.t("लीड", "Lead"), LEAD, 0xffffffff, fs, 52, x -> { small.run(); Tel.start(c, Ui.main(c, "lead", w.num)); }));
-                kinds(c, w, fs, 52, k, redraw);
-                if (!w.known && !w.key.isEmpty()) k.add(Ui.pad(c, Ui.P_USER, L.t("नाम सहेजें", "Save name"), Ui.TEAL, 0xffffffff, fs, 52, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }));
-                Ui.add(p, Ui.grid(c, 3, 6, k.toArray(new View[0])), 2);
+                k.add(Ui.pad(c, Ui.P_LEAD, L.t("लीड", "Lead"), LEAD, 0xffffffff, fs - 1.5f, 52, x -> { small.run(); Tel.start(c, Ui.main(c, "lead", w.num)); }));
+                kinds(c, w, fs - 1.5f, 52, k, redraw);
+                Ui.add(p, Ui.grid(c, 5, 5, k.toArray(new View[0])), 2);
             }
+            if (!w.known && !w.key.isEmpty()) Ui.add(p, Ui.btn(c, Ui.P_USER, L.t("नाम सहेजें", "Save name"), Ui.TEAL, 0xffffffff, 16, 48, v -> { small.run(); Tel.start(c, Ui.main(c, "save", w.num)); }), 7);
             Ui.add(p, Ui.btn(c, Ui.P_X, L.t("हटाएँ", "Dismiss"), Ui.SLATE, 0xffffffff, 18, 50, v -> off.run()), 9);
         }
         return f;

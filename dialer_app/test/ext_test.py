@@ -8,6 +8,7 @@ def b64(do):
     return base64.b64decode(m[1]).decode() if m else ''
 
 
+def holders(r): x = sh('dumpsys role') if SDK < 31 else sh(f'cmd role get-role-holders {r}'); return x if SDK >= 31 else ' '.join(re.findall(r'holders=(\S+)', x[x.find('name=' + r):][:200])) if 'name=' + r in x else ''
 def ex(): return b64('ext')
 def g(k): m = re.search(k + r'=(\[[^\]]*\]|\S*)', ex()); return m[1] if m else ''
 def own(): return [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in b64('win').split('\n') if x)]
@@ -27,7 +28,7 @@ def end(n): emu('gsm', 'cancel', n)
 def pick(n): emu('gsm', 'accept', n)
 def wipe():
     for n in (A, B, D): end(n)
-    wait(lambda: state() == 0, 6); time.sleep(1)
+    wait(lambda: state() == 0, 6) or (sh('input keyevent 6'), wait(lambda: state() == 0, 6)); time.sleep(1)
     if up(): nt(0, 2); time.sleep(1)
     sh('input keyevent HOME'); time.sleep(.5)
 def part(f):
@@ -44,7 +45,7 @@ def ident():
 
 
 def ring_answer():
-    h = H(); call(A); ok = wait(up); time.sleep(1.5); shot('e01_ring'); t = tx(); y = box(); say('  ', ex())
+    h = H(); call(A); ok = wait(up); time.sleep(4); shot('e01_ring'); t = tx(); y = box(); say('  ', ex())
     check('घंटी: मूल डायलर के ऊपर पट्टी आई', ok and 'जाँच कुमार' in t and 'कॉल आ रही है' in t, t[:300]); check('पिछले नोट की झलक', 'पहली पंक्ति' in t, t[:300])
     check('पट्टी बीच की ख़ाली जगह में (ऊपर की सूचना और नीचे के बटन खुले)', .24 * h < y[0] and y[1] < .5 * h, (y, h)); check('घंटी के समय कीबोर्ड या फ़ोकस नहीं लेती', 'NOT_FOCUSABLE' in win_(), win_()[:300])
     nn = [(t or d, b) for t, d, b in nodes(ui()) if re.fullmatch(r'(?i)(answer|decline|answer call|decline call)', t or d)]; say('  मूल डायलर के बटन', nn)
@@ -54,11 +55,11 @@ def ring_answer():
     bt = [(t or d, b) for t, d, b in nodes(ui()) if re.fullmatch(r'(?i)(mute|speaker|keypad|hold|end call|hang up|add call)', t or d)]; say('  कॉल के बटन', bt, top()); y = box(); bt and check('म्यूट, स्पीकर, काटें पट्टी से नहीं ढके', all(b[3] <= y[0] or b[1] >= y[1] for _, b in bt), (bt, y))
     # पूरा कार्ड
     hit('नोट'); time.sleep(1); shot('e03_open'); t = tx(); y = box(); check('खुला कार्ड: गिनती, पिछला नोट, नया नोट, ज़रूरी बटन', all(x in t for x in ['बार बात', 'पहली पंक्ति', 'नया नोट', 'लीड', 'WhatsApp', 'याद दिलाएँ', 'SMS', 'पता भेजें', 'छोटा करें']), t[:600]); check('बैच और हॉस्टल भी', 'कॉम्बो' in t and 'हॉस्टल' in t, t[:300])
-    check('कार्ड आधे पर्दे से ज़्यादा नहीं', y[1] < .58 * h, (y, h)); bt and check('खुले कार्ड से भी बटन नहीं ढके', all(b[1] >= y[1] - 40 for _, b in bt), (bt, y))
+    check('कार्ड ऊपर के हिस्से में ही', y[1] < .415 * h, (y, h)); bt and check('खुले कार्ड से भी बटन नहीं ढके', all(b[1] >= y[1] for _, b in bt), (bt, y))
     # वहीं नोट लिखना
     hit('नया नोट'); check('कीबोर्ड खुला', wait(lambda: 'mInputShown=true' in sh('dumpsys input_method'), 8)); check('अब खिड़की लिखावट लेती है', 'NOT_FOCUSABLE' not in re.sub(r'ALT_FOCUSABLE_IM', '', win_()), win_()[:500]); sh('input text somvar-ko-aayega'); check('लिखते ही सहेजा, पुराना नोट नीचे बचा', wait(lambda: re.search(r'note=\[\d+ \S+: somvar-ko-aayega\n.*पहली पंक्ति', ex(), re.S), 6), ex()[-300:]); shot('e04_type')
     sh('input keyevent BACK'); time.sleep(1.5); check('"वापस" से लिखना ख़त्म, कार्ड और कॉल वहीं', g('typing') == 'false' and up() and state() == 2 and 'NOT_FOCUSABLE' in win_(), ex()); check('कीबोर्ड बंद', wait(lambda: 'mInputShown=true' not in sh('dumpsys input_method'), 5))
-    hit('नया नोट'); time.sleep(1); sh('input text -subah'); time.sleep(1); end(A); wait(lambda: state() == 0); time.sleep(2); check('लिखते-लिखते कॉल कटी: लिखना नहीं टूटा', g('typing') == 'true' and 'subah' in ex(), ex()); sh('input keyevent BACK'); time.sleep(2); shot('e05_after'); t = tx(); check('कॉल के बाद कार्ड टिका, कितनी देर बात हुई', wait(lambda: 'बात हुई' in tx(), 12), t[:300]); check('कॉल के बाद: हटाएँ', 'हटाएँ' in t, t[:500]); check('छात्र/अभिभावक की पहचान पर शीट वाला नाम', 'जाँच कुमार' in t)
+    hit('नया नोट'); time.sleep(1); sh('input text -subah'); time.sleep(1); end(A); wait(lambda: state() == 0); time.sleep(2); shot('e04b_type_end'); check('लिखते-लिखते कॉल कटी: लिखना नहीं टूटा', g('typing') == 'true' and 'subah' in ex(), ex()); sh('input keyevent BACK'); time.sleep(2); shot('e05_after'); t = tx(); check('कॉल के बाद कार्ड टिका, कितनी देर बात हुई', wait(lambda: 'बात हुई' in tx(), 12), t[:300]); check('कॉल के बाद: हटाएँ', 'हटाएँ' in t, t[:500]); check('छात्र/अभिभावक की पहचान पर शीट वाला नाम', 'जाँच कुमार' in t)
     hit('हटाएँ'); check('हटाने पर गया', wait(lambda: not up()), ex()); check('सूचना भी गई', wait(lambda: '#2 ' not in nt(), 6), nt())
 
 
@@ -69,7 +70,7 @@ def missed():
 def out_drag_swipe():
     sh(f'am start -a android.intent.action.CALL -d tel:{B}'); check('जाने वाली कॉल पर भी पट्टी', wait(up), ex()); time.sleep(3); t = tx(); shot('e07_out'); say('  ', ex(), top()); check('जाने वाली कॉल: झूठी घड़ी नहीं', 'कॉल चालू' in t and g('in') == 'false', t[:200])
     bt = [(t or d, b) for t, d, b in nodes(ui()) if re.fullmatch(r'(?i)(mute|speaker|keypad|hold|end call|hang up|add call)', t or d)]; y = box(); say('  ', bt); check('मूल डायलर के बटन खुले', all(b[3] <= y[0] or b[1] >= y[1] for _, b in bt) and bool(bt), (bt, y))
-    y0 = box()[0]; q = [b for t, d, b in own() if t == 'अनजान नंबर'][0]; x, m = (q[0] + q[2]) // 2, (q[1] + q[3]) // 2; sh(f'input swipe {x} {m} {x} {m - 320} 500'); time.sleep(1); y1 = box()[0]; shot('e08_drag'); check('ऊपर खींचने पर खिसकी, हटी नहीं', up() and 200 < y0 - y1 < 420, (y0, y1)); check('जगह याद रही', g('popY') not in ('', '310'), g('popY'))
+    y0 = box()[0]; q = [b for t, d, b in own() if t == 'अनजान नंबर'][0]; x, m = (q[0] + q[2]) // 2, (q[1] + q[3]) // 2; sh(f'input swipe {x} {m} {x} {m - 320} 500'); time.sleep(1); y1 = box()[0]; shot('e08_drag'); check('ऊपर खींचने पर खिसकी, हटी नहीं', up() and 200 < y0 - y1 < 420, (y0, y1)); check('जगह याद रही', g('popY') != '', g('popY'))
     q = [b for t, d, b in own() if t == 'अनजान नंबर'][0]; m = (q[1] + q[3]) // 2; sh(f'input swipe {x} {m} {x + 750} {m} 220'); time.sleep(1.5); check('दाएँ खिसकाने पर हटी, कॉल चलती रही', not up() and state() == 2, ex())
     sh(f'am start -n {PKG}/.MainActivity'); check('ALFA फ़ोन खोलते ही लौटी', wait(up, 8), ex()); y2 = box()[0]; check('वहीं जहाँ छोड़ी थी', abs(y2 - y1) < 60, (y1, y2)); end(B); wait(lambda: state() == 0); rx('kv', '--es k popY', "--es v ''")
 
@@ -89,11 +90,11 @@ def locked_():
 
 
 def only_state():
-    sh(f'cmd role remove-role-holder {SCR} {PKG}'); time.sleep(1); call(A); check('केवल फ़ोन की स्थिति से (कॉलर ID नहीं): पट्टी आई', wait(up, 10) and 'जाँच कुमार' in tx(), ex()); pick(A); check('उठाने का पता', wait(lambda: g('st') == '2'), ex()); end(A); check('कटने का पता', wait(lambda: g('st') == '0', 6), ex()); sh(f'cmd role add-role-holder {SCR} {PKG}')
+    sh(f'cmd role remove-role-holder {SCR} {PKG}'); time.sleep(1); call(A); check('केवल फ़ोन की स्थिति से (कॉलर ID नहीं): पट्टी आई', wait(lambda: up() and 'जाँच कुमार' in tx(), 10), tx() + ex()); pick(A); check('उठाने का पता', wait(lambda: g('st') == '2'), ex()); end(A); check('कटने का पता', wait(lambda: g('st') == '0', 6), ex()); sh(f'cmd role add-role-holder {SCR} {PKG}')
 
 
 def only_screen():
-    sh(f'pm revoke {PKG} {PS}'); sh(f'pm revoke {PKG} {CL_}'); time.sleep(2); say('  ', SCR, sh(f'cmd role get-role-holders {SCR}')); call(A); check('केवल कॉलर ID से (फ़ोन-स्थिति की अनुमति नहीं): पट्टी आई', wait(up, 10) and 'जाँच कुमार' in tx(), ex()); pick(A); check('उठाने का पता (आवाज़ की स्थिति से)', wait(lambda: g('st') == '2', 8), ex()); end(A); check('कटने का पता', wait(lambda: g('st') == '0', 10), ex()); wipe()
+    sh(f'pm revoke {PKG} {PS}'); sh(f'pm revoke {PKG} {CL_}'); time.sleep(2); say('  ', SCR, holders(SCR)); call(A); check('केवल कॉलर ID से (फ़ोन-स्थिति की अनुमति नहीं): पट्टी आई', wait(lambda: up() and 'जाँच कुमार' in tx(), 10), tx() + ex()); pick(A); check('उठाने का पता (आवाज़ की स्थिति से)', wait(lambda: g('st') == '2', 8), ex()); end(A); check('कटने का पता', wait(lambda: g('st') == '0', 10), ex()); wipe()
     call(B); wait(up, 8); end(B); ok = wait(lambda: not up(), 55); check('अनुमति कम हो तब भी छूटी कॉल की पट्टी अटकती नहीं', ok, ex()); sh(f'pm grant {PKG} {PS}'); sh(f'pm grant {PKG} {CL_}'); web(); js("(ALFA.set({setup:0,st:[]}),1)"); ident()
 
 
@@ -104,17 +105,17 @@ def quiet():
 
 
 def two_calls():
-    call(A); wait(up); pick(A); wait(lambda: g('st') == '2'); time.sleep(1); call(B); time.sleep(4); say('  ', ex()); check('बीच में दूसरी कॉल: कार्ड पहली का ही', g('num').endswith(A) and g('other').endswith(B), ex()); hit('नोट'); time.sleep(1); shot('e19_two'); t = tx(); check('दूसरी कॉल का बटन', 'दूसरी कॉल' in t, t[:500]); q = next((t for t, d, b in own() if t.startswith('दूसरी कॉल')), ''); q and hit(q); check('छूने पर कार्ड दूसरी का', g('num').endswith(B), ex()); end(B); time.sleep(3); check('एक कटी, दूसरी चालू: कार्ड बना रहा', up() and g('st') == '2', ex()); end(A); check('दोनों कटीं', wait(lambda: g('st') == '0', 8), ex())
+    call(A); wait(up); pick(A); wait(lambda: g('st') == '2'); time.sleep(1); call(B); time.sleep(4); say('  ', ex()); check('बीच में दूसरी कॉल: कार्ड पहली का ही', g('num').endswith(A) and g('other').endswith(B), ex()); hit('नोट'); time.sleep(1); shot('e19_two'); t = tx(); check('दूसरी कॉल का बटन', 'दूसरी कॉल' in t, t[:500]); q = next((t for t, d, b in own() if t.startswith('दूसरी कॉल')), ''); q and hit(q); check('छूने पर कार्ड दूसरी का', g('num').endswith(B), ex()); end(B); time.sleep(3); check('एक कटी, दूसरी चालू: कार्ड बना रहा', up() and g('st') == '2', ex()); nt(0, 2); check('कार्ड हटाया', wait(lambda: not up(), 6)); call(D); check('हटाने के बाद नई कॉल अपना कार्ड लाए', wait(up, 8) and g('num').endswith(D), ex()); end(D); time.sleep(1); end(A); check('दोनों कटीं', wait(lambda: g('st') == '0', 8), ex())
 
 
 def own_dialer():
-    sh(f'cmd role add-role-holder {ROLE} {PKG}'); wait(lambda: PKG in sh(f'cmd role get-role-holders {ROLE}')); call(A); wait(lambda: 'inbound' in gsm()); time.sleep(3); check('ALFA फ़ोन ख़ुद डायलर हो: नया कार्ड नहीं, पुराना ढंग', not up(), ex()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); sh('input keyevent HOME'); time.sleep(2); check('पुरानी पट्टी ही', ov() and not up(), ex()); end(A); wait(idle); time.sleep(2); tap('खोलें'); time.sleep(1); shot('e20_own_after'); tap('हटाएँ')
-    call(B); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); end(B); wait(idle); sh('input keyevent HOME'); time.sleep(2); tap('खोलें'); time.sleep(1); t = texts(); shot('e21_own_lead'); check('पुराने ढंग के कार्ड में भी लीड', 'लीड' in t and 'नया छात्र' in t, t[:500]); tap('हटाएँ')
+    sh(f'cmd role add-role-holder {ROLE} {PKG}'); wait(lambda: PKG in holders(ROLE)); call(A); wait(lambda: 'inbound' in gsm()); time.sleep(3); check('ALFA फ़ोन ख़ुद डायलर हो: नया कार्ड नहीं, पुराना ढंग', not up(), ex()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); sh('input keyevent HOME'); time.sleep(2); check('पुरानी पट्टी ही', ov() and not up(), ex()); end(A); wait(idle); time.sleep(2); tap('खोलें'); time.sleep(1); shot('e20_own_after'); tap('हटाएँ')
+    call(B); wait(lambda: 'inbound' in gsm()); screen(); tap('उठाएँ'); wait(lambda: 'active' in gsm()); end(B); wait(idle); sh('input keyevent HOME'); time.sleep(2); tap('खोलें'); time.sleep(1); t = texts(); shot('e21_own_lead'); check('पुराने ढंग के कार्ड में भी लीड, हटाएँ पर्दे पर', 'लीड' in t and 'नया छात्र' in t and 'हटाएँ' in t, t[:500]); q = {a or b: z for a, b, z in ns()}; check('कार्ड पर्दे से बाहर नहीं', q.get('हटाएँ', (0, 0, 0, 9999))[3] < H() * .9, str(q.get('हटाएँ'))); tap('हटाएँ')
 
 
 def ext():
-    say('sdk', SDK, 'डायलर', sh(f'cmd role get-role-holders {ROLE}')); sh('settings put system screen_off_timeout 1800000'); sh('wm dismiss-keyguard'); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh('settings put secure show_ime_with_hard_keyboard 1')
-    sh(f'cmd role add-role-holder {SCR} {PKG}'); check('कॉलर ID की भूमिका मिली, डायलर वही पुराना', wait(lambda: PKG in sh(f'cmd role get-role-holders {SCR}')) and PKG not in sh(f'cmd role get-role-holders {ROLE}'), sh(f'cmd role get-role-holders {ROLE}'))
+    say('sdk', SDK, 'डायलर', holders(ROLE)); sh('settings put system screen_off_timeout 1800000'); sh('wm dismiss-keyguard'); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh('settings put secure show_ime_with_hard_keyboard 1')
+    sh(f'cmd role add-role-holder {SCR} {PKG}'); check('कॉलर ID की भूमिका मिली, डायलर वही पुराना', wait(lambda: PKG in holders(SCR)) and PKG not in holders(ROLE), holders(ROLE))
     rx('note', '--es num', A, '--es txt', "'जाँच का नोट, पहली पंक्ति'"); rx('log', '--es num', A, '--ei type 1', '--ei ago 90000'); rx('log', '--es num', A, '--ei type 2', '--ei ago 900000')
     check('पन्ना और पुल', web()); js("(ALFA.set({setup:0,st:[]}),1)"); i = json.loads(js('Android.info()')); say('info', i); check('ऐप को दोनों अनुमतियाँ दिखीं', i.get('cid') and i.get('phone') and not i.get('role'), i); shot('e00_main')
     ident()

@@ -105,7 +105,9 @@ final class Ext {
     /** दूसरी कॉल: आई हुई कॉल पर कार्ड पहली का ही रहे (उठाई या नहीं, यह फ़ोन पक्का नहीं बताता); ख़ुद लगाई हो तो नई का */
     private static void second(Context c, String k, boolean mine) {
         if (k.isEmpty() || Tel.emergency(c, k)) return;
-        if (mine) { String o = num; in = false; start = 0; number(c, k); other = o; } else other = k;
+        if (mine) { String o = num; in = false; start = 0; number(c, k); other = o; }
+        else if (dismissed) { String o = num; start = 0; number(c, k); other = o; dismissed = false; mini = true; }       // पहली का कार्ड हटा चुके थे: नई कॉल अपना कार्ड लाए
+        else other = k;
     }
 
     static void swap(Context c) {
@@ -262,7 +264,7 @@ final class Ext {
     static void drop(Context c) { dismissed = true; render(c); }
     /** कार्ड से ऐप का पन्ना खुला: पन्ना बंद होने तक कार्ड उसके ऊपर न रहे */
     static void leave(Context c, Intent i) { mini = true; away = true; if (!Tel.start(c, i)) away = false; render(c); }
-    static void back(Context c) { if (num.isEmpty() || dismissed) return; if (away) line = ""; away = false; look(c); render(c); }
+    static void back(Context c) { if (num.isEmpty() || dismissed) return; if (away) line = ""; away = false; look(c); render(c); h.postDelayed(() -> look(c), 1200); }       // पहचान की सूची पीछे से लिखी जाती है, इसलिए थोड़ी देर में एक बार और
     /** कॉल के बीच ALFA फ़ोन खोलना: खिसकाकर हटाया हुआ कार्ड लौट आए */
     static void again(Context c) { if (st != IDLE && dismissed && !num.isEmpty()) { dismissed = false; mini = true; render(c); } }
 

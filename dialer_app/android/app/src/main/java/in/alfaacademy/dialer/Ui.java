@@ -137,7 +137,7 @@ final class Ui {
         for (int i = 0; i < vs.length; i += n) {
             LinearLayout r = new LinearLayout(c);
             for (int j = 0; j < n; j++) {
-                LinearLayout.LayoutParams p = lp(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+                LinearLayout.LayoutParams p = lp(0, i + j < vs.length ? ViewGroup.LayoutParams.MATCH_PARENT : 0, 1);      // ख़ाली ख़ाना पंक्ति को पूरे पर्दे जितना न खींचे
                 if (j > 0) p.leftMargin = dp(c, gap);
                 r.addView(i + j < vs.length ? vs[i + j] : new View(c), p);
             }

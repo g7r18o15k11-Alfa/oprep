@@ -35,7 +35,7 @@ def main():
     day = "String(Date.now()+864e5)"
     js(f"Android.noteSet('{A}', '{NOTE}'); Android.noteSet('{B}', 'केवल नोट'); Android.schSet('{A}', 'जाँच कुमार', {day}); Android.schSet('{B}', 'नमूना देवी', String(Date.now()+2*864e5)); "
        f"Android.metaSet('{A}','kind','अभिभावक'); Android.metaSet('{A}','fav','1'); Android.metaSet('{B}','kind','निजी'); Android.metaSet('{B}','name','नमूना देवी'); Android.doneSet('{B}', true); "
-       f"Android.kvSet('leadst', JSON.stringify({{'{D}':{{step:1}}}})); Android.kvSet('upd','सेटिंग'); ALFA.D.linkPut('', 'जाँच ग्रुप', 't.me/nakli_x'); ALFA.D.linkDel('fb'); ALFA.D.linkPut('ig', 'नया Insta', 'https://instagram.com/alfaacademykne'); String(Android.storePut('upd', 'बिना भेजा फ़ॉर्म'))")
+       f"Android.kvSet('leadst', JSON.stringify({{'{D}':{{step:1}}}})); Android.kvSet('upd','सेटिंग'); ALFA.D.linkPut('', 'जाँच ग्रुप', 't.me/nakli_x'); ALFA.D.linkDel(ALFA.D.links().find(z=>z.n==='Facebook').id); ALFA.D.linkPut(ALFA.D.links().find(z=>z.n==='Instagram').id, 'नया Insta', 'https://instagram.com/alfaacademykne'); String(Android.storePut('upd', 'बिना भेजा फ़ॉर्म'))")
     js(IDB % "s.put({src:'data:image/jpeg;base64,AAAA',up:0,at:1},'ALFA-900');t.oncomplete=()=>ok(1)")
     js(f"Android.idxPut('0', JSON.stringify([{{num:'{A}',name:'जाँच कुमार',kind:'अभिभावक',info:'अभिभावक, नमूना',info_en:'Guardian of Namuna',card:'[]',card_en:'[]',photo:'',dob:''}}]))"); time.sleep(2)
     a = snap(); say('पहले', json.dumps(a, ensure_ascii=False)); check('पुराने में नमूना भरा', len(a['note']) == 2 and len(a['sch']) == 2 and len(a['meta']) == 2 and 'AAAA' in a['photo'] and a['store'] == 'बिना भेजा फ़ॉर्म')
@@ -49,7 +49,7 @@ def main():
     time.sleep(max(0, due - time.time()) + 6); shot('u3_due'); t = texts(); check('अपडेट से पहले का शेड्यूल समय पर बजा (ऐप खोले बिना)', time.time() > due and 'अपडेट याद' in t, t[:300]); tap('हो गया')
 
     check('नया पन्ना खुला', web()); lg = str(js("nb('calls',5,'0').then(async r=>{const i=r.v[0].i,q=await nb('callsDel',JSON.stringify([i]),''),z=await nb('calls',5,'0');return JSON.stringify([q,z.v.some(c=>c.i===i)])})")); shot('u4_log'); check('कॉल-लॉग से हटाना बिना नई अनुमति पूछे चला', '"v":1' in lg and 'false' in lg, lg + str('android.permission.WRITE_CALL_LOG' in perms())); time.sleep(3); shot('u4_new'); b = snap(); say('बाद में', json.dumps(b, ensure_ascii=False))
-    g = str(js("JSON.stringify(ALFA.D.linkGroups().map(g=>[g.k,g.l.map(z=>z.n)]))")); check('1.2.2 के अपने लिंक: जोड़ा, बदला, हटाया, तीनों बचे', json.loads(g)[-1] == ['own', ['जाँच ग्रुप']] and 'नया Insta' in g and 'Facebook' not in g, g)
+    g = str(js("JSON.stringify(ALFA.D.linkGroups().map(g=>[g.k,g.l.map(z=>z.n)]))")); check('पुराने संस्करण के अपने लिंक: जोड़ा, बदला, हटाया, तीनों बचे', json.loads(g)[-1] == ['own', ['जाँच ग्रुप']] and 'नया Insta' in g and 'Facebook' not in g, g)
     for k, n in (('note', 'नोट'), ('sch', 'शेड्यूल'), ('meta', 'पहचान, नाम, पसंदीदा'), ('done', 'आज हो चुकी'), ('kv', 'सेटिंग और पूछताछ के पुराने कदम'), ('store', 'बिना भेजा फ़ॉर्म'), ('photo', 'बिना भेजी फ़ोटो')): check('हूबहू बचा: ' + n, a[k] == b[k])
     js(f"Android.idxPut('0', JSON.stringify([{{num:'{A}',name:'जाँच कुमार',kind:'अभिभावक',info:'अभिभावक, नमूना',info_en:'x',card:'[]',card_en:'[]',photo:'',dob:'',batch:'कॉम्बो',batch_en:'Combo',hostel:'1'}}]))"); time.sleep(2)
     sh('input keyevent HOME'); ring(); shot('u5_batch'); t = texts(); check('पुराने डेटाबेस में नए खाने चले: बैच, हॉस्टल', 'कॉम्बो' in t and 'हॉस्टल' in t, t[:300]); hang()

@@ -24,11 +24,11 @@ import java.util.List;
 
 /**
  * मूल डायलर वाली कॉल के ऊपर का कार्ड। छोटी पट्टी पर्दे के क़रीब एक तिहाई नीचे रहती है: ऊपर "उठाएँ/काटें" वाली सूचना और नीचे म्यूट, स्पीकर, काटें खुले रहें।
- * ऊपर-नीचे खींचकर जगह बदलती है (याद रहती है), दाएँ-बाएँ खिसकाने से हटती है। खुला कार्ड ऊपर रहता है और कॉल के दौरान आधे पर्दे से बड़ा नहीं होता।
+ * ऊपर-नीचे खींचकर जगह बदलती है (याद रहती है), दाएँ-बाएँ खिसकाने से हटती है। खुला कार्ड ऊपर रहता है और कॉल के दौरान पर्दे के ऊपरी 41% में ही रहता है (वहीं से म्यूट, स्पीकर वाले बटन शुरू होते हैं); बाकी बटन उसी में खिसकाकर।
  */
 final class ExtWin {
     static ExtWin one;
-    private static final float AT = .31f, LIVE = .52f, AFTER = .84f;
+    private static final float AT = .285f, LIVE = .41f, AFTER = .84f;
 
     private final Context c;
     private final WindowManager wm;
@@ -103,7 +103,7 @@ final class ExtWin {
         f.setPadding(Ui.dp(c, 8), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 10));
         LinearLayout r = Ui.row(c);
         r.setBackground(edge(22));
-        r.setElevation(Ui.dp(c, 8));
+        r.setElevation(Ui.dp(c, 4));
         r.setMinimumHeight(Ui.dp(c, 56));
         r.setPadding(Ui.dp(c, 8), Ui.dp(c, 5), Ui.dp(c, 8), Ui.dp(c, 5));
         LinearLayout.LayoutParams q = Ui.lp(Ui.dp(c, 42), Ui.dp(c, 42), 0);
@@ -151,7 +151,7 @@ final class ExtWin {
         f.setPadding(Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 12));
         LinearLayout p = Ui.col(c);
         p.setBackground(edge(24));
-        p.setElevation(Ui.dp(c, 8));
+        p.setElevation(Ui.dp(c, 4));
         p.setPadding(Ui.dp(c, 12), Ui.dp(c, 8), Ui.dp(c, 12), Ui.dp(c, 10));
         LinearLayout head = Ui.row(c);
         head.setMinimumHeight(Ui.dp(c, 48));
@@ -166,7 +166,7 @@ final class ExtWin {
         clock = Ui.line(c, "", 15, live ? Ui.oki : Ui.mut, true);
         r.addView(clock, Ui.lp(-2, -2, 0));
         View tag = Ui.tag(c, w, 14, Ui.ac);
-        if (tag == null && !(w.known ? w.kind : w.num).isEmpty()) tag = Ui.line(c, w.known ? Who.kindT(w.kind) : Who.pretty(w.num), 14, Ui.ac, true);
+        if (tag == null && !(w.known ? w.kind : w.num).isEmpty()) tag = Ui.line(c, !w.known ? Who.pretty(w.num) : w.kind.equals("नया छात्र") && !w.info.isEmpty() ? w.info : Who.kindT(w.kind), 14, Ui.ac, true);
         if (tag != null) { q = Ui.lp(0, -2, 1); q.leftMargin = Ui.dp(c, 9); r.addView(tag, q); }
         nm.addView(r);
         head.addView(nm, Ui.lp(0, -2, 1));
@@ -198,7 +198,7 @@ final class ExtWin {
             if (!w.known) Ui.add(in, Ui.btn(c, Ui.P_USER, L.t("नाम सहेजें", "Save name"), Ui.TEAL, 0xffffffff, 16, 46, v -> page("save")), 7);
             Ui.add(in, Ui.btn(c, Ui.P_X, L.t("हटाएँ", "Dismiss"), Ui.SLATE, 0xffffffff, 18, 48, v -> gone.run()), 9);
         }
-        int cap = Math.round(high() * (live ? LIVE : AFTER)) - bar() - Ui.dp(c, 90);
+        int cap = Math.round(high() * (live ? LIVE : AFTER)) - bar() - Ui.dp(c, live ? 88 : 90);
         ScrollView sc = new ScrollView(c) { @Override protected void onMeasure(int ww, int hh) { super.onMeasure(ww, MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST)); } };
         sc.setScrollbarFadingEnabled(false);
         sc.setFocusable(false);
