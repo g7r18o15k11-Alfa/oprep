@@ -910,7 +910,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), children: [
-          GoldHead(_runTitle, key: const ValueKey('rw_done_title'), size: 21),
+          GoldHead(_runTitle, key: const ValueKey('rw_done_title'), size: 22),
           const SizedBox(height: 8),
           if (t.byHand && t.gpsTimeMs != null) ...[
             FinishPick(s: s, handMs: t.elapsedMs, gpsMs: t.gpsTimeMs!, gap: (t.distance - t.targetMeters).round(), gps: _byGps, onPick: (x) => setState(() => _byGps = x)),

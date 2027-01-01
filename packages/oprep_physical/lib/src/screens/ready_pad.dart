@@ -60,7 +60,13 @@ class ReadyPad extends StatelessWidget {
     this.track = false,
     this.onTrack,
     this.onPain,
+    this.onFriend,
+    this.friend = false,
   });
+
+  /// A trial run for a friend; [friend] = one is set up, and the button goes back to the owner.
+  final VoidCallback? onFriend;
+  final bool friend;
 
   /// "It hurts", beside the start: a start without it means no pain.
   final VoidCallback? onPain;
@@ -146,13 +152,13 @@ class ReadyPad extends StatelessWidget {
           ),
           child: CustomPaint(
             painter: const Emboss(SlantBorder(slant: 9), depth: 4),
-            child: PFit(
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3), child: PFit(
             Column(mainAxisSize: MainAxisSize.min, children: [
               Text(time, style: numStyle(23, color: on ? G.onGold : PC.text.pg).copyWith(height: 1.2, shadows: on ? null : const [OpTextGlow(color: Color(0xB3000000), offset: Offset(0, 2), blurRadius: 1)])),
               if (sub != null) Text(sub, style: wTiny.copyWith(color: on ? G.onGold : tone.pg)),
             ]),
             alignment: Alignment.center,
-          )),
+          ))),
         ),
         const SizedBox(height: 3),
         Padding(padding: EdgeInsets.only(right: Plain.on ? 0 : 9), child: ColoredBox(color: on ? G.gold1.pg : tone.pg, child: const SizedBox(height: 2.5))),
@@ -231,8 +237,14 @@ class ReadyPad extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 128),
           child: Stack(children: [
-            Positioned.fill(child: WatchView(key: const ValueKey('rd_watch'), look: look, race: race, words: words, now: now, read: false)),
-            Positioned(right: 0, bottom: 0, child: _gps()),
+            Positioned.fill(bottom: onPain != null && !counting && MediaQuery.sizeOf(context).height < 720 ? 32 : 0, child: WatchView(key: const ValueKey('rd_watch'), look: look, race: race, words: words, now: now, read: false)),
+            Positioned(right: 0, bottom: onFriend != null && !counting ? 42 : 0, child: _gps()),
+            if (onFriend != null && !counting)
+              Positioned(
+                right: 0,
+                bottom: -6,
+                child: PlaceBtn(key: const ValueKey('rd_friend'), icon: friend ? Icons.person_rounded : Icons.group_rounded, label: s.t(friend ? 'fr_me' : 'fr_run'), on: friend, onTap: onFriend!),
+              ),
             if (onPain != null && !counting)
               Positioned(
                 left: 0,

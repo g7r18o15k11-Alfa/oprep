@@ -30,7 +30,7 @@ class AboutScreen extends StatelessWidget {
           edge: G.gold2,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Fit(st.s('ALFA फ़िज़िकल', 'ALFA Physical'), style: tTitle.copyWith(fontSize: 21, color: Plain.title(G.gold1)))),
+              Expanded(child: Fit(st.s('ALFA फ़िज़िकल', 'ALFA Physical'), style: tTitle.copyWith(fontSize: 22, color: Plain.title(G.gold1)))),
               const SizedBox(width: 8),
               OpTag('v$kAppVersion', fg: G.gold1, size: 13),
             ]),
@@ -50,7 +50,7 @@ class AboutScreen extends StatelessWidget {
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Icon(icon, size: 19, color: G.gold2),
                   const SizedBox(width: 9),
-                  Expanded(child: Text(st.s(hi, en), style: tBody.copyWith(fontSize: 14, height: 1.3))),
+                  Expanded(child: Text(st.s(hi, en), style: tBody.copyWith(fontSize: 15, height: 1.3))),
                 ]),
               ),
           ]),
@@ -59,11 +59,11 @@ class AboutScreen extends StatelessWidget {
         OpCard(
           color: PC.yellowBg,
           pad: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Text(st.s('अंक अभ्यास का अनुमान हैं, सरकारी नतीजा नहीं', 'Marks are practice estimates, not an official result'), style: tBody.copyWith(fontSize: 14, color: PC.yellowText)),
+          child: Text(st.s('अंक अभ्यास का अनुमान हैं, सरकारी नतीजा नहीं', 'Marks are practice estimates, not an official result'), style: tBody.copyWith(fontSize: 15, color: PC.yellowText)),
         ),
         const SizedBox(height: 14),
         Center(child: Text('ALFA ACADEMY', style: tTitle.copyWith(letterSpacing: 1.5, color: Plain.title(G.gold1.pg)))),
-        Center(child: Text('alfaacademy.in', style: tSmall.copyWith(fontSize: 14, color: PC.muted.pg))),
+        Center(child: Text('alfaacademy.in', style: tSmall.copyWith(fontSize: 15, color: PC.muted.pg))),
       ]),
     );
   }

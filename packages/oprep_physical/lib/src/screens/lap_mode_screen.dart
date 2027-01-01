@@ -51,7 +51,7 @@ class _LapModeScreenState extends State<LapModeScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 22, 16, 8), children: [
-                  GoldHead(s.t('lm_ask'), size: 25),
+                  GoldHead(s.t('lm_ask'), size: 26),
                   const SizedBox(height: 16),
                   for (final m in [widget.advised, if (widget.advised == LapMode.bank) LapMode.even else LapMode.bank]) ...[
                     _card(m),
@@ -95,8 +95,8 @@ class _LapModeScreenState extends State<LapModeScreen> {
               Row(children: [
                 Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined, size: 26, color: on ? const Color(0xFFFFE27A) : white),
                 const SizedBox(width: 10),
-                Expanded(child: PFit(Text(s.t('lm_${m.name}'), style: wTitle.copyWith(fontSize: 21, color: white)))),
-                if (m == widget.advised) PFit(Text(s.t('lm_advised'), style: wSmall.copyWith(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFFFFE27A)))),
+                Expanded(child: PFit(Text(s.t('lm_${m.name}'), style: wTitle.copyWith(fontSize: 22, color: white)))),
+                if (m == widget.advised) PFit(Text(s.t('lm_advised'), style: wSmall.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFFFFE27A)))),
               ]),
               const SizedBox(height: 10),
               Row(children: [
@@ -109,14 +109,14 @@ class _LapModeScreenState extends State<LapModeScreen> {
                       decoration: ShapeDecoration(shape: const SlantBorder(slant: 6), color: bank && i == 3 ? const Color(0xFFFFC21A) : const Color(0x66000000)),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         PFit(Text(fmtClock(x), style: numStyle(22, color: bank && i == 3 ? const Color(0xFF241500) : white)), alignment: Alignment.center),
-                        PFit(Text(s.f('lm_lap', {'n': i + 1}), style: wSmall.copyWith(fontSize: 13, color: bank && i == 3 ? const Color(0xFF241500) : white)), alignment: Alignment.center),
+                        PFit(Text(s.f('lm_lap', {'n': i + 1}), style: wSmall.copyWith(fontSize: 15, color: bank && i == 3 ? const Color(0xFF241500) : white)), alignment: Alignment.center),
                       ]),
                     ),
                   ),
                 ],
               ]),
               const SizedBox(height: 8),
-              Text(s.f('lm_${m.name}_why', {'t': fmtClock(bank ? widget.limit : widget.goal)}), style: wRow.copyWith(fontSize: 15.5, height: 1.3, color: white)),
+              Text(s.f('lm_${m.name}_why', {'t': fmtClock(bank ? widget.limit : widget.goal)}), style: wRow.copyWith(fontSize: 16, height: 1.3, color: white)),
             ]),
           ),
         ),

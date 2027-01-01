@@ -56,7 +56,7 @@ class _WarmupScreenState extends State<WarmupScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 22, 16, 8), children: [
-                  GoldHead(s.t('wu_ask'), size: 25),
+                  GoldHead(s.t('wu_ask'), size: 26),
                   const SizedBox(height: 16),
                   for (final (id, icon, colors) in _shin ? _soft : _steps) ...[
                     _step(id, icon, colors),
@@ -108,7 +108,7 @@ class _WarmupScreenState extends State<WarmupScreen> {
                     const SizedBox(width: 8),
                     Text(s.t('wu_${id}_n'), style: wTitle.copyWith(fontSize: 16, color: const Color(0xFFFFF1B8))),
                   ]),
-                  Text(s.t('wu_${id}_how'), style: wRow.copyWith(fontSize: 15.5, height: 1.25, color: _white)),
+                  Text(s.t('wu_${id}_how'), style: wRow.copyWith(fontSize: 16, height: 1.25, color: _white)),
                 ]),
               ),
               const SizedBox(width: 8),

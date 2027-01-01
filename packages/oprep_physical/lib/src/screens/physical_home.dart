@@ -36,6 +36,7 @@ import 'side_panel.dart';
 import 'coach_report_screen.dart';
 import 'level_panel.dart';
 import 'pain_check_screen.dart';
+import 'start_choices.dart';
 import 'practice_screen.dart';
 import 'measure_screen.dart';
 import 'test_board.dart';
@@ -720,6 +721,8 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             onLast: () => _openProgress(null),
             track: _set.track,
             onPain: widget.board ? _openPain : null,
+            onFriend: widget.board ? _openFriend : null,
+            friend: _trial != null,
             onTrack: widget.board ? (x) => _setSettings(_set.copyWith(track: x)) : null,
           )
         : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -768,7 +771,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             : _menuBtn(),
         const SizedBox(width: 10),
         Expanded(
-          child: switch (widget.playerName?.trim()) {
+          child: switch (_trial == null ? widget.playerName?.trim() : s.f('fr_tag', {'n': _trial!.name.isEmpty ? s.t('fr_friend') : _trial!.name})) {
             final n? when n.isNotEmpty => Align(alignment: Alignment.centerLeft, child: PlayerTag(n)),
             _ => PFit(Text(s.t('physical'), style: wTitle.copyWith(fontSize: 22, color: PC.text.pg))),
           },
@@ -880,6 +883,23 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   void _openReport() => _push(CoachReportScreen(
       s: s, runs: [for (final r in _runs) if (r.exam == _exam && r.gender == widget.gender && r.reachedTarget && !r.vehicle) r]..sort((a, b) => a.startedAt.compareTo(b.startedAt)), advise: (_) => const []));
 
+  /// A friend's trial run; null = the owner runs.
+  TrialRun? _trial;
+
+  void _openFriend() {
+    if (_trial != null) {
+      setState(() => _trial = null);
+      return;
+    }
+    _push(FriendScreen(
+        s: s,
+        exam: _exam,
+        onStart: (x) {
+          Navigator.of(context).pop();
+          setState(() => _trial = x);
+        }));
+  }
+
   void _openPain() => _push(PainCheckScreen(
       s: s,
       onGo: (_, _) => Navigator.of(context).pop()));
@@ -988,7 +1008,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
                       child: PFit(
                         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                           Text(runName(s, r), style: wSmall.copyWith(fontWeight: FontWeight.w600, color: WC.title)),
-                          Text(bandText(s, r, r.passBand), style: wTiny.copyWith(fontSize: 13, fontWeight: FontWeight.w400)),
+                          Text(bandText(s, r, r.passBand), style: wTiny.copyWith(fontSize: 15, fontWeight: FontWeight.w400)),
                         ]),
                         alignment: Alignment.centerRight,
                       ),

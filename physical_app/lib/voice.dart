@@ -191,7 +191,7 @@ class GuideSwitch extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(on ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 18, color: G.gold1.pg),
                 const SizedBox(width: 5),
-                Text(label, style: tSmall.copyWith(fontSize: 14, fontWeight: FontWeight.w700, color: G.text.pg)),
+                Text(label, style: tSmall.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: G.text.pg)),
               ]),
             ),
           ),

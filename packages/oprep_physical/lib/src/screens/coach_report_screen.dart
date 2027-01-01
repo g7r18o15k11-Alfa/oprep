@@ -112,18 +112,18 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
         ),
         const SizedBox(height: 8),
         Row(children: [
-          Icon(broken ? Icons.trending_down_rounded : Icons.check_circle_rounded, size: 24, color: broken ? PC.redText.pg : PC.greenText.pg),
+          Icon(broken ? Icons.flag_rounded : Icons.check_circle_rounded, size: 24, color: broken ? WC.title.pg : PC.greenText.pg),
           const SizedBox(width: 8),
-          Expanded(child: Text(broken ? s.f('cr_break', {'l': '${slow + 1}', 'n': '${(worst - fast).round()}'}) : s.t('cr_even'), style: wRow.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: broken ? PC.redText.pg : PC.greenText.pg))),
+          Expanded(child: Text(broken ? s.f('cr_break', {'l': '${slow + 1}', 'n': '${(worst - fast).round()}'}) : s.t('cr_even'), style: wRow.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: broken ? WC.title.pg : PC.greenText.pg))),
         ]),
       ]),
     );
   }
 
   Widget _bar(int i, double sec, double part, bool bad) {
-    final c = bad ? const [Color(0xFFFF8A8A), Color(0xFFD01F2E), Color(0xFF7A0D16)] : const [Color(0xFF8FF0B5), Color(0xFF27B163), Color(0xFF0D5A2F)];
+    final c = bad ? const [Color(0xFFFFE27A), Color(0xFFFF9D00), Color(0xFF8A4300)] : const [Color(0xFF8FF0B5), Color(0xFF27B163), Color(0xFF0D5A2F)];
     return Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-      PFit(Text(fmtClock(sec), style: numStyle(19, color: bad ? PC.redText.pg : PC.text.pg)), alignment: Alignment.center),
+      PFit(Text(fmtClock(sec), style: numStyle(19, color: bad ? WC.title.pg : PC.text.pg)), alignment: Alignment.center),
       const SizedBox(height: 3),
       Container(
         height: 78 * part,
@@ -150,7 +150,7 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(a.title, style: wRow.copyWith(fontSize: 16, fontWeight: FontWeight.w800, color: WC.title.pg)),
-              Text(a.text, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg)),
+              Text(a.text, style: wSmall.copyWith(fontSize: 16, color: PC.text.pg)),
             ]),
           ),
         ]),

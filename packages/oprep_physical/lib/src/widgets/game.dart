@@ -85,7 +85,7 @@ class _StartBtnState extends State<StartBtn> with SingleTickerProviderStateMixin
               child: Icon(Icons.play_arrow_rounded, size: 26, color: !on ? ink : (white ? const Color(0xFF157A3C) : const Color(0xFFFFD84D))),
             ),
             const SizedBox(width: 8),
-            Flexible(child: PFit(Text(widget.label, style: wRow.copyWith(color: ink, fontSize: 19, fontWeight: FontWeight.w800)), alignment: Alignment.center)),
+            Flexible(child: PFit(Text(widget.label, style: wRow.copyWith(color: ink, fontSize: 20, fontWeight: FontWeight.w800)), alignment: Alignment.center)),
           ]),
         ),
       ),
@@ -234,7 +234,7 @@ class ResultLcd extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(s.t('time'), style: wTiny.copyWith(fontSize: 13, color: const Color(0xFF27331F))),
+                Text(s.t('time'), style: wTiny.copyWith(fontSize: 15, color: const Color(0xFF27331F))),
                 Expanded(child: LcdDigits(ms: ms)),
               ]),
             ),
@@ -476,7 +476,7 @@ class NextGoal extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(fmtClock(goal), style: numStyle(24, color: const Color(0xFFFFE27A))),
                 const SizedBox(width: 10),
-                Text(s.f('nx_gain', {'n': '${now.ceil() - goal}'}), style: wSmall.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+                Text(s.f('nx_gain', {'n': '${now.ceil() - goal}'}), style: wSmall.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
               ]),
               alignment: Alignment.center),
         ),

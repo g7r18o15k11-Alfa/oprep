@@ -70,7 +70,7 @@ class TestBoard extends StatelessWidget {
     final failed = scores.where((e) => e.entered && !e.passed).length;
     return Column(key: const ValueKey('tb_board'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Expanded(child: PFit(Text(s.t('tb_title'), style: wTitle.copyWith(fontSize: 19, color: WC.title.pg)))),
+        Expanded(child: PFit(Text(s.t('tb_title'), style: wTitle.copyWith(fontSize: 20, color: WC.title.pg)))),
         const SizedBox(width: 8),
         if (locked)
           Icon(Icons.lock_rounded, size: 22, color: G.gold1.pg)
@@ -113,12 +113,12 @@ class TestBoard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
                 decoration: const ShapeDecoration(shape: SlantBorder(slant: 7), gradient: OpLinear(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Duo(0xFF27B163, 0xFF1B8A4B, 0xFF157A3C), Duo(0xFF116335, 0xFF116335, 0xFF157A3C)])),
-                child: Text(s.t('tb_enter'), style: wRow.copyWith(fontSize: 15, color: const Color(0xFFFFFFFF))),
+                child: Text(s.t('tb_enter'), style: wRow.copyWith(fontSize: 16, color: const Color(0xFFFFFFFF))),
               )
             else ...[
               Expanded(
                   flex: 6,
-                  child: PFit(Text(e.event == PetEvent.run ? fmtFinish(e.value!) : (e.rule.boolean ? '' : fmtEventValue(s, e.event, e.value, wholeFeet: e.rule.wholeFeet)), style: wRow.copyWith(fontSize: 17)),
+                  child: PFit(Text(e.event == PetEvent.run ? fmtFinish(e.value!) : (e.rule.boolean ? '' : fmtEventValue(s, e.event, e.value, wholeFeet: e.rule.wholeFeet)), style: wRow.copyWith(fontSize: 18)),
                       alignment: Alignment.centerRight)),
               const SizedBox(width: 10),
               SizedBox(
@@ -161,7 +161,7 @@ class TestBoardScreen extends StatelessWidget {
                 Expanded(
                   child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 10), children: [
                     if (playerName?.trim() case final n? when n.isNotEmpty) ...[Center(child: PlayerTag(n)), const SizedBox(height: 10)],
-                    GoldHead(examName(s, d.exam), size: 24),
+                    GoldHead(examName(s, d.exam), size: 26),
                     const SizedBox(height: 12),
                     TestBoard(s: s, day: d, onEnter: onEnter),
                   ]),
@@ -238,7 +238,7 @@ class LockCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(s.t('lock_title'), textAlign: TextAlign.center, style: wTitle.copyWith(color: WC.title)),
           const SizedBox(height: 2),
-          Text(s.t('lock_body'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15)),
+          Text(s.t('lock_body'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 16)),
           const SizedBox(height: 10),
           ActionBtn(key: const ValueKey('lock_open'), label: s.t('lock_open'), icon: Icons.workspace_premium_rounded, onTap: onPro),
         ]),

@@ -47,7 +47,7 @@ class _LevelScreenState extends State<LevelScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 26, 16, 8), children: [
-                  GoldHead(s.t('lv_ask'), size: 25),
+                  GoldHead(s.t('lv_ask'), size: 26),
                   const SizedBox(height: 18),
                   Row(children: [
                     for (final (i, m) in const [400, 1600, 0].indexed) ...[

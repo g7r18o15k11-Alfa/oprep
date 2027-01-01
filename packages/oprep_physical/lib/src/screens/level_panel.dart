@@ -45,7 +45,7 @@ class _LevelPanelState extends State<LevelPanel> {
     final goal = b == null || !b.passed ? r.bands.lastOrNull : (i == null || i == 0 ? null : r.bands[i - 1]);
     final goalSec = goal?.limit ?? widget.target.seconds;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      GoldHead(examName(s, log.exam), size: 24),
+      GoldHead(examName(s, log.exam), size: 26),
       const SizedBox(height: 8),
       Container(
         padding: const EdgeInsets.all(10),

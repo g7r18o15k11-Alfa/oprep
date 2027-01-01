@@ -8,8 +8,8 @@ import 'package:oprep_physical/oprep_physical.dart' show PC, physicalTheme;
 import 'package:oprep_style/oprep_style.dart';
 
 const tTitle = TextStyle(fontFamily: 'Mukta', fontSize: 18, fontWeight: FontWeight.w800, color: PC.text, height: 1.25);
-const tBody = TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, color: PC.text, height: 1.35);
-const tSmall = TextStyle(fontFamily: 'Mukta', fontSize: 13, color: PC.muted, height: 1.35);
+const tBody = TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600, color: PC.text, height: 1.35);
+const tSmall = TextStyle(fontFamily: 'Mukta', fontSize: 15, color: PC.muted, height: 1.35);
 
 void toast(BuildContext context, String msg) {
   ScaffoldMessenger.maybeOf(context)

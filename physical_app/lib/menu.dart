@@ -78,7 +78,7 @@ class AppMenu extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(11, 0, 4, 6),
             child: Text(st.s('नतीजा और मार्गदर्शन बोलकर। दौड़ के कोच की आवाज़ रनिंग घड़ी पर।', 'Speaks results and the guide. The running coach has its own switch on the watch.'),
-                style: tSmall.copyWith(fontSize: 12.5, color: PC.muted.pg)),
+                style: tSmall.copyWith(fontSize: 15, color: PC.muted.pg)),
           ),
           Strip(
               key: const ValueKey('m_backup'),

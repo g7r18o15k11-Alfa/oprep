@@ -28,7 +28,7 @@ class LanguageScreen extends StatelessWidget {
                       if (b.maxHeight > 700) const SizedBox(height: 70),
                       const BigTitle(),
                       SizedBox(height: b.maxHeight > 700 ? 56 : 30),
-                      const GoldHead('अपनी भाषा चुनिए  |  Choose your language', size: 19),
+                      const GoldHead('अपनी भाषा चुनिए  |  Choose your language', size: 20),
                       const SizedBox(height: 14),
                       _LangCard(id: 'hi', letter: 'अ', name: 'हिंदी', colors: const [Color(0xFFFFB347), Color(0xFFE0590A), Color(0xFF8A2C00)], onTap: () => st.chooseLang('hi')),
                       const SizedBox(height: 14),
@@ -118,7 +118,7 @@ class _LangCard extends StatelessWidget {
                         child: Text(name,
                             style: TextStyle(
                                 fontFamily: 'Mukta', fontSize: sub == null ? 32 : 25, fontWeight: FontWeight.w800, height: 1.2, color: const Color(0xFFFFFFFF), shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)]))),
-                    if (sub != null) FittedBox(fit: BoxFit.scaleDown, child: Text(sub!, style: const TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, height: 1.25, color: Color(0xFFFFFFFF)))),
+                    if (sub != null) FittedBox(fit: BoxFit.scaleDown, child: Text(sub!, style: const TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600, height: 1.25, color: Color(0xFFFFFFFF)))),
                   ]),
                 ),
                 const SizedBox(width: 8),

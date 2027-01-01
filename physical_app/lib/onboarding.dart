@@ -28,7 +28,7 @@ class OnboardingScreen extends StatelessWidget {
               ]),
               const SizedBox(height: 6),
               Text(st.s('दौड़, कूद और गोले का रिकॉर्ड, हर परीक्षा के हिसाब से', 'Your running, jump and shot put record, exam by exam'),
-                  style: tSmall.copyWith(fontSize: 14, color: PC.muted.pg)),
+                  style: tSmall.copyWith(fontSize: 15, color: PC.muted.pg)),
               ProfileForm(action: st.s('शुरू करें', 'Start'), onDone: () {}),
             ]),
           ),
@@ -46,7 +46,7 @@ class LangButtons extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         for (final (l, name) in const [('hi', 'हिंदी'), ('en', 'English')]) ...[
           if (l == 'en') const SizedBox(width: 2),
-          Slab(key: ValueKey('lang_$l'), label: name, selected: st.lang == l, onTap: () => st.setLang(l), height: 32, fontSize: 13.5, expand: false),
+          Slab(key: ValueKey('lang_$l'), label: name, selected: st.lang == l, onTap: () => st.setLang(l), height: 32, fontSize: 15, expand: false),
         ],
       ]);
 }

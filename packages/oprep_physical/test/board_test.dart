@@ -5,6 +5,7 @@ import 'package:oprep_physical/oprep_physical.dart';
 import 'package:oprep_physical/src/screens/coach_report_screen.dart';
 import 'package:oprep_physical/src/screens/lap_mode_screen.dart';
 import 'package:oprep_physical/src/screens/level_screen.dart';
+import 'package:oprep_physical/src/screens/start_choices.dart';
 import 'package:oprep_physical/src/screens/warmup_screen.dart';
 import 'package:oprep_physical/src/widgets/game.dart' show nextTestGoal;
 import 'package:oprep_physical/src/screens/measure_screen.dart';
@@ -110,7 +111,9 @@ void main() {
     await x.end();
   });
 
-  test('दर्द में टेस्ट कभी नहीं', () => expect(PainStage.values.map(planFor), [RunPlan.tempo, RunPlan.easy, RunPlan.rest, RunPlan.doctor]));
+  test('पहले से चुनी आवाज़: लड़के को महिला, लड़की को पुरुष', () => expect(PetGender.values.map(defaultVoice), [for (final g in PetGender.values) g == PetGender.male ? PetGender.female : PetGender.male]));
+
+  test('दर्द में सलाह कभी टेस्ट की नहीं', () => expect(PainStage.values.map(planFor), [RunPlan.tempo, RunPlan.easy, RunPlan.rest, RunPlan.doctor]));
 
   test('सेकंड बचाओ: Boss के 80-80-80, और छात्र के बस से तेज़ नहीं', () {
     expect(bankLaps(limit: 360, lap: 80, ability: 320), (lap: 80, last: 120));
@@ -153,6 +156,8 @@ void main() {
         ('pain_1', PainCheckScreen(s: s, onGo: (_, _) {})),
         ('pain_1b', PainCheckScreen(key: const ValueKey(1), s: s, onGo: (_, _) {}, startPlace: 'shin')),
         for (final x in PainStage.values) ('pain_${x.name}', PainCheckScreen(key: ValueKey(x), s: s, onGo: (_, _) {}, start: (place: 'shin', stage: x))),
+        ('talk', TalkModeScreen(s: s, onDone: (_, _) {})),
+        ('friend', FriendScreen(s: s, exam: PetExam.sipahi, name: 'रोहन', onStart: (_) {})),
         ('warmup', WarmupScreen(s: s, onReady: () {})),
         ('cool', themed(Scaffold(body: CooldownView(s: s, ms: 309600, left: 32, onResult: () {})))),
         ('rhythm', PracticeScreen(key: const ValueKey(3), s: s, exam: PetExam.sipahi, rule: rule, target: null, rhythm: true)),

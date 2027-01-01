@@ -60,7 +60,7 @@ class _ProfileFormState extends State<ProfileForm> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _label(st.s('नाम', 'Name'), st.s('(ज़रूरी नहीं) कोच इसी से पुकारेगा', '(optional) the coach calls you by it')),
+      _label(st.s('नाम', 'Name'), st.s('(ज़रूरी नहीं) कोच इसी नाम से पुकारे', '(optional) the coach calls you by it')),
       SizedBox(
         height: MediaQuery.textScalerOf(context).scale(16) * 1.3 + 18,
         child: TextField(
@@ -83,7 +83,7 @@ class _ProfileFormState extends State<ProfileForm> {
         items: [('M', st.s('पुरुष', 'Male')), ('F', st.s('महिला', 'Female')), ('T', st.s('ट्रांसजेंडर', 'Transgender'))],
         value: _gender,
         height: 38,
-        fontSize: 15,
+        fontSize: 16,
         onPick: (g) => setState(() => _gender = g),
       ),
       _label(st.s('परीक्षा', 'Exams'), st.s('एक या ज़्यादा चुनें', 'choose one or more')),

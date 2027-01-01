@@ -157,7 +157,7 @@ class RunBandBox extends StatelessWidget {
       case _BoxLook.strip:
         // संख्या और "से कम / तक" अलग पंक्तियों में, भाषा के क्रम से
         final time = fit(Text(band.time, maxLines: 1, style: numStyle(18, color: fg)), 20);
-        final word = fit(Text(band.template.replaceAll('{v}', '').trim(), maxLines: 1, style: words.copyWith(fontSize: 12.5)), 16);
+        final word = fit(Text(band.template.replaceAll('{v}', '').trim(), maxLines: 1, style: words.copyWith(fontSize: 14)), 16);
         child = Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (band.template.startsWith('{v}')) ...[time, word] else ...[word, time],
           const SizedBox(height: 2),
@@ -181,7 +181,7 @@ class RunBandBox extends StatelessWidget {
         pad: switch (_look) {
           _BoxLook.big => const EdgeInsets.fromLTRB(10, 5, 10, 5),
           _BoxLook.line => const EdgeInsets.fromLTRB(12, 5, 12, 5),
-          _BoxLook.strip => const EdgeInsets.fromLTRB(4, 6, 4, 6),
+          _BoxLook.strip => const EdgeInsets.fromLTRB(7, 6, 7, 6),
         },
         child: child,
       ),

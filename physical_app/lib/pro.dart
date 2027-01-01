@@ -42,7 +42,7 @@ class _ProScreenState extends State<ProScreen> {
           child: Column(children: [
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), children: [
-                GoldHead(st.s('कोच साथ, तो हर कदम पर बात', 'Your coach on every lap'), size: 23),
+                GoldHead(st.s('कोच साथ, तो हर कदम पर बात', 'Your coach on every lap'), size: 22),
                 const SizedBox(height: 10),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   for (final (icon, hi, en, color) in const [
@@ -76,7 +76,7 @@ class _ProScreenState extends State<ProScreen> {
                 onTap: widget.onCheck,
                 child: SizedBox(
                   height: 44,
-                  child: Center(child: Text(st.s('मेरा भुगतान जाँचें', 'Check my payment'), style: wRow.copyWith(fontSize: 15, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg))),
+                  child: Center(child: Text(st.s('मेरा भुगतान जाँचें', 'Check my payment'), style: wRow.copyWith(fontSize: 16, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg))),
                 ),
               ),
             ),
@@ -98,7 +98,7 @@ class _ProScreenState extends State<ProScreen> {
           child: CustomPaint(painter: const Emboss(ChamferShape(cut: 10), depth: 3.5, light: .5), child: Icon(icon, size: 27, color: const Color(0xFFFFFFFF))),
         ),
         const SizedBox(height: 5),
-        Text(text, textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 13, height: 1.2, fontWeight: FontWeight.w700, color: PC.text.pg)),
+        Text(text, textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, height: 1.2, fontWeight: FontWeight.w700, color: PC.text.pg)),
       ]);
 
   Widget _card(ProPlan p, AppState st) {
@@ -115,7 +115,7 @@ class _ProScreenState extends State<ProScreen> {
         behavior: HitTestBehavior.opaque,
         onTap: pick,
         child: Container(
-          height: MediaQuery.sizeOf(context).height > 740 ? 86 : 72,
+          constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height > 740 ? 86 : 72),
           decoration: ShapeDecoration(
             shape: shape,
             color: !on && (Duo.golden || Plain.on) ? WC.row.pg : null,
@@ -133,12 +133,12 @@ class _ProScreenState extends State<ProScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    FittedBox(fit: BoxFit.scaleDown, child: Text(st.s(p.hi, p.en), style: wRow.copyWith(fontSize: 17, fontWeight: FontWeight.w800, color: ink))),
-                    FittedBox(fit: BoxFit.scaleDown, child: Text(st.s('PRO: ${p.daysHi}', 'PRO: ${p.daysEn}'), style: wSmall.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: ink))),
+                    Text(MediaQuery.sizeOf(context).width < 350 ? st.s(p.hi.replaceAll(' गिफ्ट कीजिए', ''), p.en) : st.s(p.hi, p.en), style: wRow.copyWith(fontSize: 18, height: 1.2, fontWeight: FontWeight.w800, color: ink)),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(st.s('PRO: ${p.daysHi}', 'PRO: ${p.daysEn}'), style: wSmall.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: ink))),
                   ]),
                 ),
                 const SizedBox(width: 8),
-                Text('₹${p.rupees}', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 27, fontWeight: FontWeight.w700, color: on ? const Color(0xFF2A1700) : WC.title.pg)),
+                Text('₹${p.rupees}', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 26, fontWeight: FontWeight.w700, color: on ? const Color(0xFF2A1700) : WC.title.pg)),
               ]),
             ),
           ),

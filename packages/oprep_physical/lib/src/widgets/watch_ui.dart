@@ -32,8 +32,8 @@ abstract final class WC {
 /// Heading and number sizes of the new pages.
 const wTitle = TextStyle(fontFamily: 'Mukta', fontSize: 20, fontWeight: FontWeight.w600, color: PC.text, height: 1.35, leadingDistribution: TextLeadingDistribution.even);
 const wRow = TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600, color: PC.text, height: 1.3, leadingDistribution: TextLeadingDistribution.even);
-const wSmall = TextStyle(fontFamily: 'Mukta', fontSize: 14, color: PC.text, height: 1.35, leadingDistribution: TextLeadingDistribution.even);
-const wTiny = TextStyle(fontFamily: 'Mukta', fontSize: 12, fontWeight: FontWeight.w600, color: PC.text, height: 1.3, leadingDistribution: TextLeadingDistribution.even);
+const wSmall = TextStyle(fontFamily: 'Mukta', fontSize: 15, color: PC.text, height: 1.35, leadingDistribution: TextLeadingDistribution.even);
+const wTiny = TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, color: PC.text, height: 1.3, leadingDistribution: TextLeadingDistribution.even);
 
 /// Night sky with a warm light in the corner; plain white in the white theme.
 class PageBack extends StatelessWidget {
@@ -343,7 +343,7 @@ class PopCard extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(text, style: wRow.copyWith(fontSize: 15)),
+                Text(text, style: wRow.copyWith(fontSize: 16)),
                 if (sub != null) Text(sub!, style: pSmall),
               ]),
             ),

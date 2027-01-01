@@ -126,9 +126,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     ],
                   ]),
                   const SizedBox(height: 14),
-                  Text(s.t('pc_rhythm_how'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 16.5, height: 1.35, color: PC.text.pg)),
+                  Text(s.t('pc_rhythm_how'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 16, height: 1.35, color: PC.text.pg)),
                 ],
-                if (_meters <= 100 && !_two) Padding(padding: const EdgeInsets.only(top: 10), child: Text(s.t('pc_100'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg))),
+                if (_meters <= 100 && !_two) Padding(padding: const EdgeInsets.only(top: 10), child: Text(s.t('pc_100'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 16, color: PC.text.pg))),
               ]),
             ),
             Padding(

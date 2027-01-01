@@ -9,8 +9,9 @@ import '../widgets/emboss.dart';
 import '../widgets/game.dart';
 import '../widgets/watch_ui.dart';
 
-/// What today allows, by the pain. A test needs a leg that is fully well, so it is never one of the answers here.
-enum RunPlan { tempo, easy, rest, doctor }
+/// What today allows, by the pain. A test is never advised with pain, but nothing is locked: the runner
+/// decides, and is not asked again.
+enum RunPlan { test, tempo, easy, rest, doctor }
 
 /// The director's own check: press the spot. Not even then; only when pressed; while running; walking or at night too.
 enum PainStage { none, press, running, rest }
@@ -31,7 +32,7 @@ class PainCheckScreen extends StatefulWidget {
   /// Advice for this very place from the host's table, instead of the general line.
   final String Function(PainAnswer a)? text;
 
-  /// The runner's way on; with pain there is no way to a test.
+  /// The runner's way on; the advice first, a test only when they insist.
   final void Function(RunPlan plan, PainAnswer? pain) onGo;
   final PainAnswer? start;
   @override
@@ -58,7 +59,7 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
             top: false,
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 26, 16, 20), children: switch ((_place, _stage)) {
               (null, _) => [
-                  GoldHead(s.t('pk_ask'), size: 25),
+                  GoldHead(s.t('pk_ask'), size: 26),
                   const SizedBox(height: 18),
                   for (var i = 0; i < painPlaces.length; i += 2) ...[
                     Row(children: [
@@ -71,7 +72,7 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
                   ],
                 ],
               (_, null) => [
-                  GoldHead(s.t('pk_when'), size: 25),
+                  GoldHead(s.t('pk_when'), size: 26),
                   const SizedBox(height: 20),
                   for (final (x, c, i) in [(PainStage.none, _green, Icons.sentiment_satisfied_alt_rounded), (PainStage.press, _amber, Icons.touch_app_rounded), (PainStage.running, _red, Icons.warning_rounded), (PainStage.rest, _deep, Icons.local_hospital_rounded)]) ...[
                     BigChoice(key: ValueKey('pk_${x.name}'), icon: i, label: s.t('pk_s_${x.name}'), colors: c, onTap: () => setState(() => _stage = x)),
@@ -87,6 +88,7 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
   List<Widget> _result(PainAnswer a) {
     final plan = planFor(a.stage), stop = plan == RunPlan.rest || plan == RunPlan.doctor;
     final (icon, colors) = switch (plan) {
+      RunPlan.test => (Icons.timer_rounded, _green), // never advised here
       RunPlan.tempo => (Icons.directions_run_rounded, _green),
       RunPlan.easy => (Icons.directions_walk_rounded, _amber),
       RunPlan.rest => (Icons.bedtime_rounded, _blue),
@@ -102,7 +104,7 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      GoldHead(s.t('pk_h_${plan.name}'), size: 27),
+      GoldHead(s.t('pk_h_${plan.name}'), size: 26),
       const SizedBox(height: 8),
       Text(widget.text?.call(a) ?? s.t('pk_t_${plan.name}'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 18, height: 1.4, color: PC.text.pg)),
       const SizedBox(height: 24),
@@ -111,8 +113,10 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
         const SizedBox(height: 14),
         PlaceBtn(key: const ValueKey('pk_rest'), icon: Icons.bedtime_rounded, label: s.t('pk_b_rest'), on: false, height: 50, onTap: () => widget.onGo(RunPlan.rest, a)),
       ],
+      const SizedBox(height: 14),
+      PlaceBtn(key: const ValueKey('pk_test'), icon: Icons.timer_rounded, label: s.t('pk_anyway'), on: false, height: 50, onTap: () => widget.onGo(RunPlan.test, a)),
       const SizedBox(height: 20),
-      Text(s.t('pk_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 14, color: PC.text.pg)),
+      Text(s.t('pk_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg)),
     ];
   }
 }

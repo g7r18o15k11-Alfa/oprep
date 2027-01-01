@@ -273,7 +273,7 @@ class RunLiveView extends StatelessWidget {
               Text(
                   sc == null ? s.t('est_tag') : '${fmtClock(sc.value!)} ${s.t('est_tag')}',
                   key: const ValueKey('rw_proj'),
-                  style: wTiny.copyWith(fontSize: 13, fontWeight: FontWeight.w400, color: const Color(0xFFF3F5FF))),
+                  style: wTiny.copyWith(fontSize: 15, fontWeight: FontWeight.w400, color: const Color(0xFFF3F5FF))),
             ])),
           ),
         ),
@@ -409,7 +409,7 @@ class _Say extends StatelessWidget {
   final Color color;
   final IconData icon;
 
-  static const _style = TextStyle(fontFamily: 'Mukta', fontSize: 15, fontWeight: FontWeight.w600, height: 1.3, leadingDistribution: TextLeadingDistribution.even);
+  static const _style = TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600, height: 1.3, leadingDistribution: TextLeadingDistribution.even);
 
   @override
   Widget build(BuildContext context) {

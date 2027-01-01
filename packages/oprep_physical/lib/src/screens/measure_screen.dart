@@ -58,7 +58,7 @@ class _MeasureScreenState extends State<MeasureScreen> {
                 if (w != null) Center(child: Text(s.f('mt_left', {'n': '$left'}), style: numStyle(26, color: PC.greenText.pg))),
                 const SizedBox(height: 6),
                 if (widget.accuracy case final a?) Center(child: Text('${s.t('rd_gps')} ±$a ${s.t('rn_m')}', style: wRow.copyWith(fontSize: 16, color: PC.greenText.pg))),
-                Text(s.t('mt_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg)),
+                Text(s.t('mt_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 16, color: PC.text.pg)),
                 if (w == null && widget.tracks.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   GoldHead(s.t('mt_saved'), size: 18),
