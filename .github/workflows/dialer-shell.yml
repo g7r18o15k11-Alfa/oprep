@@ -1,0 +1,76 @@
+# ALFA फ़ोन (निदेशक का निजी कॉन्टैक्ट + डायलर ऐप) का Android "खोल" और उसकी emulator जाँच।
+# पन्ना (UI) और निजी सेटिंग खोल में नहीं; बाद में inject_sign.py से जुड़ती और निजी चाबी से साइन होती हैं।
+# नतीजे केवल draft release में: dl-shell-<run> (unsigned APK + औज़ार), dl-emu-<run> (जाँच के चित्र और लॉग)।
+name: Dialer shell
+on:
+  push:
+    paths: ['dialer_app/android/**', 'dialer_app/test/emu_test.py', 'dialer_app/web/**', '.github/workflows/dialer-shell.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'dialer_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Unsigned release APK
+        working-directory: dialer_app/android
+        run: for i in 1 2 3; do gradle --no-daemon assembleRelease && break; sleep 45; done; ls app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Draft release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e
+          mkdir out
+          cp dialer_app/android/app/build/outputs/apk/release/app-release-unsigned.apk out/dl-shell-unsigned.apk
+          gh release create "dl-shell-${{ github.run_number }}" out/* --draft --target "${{ github.sha }}" --title "Dialer shell ${{ github.run_number }}" --notes "ALFA फ़ोन का खोल (बिना पन्ने और सेटिंग के)।"
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { api: ['30', '34'] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'dialer_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Debug APK
+        run: |
+          (cd dialer_app/web && npm ci --no-audit --no-fund && NODE_MODULES=$PWD/node_modules bash build.sh)
+          mkdir -p dialer_app/android/app/src/main/assets/www && cp -r dialer_app/web/dist/. dialer_app/android/app/src/main/assets/www/
+          cd dialer_app/android && for i in 1 2 3; do gradle --no-daemon assembleDebug && break; sleep 45; done; ls app/build/outputs/apk/debug/app-debug.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p out
+            adb install -r -g dialer_app/android/app/build/outputs/apk/debug/app-debug.apk
+            timeout 2100 python3 dialer_app/test/emu_test.py out || true
+      - name: नतीजे
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls out || exit 0
+          tar czf dl-emu-${{ matrix.api }}.tar.gz out
+          gh release create "dl-emu-${{ matrix.api }}-${{ github.run_number }}" dl-emu-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "Dialer emulator api ${{ matrix.api }} run ${{ github.run_number }}" --notes "कॉल की जाँच के नतीजे (सब नंबर नक़ली)।"
+          ! grep -q '^FAIL' out/log.txt

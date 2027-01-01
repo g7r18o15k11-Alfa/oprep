@@ -1,0 +1,72 @@
+# साइन की हुई release APK को emulator पर लगाकर देखना। वही खोल (draft release "Dialer shell N"), वही पन्ना और वही
+# make_apk.sh, जिनसे असली APK बनती है। केवल चाबी यहीं बनी अस्थायी है और शीट की ID TEST (repo सार्वजनिक है)।
+name: Dialer signed APK
+on:
+  push:
+    paths: ['dialer_app/android/**', 'dialer_app/web/**', 'dialer_app/test/signed_test.py', '.github/workflows/dialer-signed.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  signed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { api: ['30', '34'] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'dialer_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: साइन की हुई APK
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e
+          # repo में दूसरे कामों की release भी सैकड़ों हैं और सूची समय के क्रम में नहीं आती: सब पन्ने देखकर सबसे नया
+          get() { for n in 1 2 3 4 5 6; do gh api "repos/${{ github.repository }}/releases?per_page=100&page=$n" --jq ".[]|select((.name|test(\"^Dialer shell [0-9]\")) and (.assets|length>0) and ($1))|.created_at+\" \"+.name+\" \"+(.assets[0].id|tostring)"; done | sort | tail -1 | cut -d' ' -f2-; }
+          for i in $(seq 1 25); do r=$(get ".target_commitish==\"${{ github.sha }}\"" || true); case "$r" in Dialer*[0-9]) break;; esac; r=; sleep 20; done     # इसी commit का खोल बन रहा हो तो रुकें
+          [ -n "$r" ] || r=$(get true); echo "खोल: $r"; id=${r##* }
+          gh api -H "Accept: application/octet-stream" "repos/${{ github.repository }}/releases/assets/$id" > shell.apk
+          bt=$(ls -d $ANDROID_HOME/build-tools/3[4-6]* | sort -V | tail -1); mkdir -p sd/lib; cp -r $bt/lib64 sd/; cp $bt/zipalign sd/; cp $bt/lib/apksigner.jar sd/lib/
+          printf test1234 > sd/pass.txt
+          keytool -genkeypair -keystore sd/alfa-leads.jks -storepass test1234 -keypass test1234 -alias alfa -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+          echo "window.ALFA_CFG = { sheetId: 'TEST', leadsId: 'TEST' };" > config.js
+          (cd dialer_app/web && npm ci --no-audit --no-fund)
+          NODE_MODULES=$PWD/dialer_app/web/node_modules bash dialer_app/make_apk.sh shell.apk config.js sd signed.apk
+          mkdir -p out; unzip -v signed.apk | awk '{print $7,$8}' | sort > out/crc.txt
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.api == '30'
+        with: { gradle-version: '8.14.3' }
+      - name: Debug APK (केवल लॉक वाली जाँच के लिए)
+        if: matrix.api == '30'
+        run: |
+          mkdir -p dialer_app/android/app/src/main/assets/www && cp -r dialer_app/web/dist/. dialer_app/android/app/src/main/assets/www/
+          cd dialer_app/android && for i in 1 2 3; do gradle --no-daemon assembleDebug && break; sleep 45; done; ls app/build/outputs/apk/debug/app-debug.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p out lock
+            timeout 1200 python3 dialer_app/test/signed_test.py signed.apk out || true
+            if [ "${{ matrix.api }}" = 30 ]; then adb install -r -g dialer_app/android/app/build/outputs/apk/debug/app-debug.apk; timeout 500 python3 dialer_app/test/emu_test.py lock lock || true; fi
+      - name: नतीजे
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls out || exit 0
+          tar czf dl-signed-${{ matrix.api }}.tar.gz out lock
+          gh release create "dl-signed-${{ matrix.api }}-${{ github.run_number }}" dl-signed-${{ matrix.api }}.tar.gz --draft --target "${{ github.sha }}" --title "Dialer signed api ${{ matrix.api }} run ${{ github.run_number }}" --notes "साइन की हुई APK की जाँच (सब नंबर नक़ली)।"
+          ! grep -q '^FAIL' out/log.txt lock/log.txt
