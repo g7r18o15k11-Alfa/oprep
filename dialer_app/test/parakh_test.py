@@ -17,11 +17,12 @@ def main():
     x = sh(f'dumpsys package {PKG}'); check('जाँच वाला दरवाज़ा नहीं', 'TestRx' not in x and 'DEBUGGABLE' not in x)
     sh(f'am start -W -n {PKG}/in.alfaacademy.dialer.MainActivity'); ok = wait(lambda: 'फ़ोन की अनुमतियाँ' in texts(), 60); shot('p1_open'); check('खुला, अनुमति का पन्ना आया', ok and 'कॉलर ID बनाएँ' in texts(), texts()[:300])
     tap('^अगला: कॉलर ID'); time.sleep(2); shot('p2_cid'); tap('^ALFA फ़ोन परख$'); tap('(?i)^set as default$'); check('कॉलर ID बना (असली बटन से)', wait(scr), texts()[:300]); check('डायलर वही पुराना रहा', role() == old, role())
-    time.sleep(1); tap('^अगला: कॉन्टैक्ट')
-    for _ in range(6):
-        if not tap('(?i)^(allow|while using the app|allow all)$', 2): break
+    time.sleep(1); tap('^अगला: कॉन्टैक्ट', 2) or tap('^दें$')
+    for _ in range(9):
+        if 'फ़ोन की अनुमतियाँ' in texts(): break
+        tap('(?i)^(allow|while using the app|allow all)$', 2)
     time.sleep(1); shot('p3_perm'); t = texts(); p = set(re.findall(r'(android\.permission\.\w+): granted=true', sh(f'dumpsys package {PKG}'))); check('अनुमतियाँ मिलीं, फ़ोन-स्थिति भी उसी में', {f'android.permission.{k}' for k in ('READ_CONTACTS', 'READ_CALL_LOG', 'CALL_PHONE', 'READ_PHONE_STATE')} <= p, p)
-    'अगला: सूचना' in t and tap('^अगला: सूचना'); tap('(?i)^allow$', 2); time.sleep(1); tap('^अगला: दूसरे ऐप'); time.sleep(3); shot('p4_overlay'); check('"दूसरे ऐप के ऊपर" की सेटिंग खुली', 'settings' in top().lower(), top()); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh('input keyevent HOME'); time.sleep(1)
+    'अगला: सूचना' in t and tap('^अगला: सूचना'); tap('(?i)^allow$', 2); time.sleep(1); got = 'allow' in sh(f'appops get {PKG} SYSTEM_ALERT_WINDOW').lower(); got or tap('^अगला: दूसरे ऐप'); time.sleep(3); shot('p4_overlay'); check('"दूसरे ऐप के ऊपर": कॉलर ID के साथ ही मिली, या उसकी सेटिंग खुली', got or 'settings' in top().lower(), (got, top())); sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh('input keyevent HOME'); time.sleep(1)
     adb('emu', 'gsm', 'call', A); check('कॉल पर कार्ड आया, परख वाली प्रति का', wait(lambda: PKG in win()), win()[:300]); time.sleep(3); shot('p5_ring'); adb('emu', 'gsm', 'accept', A); time.sleep(4); shot('p6_talk'); tap('^नोट$') if SDK >= 34 else None; time.sleep(2); shot('p7_card'); adb('emu', 'gsm', 'cancel', A); time.sleep(6); shot('p8_after')
     x = sh(f'dumpsys package {OLDP}'); check('पुराना ऐप वैसा ही: 1.2.3', 'versionName=1.2.3' in x); n = sh(f'run-as {OLDP} ls databases'); check('पुराने ऐप का डेटा बचा', 'alfa.db' in n, n)
     check('कहीं नहीं गिरा', alive() and not re.search(r'FATAL EXCEPTION[\s\S]{0,200}' + re.escape(OLDP), adb('logcat', '-d', '-s', 'AndroidRuntime:E'))); open(f'{OUT}/logcat.txt', 'w').write(adb('logcat', '-d')[-300000:])
