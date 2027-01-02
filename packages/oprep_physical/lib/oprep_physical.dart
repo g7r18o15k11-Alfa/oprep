@@ -39,6 +39,9 @@ export 'src/screens/start_choices.dart' show TalkModeScreen, TrialRun, defaultVo
 export 'src/screens/warmup_screen.dart' show WarmupScreen;
 export 'src/screens/technique_screen.dart' show TechniqueScreen;
 export 'src/screens/workouts_screen.dart' show WorkoutsScreen;
+export 'src/practice_run.dart' show PracticeRun;
+export 'src/screens/measure_screen.dart' show MyTrack;
+export 'src/coach_report.dart' show CoachBook;
 export 'src/rule_book.dart';
 export 'src/services.dart';
 export 'src/strings.dart' show PStrings;

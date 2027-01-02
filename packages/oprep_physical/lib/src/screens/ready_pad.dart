@@ -12,13 +12,14 @@ import '../widgets/emboss.dart';
 import '../widgets/game.dart';
 import '../widgets/watch_faces.dart';
 import '../widgets/watch_ui.dart';
+import 'practice_screen.dart' show metersName;
 import 'home_widgets.dart' show PFit;
 import 'test_board.dart' show ProGate;
 
 WatchWords watchWords(PStrings s) => WatchWords(meter: s.t('rn_m'), kmh: s.t('rn_kmh'), lap: (a, b) => s.f('rn_lap_of', {'a': a, 'b': b}), go: s.t('cd_go'));
 
 /// "1 मील", without the bracket.
-String runName(PStrings s, EventRule r) => s.t(r.implementKey!).split(' (').first;
+String runName(PStrings s, EventRule r) => r.implementKey == null ? metersName(s, r.distanceMeters!.round()) : s.t(r.implementKey!).split(' (').first;
 
 /// What GPS is doing; [m] = accuracy.
 enum GpsState { off, searching, weak, ready }
@@ -62,7 +63,11 @@ class ReadyPad extends StatelessWidget {
     this.onPain,
     this.onFriend,
     this.friend = false,
+    this.practice,
   });
+
+  /// The name of a run that is not a test: one distance and one time, nothing to choose.
+  final String? practice;
 
   /// A trial run for a friend; [friend] = one is set up, and the button goes back to the owner.
   final VoidCallback? onFriend;
@@ -211,17 +216,18 @@ class ReadyPad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final all = RunTarget.choices(exam, gender, rule), race = WatchRace.of(target), words = watchWords(s);
+    final all = practice != null ? const <RunTarget>[] : RunTarget.choices(exam, gender, rule), race = WatchRace.of(target), words = watchWords(s);
     Widget quiet(Widget x) => counting ? Visibility.maintain(visible: false, child: x) : x;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (tools != null) quiet(_fact()),
-      quiet(GoldHead(s.f(rule.scored ? 'rd_bands_marks' : 'rd_bands_pass', {'e': s.t('exam_short_${exam.id}')}), key: const ValueKey('rd_bands_head'))),
+      quiet(GoldHead(practice ?? s.f(rule.scored ? 'rd_bands_marks' : 'rd_bands_pass', {'e': s.t('exam_short_${exam.id}')}), key: const ValueKey('rd_bands_head'))),
       const SizedBox(height: 2),
       quiet(Row(children: [
         for (final (i, t) in all.indexed) ...[
           if (i > 0) SizedBox(width: Plain.on ? 6 : 4),
           Expanded(child: _tile(t, _tones[i % _tones.length])),
         ],
+        if (practice != null) Expanded(child: PFit(Text('${runName(s, rule)} · ${fmtClock(target.seconds)}', key: const ValueKey('rd_practice'), style: numStyle(30, color: PC.text.pg)), alignment: Alignment.center)),
       ])),
       if (onTrack case final f?) ...[
         const SizedBox(height: 4),

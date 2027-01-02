@@ -69,14 +69,14 @@ class _LevelPanelState extends State<LevelPanel> {
         Row(children: [
           Expanded(child: _tile('pr_now', fmtFinish(now), n == null ? '' : verdictText(s, n), Icons.speed_rounded, const [Color(0xFF3F67E8), Color(0xFF1B2F86)])),
           const SizedBox(width: 8),
-          Expanded(child: _tile('pr_best', fmtFinish(best!), b == null ? '' : verdictText(s, b), Icons.emoji_events_rounded, const [Color(0xFF27B163), Color(0xFF0D5A2F)])),
+          Expanded(child: _tile('pr_best', fmtFinish(best!), b == null ? '' : verdictText(s, b), Icons.emoji_events_rounded, const [Color(0xFF177A40), Color(0xFF0A4725)])),
         ]),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(
-              child: _tile('pr_goal', fmtClock(goalSec.round()), goal == null || !r.scored ? '' : '${goal.marks}', Icons.flag_rounded, const [Color(0xFFF08A24), Color(0xFF9A3F00)])),
+              child: _tile('pr_goal', fmtClock(goalSec.round()), goal == null || !r.scored ? '' : '${goal.marks}', Icons.flag_rounded, const [Color(0xFFB85208), Color(0xFF7A3000)])),
           const SizedBox(width: 8),
-          Expanded(child: _tile('pr_runs', '${widget.runs}', '', Icons.directions_run_rounded, const [Color(0xFF8B55E8), Color(0xFF42208F)])),
+          Expanded(child: _tile('pr_runs', '${widget.runs}', '', Icons.directions_run_rounded, const [Color(0xFF6C3AC6), Color(0xFF351A74)])),
         ]),
         if (best > goalSec) ...[
           const SizedBox(height: 12),
@@ -94,7 +94,7 @@ class _LevelPanelState extends State<LevelPanel> {
           shadows: const [OpGlow(color: Color(0x80000000), offset: Offset(0, 4), blurRadius: 2)],
         ),
         child: CustomPaint(
-          painter: const Emboss(ChamferShape(cut: 11), depth: 4, light: .5, gloss: .16),
+          painter: const Emboss(ChamferShape(cut: 11), depth: 4, light: .35, gloss: .07),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

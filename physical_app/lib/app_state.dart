@@ -160,7 +160,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
   }
 
   void countRun(RunSession r) {
-    if (!r.reachedTarget || r.vehicle) return;
+    if (!r.reachedTarget || !r.counts) return;
     fullRuns++;
     _save();
   }
@@ -232,7 +232,7 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   double? _ability(PetExam e, PetGender g, double meters) {
     for (final r in physical.runs.reversed) {
-      if (r.exam == e && r.gender == g && r.reachedTarget && !r.vehicle && r.targetTimeMs != null) return r.targetTimeMs! / 1000;
+      if (r.exam == e && r.gender == g && r.reachedTarget && r.counts && r.targetTimeMs != null) return r.targetTimeMs! / 1000;
     }
     final l = level;
     if (l == null) return null;

@@ -9,6 +9,7 @@ import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/route_map.dart';
+import '../widgets/watch_ui.dart' show WC;
 import 'home_widgets.dart' show PSlab, RunShareButton, gradeColor;
 import 'run_watch_screen.dart' show bestExamTimeMs;
 
@@ -41,7 +42,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
     final rule = PetEngine.rules(exam, gender, region: region).run;
     final target = rule?.distanceMeters;
     EventScore? verdict(RunSession r) =>
-        rule != null && !r.vehicle && r.reachedTarget && r.targetTimeMs != null && sameRunDistance(r.targetMeters, target) ? PetEngine.scoreEvent(rule, r.targetTimeMs! / 1000) : null;
+        rule != null && r.counts && r.reachedTarget && r.targetTimeMs != null && sameRunDistance(r.targetMeters, target) ? PetEngine.scoreEvent(rule, r.targetTimeMs! / 1000) : null;
     final best = target == null ? null : bestExamTimeMs(mine, exam, gender, target);
     double? longest;
     double? bestPace;
@@ -88,6 +89,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(fmtDate(s, r.startedAt), style: pBody),
                         Text('${fmtDistance(s, r.distanceMeters)} · ${fmtPace(s, r.paceSecPerKm)}', style: pSmall),
+                        if (r.kind != RunKind.test) Text(s.t('kind_${r.kind.name}'), style: pSmall.copyWith(fontWeight: FontWeight.w700, color: WC.title)),
                         if (r.vehicle) VehicleLabel(s),
                       ]),
                     ),
@@ -144,11 +146,11 @@ class RunDetailScreen extends StatelessWidget {
       body: ListView(padding: PS.page, children: [
         PBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(examName(s, run.exam), style: pH3),
+            Text(run.kind == RunKind.test ? examName(s, run.exam) : s.t('kind_${run.kind.name}'), style: pH3),
             Text(run.reachedTarget ? s.f('finish_time', {'dist': fmtDistance(s, run.targetMeters)}) : s.t('not_reached'), style: pSmall),
             Text(fmtClockMs(run.reachedTarget ? run.targetTimeMs! : run.elapsedMs), style: numStyle(38)),
             Text('${fmtDistance(s, run.distanceMeters)} · ${s.t('pace_avg')} ${fmtPace(s, run.paceSecPerKm)}', style: pSmall),
-            if (run.vehicle) VehicleLabel(s, style: pBody) else if (onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(run))],
+            if (run.vehicle) VehicleLabel(s, style: pBody) else if (run.kind == RunKind.test) if (onShareRun case final share?) ...[const SizedBox(height: 2), RunShareButton(s: s, onTap: () => share(run))],
           ]),
         ),
         SizedBox(height: PS.gap),

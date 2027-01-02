@@ -75,6 +75,9 @@ class Host {
   RunPhone phone = const RunPhone();
   String? player;
   final mentor = <(MentorWay, MentorTopic)>[];
+  bool warmUp = false;
+  final trials = <RunSession>[], shared = <String>[];
+  List<MyTrack> tracks = [];
 
   Future<void> open() async {
     t.view.physicalSize = Size(w * 3, h * 3);
@@ -96,6 +99,12 @@ class Host {
           board: board,
           pro: pro,
           playerName: player,
+          warmUp: warmUp,
+          onWarmed: () => set(() => warmUp = false),
+          onTrialRun: trials.add,
+          onShareTrial: (_, n) => shared.add(n),
+          tracks: tracks,
+          onTracksChanged: (x) => tracks = x,
           onShareReport: board ? (_, _) {} : null,
           onPetTestSaved: (e) => set(() => pet = [...pet, e]),
           now: DateTime.now(), // the same day as the run's own start

@@ -11,6 +11,7 @@ import '../format.dart';
 import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
+import '../practice_run.dart';
 import '../run_coach.dart';
 import '../test_coach.dart';
 import '../run_cue.dart';
@@ -75,7 +76,20 @@ class RunWatchScreen extends StatefulWidget {
     this.onProgress,
     this.firstFix,
     this.sounds,
+    this.practice,
+    this.pain = false,
+    this.shin = false,
+    this.friend,
   });
+
+  /// A run of the runner's own instead of the exam's test: no marks, kept apart.
+  final PracticeRun? practice;
+
+  /// The runner wants the test in spite of a pain ([shin]: of the shin): no bounce, no shouting at the end.
+  final bool pain, shin;
+
+  /// A friend's trial run: their name on the result.
+  final String? friend;
 
   /// 3-2-1, gun and finish. null = the real ones, or none when a test brings its own [voice].
   final RunSounds? sounds;
@@ -167,9 +181,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   late final RunVoice _voice = widget.voice ?? ClipRunVoice(recorded: widget.recordedCoach);
   late final RunSounds _sounds = widget.sounds ?? (widget.voice == null ? AssetRunSounds() : const SilentRunSounds());
   late final ExamPetRules _rules = PetEngine.rules(widget.exam, widget.gender, region: widget.region);
-  EventRule? get _run => _rules.run;
-  late RunTarget _target = RunTarget.pick(widget.exam, widget.gender, _run!, widget.runTargets[RunTarget.keyOf(widget.exam, widget.gender)]);
-  late final List<RunTarget> _choices = RunTarget.choices(widget.exam, widget.gender, _run!);
+  late final EventRule? _run = widget.practice?.rule ?? _rules.run;
+  late RunTarget _target = widget.practice?.target ?? RunTarget.pick(widget.exam, widget.gender, _run!, widget.runTargets[RunTarget.keyOf(widget.exam, widget.gender)]);
+  late final List<RunTarget> _choices = widget.practice != null ? [_target] : RunTarget.choices(widget.exam, widget.gender, _run!);
 
   _Phase _phase = _Phase.checking;
   LocationAccess _access = LocationAccess.denied;
@@ -425,8 +439,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     if (_phase != _Phase.count) return;
     _countTimer?.cancel();
     final r = _run!;
-    final t = newRunTracker(rule: r, track: _set.track, grade: _grade, onEvent: _onRunEvent, clock: widget.clock);
-    final best = _bestBefore = bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!), before = _history.where((x) => x.exam == widget.exam).length;
+    final t = newRunTracker(rule: r, track: _set.track && r.distanceMeters! % 400 == 0, grade: _grade, onEvent: _onRunEvent, clock: widget.clock);
+    final best = _bestBefore = widget.practice != null ? null : bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!), before = _history.where((x) => x.exam == widget.exam && x.kind == RunKind.test).length;
     final lineMs = switch (_voice) { TimedRunVoice v => v.lineMs, _ => null };
     void say(String text) {
         // the same words on the screen, also when the voice is off
@@ -436,7 +450,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         _speak(text);
     }
 
-    final RunSpeaker coach = widget.day == null
+    final RunSpeaker coach = widget.practice != null
+        ? PracticeCoach(run: widget.practice!, tracker: t, mode: _set.talk, lang: _voiceLang, girl: widget.gender != PetGender.male, name: _coachName, every: _set.every, speak: say, beep: _locked ? null : () => _sound(RunSound.beep))
+        : widget.day == null
         ? RunCoach(rule: r, tracker: t, lang: _voiceLang, name: _coachName, encourage: _set.cheer, bestMs: best, target: _target, variant: before, lineMs: lineMs, speak: say)
         : TestCoach(
             rule: r,
@@ -453,6 +469,8 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             record: best != null,
             lineTimes: _set.track,
             raceNo: before,
+            pain: widget.pain,
+            shin: widget.shin,
             lineMs: lineMs,
             speak: say,
           );
@@ -475,7 +493,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _coachTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
       coach.tick();
       _read();
-      if (widget.day != null) _watchOver(t);
+      if (_coachApp) _watchOver(t);
       final lost = t.state == RunState.running && t.elapsedMs - _fixAt > _lostMs;
       if (_still || lost != _gpsLost) _show();
       if (mounted && (_still || lost != _gpsLost)) setState(() => _gpsLost = lost);
@@ -485,6 +503,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _life = AppLifecycleListener(onHide: _stopHands, onShow: _runHands);
     _runHands();
   }
+
+  /// The test board or a practice run: the page of the PET coach.
+  bool get _coachApp => widget.day != null || widget.practice != null;
 
   // ---- a run in the pocket: the volume button, a copy on the disk, and an end for a forgotten one
 
@@ -594,7 +615,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _stopHands();
     _life?.dispose();
     _life = null;
-    final jog = mounted && widget.day != null && _tracker!.targetTimeMs != null && !_tracker!.vehicle && !_lost;
+    final jog = mounted && _coachApp && _tracker!.targetTimeMs != null && !_tracker!.vehicle && !_lost;
     if (!jog) {
       _sub?.cancel(); // stops the foreground service
       _sub = null;
@@ -635,6 +656,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _sub = null;
     setState(() => _phase = _Phase.done);
     final t = _tracker!;
+    if (_coach case final PracticeCoach c when !_locked) _speak(c.resultText(t.targetTimeMs!));
     if (_coach case final TestCoach c when !_locked) _speak(c.resultText(t.targetTimeMs!, bestMs: _bestBefore, next: nextTestGoal(_run!, t.targetTimeMs! / 1000)));
   }
 
@@ -676,12 +698,12 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final t = _tracker!;
     int? marks;
     bool? passed;
-    if (t.targetTimeMs != null && !t.vehicle) {
+    if (t.targetTimeMs != null && !t.vehicle && widget.practice == null) {
       final sc = PetEngine.scoreEvent(_run!, t.targetTimeMs! / 1000);
       passed = sc.passed;
-      if (_run!.scored) marks = sc.marks;
+      if (_run.scored) marks = sc.marks;
     }
-    return t.toSession(startedAt: _startedAt!, exam: widget.exam, gender: widget.gender, targetSec: _target.seconds, marks: marks, passed: passed);
+    return t.toSession(startedAt: _startedAt!, exam: widget.exam, gender: widget.gender, targetSec: _target.seconds, marks: marks, passed: passed, kind: widget.practice?.kind ?? RunKind.test);
   }
 
   void _save({bool quiet = false}) {
@@ -689,7 +711,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final run = _session();
     final prevBest = bestExamTimeMs(_history, widget.exam, widget.gender, run.targetMeters);
     widget.onSaved?.call(run);
-    if (run.reachedTarget && !run.vehicle) {
+    if (run.reachedTarget && run.counts) {
       widget.onCoins?.call(widget.coinRules.runFinished, 'run_finished');
       if (prevBest != null && run.targetTimeMs! < prevBest) {
         widget.onRecord?.call(PhysicalRecord(
@@ -742,14 +764,14 @@ class RunWatchScreenState extends State<RunWatchScreen> {
             ? null
             : pAppBar(
                 context,
-                _phase == _Phase.done || _run == null ? s.t(widget.day == null || _phase != _Phase.done ? 'rw_title' : 'tb_result') : examName(s, widget.exam),
+                _phase == _Phase.done || _run == null ? s.t(!_coachApp || _phase != _Phase.done ? 'rw_title' : 'tb_result') : _name,
                 actions: [
                   ?widget.guideAction,
                   if (_phase != _Phase.done && _run != null) ...[
                     const SizedBox(width: 6),
                     VoiceBtn(key: const ValueKey('rd_voice'), s: s, on: _set.voice, onChanged: _setVoice),
                     const SizedBox(width: 6),
-                    SquareBtn(key: const ValueKey('rd_gear'), icon: Icons.settings_rounded, label: s.t('rd_settings'), onTap: _openSettings),
+                    if (widget.practice == null) SquareBtn(key: const ValueKey('rd_gear'), icon: Icons.settings_rounded, label: s.t('rd_settings'), onTap: _openSettings),
                   ],
                   const SizedBox(width: 8),
                 ],
@@ -765,7 +787,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 
   /// "बिहार पुलिस सिपाही · 1 मील": on the result, so that a shared screenshot says what was run for.
-  String get _runTitle => '${examName(s, widget.exam)} · ${runName(s, _run!)}';
+  String get _runTitle => '$_name · ${runName(s, _run!)}';
+
+  /// The exam, or what the practice run is.
+  String get _name => widget.practice?.title(s) ?? examName(s, widget.exam);
 
   void _setTarget(RunTarget t) {
     if (t.seconds == _target.seconds) return;
@@ -792,6 +817,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final pad = ReadyPad(
       s: s,
       exam: widget.exam,
+      practice: widget.practice?.title(s),
       gender: widget.gender,
       rule: _run!,
       target: _target,
@@ -832,7 +858,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   Widget _live() => RunLiveView(
         s: s,
-        exam: examName(s, widget.exam),
+        exam: _name,
         rule: _run!,
         choices: _choices,
         target: _target,
@@ -915,6 +941,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     final reached = t.targetTimeMs != null;
     final ride = t.vehicle;
     final sc = reached && !ride ? PetEngine.scoreEvent(r, t.targetTimeMs! / 1000) : null;
+    if (reached && !ride && widget.practice != null) return _practiceResult(t);
     if (sc != null && widget.day != null) return _result(t, r, _byGps ? PetEngine.scoreEvent(r, t.gpsTimeMs! / 1000) : sc);
     return Column(children: [
       Expanded(
@@ -1024,6 +1051,41 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     return [if (card != null) ...[card, const SizedBox(height: 12)]];
   }
 
+  /// A finished practice run: the time against the wanted one, and the laps.
+  Widget _practiceResult(RunTracker t) {
+    final ms = _byGps ? t.gpsTimeMs! : t.targetTimeMs!, over = (ms / 1000).round() - _target.seconds, easy = widget.practice!.kind == RunKind.easy;
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), children: [
+          GoldHead(_runTitle, key: const ValueKey('rw_done_title'), size: 22),
+          const SizedBox(height: 8),
+          if (t.byHand && t.gpsTimeMs != null) ...[
+            FinishPick(s: s, handMs: t.elapsedMs, gpsMs: t.gpsTimeMs!, gap: (t.distance - t.targetMeters).round(), gps: _byGps, onPick: (x) => setState(() => _byGps = x)),
+            const SizedBox(height: 10),
+          ],
+          ResultLcd(s: s, ms: ms, score: null),
+          const SizedBox(height: 10),
+          if (!easy && !_locked)
+            Text(over <= 0 ? s.f('pr_hit', {'t': fmtClock(_target.seconds)}) : s.f('pr_over', {'t': fmtClock(_target.seconds), 'n': over}),
+                key: const ValueKey('rw_practice_vs'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: over <= 0 ? PC.greenText.pg : WC.title.pg)),
+          const SizedBox(height: 12),
+          if (!_locked) ...[
+            if (_lapsCard(t) case final c when c is! SizedBox) ...[c, SizedBox(height: PS.gap)],
+            SizedBox(height: 300, child: RouteMap(route: t.route, meters: t.routeMeters, s: s, emptyText: s.t('rm_none'))),
+            const SizedBox(height: 4),
+            Text(s.t('gps_note'), style: pSmall.copyWith(color: PC.muted.pg)),
+            const SizedBox(height: 10),
+          ],
+          Text('${s.t('cool_title')}: ${s.t('cool_walk')}', key: const ValueKey('rw_cool'), style: wSmall.copyWith(color: PC.text.pg)),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: ActionBtn(key: const ValueKey('rw_practice_ok'), label: s.t('done'), icon: Icons.check_rounded, tone: ActTone.green, onTap: _reset),
+      ),
+    ]);
+  }
+
   /// A finished run: the time and its marks first, then today's test, then the two ways on. The details lie below.
   Widget _result(RunTracker t, EventRule r, EventScore sc) {
     final day = widget.day!(), run = _session();
@@ -1031,6 +1093,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), children: [
+          if (widget.friend case final n?) ...[Center(child: PlayerTag(s.f('fr_tag', {'n': n}))), const SizedBox(height: 8)],
           GoldHead(_runTitle, key: const ValueKey('rw_done_title'), size: 22),
           const SizedBox(height: 8),
           if (t.byHand && t.gpsTimeMs != null) ...[

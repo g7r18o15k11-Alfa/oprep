@@ -7,6 +7,7 @@ import 'package:oprep_style/oprep_style.dart';
 
 import '../format.dart';
 import '../models.dart';
+import '../run_tracker.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
@@ -22,20 +23,23 @@ typedef CoachAdvice = ({IconData icon, String title, String text});
 
 /// Average seconds of every 400 m lap over [runs]; laps fewer than all of them have are left out.
 List<double> lapAverages(List<RunSession> runs) {
-  final all = [for (final r in runs) if (r.lapsMs.length >= 2) r.lapsMs];
+  final all = [for (final r in runs) if (r.lapsMs.length >= 2) splitDurations(r.lapsMs)];
   if (all.isEmpty) return const [];
   final n = all.map((l) => l.length).reduce(math.min);
   return [for (var i = 0; i < n; i++) all.fold<int>(0, (a, l) => a + l[i]) / all.length / 1000];
 }
 
 class CoachReportScreen extends StatefulWidget {
-  const CoachReportScreen({super.key, required this.s, required this.runs, required this.advise, this.onListen, this.onMentor, this.picked = const {}});
+  const CoachReportScreen({super.key, required this.s, required this.runs, required this.advise, this.onListen, this.onMentor, this.picked = const {}, this.verdict});
+
+  /// What the laps say, from the same table as the spoken report: the lap where the pace breaks, or a sentence.
+  final ({int? lap, String text})? verdict;
   final PStrings s;
 
   /// Finished runs of one exam, oldest first; the last four count.
   final List<RunSession> runs;
   final List<CoachAdvice> Function(Set<String> pains) advise;
-  final VoidCallback? onListen;
+  final ValueChanged<Set<String>>? onListen;
   final OnMentor? onMentor;
   final Set<String> picked;
   @override
@@ -79,12 +83,14 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
                   const SizedBox(height: 8),
                   for (final a in advice) ...[_advice(a), const SizedBox(height: 7)],
                 ],
-                if (widget.onMentor != null) ...[const SizedBox(height: 12), MentorCard(s: s, onOpen: widget.onMentor!)],
+                const SizedBox(height: 10),
+                Text(s.t('cr_danger'), key: const ValueKey('cr_danger'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 14, color: PC.text.pg)),
+                if (widget.onMentor != null && !_pains.any(const {'shin', 'knee', 'ankle', 'thigh'}.contains)) ...[const SizedBox(height: 12), MentorCard(s: s, onOpen: widget.onMentor!)],
               ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-              child: ActionBtn(key: const ValueKey('cr_listen'), label: s.t('cr_listen'), icon: Icons.volume_up_rounded, onTap: widget.onListen ?? () {}),
+              child: ActionBtn(key: const ValueKey('cr_listen'), label: s.t('cr_listen'), icon: Icons.volume_up_rounded, onTap: () => widget.onListen?.call(_pains)),
             ),
           ]),
         ),
@@ -93,8 +99,8 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
   }
 
   Widget _laps(List<double> laps) {
-    final slow = laps.indexOf(laps.reduce(math.max)), fast = laps.reduce(math.min), worst = laps[slow];
-    final broken = worst - fast >= 2; // two seconds of 400 m: less is within the noise of GPS
+    final v = widget.verdict, slow = v?.lap != null && v!.lap! <= laps.length ? v.lap! - 1 : laps.indexOf(laps.reduce(math.max)), fast = laps.reduce(math.min), worst = laps[slow], top = laps.reduce(math.max);
+    final broken = v != null ? v.lap != null : worst - fast >= 2; // two seconds of 400 m: less is within the noise of GPS
     return Container(
       key: const ValueKey('cr_laps'),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
@@ -108,15 +114,15 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             for (final (i, x) in laps.indexed) ...[
               if (i > 0) const SizedBox(width: 10),
-              Expanded(child: _bar(i, x, .45 + .55 * (worst == fast ? 0 : (x - fast) / (worst - fast)), broken && i == slow)),
+              Expanded(child: _bar(i, x, .45 + .55 * (top == fast ? 0 : (x - fast) / (top - fast)), broken && i == slow)),
             ],
           ]),
         ),
         const SizedBox(height: 8),
         Row(children: [
-          Icon(broken ? Icons.flag_rounded : Icons.check_circle_rounded, size: 24, color: broken ? WC.title.pg : PC.greenText.pg),
+          Icon(broken || v != null ? Icons.flag_rounded : Icons.check_circle_rounded, size: 24, color: broken ? WC.title.pg : PC.greenText.pg),
           const SizedBox(width: 8),
-          Expanded(child: Text(broken ? s.f('cr_break', {'l': '${slow + 1}', 'n': '${(worst - fast).round()}'}) : s.t('cr_even'), style: wRow.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: broken ? WC.title.pg : PC.greenText.pg))),
+          Expanded(child: Text(broken ? s.f('cr_break', {'l': '${slow + 1}', 'n': '${(worst - fast).round()}'}) : v?.text ?? s.t('cr_even'), style: wRow.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: broken ? WC.title.pg : PC.greenText.pg))),
         ]),
       ]),
     );

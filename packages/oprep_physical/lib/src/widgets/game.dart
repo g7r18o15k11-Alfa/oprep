@@ -62,7 +62,7 @@ class _StartBtnState extends State<StartBtn> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final on = widget.onTap != null, white = Plain.on;
-    final ink = !on ? PC.muted.pg : (white ? const Color(0xFFFFFFFF) : G.onGold);
+    final ink = !on ? const Duo(0xFFB6BED6, 0xFF54451C, 0xFF46536A) : (white ? const Color(0xFFFFFFFF) : G.onGold);
     final fill = !on
         ? const [Duo(0xFF2B3147, 0xFFE4DCC4, 0xFFF3F6FA), Duo(0xFF1C2133, 0xFFD8CFB4, 0xFFF3F6FA)]
         : const [Duo(0xFFFFF0A8, 0xFFFFF0A8, 0xFF157A3C), Duo(0xFFFFB300, 0xFFFFB300, 0xFF157A3C), Duo(0xFFE06C00, 0xFFE06C00, 0xFF157A3C)];

@@ -138,6 +138,10 @@ void main() {
           for (final t in RunTarget.choices(e, g, rule)) {
             expect(t.evenLapSec, closeTo(t.seconds * 400 / rule.distanceMeters!, 1e-9));
             expect(t.coachLapSec, lessThan(t.evenLapSec));
+            if (g == m && rule.distanceMeters! < 1700 && t.seconds >= 340 && t.seconds <= 360) {
+              expect(t.coachLapSec, 80); // 1600 m in 6:00 or a little less: his 80, in every exam
+              continue;
+            }
             if (e == PetExam.sipahi || e == PetExam.homeguard && t.seconds == (g == m ? 360 : 300)) continue;
             final inHand = t.seconds - t.coachLapSec * rule.distanceMeters! / 400;
             expect(inHand, rule.distanceMeters! < 1100 ? inInclusiveRange(12, 62) : closeTo(20, 7), reason: '${e.id} ${g.id} ${t.seconds} ${t.coachLapSec}');

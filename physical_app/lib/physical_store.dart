@@ -37,6 +37,9 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
   /// रनिंग घड़ी की सेटिंग: आवाज़, हौसला, ट्रैक, धूप, घड़ी का रूप। पुराने डेटा में न हो तो शुरुआती मान
   RunSettings runSettings = const RunSettings();
 
+  /// ख़ुद नापे ट्रैक, नया पहले
+  List<MyTrack> tracks = [];
+
   void load() {
     final j = _store.read(Store.logKey);
     if (j != null) _from(j);
@@ -83,6 +86,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
           if (key is String && value is int) key: value,
     };
     runSettings = RunSettings.fromJson(j['runSettings']);
+    tracks = [
+      if (j['tracks'] case final List l)
+        for (final x in l)
+          if (x case {'name': final String n, 'm': final int m}) (name: n, meters: m),
+    ];
   }
 
   Map<String, dynamic> toJson() => {
@@ -97,6 +105,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
         'petExam': ?petExam,
         'coachName': ?coachName,
         if (runTargets.isNotEmpty) 'runTargets': runTargets,
+        if (tracks.isNotEmpty) 'tracks': [for (final t in tracks) {'name': t.name, 'm': t.meters}],
         if (runSettings != const RunSettings()) 'runSettings': runSettings.toJson(),
       };
 
@@ -182,6 +191,11 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
+  void setTracks(List<MyTrack> x) {
+    tracks = x;
+    _save();
+  }
+
   void setRunSettings(RunSettings x) {
     runSettings = x;
     _save();
@@ -204,6 +218,7 @@ class PhysicalStore extends ChangeNotifier with SafeNotifier {
     petExam = null;
     coachName = null;
     runTargets = {};
+    tracks = [];
     runSettings = const RunSettings();
   }
 

@@ -140,6 +140,12 @@ class _HomeScreenState extends State<HomeScreen> {
       pro: st.pro ? null : ProGate(locked: st.locked, freeLeft: st.freeLeft, onPro: () => openPro(context)),
       guideButton: GuideButton.new,
       phone: _phone,
+      warmUp: !st.warmed,
+      onWarmed: st.markWarmed,
+      onTrialRun: st.countRun,
+      onShareTrial: (r, name) => PhysicalShare.shareRun(context, r, history: const [], studentName: name, lang: st.lang, showGender: true),
+      tracks: p.tracks,
+      onTracksChanged: p.setTracks,
     );
   }
 }

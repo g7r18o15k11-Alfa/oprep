@@ -238,11 +238,13 @@ class RunLiveView extends StatelessWidget {
 
   Widget _marks(double tile) {
     final sc = reading.score, scored = rule.scored;
+    // a practice run has a time to keep, nothing to pass
+    final own = rule.implementKey == null;
     final (String big, String small) = sc == null
         ? ('–', scored ? '/${rule.maxMarks}' : '')
         : !sc.passed
-            ? (s.t('h_fail'), '')
-            : (scored ? ('${sc.marks}', '/${rule.maxMarks}') : (s.t('pass'), ''));
+            ? (s.t(own ? 'rn_faster' : 'h_fail'), '')
+            : (scored ? ('${sc.marks}', '/${rule.maxMarks}') : (s.t(own ? 'rw_lap_in' : 'pass'), ''));
     final color = sc == null ? const Color(0xFFFFFFFF) : (sc.passed ? (scored ? const Color(0xFFFFE27A) : const Color(0xFF7EE2A0)) : const Color(0xFFFF9A9A));
     // easiest step first
     final steps = [

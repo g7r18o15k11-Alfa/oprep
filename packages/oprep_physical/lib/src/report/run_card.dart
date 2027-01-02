@@ -49,7 +49,7 @@ class _RunFacts {
       : s = PStrings(lang),
         name = name.replaceAll(RegExp(r'\s+'), ' ').trim() {
     // दौड़ में क्षेत्र सहेजा नहीं जाता; दूरी से पता चलता है (SSC GD लद्दाख की दूरी अलग है)
-    for (final r in PetRegion.values) {
+    if (run.kind == RunKind.test) for (final r in PetRegion.values) {
       final x = PetEngine.rules(run.exam, run.gender, region: r).run;
       if (rule == null && sameRunDistance(run.targetMeters, x?.distanceMeters)) {
         rule = x;
@@ -61,7 +61,7 @@ class _RunFacts {
       target = RunTarget.pick(run.exam, run.gender, rl, run.targetSec);
       if (finished) score = PetEngine.scoreEvent(rl, run.targetTimeMs! / 1000);
     }
-    final mine = [for (final x in {...history, run}) if (!x.vehicle && x.exam == run.exam && x.gender == run.gender && x.reachedTarget && !x.startedAt.isAfter(run.startedAt)) x];
+    final mine = [for (final x in {...history, run}) if (x.counts && x.exam == run.exam && x.gender == run.gender && x.reachedTarget && !x.startedAt.isAfter(run.startedAt)) x];
     final best = bestExamTimeMs(mine, run.exam, run.gender, run.targetMeters);
     if (best != null) record = s.f('rc_record', {'n': {for (final x in mine) x.startedAt}.length, 't': fmtClock(best ~/ 1000)});
     if (finished) {

@@ -135,20 +135,24 @@ class _TalkModeScreenState extends State<TalkModeScreen> {
 typedef TrialRun = ({String name, PetExam exam, PetGender gender});
 
 /// Only the exams with a run.
-final _trialExams = [for (final e in PetExam.values) if (PetEngine.rules(e, PetGender.male).run != null) e];
+bool _hasRun(PetExam e) => PetEngine.rules(e, PetGender.male).run != null;
 
 /// A friend tries the app on this phone: a name and an exam, nothing else. The run stays out of the owner's records.
 class FriendScreen extends StatefulWidget {
-  const FriendScreen({super.key, required this.s, required this.exam, required this.onStart, this.name = ''});
+  const FriendScreen({super.key, required this.s, required this.exam, required this.onStart, this.name = '', this.exams});
   final PStrings s;
   final PetExam exam;
   final String name;
   final ValueChanged<TrialRun> onStart;
+
+  /// The exams to choose from; null = every one with a run.
+  final List<PetExam>? exams;
   @override
   State<FriendScreen> createState() => _FriendScreenState();
 }
 
 class _FriendScreenState extends State<FriendScreen> {
+  late final _trialExams = [for (final e in widget.exams ?? PetExam.values) if (_hasRun(e)) e];
   late final _name = TextEditingController(text: widget.name);
   late PetExam _exam = widget.exam;
   PetGender _gender = PetGender.male;

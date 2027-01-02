@@ -151,7 +151,7 @@ void main() {
             picked: const {'tired'},
             runs: [
               for (final (d, l) in [(12, [74, 79, 88, 80]), (18, [73, 78, 86, 79]), (24, [72, 78, 87, 78]), (30, [72, 77, 85, 76])])
-                RunSession(startedAt: DateTime(2026, 12, d), exam: PetExam.sipahi, gender: PetGender.male, targetMeters: 1609.344, distanceMeters: 1609.344, elapsedMs: 330000, reachedTarget: true, targetTimeMs: 330000, lapsMs: [for (final x in l) x * 1000]),
+                RunSession(startedAt: DateTime(2026, 12, d), exam: PetExam.sipahi, gender: PetGender.male, targetMeters: 1609.344, distanceMeters: 1609.344, elapsedMs: 330000, reachedTarget: true, targetTimeMs: 330000, lapsMs: [for (var i = 1; i <= l.length; i++) l.take(i).fold(0, (a, b) => a + b) * 1000]),
             ],
             advise: (p) => [if (p.contains('tired')) (icon: Icons.favorite_rounded, title: 'एरोबिक बेस बढ़ाइए', text: 'हफ़्ते में छोटी दौड़ के साथ लंबी, आराम वाली दौड़ भी कीजिए।')],
           )
@@ -161,7 +161,7 @@ void main() {
         for (final x in PainStage.values) ('pain_${x.name}', PainCheckScreen(key: ValueKey(x), s: s, onGo: (_, _) {}, start: (place: 'shin', stage: x))),
         ('talk', TalkModeScreen(s: s, onDone: (_, _) {})),
         ('friend', FriendScreen(s: s, exam: PetExam.sipahi, name: 'रोहन', onStart: (_) {})),
-        ('warmup', WarmupScreen(s: s, onReady: () {})),
+        ('warmup', WarmupScreen(s: s, onReady: (_) {})),
         ('cool', themed(Scaffold(body: CooldownView(s: s, ms: 309600, left: 32, onResult: () {})))),
         ('rhythm', PracticeScreen(key: const ValueKey(3), s: s, exam: PetExam.sipahi, rule: rule, target: null, rhythm: true, onMentor: (_, _) {})),
         ('tech_m', TechniqueScreen(s: s, girl: false, onTest: () {})),

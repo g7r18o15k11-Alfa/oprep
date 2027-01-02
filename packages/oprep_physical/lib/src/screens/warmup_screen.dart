@@ -17,7 +17,9 @@ const _white = Color(0xFFFFFFFF);
 class WarmupScreen extends StatefulWidget {
   const WarmupScreen({super.key, required this.s, required this.onReady, this.actions});
   final PStrings s;
-  final VoidCallback onReady;
+
+  /// true = the shins are sore.
+  final ValueChanged<bool> onReady;
   final List<Widget>? actions;
   @override
   State<WarmupScreen> createState() => _WarmupScreenState();
@@ -67,12 +69,12 @@ class _WarmupScreenState extends State<WarmupScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                child: SizedBox(width: 230, child: StartBtn(key: const ValueKey('wu_go'), label: s.t('wu_go'), onTap: widget.onReady)),
+                child: SizedBox(width: 230, child: StartBtn(key: const ValueKey('wu_go'), label: s.t('wu_go'), onTap: () => widget.onReady(_shin))),
               ),
               Tap(
                 key: const ValueKey('wu_skip'),
                 label: s.t('wu_skip'),
-                onTap: widget.onReady,
+                onTap: () => widget.onReady(_shin),
                 child: SizedBox(height: 48, child: Center(child: PFit(Text(s.t('wu_skip'), style: wRow.copyWith(fontSize: 15, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg)), alignment: Alignment.center))),
               ),
             ]),

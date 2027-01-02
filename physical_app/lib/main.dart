@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_physical/oprep_physical.dart' show PStrings, RuleBook;
+import 'package:oprep_physical/oprep_physical.dart' show CoachBook, PStrings, RuleBook;
 import 'package:oprep_style/oprep_style.dart';
 
 import 'app_state.dart';
@@ -15,6 +15,7 @@ Future<void> main() async {
   PStrings.brand = ('ALFA PET कोच', 'ALFA PET Coach'); // रिपोर्ट, दौड़ के चित्र और सूचना पर OPrep की जगह यही नाम
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   RuleBook.load(await rootBundle.loadString('assets/rules/pet_rules.json')); // छात्र की सहेजी परीक्षाएँ पढ़ने से पहले
+  CoachBook.load(await rootBundle.loadString('assets/coach/coach_report.json'));
   runApp(AlfaPhysical(st: await AppState.create()));
 }
 

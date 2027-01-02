@@ -742,6 +742,14 @@ class RunTracker extends ChangeNotifier {
   }
 
   /// Build the record to hand to the host.
+  /// The clock at [m] metres, between the 50 m marks.
+  int? _clockAt(double m) {
+    final i = m ~/ markMeters, part = m / markMeters - i;
+    if (i + (part > 0 ? 1 : 0) > marksMs.length) return null;
+    final a = i == 0 ? 0 : marksMs[i - 1];
+    return part == 0 ? a : (a + (marksMs[i] - a) * part).round();
+  }
+
   RunSession toSession({
     required DateTime startedAt,
     required PetExam exam,
@@ -749,8 +757,11 @@ class RunTracker extends ChangeNotifier {
     int? targetSec,
     int? marks,
     bool? passed,
+    RunKind kind = RunKind.test,
   }) {
     return RunSession(
+      kind: kind,
+      partsMs: targetTimeMs == null ? const [] : [for (final q in const [.25, .5, .75]) ?_clockAt(targetMeters * q)],
       startedAt: startedAt,
       exam: exam,
       gender: gender,

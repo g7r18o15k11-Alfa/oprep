@@ -1,20 +1,26 @@
 // "अपना ट्रैक नापें": walk a road once, mark start and finish, run there every day.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
+import '../run_tracker.dart';
+import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/game.dart';
 import '../widgets/watch_ui.dart';
-import 'home_widgets.dart' show PFit;
+import 'home_widgets.dart' show PFit, showPSheet;
 import 'practice_screen.dart';
 
 typedef MyTrack = ({String name, int meters});
 
 class MeasureScreen extends StatefulWidget {
-  const MeasureScreen({super.key, required this.s, this.walked, this.accuracy, this.tracks = const [], this.onStart, this.onEnd});
+  const MeasureScreen({super.key, required this.s, this.walked, this.accuracy, this.tracks = const [], this.onStart, this.onEnd, this.onTrack});
+
+  /// A saved track was touched.
+  final ValueChanged<MyTrack>? onTrack;
   final PStrings s;
 
   /// Metres walked since the start mark; null = not started.
@@ -55,7 +61,7 @@ class _MeasureScreenState extends State<MeasureScreen> {
                   ]),
                 ))),
                 const SizedBox(height: 10),
-                if (w != null) Center(child: Text(s.f('mt_left', {'n': '$left'}), style: numStyle(26, color: PC.greenText.pg))),
+                if (w != null && left > 0) Center(child: Text(s.f('mt_left', {'n': '$left'}), style: numStyle(26, color: PC.greenText.pg))),
                 const SizedBox(height: 6),
                 if (widget.accuracy case final a?) Center(child: Text('${s.t('rd_gps')} ±$a ${s.t('rn_m')}', style: wRow.copyWith(fontSize: 15, color: PC.greenText.pg))),
                 Text(s.t('mt_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg)),
@@ -66,7 +72,7 @@ class _MeasureScreenState extends State<MeasureScreen> {
                   for (final (i, t) in widget.tracks.indexed)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
-                      child: LineRow(icon: Icons.route_rounded, color: WC.badges[i % WC.badges.length], label: t.name, height: 46, end: PFit(Text('${t.meters} ${s.t('rn_m')}', style: wRow.copyWith(color: WC.title))), onTap: () {}),
+                      child: LineRow(icon: Icons.route_rounded, color: WC.badges[i % WC.badges.length], label: t.name, height: 46, end: PFit(Text('${t.meters} ${s.t('rn_m')}', style: wRow.copyWith(color: WC.title))), onTap: () => widget.onTrack?.call(t)),
                     ),
                 ],
               ]),
@@ -84,6 +90,144 @@ class _MeasureScreenState extends State<MeasureScreen> {
         ),
       ),
     ));
+  }
+}
+
+/// Measuring with GPS: marks the start, adds up the walk, keeps the track under a name.
+class MeasureFlow extends StatefulWidget {
+  const MeasureFlow({super.key, required this.s, required this.source, required this.tracks, required this.onTracks, required this.onUse, this.clock});
+  final PStrings s;
+  final RunLocationSource source;
+  final List<MyTrack> tracks;
+  final ValueChanged<List<MyTrack>> onTracks;
+
+  /// Run on this one.
+  final ValueChanged<MyTrack> onUse;
+  final Duration Function()? clock;
+  @override
+  State<MeasureFlow> createState() => _MeasureFlowState();
+}
+
+class _MeasureFlowState extends State<MeasureFlow> {
+  PStrings get s => widget.s;
+  late List<MyTrack> _tracks = widget.tracks;
+  StreamSubscription<RunFix>? _sub;
+  RunTracker? _walk;
+  RunFix? _fix;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _listen() async {
+    final a = await widget.source.request();
+    if (!mounted) return;
+    if (a != LocationAccess.granted) {
+      pToast(context, s.t(a == LocationAccess.serviceOff ? 'gps_off' : 'perm_denied'));
+      return;
+    }
+    _sub?.cancel();
+    _sub = widget.source.fixes(foreground: _walk != null, notificationTitle: s.t('notif_title'), notificationText: s.t('notif_text'), channelName: s.t('notif_channel')).listen((f) {
+      _walk?.addFix(f);
+      if (mounted) setState(() => _fix = f);
+    }, onError: (_) {});
+  }
+
+  void _start(int _) {
+    final f = _fix;
+    if (f == null || f.accuracy > 25) {
+      pToast(context, s.t('mt_wait'));
+      if (_sub == null) _listen();
+      return;
+    }
+    setState(() => _walk = RunTracker(targetMeters: 100000, clock: widget.clock)
+      ..start()
+      ..addFix(f));
+    _listen();
+  }
+
+  Future<void> _end() async {
+    final m = _walk!.distance.round();
+    if (m < 20) return pToast(context, s.t('mt_short'));
+    final name = await showPSheet<String>(context, (_) => _TrackName(s: s, meters: m));
+    if (name == null || !mounted) return;
+    setState(() {
+      _walk = null;
+      _tracks = [(name: name, meters: m), ..._tracks];
+    });
+    widget.onTracks(_tracks);
+    _listen();
+  }
+
+  Future<void> _open(MyTrack t) async {
+    final use = await showPSheet<bool>(
+        context,
+        (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              GoldHead('${t.name} · ${t.meters} ${s.t('rn_m')}', size: 19),
+              const SizedBox(height: 14),
+              ActionBtn(key: const ValueKey('mt_use'), label: s.t('mt_use'), icon: Icons.directions_run_rounded, tone: ActTone.green, onTap: () => Navigator.of(c).pop(true)),
+              const SizedBox(height: 10),
+              ActionBtn(key: const ValueKey('mt_del'), label: s.t('mt_del'), icon: Icons.delete_outline_rounded, tone: ActTone.red, onTap: () => Navigator.of(c).pop(false)),
+              const SizedBox(height: 8),
+            ]));
+    if (use == null || !mounted) return;
+    if (use) return widget.onUse(t);
+    setState(() => _tracks = [for (final x in _tracks) if (!identical(x, t) && x != t) x]);
+    widget.onTracks(_tracks);
+  }
+
+  @override
+  Widget build(BuildContext context) => MeasureScreen(s: s, walked: _walk?.distance, accuracy: _fix?.accuracy.round(), tracks: _tracks, onStart: _start, onEnd: _end, onTrack: _open);
+}
+
+class _TrackName extends StatefulWidget {
+  const _TrackName({required this.s, required this.meters});
+  final PStrings s;
+  final int meters;
+  @override
+  State<_TrackName> createState() => _TrackNameState();
+}
+
+class _TrackNameState extends State<_TrackName> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.s;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      GoldHead('${widget.meters} ${s.t('rn_m')}', size: 26),
+      const SizedBox(height: 12),
+      TextField(
+        key: const ValueKey('mt_name'),
+        controller: _name,
+        textAlign: TextAlign.center,
+        maxLength: 24,
+        style: wTitle.copyWith(fontSize: 18, color: PC.text),
+        decoration: InputDecoration(labelText: s.t('mt_name'), hintText: s.t('mt_name_hint'), counterText: ''),
+      ),
+      const SizedBox(height: 14),
+      ActionBtn(
+          key: const ValueKey('mt_save'),
+          label: s.t('mt_save'),
+          icon: Icons.check_rounded,
+          tone: ActTone.green,
+          onTap: () => Navigator.of(context).pop(_name.text.trim().isEmpty ? '${widget.meters} ${s.t('rn_m')}' : _name.text.trim())),
+      const SizedBox(height: 8),
+    ]);
   }
 }
 

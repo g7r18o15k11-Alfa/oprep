@@ -22,7 +22,10 @@ const practiceMeters = [100, 400, 800, 1600, 5000, 0];
 String metersName(PStrings s, int m) => m == 0 ? s.t('pc_own') : (m >= 5000 && m % 1000 == 0 ? '${m ~/ 1000} ${s.t('km')}' : '$m ${s.t('rn_m')}');
 
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({super.key, required this.s, required this.exam, required this.rule, required this.target, this.onStart, this.onRhythm, this.onMentor, this.rhythm = false});
+  const PracticeScreen({super.key, required this.s, required this.exam, required this.rule, required this.target, this.onStart, this.onRhythm, this.onMentor, this.rhythm = false, this.meters});
+
+  /// Opened for this distance (a measured track).
+  final int? meters;
 
   /// Two laps in a row at one time per lap.
   final ValueChanged<int>? onRhythm;
@@ -40,8 +43,8 @@ class PracticeScreen extends StatefulWidget {
 class _PracticeScreenState extends State<PracticeScreen> {
   late bool _two = widget.rhythm;
   int _lap = 80;
-  int _m = 400, _own = 1000;
-  late int _sec = _hint(_m) ?? 80;
+  late int _m = switch (widget.meters) { null => 400, final m when practiceMeters.contains(m) => m, _ => 0 }, _own = widget.meters ?? 1000;
+  late int _sec = _hint(_meters) ?? (_meters * .2).round();
   PStrings get s => widget.s;
   int get _meters => _m == 0 ? _own : _m;
 

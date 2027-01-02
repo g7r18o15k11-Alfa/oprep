@@ -151,14 +151,16 @@ void main() {
       expect(key('m_p_$id'), findsOneWidget, reason: id);
     }
     await tap(t, key('m_p_rules'));
-    expect(find.byType(PetRulesScreen), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => '${w.runtimeType}' == 'AllRulesScreen'), findsOneWidget);
   });
 
   testWidgets('रनिंग घड़ी खुलती है और उसमें 🔊 मार्गदर्शन का बटन है; आवाज़ की फ़ाइलें मौजूद', (t) async {
     final st = await open();
     fill(st);
     await show(t, st);
-    await tap(t, find.text(const PStrings('hi').t('start_test')).first);
+    await tap(t, find.byKey(const ValueKey('rd_start')));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await settle(t);
     expect(find.byType(RunWatchScreen), findsOneWidget);
     expect(key('voice_replay'), findsOneWidget);
     await tap(t, key('voice_replay'));
@@ -175,7 +177,7 @@ void main() {
     await show(t, st);
     Future<void> menu() => tap(t, key('rd_menu'));
     await menu();
-    expect(find.text('v$kAppVersion'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('v$kAppVersion'), 200, scrollable: find.descendant(of: find.byType(Drawer), matching: find.byType(Scrollable)).first);
     await tap(t, find.descendant(of: key('m_look'), matching: key('slab_light')));
     expect((st.look, Duo.light, Duo.simple), ('light', true, false));
     await tap(t, find.descendant(of: key('m_lang'), matching: key('slab_en')));
@@ -287,6 +289,8 @@ void main() {
     expect(find.byType(PathScreen), findsOneWidget);
     // दूसरा डेटा, फिर वापस लाना
     st.setProfile(name: 'कोई और', gender: 'F', exams: ['agniveer']);
+    AppState.allSteps.forEach(st.stepDone);
+    st.markWarmed();
     await settle(t);
     Backup.pick = () async => XFile(kept.path);
     await backup('bk_import');

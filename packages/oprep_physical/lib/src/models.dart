@@ -188,6 +188,9 @@ class PetTestEntry {
 }
 
 /// A finished GPS run.
+/// What a run was for. Only a [test] gets marks and counts for bests, charts and targets.
+enum RunKind { test, practice, rhythm, easy, tempo }
+
 class RunSession {
   const RunSession({
     required this.startedAt,
@@ -207,7 +210,17 @@ class RunSession {
     this.marks,
     this.passed,
     this.vehicle = false,
+    this.kind = RunKind.test,
+    this.partsMs = const [],
   });
+
+  /// Clock at one, two and three quarters of the distance; empty in older and unfinished runs.
+  final List<int> partsMs;
+
+  final RunKind kind;
+
+  /// A run of the exam's own test, on foot.
+  bool get counts => kind == RunKind.test && !vehicle;
 
   final DateTime startedAt;
   final PetExam exam;
@@ -264,6 +277,8 @@ class RunSession {
         'route': [for (final p in route) [double.parse(p[0].toStringAsFixed(1)), double.parse(p[1].toStringAsFixed(1))]],
         if (routeMeters.isNotEmpty) 'route_m': [for (final m in routeMeters) m.round()],
         if (lapsMs.isNotEmpty) 'laps_ms': lapsMs,
+        if (kind != RunKind.test) 'kind': kind.name,
+        if (partsMs.isNotEmpty) 'parts_ms': partsMs,
         if (targetSec != null) 'target_s': targetSec,
         if (marks != null) 'marks': marks,
         if (passed != null) 'passed': passed,
@@ -291,6 +306,8 @@ class RunSession {
         marks: (j['marks'] as num?)?.toInt(),
         passed: j['passed'] as bool?,
         vehicle: j['vehicle'] == true,
+        partsMs: [for (final x in (j['parts_ms'] as List? ?? const [])) (x as num).toInt()],
+        kind: j['kind'] == null ? RunKind.test : RunKind.values.asNameMap()[j['kind']] ?? RunKind.practice,
       );
 }
 

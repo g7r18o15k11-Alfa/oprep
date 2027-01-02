@@ -43,6 +43,8 @@ flutter:
     - assets/alfa/
     # राज्यों की परीक्षाओं के नियम (आधिकारिक विज्ञापन से जाँचे हुए)
     - assets/rules/
+    # कोच रिपोर्ट के वाक्य और सीमाएँ (tool/coach_report.py से)
+    - assets/coach/
   fonts:
     - family: Mukta
       fonts:

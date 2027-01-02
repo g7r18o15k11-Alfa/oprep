@@ -12,6 +12,8 @@ import '../pet_engine.dart';
 import '../pet_rules.dart';
 import '../physical_log.dart';
 import '../practice_result.dart';
+import '../coach_report.dart';
+import '../practice_run.dart';
 import '../report/report_data.dart' show ReportFormat;
 import '../clip_voice.dart';
 import '../run_settings.dart';
@@ -107,7 +109,25 @@ class PhysicalHome extends StatefulWidget {
     this.phone = const RunPhone(),
     this.voice,
     this.clock,
+    this.warmUp = false,
+    this.onWarmed,
+    this.onTrialRun,
+    this.onShareTrial,
+    this.tracks = const [],
+    this.onTracksChanged,
   });
+
+  /// Nobody has run a test on this phone yet: technique and warm-up come before the first one; [onWarmed] = seen.
+  final bool warmUp;
+  final VoidCallback? onWarmed;
+
+  /// A friend's finished trial run. It is in no list of the owner's.
+  final ValueChanged<RunSession>? onTrialRun;
+  final void Function(RunSession run, String name)? onShareTrial;
+
+  /// Tracks the runner has measured; the host stores the changed list.
+  final List<MyTrack> tracks;
+  final ValueChanged<List<MyTrack>>? onTracksChanged;
 
   /// false = nobody has chosen an exam yet: the list is open and the run waits for the choice.
   final bool examChosen;
@@ -321,7 +341,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   }
 
   Future<void> _gpsOn() async {
-    if (_gps != null || !_wantsGps || _rules.run == null) return;
+    if (_gps != null || !_wantsGps || _runRules.run == null) return;
     final a = await _src.check();
     if (!mounted) return;
     setState(() => _access = a);
@@ -594,10 +614,17 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
 
   // ------------------------------------------------------------ the run
 
-  String get _targetKey => RunTarget.keyOf(_exam, widget.gender);
-  RunTarget get _target => RunTarget.pick(_exam, widget.gender, _rules.run!, _runTargets[_targetKey] ?? widget.runTargets[_targetKey]);
+  /// Who runs next: the owner, or a friend with an exam of their own.
+  PetExam get _runExam => _trial?.exam ?? _exam;
+  PetGender get _runGender => _trial?.gender ?? widget.gender;
+  ExamPetRules get _runRules => _trial == null ? _rules : PetEngine.rules(_runExam, _runGender, region: widget.region);
+  String get _trialName => _trial!.name.isEmpty ? s.t('fr_friend') : _trial!.name;
+
+  String get _targetKey => RunTarget.keyOf(_runExam, _runGender);
+  RunTarget get _target => RunTarget.pick(_runExam, _runGender, _runRules.run!, _trial != null ? _trialTargets[_targetKey] : _runTargets[_targetKey] ?? widget.runTargets[_targetKey]);
 
   void _setTarget(String key, int seconds) {
+    if (_trial != null) return setState(() => _trialTargets[key] = seconds);
     setState(() => _runTargets[key] = seconds);
     widget.onRunTargetChanged?.call(key, seconds);
   }
@@ -618,9 +645,9 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         context,
         board: widget.board,
         s: s,
-        exam: _exam,
-        gender: widget.gender,
-        rule: _rules.run!,
+        exam: _runExam,
+        gender: _runGender,
+        rule: _runRules.run!,
         target: _target,
         settings: _set,
         onChanged: _setSettings,
@@ -630,7 +657,15 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
       );
 
   /// One tap: the countdown starts on the next page as soon as GPS is good, at once if it already is.
-  Future<void> _openRun() async {
+  Future<void> _openRun([PracticeRun? practice]) async {
+    final trial = _trial;
+    var shin = false;
+    if (widget.board && widget.warmUp && !_warmed && trial == null && practice == null) {
+      final x = await _prepare();
+      if (x == null || !mounted) return;
+      shin = x;
+    }
+    final pain = trial == null && practice == null ? _painToday : null;
     if (widget.board && !await widget.phone.batteryFree()) {
       if (!mounted) return;
       final yes = await pAsk(context, key: const ValueKey('rn_battery'), icon: Icons.battery_charging_full_rounded, title: s.t('bt_title'), body: s.t('bt_body'), no: s.t('bt_no'), yes: s.t('bt_yes'));
@@ -643,44 +678,54 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
     final fresh = _fix != null && DateTime.now().difference(_fixAt).inSeconds < 10;
     await Navigator.of(context).push(_NoSlide<void>(
       builder: (_) => RunWatchScreen(
-        exam: _exam,
-        gender: widget.gender,
+        exam: trial?.exam ?? _exam,
+        gender: trial?.gender ?? widget.gender,
+        practice: practice,
+        pain: pain != null,
+        shin: shin || const ['shin', 'calf', 'ankle'].contains(pain),
+        friend: trial == null ? null : _trialName,
         region: widget.region,
         lang: widget.lang,
-        history: _runs,
+        history: trial == null ? _runs : const [],
         coinRules: widget.coinRules,
         onCoins: widget.onCoins,
-        onRecord: widget.onRecord,
+        onRecord: trial == null ? widget.onRecord : null,
         guideAction: widget.guideButton?.call('run'),
-        coachName: _coachName ?? widget.coachName,
+        coachName: trial != null ? trial.name : _coachName ?? widget.coachName,
         recordedCoach: widget.recordedCoach,
-        onCoachNameChanged: _setName,
-        onShareRun: widget.onShareRun,
+        onCoachNameChanged: trial == null ? _setName : null,
+        onShareRun: trial == null ? widget.onShareRun : (widget.onShareTrial == null ? null : (r) => widget.onShareTrial!(r, _nameOf(trial))),
         onMentor: widget.board ? widget.onMentor : null,
-        runTargets: {...widget.runTargets, ..._runTargets},
+        runTargets: trial == null ? {...widget.runTargets, ..._runTargets} : _trialTargets,
         onRunTargetChanged: _setTarget,
         settings: _set,
         onSettingsChanged: _setSettings,
         autoStart: true,
         onBuzz: widget.onBuzz,
         pro: widget.pro,
-        day: widget.board ? _day : null,
-        onEnterEvent: _enterEvent,
-        onShareDay: widget.onShareReport == null ? null : () => widget.onShareReport!(_exam, ReportFormat.png),
-        onProgress: widget.board ? () => _openProgress(null) : null,
+        day: !widget.board || practice != null ? null : (trial == null ? _day : () => _trialDay(trial)),
+        onEnterEvent: trial == null ? _enterEvent : (e) => _enterTrial(e),
+        onShareDay: trial != null || widget.onShareReport == null ? null : () => widget.onShareReport!(_exam, ReportFormat.png),
+        onProgress: widget.board && trial == null ? () => _openProgress(null) : null,
         firstFix: fresh ? _fix : null,
         locationSource: widget.locationSource,
         phone: widget.phone,
         voice: widget.voice,
         clock: widget.clock,
         onSaved: (r) {
+          if (trial != null) {
+            _trialDone = r.reachedTarget;
+            if (r.targetTimeMs case final ms?) _trialValues[PetEvent.run] = ms / 1000;
+            widget.onTrialRun?.call(r);
+            return;
+          }
           final before = _logs[r.exam]!;
           setState(() {
             _runs = [..._runs, r];
             _rebuildLog();
           });
           widget.onRunSaved?.call(r);
-          if (!r.reachedTarget || r.vehicle || _locked) return;
+          if (!r.reachedTarget || !r.counts || _locked) return;
           // after the watch's own "saved" toast, so the result line is the one that stays
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _announce(before, _logs[r.exam]!, {PetEvent.run: r.targetTimeMs! / 1000}, lift: 56); // above the button of the result page
@@ -689,9 +734,35 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
       ),
     ));
     if (!mounted) return;
+    // the phone goes back to its owner after the friend's run
+    if (trial != null && _trialDone) setState(_noTrial);
     _away = false;
     _fix = null;
     _gpsOn();
+  }
+
+  bool _warmed = false;
+
+  /// Technique and warm-up; true = sore shins, null = turned back.
+  Future<bool?> _prepare() async {
+    final nav = Navigator.of(context), girl = widget.gender == PetGender.female;
+    final warm = MaterialPageRoute<bool>(builder: (c) => WarmupScreen(s: s, onReady: (shin) => Navigator.of(c).pop(shin)));
+    var on = false;
+    await nav.push(MaterialPageRoute<void>(
+        builder: (c) => TechniqueScreen(
+            s: s,
+            girl: girl,
+            saveLegs: girl && _exam == PetExam.homeguard,
+            onTest: () {
+              on = true;
+              nav.pushReplacement(warm);
+            })));
+    final shin = on ? await warm.popped : null;
+    if (shin != null) {
+      _warmed = true;
+      widget.onWarmed?.call();
+    }
+    return shin;
   }
 
   void _openHistory() =>
@@ -719,28 +790,28 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
-    final r = _rules, run = r.run;
+    final r = _runRules, run = r.run;
     final top = widget.showAppBar;
     // on the picker nothing else can be pressed; the watch waits in the dark
     final under = run != null
         ? ReadyPad(
             s: s,
-            exam: _exam,
-            gender: widget.gender,
+            exam: _runExam,
+            gender: _runGender,
             rule: run,
             target: _target,
             onTarget: (t) => _setTarget(_targetKey, t.seconds),
             look: _set.look,
             onLook: (x) => _setSettings(_set.copyWith(look: x)),
             gps: _gpsState,
-            onStart: _picking ? null : _openRun,
+            onStart: _picking ? null : () => _openRun(),
             tools: top ? null : _tools(menuLast: true),
-            last: _lastRun,
+            last: _trial == null ? _lastRun : null,
             pro: widget.pro,
             onLast: () => _openProgress(null),
             track: _set.track,
             startLabel: widget.board ? s.t('start_test') : null,
-            onPain: widget.board ? _openPain : null,
+            onPain: widget.board && _trial == null ? _openPain : null,
             onFriend: widget.board ? _openFriend : null,
             friend: _trial != null,
             onTrack: widget.board ? (x) => _setSettings(_set.copyWith(track: x)) : null,
@@ -782,7 +853,8 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   }
 
   Widget _head() {
-    final back = Navigator.of(context).canPop();
+    // not canPop: a dialog on top of this page is a route too
+    final back = !(ModalRoute.of(context)?.isFirst ?? true);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(children: [
@@ -791,7 +863,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
             : _menuBtn(),
         const SizedBox(width: 10),
         Expanded(
-          child: switch (_trial == null ? widget.playerName?.trim() : s.f('fr_tag', {'n': _trial!.name.isEmpty ? s.t('fr_friend') : _trial!.name})) {
+          child: switch (_trial == null ? widget.playerName?.trim() : s.f('fr_tag', {'n': _trialName})) {
             final n? when n.isNotEmpty => Align(alignment: Alignment.centerLeft, child: PlayerTag(n)),
             _ => PFit(Text(s.t('physical'), style: wTitle.copyWith(fontSize: 22, color: PC.text.pg))),
           },
@@ -847,9 +919,9 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
       // practice stands behind the test
       if (widget.board && !_locked) ...[
         (id: 'technique', icon: Icons.directions_run_rounded, color: WC.green, label: s.t('tq_title'), open: () => _push(TechniqueScreen(s: s, girl: widget.gender == PetGender.female, saveLegs: _exam == PetExam.homeguard && widget.gender == PetGender.female, onMentor: widget.onMentor))),
-        (id: 'warmup', icon: Icons.self_improvement_rounded, color: WC.orange, label: s.t('wu_title'), open: () => _push(WarmupScreen(s: s, onReady: () => Navigator.of(context).pop()))),
-        (id: 'practice', icon: Icons.timer_rounded, color: WC.red, label: s.t('pc_run'), open: () => _push(PracticeScreen(s: s, exam: _exam, rule: _rules.run, target: _rules.run == null ? null : _target, onMentor: widget.onMentor))),
-        (id: 'measure', icon: Icons.straighten_rounded, color: WC.tealBadge, label: s.t('mt_title'), open: () => _push(MeasureScreen(s: s))),
+        (id: 'warmup', icon: Icons.self_improvement_rounded, color: WC.orange, label: s.t('wu_title'), open: () => _push(WarmupScreen(s: s, onReady: (_) => Navigator.of(context).pop()))),
+        (id: 'practice', icon: Icons.timer_rounded, color: WC.red, label: s.t('pc_run'), open: _openPractice),
+        (id: 'measure', icon: Icons.straighten_rounded, color: WC.tealBadge, label: s.t('mt_title'), open: _openMeasure),
       ],
       if (_rules.run != null) (id: 'settings', icon: Icons.settings_rounded, color: WC.slate, label: s.t('rd_settings'), open: _openSettings),
     ];
@@ -861,7 +933,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   RunSession? get _lastRun {
     RunSession? x;
     for (final r in _runs) {
-      if (r.exam != _exam || r.gender != widget.gender || r.vehicle || !r.reachedTarget) continue;
+      if (r.exam != _exam || r.gender != widget.gender || !r.counts || !r.reachedTarget) continue;
       if (x == null || r.startedAt.isAfter(x.startedAt)) x = r;
     }
     return x;
@@ -902,34 +974,169 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         ),
       ));
 
-  // the advice table is still to come; until then the page shows the laps only
-  void _openReport() => _push(CoachReportScreen(
-      s: s, runs: [for (final r in _runs) if (r.exam == _exam && r.gender == widget.gender && r.reachedTarget && !r.vehicle) r]..sort((a, b) => a.startedAt.compareTo(b.startedAt)), advise: (_) => const [], onMentor: widget.onMentor));
+  late final CoachBook? _book = CoachBook.instance;
+
+  List<RunSession> get _reportRuns => [for (final r in _runs) if (r.exam == _exam && r.gender == widget.gender && r.reachedTarget && r.counts) r]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+
+  CoachFindings _findings(CoachBook book, Set<String> ticks) {
+    final body = _profile, kg = _weights.isEmpty ? null : _weights.reduce((a, b) => b.date.isAfter(a.date) ? b : a).kg, h = body.heightCm, run = _rules.run!;
+    return book.report(
+      [for (final r in _reportRuns) (seconds: r.targetTimeMs! / 1000, parts: quartersOf(r), daysAgo: _now.difference(r.startedAt).inDays)],
+      ReportAnswers(
+        pains: [if (ticks.contains('shin')) 'shin', if (ticks.contains('knee')) 'knee', if (ticks.contains('ankle')) 'ankle', if (ticks.contains('thigh')) 'thigh_back'],
+        symptoms: {if (ticks.contains('tired')) 'heavy_legs', if (ticks.contains('breath')) 'breath'},
+        easyRuns: _runs.where((r) => r.kind == RunKind.easy && r.reachedTarget && _now.difference(r.startedAt).inDays < 7).length,
+      ),
+      ReportProfile(
+        meters: run.distanceMeters!,
+        exam: _exam.id,
+        gender: widget.gender == PetGender.male ? 'm' : 'f',
+        targetSec: RunTarget.pick(_exam, widget.gender, run, _runTargets[RunTarget.keyOf(_exam, widget.gender)] ?? widget.runTargets[RunTarget.keyOf(_exam, widget.gender)]).seconds,
+        age: body.ageYears,
+        heightCm: h,
+        bmi: h == null || kg == null ? null : kg / (h * h / 10000),
+      ),
+    );
+  }
+
+  ({int? lap, String text}) _verdict(CoachBook book) {
+    final f = _findings(book, const {}), p = f.pattern, laps = _rules.run!.distanceMeters! >= 1500 && _rules.run!.distanceMeters! <= 1700;
+    return (lap: laps && p != null ? int.tryParse(p) : null, text: book.say(f.voice.firstWhere((x) => x.startsWith('b_') || x == 'few', orElse: () => 't_level'), widget.lang));
+  }
+
+  /// What hurts first, then one plan for the week, then food.
+  List<CoachAdvice> _advise(CoachBook book, Set<String> ticks) {
+    final f = _findings(book, ticks), l = widget.lang;
+    const sign = {'shin': Icons.healing_rounded, 'knee': Icons.accessibility_new_rounded, 'ankle': Icons.do_not_step_rounded, 'thigh_back': Icons.directions_run_rounded};
+    return [
+      for (final x in f.pains) (icon: sign[x]!, title: s.t('cr_p_${x.split('_').first}'), text: book.painCare(x, l)),
+      if (f.pains.isNotEmpty) (icon: Icons.bedtime_rounded, title: book.planTitle('pain', l), text: '${book.say('pain_mild', l)} ${book.say('pain_rule', l)}'),
+      for (final (id, title) in const [('w_breath', 'breath'), ('w_breath_fast', 'breath'), ('w_heavy', 'tired'), ('w_heavy_fast', 'tired')])
+        if (f.voice.contains(id)) (icon: title == 'breath' ? Icons.air_rounded : Icons.battery_2_bar_rounded, title: s.t('cr_p_$title'), text: book.say(id, l)),
+      if (f.plan case final p? when f.pains.isEmpty) (icon: Icons.flag_rounded, title: book.planTitle(p, l), text: '${book.say('c_${f.cause}', l)} ${book.say('p_$p', l)}'),
+      (icon: Icons.restaurant_rounded, title: s.t('cr_food'), text: [book.say('food', l), for (final x in const ['w_high', 'w_low']) if (f.advice.contains(x)) book.say(x, l)].join(' ')),
+    ];
+  }
+
+  Future<void> _sayReport(CoachBook book, Set<String> ticks) async {
+    final (v, one) = book.spoken(_findings(book, ticks));
+    final lang = await _voice.init(widget.lang);
+    await _voice.speak([for (final x in [...v.where((x) => x != 'ask'), ...one]) book.say(x, lang)].join(' '));
+  }
+
+  Future<void> _openReport() async {
+    final book = _book;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => CoachReportScreen(
+            s: s, runs: _reportRuns, verdict: book == null ? null : _verdict(book), advise: (x) => book == null ? const [] : _advise(book, x), onListen: book == null ? null : (x) => _sayReport(book, x).ignore(), onMentor: widget.onMentor)));
+    _ownVoice?.stop().ignore();
+  }
 
   /// A friend's trial run; null = the owner runs.
   TrialRun? _trial;
+  final Map<String, int> _trialTargets = {};
+  final Map<PetEvent, num> _trialValues = {};
+  bool _trialDone = false;
+
+  void _noTrial() {
+    _trial = null;
+    _trialDone = false;
+    _trialTargets.clear();
+    _trialValues.clear();
+  }
+
+  String _nameOf(TrialRun t) => t.name.isEmpty ? s.t('fr_friend') : t.name;
+
+  /// The friend's test lives only as long as their page.
+  DayTest _trialDay(TrialRun t) => DayTest(exam: t.exam, rules: PetEngine.rules(t.exam, t.gender, region: widget.region), values: {..._trialValues});
+
+  Future<void> _enterTrial(EventRule rule) async {
+    final v = await showPSheet<num>(context, (_) => QuickEntrySheet(rule: rule, s: s));
+    if (v != null) _trialValues[rule.event] = v;
+  }
 
   void _openFriend() {
     if (_trial != null) {
-      setState(() => _trial = null);
+      setState(_noTrial);
+      _gpsOn();
       return;
     }
     _push(FriendScreen(
         s: s,
         exam: _exam,
+        exams: _exams,
         onStart: (x) {
           Navigator.of(context).pop();
-          setState(() => _trial = x);
+          setState(() {
+            _noTrial();
+            _trial = x;
+          });
         }));
   }
 
   void _openPain() => _push(PainCheckScreen(
       s: s,
-      onGo: (_, _) => Navigator.of(context).pop()));
+      start: _pain,
+      onGo: (plan, pain) {
+        Navigator.of(context).pop();
+        _pain = pain;
+        _painAt = _today;
+        switch (plan) {
+          case RunPlan.test:
+            _openRun();
+          case RunPlan.easy:
+            _openRun(PracticeRun.easy(_mile));
+          case RunPlan.tempo:
+            _openRun(PracticeRun.tempo(_mile));
+          case RunPlan.rest || RunPlan.doctor:
+            break;
+        }
+      }));
+
+  /// Today's answer to "where does it hurt"; only in this phone's memory until the app closes.
+  PainAnswer? _pain;
+  DateTime? _painAt;
+
+  /// The place, when the runner takes the test in spite of it today.
+  String? get _painToday => _painAt == _today && _pain?.stage != PainStage.none ? _pain?.place : null;
+
+  /// What 1600 m takes the runner today, in seconds: from the last run, else from the target.
+  double get _mile {
+    final last = _lastRun;
+    return last != null
+        ? RunTarget.predict(last.targetMeters, last.targetTimeMs! / 1000, 1600)
+        : RunTarget.predict(_target.meters, _target.seconds.toDouble(), 1600);
+  }
+
+  void _openPractice({int? meters}) => _push(PracticeScreen(
+      s: s,
+      exam: _exam,
+      rule: _rules.run,
+      target: _rules.run == null ? null : _target,
+      onMentor: widget.onMentor,
+      meters: meters,
+      onStart: (m, sec) => _openRun(PracticeRun(meters: m, seconds: sec)),
+      onRhythm: (lap) => _openRun(PracticeRun.rhythm(lap))));
+
+  late List<MyTrack> _tracks = widget.tracks;
+
+  void _openMeasure() => _push(MeasureFlow(
+      s: s,
+      source: _src,
+      tracks: _tracks,
+      clock: widget.clock,
+      onTracks: (x) {
+        _tracks = x;
+        widget.onTracksChanged?.call(x);
+      },
+      onUse: (t) {
+        Navigator.of(context).pop();
+        _openPractice(meters: t.meters);
+      }));
 
   Widget _progress() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_log.hasData && _rules.run != null) ...[
-          LevelPanel(key: const ValueKey('pr_level'), log: _log, s: s, today: _today, run: _rules.run!, target: _target, runs: math.max(_runs.where((r) => r.exam == _exam && r.reachedTarget).length, _log.samples(PetEvent.run).length)),
+          LevelPanel(key: const ValueKey('pr_level'), log: _log, s: s, today: _today, run: _rules.run!, target: RunTarget.pick(_exam, widget.gender, _rules.run!, _runTargets[RunTarget.keyOf(_exam, widget.gender)] ?? widget.runTargets[RunTarget.keyOf(_exam, widget.gender)]), runs: math.max(_runs.where((r) => r.exam == _exam && r.counts && r.reachedTarget).length, _log.samples(PetEvent.run).length)),
           SizedBox(height: PS.gap),
           LineRow(key: const ValueKey('pr_report'), icon: Icons.record_voice_over_rounded, color: WC.red, label: s.t('cr_title'), height: 46, end: LineRow.next, onTap: _openReport),
           SizedBox(height: PS.gap),
@@ -948,7 +1155,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
       onToggle: () => setState(() => _open.contains(e) ? _open.remove(e) : _open.add(e)),
       selected: selected,
       onChoose: selected || !_exams.contains(e) ? null : () => _setExam(e),
-      onRun: _openRun,
+      onRun: () => _openRun(),
       onEvent: _quickEntry,
       onBool: _onBool,
       onEdit: _edit,
@@ -968,7 +1175,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
   }
 
   Widget _examStrip() {
-    final many = _exams.any((e) => e != _exam);
+    final many = _trial == null && _exams.any((e) => e != _exam);
     return Tap(
       key: const ValueKey('ph_exam'),
       onTap: many ? () => setState(() => _picking = !_picking) : null,
@@ -980,15 +1187,15 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
           shape: SlantBorder(slant: 10, side: BorderSide(color: Duo.golden ? G.goldB : G.gold2, width: 1.5)),
         ),
         child: Row(children: [
-          Expanded(child: PFit(Text(examName(s, _exam), style: wTitle.copyWith(color: WC.title)))),
+          Expanded(child: PFit(Text(examName(s, _runExam), style: wTitle.copyWith(color: WC.title)))),
           const SizedBox(width: 8),
           // the exam's name keeps at least half of the strip
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .4),
             child: PFit(Row(mainAxisSize: MainAxisSize.min, children: [
-              if (_rules.run case final r?) ...[PTag(runName(s, r), bg: const Duo(0xFF157A3C, 0xFF157A3C, 0xFF157A3C), fg: Colors.white), const SizedBox(width: 4)],
-              PTag(s.t('gender_${widget.gender.id}'), bg: const Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8), fg: Colors.white),
-              if (_exam == PetExam.sscgd) ...[const SizedBox(width: 4), PTag(s.t('region_short_${widget.region.id}'))],
+              if (_runRules.run case final r?) ...[PTag(runName(s, r), bg: const Duo(0xFF157A3C, 0xFF157A3C, 0xFF157A3C), fg: Colors.white), const SizedBox(width: 4)],
+              PTag(s.t('gender_${_runGender.id}'), bg: const Duo(0xFF1D4ED8, 0xFF1D4ED8, 0xFF1457B8), fg: Colors.white),
+              if (_runExam == PetExam.sscgd) ...[const SizedBox(width: 4), PTag(s.t('region_short_${widget.region.id}'))],
             ])),
           ),
           if (many) ...[const SizedBox(width: 6), DropArrow(color: G.gold1, size: 28, open: _picking, animate: !MediaQuery.disableAnimationsOf(context) && !_picking)],
