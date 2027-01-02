@@ -24,6 +24,7 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private AlfaGoogle google;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -60,8 +61,17 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "Android");
+        google = new AlfaGoogle(this, web);
+        web.addJavascriptInterface(google, "AlfaG");
         if (state != null) web.restoreState(state);
         else web.loadUrl("https://" + HOST + "/assets/www/index.html");
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (google != null && google.onResult(req, res, data)) return;
+        super.onActivityResult(req, res, data);
     }
 
     @Override
