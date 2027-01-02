@@ -12,7 +12,8 @@ def b64(do):
 def holders(r): x = sh('dumpsys role') if SDK < 31 else sh(f'cmd role get-role-holders {r}'); return x if SDK >= 31 else ' '.join(re.findall(r'holders=(\S+)', x[x.find('name=' + r):][:200])) if 'name=' + r in x else ''
 def ex(): return b64('ext')
 def g(k): m = re.search(k + r'=(\[[^\]]*\]|\S*)', ex()); return m[1] if m else ''
-def own(): return [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in b64('win').split('\n') if x)]
+def raw(): return [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in b64('win').split('\n') if x)]
+def own(): return [z for z in raw() if z[2][2] > z[2][0] and z[2][3] > z[2][1]]       # जो अभी पर्दे पर बैठा नहीं (चौड़ाई 0), उसकी जगह झूठी होती है
 def tx(): return ' | '.join(t or d for t, d, _ in own() if t or d)
 def hit(label):
     for _ in range(4):
@@ -99,12 +100,16 @@ def over(x, y):
 
 
 def early():
-    """कॉल उठते ही, अलग-अलग पलों पर बटन दबाना"""
-    for w in (0, 0, .4, .8, 1.5, 3):
-        call(B); wait(up); pick(B); wait(lambda: g('st') == '2'); time.sleep(w); q = [b for t, d, b in own() if 'नोट' in (t, d)]
-        if not q: check(f'उठने के {w} से. बाद: बटन मिला', False, tx()); wipe(); continue
-        x, y = (q[0][0] + q[0][2]) // 2, (q[0][1] + q[0][3]) // 2; sh(f'input tap {x} {y}'); ok = wait(lambda: g('mini') == 'false', 2); o = over(x, y); check(f'उठने के {w} से. बाद पहला छूना चला', ok, (x, y, o, top())); ok or (shot(f'e08c_{w}'), say('   लॉग', '\n'.join(l[6:230] for l in sh('logcat -d -t 1500').split('\n') if re.search(r'InputDispatcher|ALFA-ext|ubble|untrusted|InputReader|alfa', l))[-3500:]))
-        end(B); wait(lambda: state() == 0); time.sleep(1); wipe(); hit('हटाएँ') if up() else 0; wait(lambda: not up(), 5)
+    """कॉल उठते ही पहला छूना, बार-बार। जगह बिना छाने पढ़ी जाती है, ताकि जाँच की चूक (चौड़ाई 0) और ऐप की चूक अलग दिखें"""
+    real = odd = 0
+    for k in range(30):
+        call(B); wait(up); pick(B); wait(lambda: g('st') == '2'); k % 3 and time.sleep(k % 3 * .3); q = [b for t, d, b in raw() if 'नोट' in (t, d)]
+        if not q: say('  ', k, 'बटन नहीं मिला', tx()); wipe(); continue
+        b = q[0]; x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2; flat = b[2] <= b[0] or b[3] <= b[1]; sh(f'input tap {x} {y}'); ok = wait(lambda: g('mini') == 'false', 2)
+        if not ok:
+            odd += flat; real += not flat; say('   चूक', k, 'पढ़ी जगह', b, 'सच्ची जगह', [z for t, d, z in own() if 'नोट' in (t, d)], over(x, y)); shot(f'e08c_{k}'); i = sh('dumpsys input'); say('   लॉग', i[i.find('RecentQueue'):][:1500])
+        end(B); wait(lambda: state() == 0); time.sleep(.6); hit('हटाएँ') if up() else 0; wait(lambda: not up(), 5)
+    say('   30 में से जाँच की चूक', odd, ', ऐप की चूक', real); check('कॉल उठते ही पहला छूना 30 बार चला', real == 0, (odd, real))
 
 
 def lead():
