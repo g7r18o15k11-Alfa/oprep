@@ -107,7 +107,8 @@ def early():
         if not q: say('  ', k, 'बटन नहीं मिला', tx()); wipe(); continue
         b = q[0]; x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2; flat = b[2] <= b[0] or b[3] <= b[1]; sh(f'input tap {x} {y}'); ok = wait(lambda: g('mini') == 'false', 2)
         if not ok:
-            odd += flat; real += not flat; say('   चूक', k, 'पढ़ी जगह', b, 'सच्ची जगह', [z for t, d, z in own() if 'नोट' in (t, d)], over(x, y)); shot(f'e08c_{k}'); i = sh('dumpsys input'); say('   लॉग', i[i.find('RecentQueue'):][:1500])
+            odd += flat; real += not flat; say('   चूक', k, 'पढ़ी जगह', b, 'सच्ची जगह', [z for t, d, z in own() if 'नोट' in (t, d)], over(x, y)); shot(f'e08c_{k}'); say('   छूना किसे मिला', '\n'.join(l[6:330] for l in sh('logcat -b events -d -t 400').split('\n') if re.search(r'input_interaction|wm_add|wm_on_(resume|paused|top)', l))[-3000:]); say('   लॉग', '\n'.join(l[6:240] for l in sh('logcat -d -t 1200').split('\n') if re.search(r'InputDispatcher|ubble|ALFA-ext|ntrusted|WindowManager|HeadsUp|InCall', l))[-4000:])
+            sh(f'input tap {x} {y}'); say('   दूसरा छूना चला', wait(lambda: g('mini') == 'false', 2))
         end(B); wait(lambda: state() == 0); time.sleep(.6); hit('हटाएँ') if up() else 0; wait(lambda: not up(), 5)
     say('   30 में से जाँच की चूक', odd, ', ऐप की चूक', real); check('कॉल उठते ही पहला छूना 30 बार चला', real == 0, (odd, real))
 
