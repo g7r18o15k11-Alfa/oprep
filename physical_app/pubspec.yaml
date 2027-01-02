@@ -41,6 +41,8 @@ flutter:
     - assets/voice/en/
     # अकादमी पन्ने की प्रति: build से पहले tool/academy_assets.py वेबसाइट से लाता है (repo में नहीं)
     - assets/alfa/
+    # राज्यों की परीक्षाओं के नियम (आधिकारिक विज्ञापन से जाँचे हुए)
+    - assets/rules/
   fonts:
     - family: Mukta
       fonts:

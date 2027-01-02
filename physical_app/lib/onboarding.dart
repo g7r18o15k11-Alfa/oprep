@@ -1,52 +1,39 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_physical/oprep_physical.dart' show PC;
-import 'package:oprep_style/oprep_style.dart';
+import 'package:oprep_physical/oprep_physical.dart';
 
 import 'app_state.dart';
-import 'logo.dart';
+import 'language.dart';
 import 'profile_form.dart';
-import 'ui.dart';
+import 'voice.dart';
 
-/// पहली बार: एक ही पन्ना, फिर सीधे काम
-class OnboardingScreen extends StatelessWidget {
-  const OnboardingScreen({super.key});
+/// पहली बार का रास्ता, एक बार: भाषा → किसकी तैयारी → मेरी जानकारी → अभी का हाल → फ्रेंडली या कोच → घर।
+/// ऐप बीच में बंद हो तो वहीं से चलता है; पुराने संस्करण वाले को अपनी जानकारी भरी हुई मिलती है।
+class StartFlow extends StatelessWidget {
+  const StartFlow({super.key, required this.step});
+  final String step;
+
   @override
   Widget build(BuildContext context) {
-    final st = AppScope.of(context);
-    return Scaffold(
-      backgroundColor: G.page,
-      body: SafeArea(
-        child: Align(
-          alignment: const Alignment(0, -.6),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Expanded(child: Wordmark(lang: st.lang, size: 25)),
-                const SizedBox(width: 10),
-                LangButtons(st: st),
-              ]),
-              const SizedBox(height: 6),
-              Text(st.s('दौड़, कूद और गोले का रिकॉर्ड, हर परीक्षा के हिसाब से', 'Your running, jump and shot put record, exam by exam'),
-                  style: tSmall.copyWith(fontSize: 15, color: PC.muted.pg)),
-              ProfileForm(action: st.s('शुरू करें', 'Start'), onDone: () {}),
-            ]),
-          ),
+    final st = AppScope.of(context), s = PStrings(st.lang), p = st.physical;
+    return switch (step) {
+      'lang' => const LanguageScreen(),
+      'path' => PathScreen(onExam: () => st.stepDone('path')),
+      'details' => const DetailsScreen(first: true),
+      'level' => LevelScreen(s: s, onDone: st.setLevel, actions: const [GuideSwitch('level')]),
+      _ => TalkModeScreen(
+          s: s,
+          runner: petGenderOf(st.gender),
+          actions: const [GuideSwitch('talk')],
+          // आवाज़ के नमूने छूने पर सुनाई दें
+          onHear: (mode, voice) => st.sound ? unawaited(Guide.instance.play('talk_${mode.name}_${voice.name}', st.lang)) : null,
+          onDone: (mode, voice) {
+            hush();
+            p.setRunSettings(p.runSettings.copyWith(talk: mode, man: voice == PetGender.male));
+            st.stepDone('talk');
+          },
         ),
-      ),
-    );
+    };
   }
-}
-
-/// हमेशा ठीक यही दो नाम: "हिंदी" और "English"
-class LangButtons extends StatelessWidget {
-  const LangButtons({super.key, required this.st});
-  final AppState st;
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final (l, name) in const [('hi', 'हिंदी'), ('en', 'English')]) ...[
-          if (l == 'en') const SizedBox(width: 2),
-          Slab(key: ValueKey('lang_$l'), label: name, selected: st.lang == l, onTap: () => st.setLang(l), height: 32, fontSize: 15, expand: false),
-        ],
-      ]);
 }

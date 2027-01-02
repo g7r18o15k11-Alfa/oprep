@@ -8,7 +8,7 @@ enum WatchLook { classic, digital, track, racing }
 enum TalkMode { friend, coach }
 
 class RunSettings {
-  const RunSettings({this.voice = true, this.cheer = true, this.track = false, this.sun = true, this.buzz = true, this.look = WatchLook.classic, this.every = 200, this.talk = TalkMode.coach, this.alone = false});
+  const RunSettings({this.voice = true, this.cheer = true, this.track = false, this.sun = true, this.buzz = true, this.look = WatchLook.classic, this.every = 200, this.talk = TalkMode.coach, this.alone = false, this.man});
 
   /// The distances the runner may choose between.
   static const everyChoices = [100, 200, 400];
@@ -21,6 +21,9 @@ class RunSettings {
 
   /// Nobody to catch on the track: the coach speaks of the runner's own time instead.
   final bool alone;
+
+  /// Whose voice coaches: true = a man's, false = a woman's, null = not chosen (a woman's for a man and the other way).
+  final bool? man;
 
   /// The coach speaks. Off = silent; everything stays on the screen.
   final bool voice;
@@ -38,10 +41,10 @@ class RunSettings {
   final bool buzz;
   final WatchLook look;
 
-  RunSettings copyWith({bool? voice, bool? cheer, bool? track, bool? sun, bool? buzz, WatchLook? look, int? every, TalkMode? talk, bool? alone}) =>
-      RunSettings(voice: voice ?? this.voice, cheer: cheer ?? this.cheer, track: track ?? this.track, sun: sun ?? this.sun, buzz: buzz ?? this.buzz, look: look ?? this.look, every: every ?? this.every, talk: talk ?? this.talk, alone: alone ?? this.alone);
+  RunSettings copyWith({bool? voice, bool? cheer, bool? track, bool? sun, bool? buzz, WatchLook? look, int? every, TalkMode? talk, bool? alone, bool? man}) =>
+      RunSettings(voice: voice ?? this.voice, cheer: cheer ?? this.cheer, track: track ?? this.track, sun: sun ?? this.sun, buzz: buzz ?? this.buzz, look: look ?? this.look, every: every ?? this.every, talk: talk ?? this.talk, alone: alone ?? this.alone, man: man ?? this.man);
 
-  Map<String, dynamic> toJson() => {'voice': voice, 'cheer': cheer, 'track': track, 'sun': sun, 'buzz': buzz, 'look': look.name, 'every': every, 'talk': talk.name, 'alone': alone};
+  Map<String, dynamic> toJson() => {'voice': voice, 'cheer': cheer, 'track': track, 'sun': sun, 'buzz': buzz, 'look': look.name, 'every': every, 'talk': talk.name, 'alone': alone, if (man != null) 'man': man};
 
   factory RunSettings.fromJson(Object? j) {
     if (j is! Map) return const RunSettings();
@@ -55,12 +58,13 @@ class RunSettings {
       every: everyChoices.contains(j['every']) ? j['every'] as int : 200,
       talk: TalkMode.values.asNameMap()[j['talk']] ?? TalkMode.coach,
       alone: j['alone'] == true,
+      man: j['man'] is bool ? j['man'] as bool : null,
     );
   }
 
   @override
   bool operator ==(Object other) =>
-      other is RunSettings && other.voice == voice && other.cheer == cheer && other.track == track && other.sun == sun && other.buzz == buzz && other.look == look && other.every == every && other.talk == talk && other.alone == alone;
+      other is RunSettings && other.voice == voice && other.cheer == cheer && other.track == track && other.sun == sun && other.buzz == buzz && other.look == look && other.every == every && other.talk == talk && other.alone == alone && other.man == man;
   @override
-  int get hashCode => Object.hash(voice, cheer, track, sun, buzz, look, every, talk, alone);
+  int get hashCode => Object.hash(voice, cheer, track, sun, buzz, look, every, talk, alone, man);
 }

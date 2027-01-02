@@ -1,5 +1,7 @@
 // The runner's own target ("लक्ष्य") and the lap band that leads to it. Pure Dart.
 
+import 'dart:math' as math;
+
 import 'models.dart';
 import 'pet_rules.dart';
 
@@ -93,6 +95,12 @@ class RunTarget {
   /// The saved choice, if it is still one of the [choices]; otherwise the default.
   static RunTarget pick(PetExam exam, PetGender gender, EventRule rule, int? seconds) =>
       choices(exam, gender, rule).where((t) => t.seconds == seconds).firstOrNull ?? defaultFor(exam, gender, rule);
+
+  /// The same effort over another distance (Riegel's rule, exponent 1.06).
+  static double predict(double meters, double seconds, double over) => seconds * math.pow(over / meters, 1.06);
+
+  /// The next goal for somebody who runs the distance in [seconds] today: the slowest choice that is still faster.
+  static RunTarget next(List<RunTarget> choices, double seconds) => choices.lastWhere((t) => t.seconds < seconds, orElse: () => choices.first);
 
   /// Key under which the host keeps the choice ("sipahi_male").
   static String keyOf(PetExam exam, PetGender gender) => '${exam.id}_${gender.id}';

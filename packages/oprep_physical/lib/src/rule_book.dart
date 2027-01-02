@@ -57,7 +57,7 @@ abstract final class RuleBook {
       if (version < dataVersion) return false;
       final found = <String, BookExam>{}, words = <String, Both>{};
       for (final e in j['exams'] as List) {
-        if (_exam((e as Map).cast<String, dynamic>(), words) case final x?) found[x.exam.id] = x;
+        if (_exam((e as Map).cast<String, dynamic>(), words) case final x?) found.putIfAbsent(x.exam.id, () => x);
       }
       if (found.isEmpty) return false;
       final places = [for (final s in j['states'] as List) BookState(s['id'] as String, _both(s['name']), s['status'] == 'ready')];
@@ -80,7 +80,10 @@ abstract final class RuleBook {
     final rules = <PetGender, ExamPetRules>{}, standards = <PetGender, BodyStandards>{};
     final name = _both(e['name']), notes = [for (final n in e['notes'] as List? ?? const []) _both(n)], noteKeys = <String>[];
     words['exam_${exam.id}'] = name;
-    words['exam_short_${exam.id}'] = (hi: BookExam._plain(name.hi), en: BookExam._plain(name.en));
+    final short = (hi: BookExam._plain(name.hi), en: BookExam._plain(name.en));
+    // two exams with one name without the brackets: "बिहार पुलिस सिपाही (प्रचालक)" keeps them
+    final taken = words.entries.any((w) => w.key.startsWith('exam_short_') && w.value == short);
+    words['exam_short_${exam.id}'] = taken ? name : short;
     for (final (i, n) in notes.indexed) {
       words['bk_${exam.id}_$i'] = n;
       noteKeys.add('bk_${exam.id}_$i');

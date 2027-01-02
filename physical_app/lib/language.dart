@@ -17,7 +17,7 @@ class LanguageScreen extends StatelessWidget {
         stadium: true,
         child: SafeArea(
           child: Stack(children: [
-            const Positioned(right: 10, top: 8, child: GuideSwitch('welcome')),
+            const Positioned(right: 10, top: 8, child: GuideSwitch('lang')),
             LayoutBuilder(
               builder: (context, b) => SingleChildScrollView(
                 child: ConstrainedBox(

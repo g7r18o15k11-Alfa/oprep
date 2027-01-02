@@ -44,13 +44,13 @@ void main() {
     final s = PStrings('hi');
     for (final x in PetExam.values) {
       expect(s.t('exam_${x.id}'), isNot(startsWith('exam_')));
-      expect(s.t('exam_short_${x.id}'), isNot(contains('(')));
       for (final g in PetGender.values) {
         for (final row in BodyStandards.forExam(x, g)?.rows ?? const <BodyStandardRow>[]) {
           expect(s.t(row.groupKey), isNot(startsWith('grp_')));
         }
       }
     }
+    expect({for (final x in PetExam.values) s.t('exam_short_${x.id}')}.length, PetExam.values.length, reason: 'दो परीक्षाओं का एक ही छोटा नाम नहीं');
     expect(BodyStandards.forExam(e('br_fireman'), m)!.rows.first.heightCm, 165);
     expect(RuleBook.states.first.ready, isTrue);
     expect(RuleBook.of(PetExam.sipahi)!.region, 'bihar');

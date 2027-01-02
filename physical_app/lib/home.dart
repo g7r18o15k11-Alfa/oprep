@@ -99,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
       petHistory: p.pet,
       runHistory: p.runs,
       weightLog: p.weights,
-      profile: p.body ?? const BodyProfile(),
+      profile: st.body,
       onPetTestSaved: p.addPet,
       onPetTestDeleted: p.removePet,
       onShareReport: (e, format) => PhysicalShare.share(
@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onRecord: p.addRecord,
       coachName: st.coachName,
       onCoachNameChanged: p.setCoachName,
-      runTargets: p.runTargets,
+      runTargets: st.runTargets,
       onRunTargetChanged: p.setRunTarget,
       runSettings: p.runSettings,
       onRunSettingsChanged: p.setRunSettings,

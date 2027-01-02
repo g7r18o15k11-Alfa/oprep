@@ -5,7 +5,7 @@ import 'package:alfa_physical/about.dart';
 import 'package:alfa_physical/app_state.dart';
 import 'package:alfa_physical/backup.dart';
 import 'package:alfa_physical/home.dart';
-import 'package:alfa_physical/onboarding.dart';
+import 'package:alfa_physical/language.dart';
 import 'package:alfa_physical/photos.dart';
 import 'package:alfa_physical/profile_form.dart';
 import 'package:alfa_physical/share.dart';
@@ -39,40 +39,29 @@ void main() {
 
   PhysicalHome home(WidgetTester t) => t.widget<PhysicalHome>(find.byType(PhysicalHome));
 
-  testWidgets('पहली बार: एक पन्ना, लिंग और परीक्षा के बाद ही आगे, फिर सीधे घर; दोबारा खोलने पर घर', (t) async {
+  testWidgets('पुराने संस्करण वाला: नए पन्ने एक बार, जानकारी पहले से भरी, अभ्यास जस का तस', (t) async {
+    final old = await open();
+    fill(old);
+    final j = old.toJson()..removeWhere((k, _) => const ['steps', 'langChosen', 'states', 'warmed', 'dob'].contains(k));
+    await old.store.write(Store.profileKey, j);
     final st = await open();
+    expect((st.nextStep, st.onboarded, st.states.single), ('lang', true, 'bihar'));
     await show(t, st);
-    expect(find.byType(OnboardingScreen), findsOneWidget);
-    // package में फ़िज़िकल वाली हर परीक्षा, होमगार्ड समेत
-    for (final e in PetExam.values) {
-      expect(key('exam_${e.id}'), PetEngine.rules(e, PetGender.male).available ? findsOneWidget : findsNothing);
-    }
-    expect(key('exam_homeguard'), findsOneWidget);
-    expect(t.widget<OpBtn>(key('pf_save')).onTap, isNull);
-    await t.enterText(key('pf_name'), ' मनोज कुमार ');
-    await tap(t, key('slab_M'));
-    expect(t.widget<OpBtn>(key('pf_save')).onTap, isNull);
-    await tap(t, key('exam_homeguard'));
-    await tap(t, key('exam_sipahi'));
+    await tap(t, key('lang_hi'));
+    await tap(t, key('lang_exam'));
+    expect(find.byType(DetailsScreen), findsOneWidget);
+    expect(find.text('राहुल कुमार'), findsOneWidget);
+    expect(find.text('171 से.मी. (5 फ़ीट 7 इंच)'), findsOneWidget);
     await tap(t, key('pf_save'));
+    expect((st.nextStep, st.exams.length, st.physical.pet.length, st.physical.weights.length, st.body.ageYears), ('level', 4, 4, 1, 20));
+    // बीच में बंद करके खोला: वहीं से
+    final again = await open();
+    expect(again.nextStep, 'level');
+    await show(t, again);
+    await tap(t, key('lv_unknown'));
+    await tap(t, key('tm_go'));
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect([st.name, st.gender, st.exams], ['मनोज कुमार', 'M', ['sipahi', 'homeguard']]);
-    expect(home(t).exams, [PetExam.sipahi, PetExam.homeguard]);
-    expect((home(t).coachName, home(t).gender), ('मनोज', PetGender.male));
-
-    await show(t, await open());
-    expect(find.byType(HomeScreen), findsOneWidget);
-  });
-
-  testWidgets('भाषा के बटन पहले पन्ने पर भी', (t) async {
-    final st = await open();
-    await show(t, st);
-    expect(find.text('हिंदी'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
-    await tap(t, find.text('English'));
-    expect(find.text('Start'), findsOneWidget);
-    await tap(t, find.text('हिंदी'));
-    expect(find.text('शुरू करें'), findsOneWidget);
+    expect(again.level, isNull);
   });
 
   test('सब कुछ सहेजा रहता है', () async {
@@ -157,8 +146,7 @@ void main() {
     fill(st);
     await show(t, st);
     expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
-    expect(key('rd_menu'), findsNothing);
-    await tap(t, key('hd_menu'));
+    await tap(t, key('rd_menu'));
     for (final id in ['progress', 'events', 'history', 'rules', 'workout', 'bmi', 'full_test', 'settings']) {
       expect(key('m_p_$id'), findsOneWidget, reason: id);
     }
@@ -170,7 +158,7 @@ void main() {
     final st = await open();
     fill(st);
     await show(t, st);
-    await tap(t, find.text(const PStrings('hi').t('start_run')).first);
+    await tap(t, find.text(const PStrings('hi').t('start_test')).first);
     expect(find.byType(RunWatchScreen), findsOneWidget);
     expect(key('voice_replay'), findsOneWidget);
     await tap(t, key('voice_replay'));
@@ -181,29 +169,15 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('शीर्ष पट्टी: भाषा और थीम', (t) async {
-    final st = await open();
-    fill(st);
-    await show(t, st);
-    await tap(t, key('lang_en'));
-    expect([st.lang, find.text('Physical')], ['en', findsWidgets]);
-    await tap(t, key('hd_look'));
-    expect((st.look, Duo.light, Duo.simple), ('light', true, false));
-    await tap(t, key('hd_look'));
-    expect((st.look, Duo.light, Duo.simple), ('white', true, true));
-    await tap(t, key('hd_look'));
-    expect((st.look, Duo.light), ('dark', false));
-  });
-
   testWidgets('मेनू: हर चीज़', (t) async {
     final st = await open();
     fill(st);
     await show(t, st);
-    Future<void> menu() => tap(t, key('hd_menu'));
+    Future<void> menu() => tap(t, key('rd_menu'));
     await menu();
     expect(find.text('v$kAppVersion'), findsOneWidget);
     await tap(t, find.descendant(of: key('m_look'), matching: key('slab_light')));
-    expect(st.look, 'light');
+    expect((st.look, Duo.light, Duo.simple), ('light', true, false));
     await tap(t, find.descendant(of: key('m_lang'), matching: key('slab_en')));
     expect(st.lang, 'en');
     await tap(t, find.descendant(of: key('m_lang'), matching: key('slab_hi')));
@@ -211,11 +185,14 @@ void main() {
     expect(st.sound, isFalse);
 
     await tap(t, key('m_me'));
-    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.byType(DetailsScreen), findsOneWidget);
     await t.enterText(key('pf_name'), 'सुनील');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
     await tap(t, key('exam_daroga'));
     await tap(t, key('pf_save'));
-    expect([find.byType(ProfileScreen), st.name, st.exams.contains('daroga')], [findsNothing, 'सुनील', false]);
+    await settle(t);
+    expect([find.byType(DetailsScreen), st.name, st.exams.contains('daroga')], [findsNothing, 'सुनील', false]);
     expect(home(t).exams, isNot(contains(PetExam.daroga)));
 
     await menu();
@@ -252,7 +229,7 @@ void main() {
     await tap(t, key('m_wipe'));
     await t.tap(key('confirm_yes'));
     await real(t, () => !File('${tmp.path}/ALFA_Physical_sipahi_x.png').existsSync());
-    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.byType(PathScreen), findsOneWidget);
     expect([st.physical.pet, st.name, st.exams, st.look], [isEmpty, '', isEmpty, 'light']);
     expect(st.store.read(Store.logKey), isNull);
   });
@@ -270,7 +247,7 @@ void main() {
     await show(t, st);
 
     Future<void> backup(String which) async {
-      await tap(t, key('hd_menu'));
+      await tap(t, key('rd_menu'));
       await tap(t, key('m_backup'));
       await t.tap(key(which));
       await t.pump();
@@ -307,7 +284,7 @@ void main() {
     await t.runAsync(st.wipe);
     await settle(t);
     expect(File('${tmp.path}/$rel').existsSync(), isFalse);
-    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.byType(PathScreen), findsOneWidget);
     // दूसरा डेटा, फिर वापस लाना
     st.setProfile(name: 'कोई और', gender: 'F', exams: ['agniveer']);
     await settle(t);

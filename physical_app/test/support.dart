@@ -6,6 +6,7 @@ import 'package:alfa_physical/menu.dart';
 import 'package:alfa_physical/photos.dart';
 import 'package:alfa_physical/share.dart';
 import 'package:alfa_physical/store.dart';
+import 'package:alfa_physical/voice.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,9 +36,18 @@ Future<void> loadFonts() async {
 late Directory tmp;
 final shared = <(List<XFile>, String)>[];
 
+class _Quiet extends Guide {
+  @override
+  Future<void> play(String id, String lang) async {}
+  @override
+  Future<void> stop() async {}
+}
+
 void setUpApp() {
   setUpAll(loadFonts);
+  setUpAll(() => RuleBook.load(File('assets/rules/pet_rules.json').readAsStringSync()));
   setUp(() {
+    Guide.instance = _Quiet();
     tmp = Directory.systemTemp.createTempSync('alfa_physical');
     PhysicalPhotoFiles.documents = () async => tmp;
     PhysicalShare.tempDir = () async => tmp;
@@ -69,7 +79,7 @@ RunSession run(int day, int sec) => RunSession(
 /// नाम और आँकड़े केवल टेस्ट के लिए
 void fill(AppState st, {String lang = 'hi', String look = 'dark'}) {
   st
-    ..setLang(lang)
+    ..chooseLang(lang)
     ..setLook(look)
     ..setProfile(name: lang == 'en' ? 'Rahul Kumar' : 'राहुल कुमार', gender: 'M', exams: ['sipahi', 'daroga', 'sscgd', 'homeguard']);
   for (final (d, r, hj, lj, sp) in [(13, 352, 48, 140, 198), (18, 343, 50, 146, 210), (24, 322, 52, 150, 221), (29, 316, 53, 153, 224)]) {
@@ -86,6 +96,10 @@ void fill(AppState st, {String lang = 'hi', String look = 'dark'}) {
     ..setRunTarget('sipahi_male', 290)
     ..setPetExam('sipahi')
     ..markNotifAsked();
+  for (final x in AppState.allSteps) {
+    st.stepDone(x);
+  }
+  st.markWarmed();
 }
 
 Future<void> show(WidgetTester t, AppState st, {double w = 360, double h = 800, double scale = 1}) async {

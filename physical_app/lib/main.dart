@@ -1,11 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_physical/oprep_physical.dart' show PStrings;
+import 'package:oprep_physical/oprep_physical.dart' show PStrings, RuleBook;
 import 'package:oprep_style/oprep_style.dart';
 
 import 'app_state.dart';
 import 'home.dart';
-import 'language.dart';
 import 'look.dart';
 import 'onboarding.dart';
 import 'ui.dart';
@@ -15,6 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   PStrings.brand = ('ALFA PET कोच', 'ALFA PET Coach'); // रिपोर्ट, दौड़ के चित्र और सूचना पर OPrep की जगह यही नाम
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  RuleBook.load(await rootBundle.loadString('assets/rules/pet_rules.json')); // छात्र की सहेजी परीक्षाएँ पढ़ने से पहले
   runApp(AlfaPhysical(st: await AppState.create()));
 }
 
@@ -60,11 +60,7 @@ class _AlfaPhysicalState extends State<AlfaPhysical> with WidgetsBindingObserver
               navigatorObservers: [_hush],
               // पतले बटन छूने में 44 के
               builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(value: lookOverlay(), child: TouchReach(child: child!)),
-              home: st.onboarded
-                  ? const HomeScreen()
-                  : st.langChosen
-                      ? const OnboardingScreen()
-                      : const LanguageScreen(),
+              home: st.nextStep == null ? const HomeScreen() : StartFlow(key: ValueKey('start_${st.nextStep}'), step: st.nextStep!),
             );
           }),
         ),

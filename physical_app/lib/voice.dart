@@ -107,7 +107,9 @@ class GuideButton extends StatefulWidget {
   State<GuideButton> createState() => _GuideButtonState();
 }
 
-class _GuideButtonState extends State<GuideButton> {
+/// पन्ना पहली बार खुला तो उसका वाक्य एक बार अपने-आप
+mixin _SpeakOnce<T extends StatefulWidget> on State<T> {
+  String get id;
   Timer? _t;
 
   bool get _visible => mounted && (ModalRoute.of(context)?.isCurrent ?? true);
@@ -119,9 +121,9 @@ class _GuideButtonState extends State<GuideButton> {
     _t = Timer(const Duration(milliseconds: 700), () async {
       if (!_visible) return;
       final st = AppScope.read(context);
-      if (!st.sound || st.heard.contains(widget.id) || await Device.silent() || !_visible) return;
-      st.markHeard(widget.id);
-      await Guide.instance.play(widget.id, st.lang);
+      if (!st.sound || st.heard.contains(id) || await Device.silent() || !_visible) return;
+      st.markHeard(id);
+      await Guide.instance.play(id, st.lang);
     });
   }
 
@@ -130,6 +132,11 @@ class _GuideButtonState extends State<GuideButton> {
     _t?.cancel();
     super.dispose();
   }
+}
+
+class _GuideButtonState extends State<GuideButton> with _SpeakOnce<GuideButton> {
+  @override
+  String get id => widget.id;
 
   @override
   Widget build(BuildContext context) {
@@ -155,9 +162,17 @@ class _GuideButtonState extends State<GuideButton> {
 }
 
 /// हर पन्ने पर ऊपर दाएँ, एक ही जगह: "गाइड बंद" / "गाइड चालू"। एक टैप, याद रहता है; दौड़ का कोच इससे चुप नहीं होता।
-class GuideSwitch extends StatelessWidget {
+class GuideSwitch extends StatefulWidget {
   const GuideSwitch(this.id, {super.key});
   final String id;
+  @override
+  State<GuideSwitch> createState() => _GuideSwitchState();
+}
+
+class _GuideSwitchState extends State<GuideSwitch> with _SpeakOnce<GuideSwitch> {
+  @override
+  String get id => widget.id;
+
   @override
   Widget build(BuildContext context) {
     final st = AppScope.of(context), on = st.sound;

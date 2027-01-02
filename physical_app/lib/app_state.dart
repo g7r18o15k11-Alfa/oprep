@@ -13,10 +13,17 @@ import 'store.dart';
 /// 'M' / 'F' / 'T'। थर्ड जेंडर पर महिला वर्ग के नियम लगते हैं (OPrep जैसा), पर रिपोर्ट में लिंग नहीं लिखा जाता।
 PetGender petGenderOf(String g) => g == 'M' ? PetGender.male : PetGender.female;
 
-/// इस लिंग के लिए जिन परीक्षाओं में फ़िज़िकल है (package से; नई परीक्षा अपने-आप आ जाती है)
-List<PetExam> examsFor(String gender) => [
-      for (final e in PetExam.values) if (PetEngine.rules(e, petGenderOf(gender)).available) e,
+/// इस लिंग के लिए जिन परीक्षाओं में फ़िज़िकल है (package और नियम-फ़ाइल से; नई परीक्षा अपने-आप आ जाती है)।
+/// [states] दिए हों तो केवल उन राज्यों की और केंद्र की।
+List<PetExam> examsFor(String gender, [List<String>? states]) => [
+      for (final e in PetExam.values)
+        if (PetEngine.rules(e, petGenderOf(gender)).available && (states == null || [central, ...states].contains(regionOf(e)))) e,
     ];
+
+const central = 'central';
+
+/// 'central' या राज्य; नियम-फ़ाइल न पढ़ी गई हो तो भी बिहार की परीक्षाएँ बिहार में
+String regionOf(PetExam e) => RuleBook.of(e)?.region ?? (const [PetExam.sipahi, PetExam.daroga, PetExam.homeguard].contains(e) ? 'bihar' : central);
 
 /// PRO अनुभव वाली फ़्री दौड़ें
 const kFreeRuns = 3;
@@ -55,8 +62,39 @@ class AppState extends ChangeNotifier with SafeNotifier {
   DateTime get now => _clock();
 
   String name = '', gender = '', lang = 'hi', look = 'dark';
-  List<String> exams = [];
+  List<String> exams = [], states = const ['bihar'];
   bool sound = true, onboarded = false, langChosen = false;
+
+  /// शुरुआत के बाकी पन्ने हो चुके: रास्ता, मेरी जानकारी, अभी का हाल, फ्रेंडली/कोच। पुराने संस्करण वाले भी एक बार देखते हैं।
+  Set<String> steps = {};
+  static const allSteps = ['path', 'details', 'level', 'talk'];
+
+  /// अगला बाकी पन्ना; null = घर
+  String? get nextStep => !langChosen ? 'lang' : allSteps.where((x) => !steps.contains(x)).firstOrNull;
+
+  /// पहले टेस्ट से पहले तकनीक और वार्म-अप दिख चुके
+  bool warmed = false;
+
+  DateTime? dob;
+
+  /// आज की उम्र (साल, महीने); जन्मतिथि न दी हो तो null
+  (int, int)? get age {
+    final d = dob;
+    if (d == null) return null;
+    final m = (now.year - d.year) * 12 + now.month - d.month - (now.day < d.day ? 1 : 0);
+    return m < 0 ? null : (m ~/ 12, m % 12);
+  }
+
+  /// उम्र जन्मतिथि से अपने-आप बढ़ती है
+  BodyProfile get body {
+    final b = physical.body ?? const BodyProfile();
+    return switch (age) { (final y, final m) => BodyProfile(heightCm: b.heightCm, ageYears: y, ageMonths: m), _ => b };
+  }
+
+  double? get weight => physical.weights.isEmpty ? null : (List.of(physical.weights)..sort((a, b) => a.date.compareTo(b.date))).last.kg;
+
+  /// "अभी का हाल": (मीटर, सेकंड); सेकंड null = एक बार में इतना दौड़ लेता है
+  ({int meters, int? seconds})? level;
 
   /// पूरी हुई दौड़ें (PRO अनुभव की पहली [kFreeRuns] फ़्री); बीच में छोड़ी दौड़ नहीं गिनी जाती
   int fullRuns = 0;
@@ -89,11 +127,19 @@ class AppState extends ChangeNotifier with SafeNotifier {
     fullRuns = pick(j['fullRuns'], 0);
     proUntil = DateTime.tryParse(pick(j['proUntil'], ''));
     onboarded = j['onboarded'] == true && gender.isNotEmpty && exams.isNotEmpty;
+    steps = {if (j['steps'] case final List l) for (final x in l) '$x'};
+    if (!onboarded) steps.remove('details');
+    warmed = j['warmed'] == true;
+    states = [if (j['states'] case final List l) for (final x in l) '$x'];
+    if (states.isEmpty) states = const ['bihar'];
+    dob = DateTime.tryParse(pick(j['dob'], ''));
+    level = switch (j['level']) { {'m': final int m, 's': final int? s} => (meters: m, seconds: s), _ => null };
   }
 
   Map<String, dynamic> toJson() => {
         'name': name, 'gender': gender, 'exams': exams, 'lang': lang, 'look': look, 'sound': sound,
-        'heard': heard.toList(), 'onboarded': onboarded,
+        'heard': heard.toList(), 'onboarded': onboarded, 'steps': steps.toList(), 'warmed': warmed, 'states': states,
+        if (dob != null) 'dob': dayKey(dob!), if (level case final l?) 'level': {'m': l.meters, 's': l.seconds},
         'langChosen': langChosen, 'fullRuns': fullRuns, if (proUntil != null) 'proUntil': proUntil!.toIso8601String(), //
       };
 
@@ -136,13 +182,32 @@ class AppState extends ChangeNotifier with SafeNotifier {
     _save();
   }
 
-  void setProfile({required String name, required String gender, required List<String> exams}) {
+  void stepDone(String id) {
+    steps = {...steps, id};
+    _save();
+  }
+
+  void setLevel(({int meters, int? seconds})? l) {
+    level = l;
+    stepDone('level');
+  }
+
+  void markWarmed() {
+    warmed = true;
+    _save();
+  }
+
+  void setProfile({required String name, required String gender, required List<String> exams, List<String>? states, DateTime? dob, double? heightCm, double? weightKg}) {
     // नाम बदला तो कोच भी नए नाम से पुकारे
     if (name.trim() != this.name && physical.coachName != null) physical.setCoachName(null);
     this.name = name.trim();
     this.gender = gender;
     this.exams = exams;
+    this.states = states ?? this.states;
+    this.dob = dob ?? this.dob;
     onboarded = true;
+    if (heightCm != null || dob != null) physical.setBody(body.copyWith(heightCm: heightCm));
+    if (weightKg != null && weightKg != weight) physical.addWeight(WeightEntry(date: now, kg: weightKg));
     _save();
   }
 
@@ -154,17 +219,38 @@ class AppState extends ChangeNotifier with SafeNotifier {
 
   PetExam get exam => myExams.firstWhere((e) => e.id == physical.petExam, orElse: () => myExams.first);
 
+  /// जिस परीक्षा का लक्ष्य ख़ुद नहीं चुना, उसका सुझाया लक्ष्य: आज की क्षमता (ताज़ा दौड़, नहीं तो "अभी का हाल") से अगला तेज़ वाला
+  Map<String, int> get runTargets {
+    final g = petGenderOf(gender);
+    return {
+      for (final e in myExams)
+        if (PetEngine.rules(e, g).run case final r?)
+          if (_ability(e, g, r.distanceMeters!) case final sec?) RunTarget.keyOf(e, g): RunTarget.next(RunTarget.choices(e, g, r), sec).seconds,
+      ...physical.runTargets,
+    };
+  }
+
+  double? _ability(PetExam e, PetGender g, double meters) {
+    for (final r in physical.runs.reversed) {
+      if (r.exam == e && r.gender == g && r.reachedTarget && !r.vehicle && r.targetTimeMs != null) return r.targetTimeMs! / 1000;
+    }
+    final l = level;
+    if (l == null) return null;
+    return l.seconds == null ? double.infinity : RunTarget.predict(l.meters.toDouble(), l.seconds!.toDouble(), meters);
+  }
+
   /// कोच इसी नाम से पुकारता है: रनिंग घड़ी पर लिखा, नहीं तो नाम का पहला शब्द
   String? get coachName => physical.coachName ?? (name.isEmpty ? null : name.split(RegExp(r'\s+')).first);
 
   /// बैकअप से सब कुछ (जाँच पहले हो चुकी)
   void restore(Map<String, dynamic> profile, Map<String, dynamic> log) {
-    final h = heard, used = fullRuns, paid = proUntil;
+    final h = heard, used = fullRuns, paid = proUntil, done = steps;
     _from(profile);
     langChosen = true;
     fullRuns = used > fullRuns ? used : fullRuns;
     proUntil = paid;
     heard = {...heard, ...h};
+    steps = {...done, ...steps, if (onboarded) 'details'};
     epoch++;
     physical.replace(log);
     _save();

@@ -35,7 +35,7 @@ void main() {
     final st = await open();
     fill(st);
     await show(t, st);
-    await tap(t, key('hd_menu'));
+    await tap(t, key('rd_menu'));
     await shot('05_menu');
     await tap(t, key('m_about'));
     await shot('06_about');
@@ -59,17 +59,17 @@ void main() {
       await more('onb_$look');
       fill(st, look: look, lang: 'en');
       await show(t, st);
-      await tap(t, key('hd_menu'));
+      await tap(t, key('rd_menu'));
       await more('menu_$look');
       await tap(t, key('m_about'));
       await more('about_$look');
       t.state<NavigatorState>(find.byType(Navigator).first).pop();
       await settle(t);
-      await tap(t, key('hd_menu'));
+      await tap(t, key('rd_menu'));
       await tap(t, key('m_wipe'));
       await more('wipe_$look');
       await tap(t, key('confirm_no'));
-      await tap(t, key('hd_menu'));
+      await tap(t, key('rd_menu'));
       await tap(t, key('m_backup'));
       await more('backup_$look');
     });
@@ -80,7 +80,7 @@ void main() {
     await more('onb_320');
     fill(st, lang: 'en');
     await show(t, st, w: 320, h: 640, scale: 1.3);
-    await tap(t, key('hd_menu'));
+    await tap(t, key('rd_menu'));
     await more('menu_320');
   });
   testWidgets('और: दौड़ का पन्ना', (t) async {

@@ -55,7 +55,7 @@ class AppMenu extends StatelessWidget {
                   x.open();
                 }),
           const SizedBox(height: 10),
-          Strip(key: const ValueKey('m_me'), icon: Icons.person_rounded, label: st.s('मेरी जानकारी', 'My details'), onTap: () => go(const ProfileScreen())),
+          Strip(key: const ValueKey('m_me'), icon: Icons.person_rounded, label: st.s('मेरी जानकारी', 'My details'), onTap: () => go(const DetailsScreen())),
           const SizedBox(height: 4),
           ChoiceLine(
             icon: Icons.palette_rounded,
