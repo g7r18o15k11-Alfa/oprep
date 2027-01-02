@@ -93,7 +93,7 @@ A.app = p => { if (OWNER() && APPS.some(a => a[0] === p) && N.run('openApp', p) 
  * कोच रूप या दूसरे खाते पर फ़ोन ख़ुद दरवाज़ा बंद कर देता है (डेटा मिटता नहीं, लौटने पर वैसा ही मिलता है)। */
 const MINE = (() => {
   let last = null, has = false;
-  const G = { P: [['/todo', 'टू-डू', 'To-do', 'tick'], ['/notebook', 'नोटबुक', 'Notebook', 'edit'], ['/diary', 'मेरी डायरी', 'My diary', 'book'], ['/pm', 'पासवर्ड', 'Passwords', 'lock']] };
+  const G = { P: [['/todo', 'टू-डू', 'To-do', 'tick'], ['/notebook', 'नोटबुक', 'Notebook', 'edit'], ['/diary', 'मेरी डायरी', 'My diary', 'book'], ['/pm', 'पासवर्ड', 'Passwords', 'lock'], ['/db', 'डाटाबेस', 'Database', 'table'], ['/sync', 'सिंक', 'Sync', 'sync']] };
   G.sync = () => { const w = OWNER(); if (w === last) return; last = w; has = N.run('mineGate', w) === true; };
   G.on = () => { G.sync(); return has && OWNER(); };
   return G;

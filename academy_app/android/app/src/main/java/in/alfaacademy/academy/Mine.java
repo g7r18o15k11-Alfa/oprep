@@ -77,7 +77,7 @@ final class Mine {
     }
 
     static boolean open(Activity a, String route) {
-        if (!ok(a) || !java.util.Arrays.asList("/todo", "/notebook", "/diary", "/pm").contains(route)) return false;
+        if (!ok(a) || !java.util.Arrays.asList("/todo", "/notebook", "/diary", "/pm", "/db", "/sync").contains(route)) return false;
         try {
             a.startActivity(new Intent(ACT_OPEN).setClassName(a, ACT).putExtra("kind", "page").putExtra("id", route).putExtra("route", route).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;

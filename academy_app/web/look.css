@@ -164,3 +164,4 @@ nav .on{background:linear-gradient(180deg,color-mix(in srgb,var(--gd) 22%,transp
 .rl3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rl .g3{grid-template-columns:1.3fr 1fr 1fr}.rl{padding-bottom:4px}.rl:has(.rla){padding-bottom:8px}
 .h.fold .fn{margin-left:auto;color:var(--gdT);font-size:13.5px}.row[data-a^="relT"] .nm{white-space:normal}
+.h.lgh button{display:flex;align-items:center;gap:6px;color:var(--gdT);font-weight:700;font-size:13.5px;min-height:28px;padding:0 4px}.h.lgh svg{color:var(--gdT)}.ivadd.more{margin:8px 10px 12px;width:calc(100% - 20px)}

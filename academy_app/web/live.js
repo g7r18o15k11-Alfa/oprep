@@ -2,7 +2,7 @@
  * नियम: पर्दे की हालत हमेशा पंक्तियों से बनती है। पहले पंक्ति "भेजनी बाकी" में सहेजी जाती है, तब हालत; इसलिए बीच में ऐप बंद हो तो भी रक़म नहीं खोती। */
 'use strict';
 const APP = 'अकादमी', LOGT = { 'नोट': 1, 'कॉल आई': 'in', 'कॉल की': 'out', 'छूटी कॉल': 'miss', 'नई पूछताछ': 2 };
-const SETS = ['R', 'no0', 'bt', 'links', 'tpl', 'tid', 'cats', 'saved', 'same', 'todo', 'cashOpen', 'hrs', 'seats', 'gapD', 'lod'], SET0 = JSON.parse(JSON.stringify(Object.fromEntries(SETS.map(k => [k, S[k]]))));
+const SETS = ['R', 'no0', 'bt', 'links', 'pay', 'tpl', 'tid', 'cats', 'saved', 'same', 'todo', 'cashOpen', 'hrs', 'seats', 'gapD', 'lod'], SET0 = JSON.parse(JSON.stringify(Object.fromEntries(SETS.map(k => [k, S[k]]))));
 const RW = { 'फ़ीस': N.get('b_fee', []), 'कैश': N.get('b_cash', []), 'स्टाफ़': N.get('b_staff', []), 'रसीद_सुझाव': N.get('b_rec', []), 'रोजनामचा': N.get('b_log', []) }, RF = { 'फ़ीस': 'b_fee', 'कैश': 'b_cash', 'स्टाफ़': 'b_staff', 'रसीद_सुझाव': 'b_rec', 'रोजनामचा': 'b_log' };
 let DOC = N.get('b_doc', {}), PEND = N.get('b_pend', []); ATT.load(); ATT.at = N.get('b_attat', {});
 const IDS = {}; for (const t in RW) IDS[t] = new Set(RW[t].map(r => r[0]));
@@ -244,7 +244,7 @@ async function papers(list, who, pdf) {
 }
 async function share(files, to, text) { const r = await N.ask('shareFiles', J(files), to ? '91' + to : '', text || '', to ? waPkg() : ''); if (!r.ok) say(L('नहीं खुला: ', 'Did not open: ') + why(nerr(r))); return r.ok; }
 const topDoc = () => { const o = tops(); return o && OUT[o.t] ? OUT[o.t](o) : null; }, docWho = o => { const k = o.t === 'rcpt' ? (D.pays.find(x => x.no === o.k) || {}).key : o.k; return by(k); };
-async function sendDoc(to) { const o = tops(), s = docWho(o); if (!s) return; const n = numOf(s, to); if (!n) return say(to === 'par' ? L('अभिभावक का नंबर नहीं है', 'No parent number') : L('छात्र का नंबर नहीं है', 'No student number')); if (!OUT[o.t]) return waOpen(n, ''); const [k, d] = topDoc(), f = await papers([[k, d]], s.name, S.fmt === 'pdf'); if (f && await share(f, n, (d.pn || L(...PNAME[k])) + ', ' + s.name + (k === 'receipt' ? ', ' + rs(D.pays.find(x => x.no === o.k).amt) : '') + '\nALFA ACADEMY, 99551 50786') && k === 'idcard') s.cd = T; }
+async function sendDoc(to) { const o = tops(), s = docWho(o); if (!s) return; const n = numOf(s, to); if (!n) return say(to === 'par' ? L('अभिभावक का नंबर नहीं है', 'No parent number') : L('छात्र का नंबर नहीं है', 'No student number')); if (!OUT[o.t]) return waOpen(n, ''); const [k, d] = topDoc(), f = await papers([[k, d]], s.name, S.fmt === 'pdf'); if (f && await share(f, n, (d.pn || L(...PNAME[k])) + ', ' + s.name + (k === 'receipt' ? ', ' + rs(D.pays.find(x => x.no === o.k).amt) : '') + (k === 'receipt' || k === 'statement' ? payTail(s) : '') + '\nALFA ACADEMY, 99551 50786') && k === 'idcard') s.cd = T; }
 
 /* ---------- कैमरा ---------- */
 const stopS = st => { if (st) st.getTracks().forEach(t => t.stop()); }, layer = (cls, h) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = h; $('#ph').parentNode.appendChild(e); return e; };
