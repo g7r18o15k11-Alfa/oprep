@@ -1,4 +1,5 @@
 """मूल डायलर डिफ़ॉल्ट रहे और ALFA फ़ोन केवल ऊपर कार्ड दिखाए। emu_test.py इसे अपने औज़ारों के साथ चलाता है: emu_test.py out ext"""
+import threading
 ROLE, SCR = 'android.app.role.DIALER', 'android.app.role.CALL_SCREENING'
 PS, CL_ = 'android.permission.READ_PHONE_STATE', 'android.permission.READ_CALL_LOG'
 
@@ -79,6 +80,15 @@ def out_drag_swipe():
     sh(f'am start -n {PKG}/.MainActivity'); check('ALFA फ़ोन खोलते ही लौटी', wait(up, 8), ex()); y2 = box()[0]; check('वहीं जहाँ छोड़ी थी', abs(y2 - y1) < 60, (y1, y2)); end(B); wait(lambda: state() == 0); rx('kv', '--es k popY', "--es v ''")
 
 
+def finger():
+    """उँगली दबी हो और उसी पल कॉल उठे (पट्टी का रूप बदले): छूना न खोए, न नीचे के डायलर पर गिरे"""
+    for k in range(3):
+        call(B); wait(up); time.sleep(2.5); q = [b for t, d, b in own() if 'नोट' in (t, d)]; check(f'दबाकर रखना {k + 1}: बटन मिला', bool(q), tx()[:200])
+        if not q: wipe(); continue
+        x, y = (q[0][0] + q[0][2]) // 2, (q[0][1] + q[0][3]) // 2; th = threading.Thread(target=sh, args=(f'input swipe {x} {y} {x} {y} 2600',)); th.start(); time.sleep(.9); pick(B); th.join(); time.sleep(1)
+        check(f'दबाए रखते कॉल उठी {k + 1}: छूना नहीं खोया, कार्ड खुला', g('st') == '2' and g('mini') == 'false' and 'नया नोट' in tx() and 'कॉल आ रही है' not in tx(), ex() + tx()[:200]); k or shot('e08b_finger'); end(B); wait(lambda: state() == 0); time.sleep(1); hit('हटाएँ'); wait(lambda: not up(), 5); wipe()
+
+
 def lead():
     call(B); wait(up); pick(B); wait(lambda: g('st') == '2'); hit('नोट'); hit('लीड'); time.sleep(3); shot('e09_lead'); check('लीड का फ़ॉर्म खुला, नंबर भरा', js("(t=>t&&t.n+t.f.num)(ALFA.S.st[0])") == 'lead' + B, js('JSON.stringify(ALFA.S.st.map(x=>x.n))')); check('फ़ॉर्म पर कार्ड नहीं चढ़ा', not up() or g('away') == 'true', ex())
     js("(ALFA.S.st[0].f.name='नमूना राहुल',ALFA.S.st[0].f.who=['कॉम्बो'],ALFA.S.st[0].f.aim='सिपाही',ALFA.set({}),1)"); time.sleep(.5); js("([...document.querySelectorAll('.sheet button')].find(b=>/लीड सहेजें/.test(b.innerText)).click(),1)"); check('सहेजते ही कार्ड नए नाम के साथ लौटा', wait(lambda: up() and 'नमूना राहुल' in tx(), 8), tx()[:300]); shot('e10_lead_back'); check('शीट को कुछ नहीं गया (खाता नहीं)', js('ALFA.D.linked()') is False)
@@ -131,5 +141,5 @@ def ext():
     check('पन्ना और पुल', web()); js("(ALFA.set({setup:0,st:[]}),1)"); i = json.loads(js('Android.info()')); say('info', i); check('ऐप को दोनों अनुमतियाँ दिखीं', i.get('cid') and i.get('phone') and not i.get('role'), i); shot('e00_main')
     ident()
     sh('input keyevent HOME'); time.sleep(1)
-    for f in (ring_answer, missed, out_drag_swipe, two_calls, lead, locked_, only_state, only_screen, quiet, own_dialer): part(f)
+    for f in (ring_answer, missed, out_drag_swipe, two_calls, finger, lead, locked_, only_state, only_screen, quiet, own_dialer): part(f)
     x = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); check('ऐप कहीं नहीं गिरा', PKG not in x, x[-900:]); say(adb('logcat', '-d', '-s', 'alfa:E')[-2500:]); open(f'{OUT}/logcat.txt', 'w').write(adb('logcat', '-d')[-500000:])

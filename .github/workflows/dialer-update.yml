@@ -2,7 +2,7 @@
 name: Dialer update
 on:
   push:
-    paths: ['dialer_app/test/upd_test.py', '.github/workflows/dialer-update.yml']
+    paths: ['dialer_app/android/**', 'dialer_app/web/**', 'dialer_app/test/upd_test.py', '.github/workflows/dialer-update.yml']
   workflow_dispatch:
 permissions:
   contents: write

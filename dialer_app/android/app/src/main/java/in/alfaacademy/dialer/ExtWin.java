@@ -32,11 +32,11 @@ final class ExtWin {
 
     private final Context c;
     private final WindowManager wm;
-    private View root;
+    private Box root;
     private WindowManager.LayoutParams lp;
     private TextView clock;
     private EditText field;
-    private boolean edit;
+    private boolean edit, finger, wait, locked;
     private String sig = "", last;
     private final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable save = this::save;
@@ -50,7 +50,7 @@ final class ExtWin {
     }
 
     private void close() { rest(); drop(); one = null; PopService.free(); }
-    private void drop() { if (root != null) try { wm.removeViewImmediate(root); } catch (Exception ignored) {} root = null; clock = null; field = null; edit = false; last = null; }
+    private void drop() { if (root != null) try { wm.removeViewImmediate(root); } catch (Exception ignored) {} root = null; clock = null; field = null; edit = finger = wait = false; last = null; }
 
     private int high() { DisplayMetrics m = new DisplayMetrics(); wm.getDefaultDisplay().getRealMetrics(m); return m.heightPixels; }
     private int bar() { int i = c.getResources().getIdentifier("status_bar_height", "dimen", "android"); return i > 0 ? c.getResources().getDimensionPixelSize(i) : Ui.dp(c, 24); }
@@ -61,27 +61,33 @@ final class ExtWin {
         Who w = Ext.who;
         String s = !Ext.shown(c) ? "" : Ext.mini + "|" + live + Ext.st + lock + "|" + Ext.num + "|" + w.title() + w.batch + w.hostel + w.kind + w.known + (w.photo != null) + "|" + Ext.hist + "|" + Ext.other + "|" + Ext.talkMs + PopService.noteStamp + L.en + Ui.z + Ui.ac + Ui.sf;
         if (s.equals(sig)) { tick(); return; }
+        if (finger && root != null && !lock && !s.isEmpty()) { wait = true; tick(); return; }        // उँगली दबी है: बटन उसके नीचे से न बदले, उठते ही नया रूप
         rest();
-        drop();
+        if (s.isEmpty() || lock != locked) drop();                                // लॉक होते ही पुराना रूप एक पल भी न रहे
         sig = s;
+        locked = lock;
         if (s.isEmpty()) return;
+        clock = null; field = null; last = null;
         Ui.load(c);
         boolean mini = Ext.mini || lock;
         Runnable gone = () -> { Ext.drop(c); if (live) Toast.makeText(c, L.t("नोट सहेजा है। ALFA फ़ोन खोलने पर कार्ड लौटेगा।", "Note is saved. Open ALFA Phone to bring the card back."), Toast.LENGTH_SHORT).show(); };
-        Box f = new Box(gone);
+        Ui.Slide f = new Ui.Slide(c, false, gone);
         if (mini) f.move = new Ui.Slide.Move() {
             private int y0 = -1;
             @Override public void by(float dy) { if (y0 < 0) y0 = lp.y; lp.y = fit(y0 + Math.round(dy)); wm.updateViewLayout(root, lp); }
             @Override public void end() { y0 = -1; try { Db.kvSet(c, "popY", "" + Math.round(lp.y * 1000f / high())); } catch (Exception ignored) {} }
         };
         f.addView(mini ? strip(lock, gone) : card(live, gone));
-        root = f;
+        boolean fresh = root == null;                                             // वही खिड़की, भीतर का रूप नया: हटाकर दोबारा लगाने के बीच का छूना नीचे के डायलर पर न गिरे
+        if (fresh) root = new Box();
+        root.removeAllViews();
+        root.addView(f);
         lp = new WindowManager.LayoutParams(-1, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags(false, live), PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP;
         lp.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
         lp.setTitle("ALFA-ext");
         lp.y = mini ? fit(at()) : live ? Ui.dp(c, 4) : Ui.dp(c, 10);
-        wm.addView(root, lp);
+        if (fresh) wm.addView(root, lp); else wm.updateViewLayout(root, lp);
         tick();
     }
 
@@ -305,11 +311,15 @@ final class ExtWin {
 
     /** सबसे बाहर का डिब्बा: दाएँ-बाएँ खिसकाने पर हटे; बाहर छूने या "वापस" दबाने पर लिखना ख़त्म */
     private final class Box extends FrameLayout {
-        private final Ui.Slide in;
-        Ui.Slide.Move move;
-        Box(Runnable gone) { super(c); in = new Ui.Slide(c, false, gone); super.addView(in); }
-        @Override public void addView(View v) { in.move = move; in.addView(v); }
-        @Override public boolean dispatchTouchEvent(MotionEvent e) { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) { rest(); return true; } return super.dispatchTouchEvent(e); }
+        Box() { super(c); }
+        @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_OUTSIDE) { rest(); return true; }
+            if (a == MotionEvent.ACTION_DOWN) finger = true;
+            boolean r = super.dispatchTouchEvent(e);
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { finger = false; if (wait) { wait = false; h.post(ExtWin.this::render); } }       // बटन का काम पहले, नया रूप उसके बाद
+            return r;
+        }
         @Override public boolean dispatchKeyEvent(KeyEvent e) { if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) rest(); return true; } return super.dispatchKeyEvent(e); }
     }
 }
