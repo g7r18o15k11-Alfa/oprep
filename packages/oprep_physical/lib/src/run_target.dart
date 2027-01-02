@@ -29,9 +29,14 @@ class RunTarget {
   /// GPS error allowed on both sides of the band.
   static const tolerance = .02;
 
-  /// ASSUMPTION, waiting for the director's confirmation: for a target without a lap of his own (see [_directorLap])
-  /// the coach's lap is this share of the even lap, to the nearest second.
-  static const coachShare = .93;
+  /// For a target without a lap of his own (see [_directorLap]), in his way: seconds in hand for a tired end, about 20
+  /// over the whole run (his 1600 m), less over 800 m; 1000 m = a third of the time for each 400 m (his 100 for 5:00).
+  /// Our sum.
+  static double _ownLap(double meters, int seconds) => switch (meters) {
+        < 900 => seconds * .945 / 2,
+        < 1100 => seconds / 3,
+        _ => (seconds - 20) * lapMeters / meters,
+      };
 
   /// The director's own rhythm for the first laps, the time in hand left for a tired end (1 Jan 2027). Men: 6:00 → 80 s,
   /// Sipahi under 5:00 → 67. Women: Sipahi 1000 m in 4:00 → 90, just passing in 5:00 → 100 (4:20 and 4:40 lie between,
@@ -67,7 +72,7 @@ class RunTarget {
         inclusive: inclusive,
         meters: rule.distanceMeters!,
         marks: marks,
-        coachLapSec: _directorLap(exam, gender, seconds) ?? (seconds * lapMeters / rule.distanceMeters! * coachShare).round(),
+        coachLapSec: _directorLap(exam, gender, seconds) ?? _ownLap(rule.distanceMeters!, seconds).round(),
       );
 
   /// What the student can choose, hardest first: the bands of a scored exam; for a pass/fail exam the limit and two

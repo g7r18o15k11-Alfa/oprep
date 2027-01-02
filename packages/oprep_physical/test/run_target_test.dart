@@ -127,7 +127,7 @@ void main() {
   });
 
   group('target and lap band', () {
-    test('the director\'s own laps, and .93 of the even lap for the rest', () {
+    test('the director\'s own laps, and about 20 seconds in hand for the rest', () {
       final hg = _target(PetExam.homeguard, m), sp = _target(PetExam.sipahi, m);
       expect((hg.seconds, hg.coachLapSec, hg.evenLapSec), (360, 80, 90));
       expect((sp.seconds, sp.coachLapSec, sp.evenLapSec.round(), sp.lastSecond), (300, 67, 75, 299));
@@ -139,7 +139,8 @@ void main() {
             expect(t.evenLapSec, closeTo(t.seconds * 400 / rule.distanceMeters!, 1e-9));
             expect(t.coachLapSec, lessThan(t.evenLapSec));
             if (e == PetExam.sipahi || e == PetExam.homeguard && t.seconds == (g == m ? 360 : 300)) continue;
-            expect(t.coachLapSec, (t.evenLapSec * .93).round(), reason: '${e.id} ${g.id} ${t.seconds}');
+            final inHand = t.seconds - t.coachLapSec * rule.distanceMeters! / 400;
+            expect(inHand, rule.distanceMeters! < 1100 ? inInclusiveRange(12, 62) : closeTo(20, 7), reason: '${e.id} ${g.id} ${t.seconds} ${t.coachLapSec}');
           }
         }
       }

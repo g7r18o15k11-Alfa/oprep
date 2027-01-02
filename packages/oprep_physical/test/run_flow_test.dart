@@ -154,6 +154,19 @@ class Host {
     await t.pump();
   }
 
+  /// Over the line of the PET कोच: 50 m of jogging, then the result.
+  Future<void> jog() async {
+    expect(_key('cl_result'), findsOneWidget);
+    for (var i = 0; i < 25 && t.any(_key('cl_result')); i++) {
+      ms += 1000;
+      meters += 2.5;
+      await fix();
+    }
+    expect(_key('cl_result'), findsNothing);
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+  }
+
   Future<void> end() async {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 100));

@@ -239,7 +239,7 @@ void main() {
     await r.open(PetExam.daroga, m);
     await r.start();
     await r.run(420, 4.5);
-    expect(r.said.last.$3, '400 मीटर। 200 मीटर 44 सेकंड। पूरी दौड़ 5 मिनट 58 सेकंड, पास। लय ठीक है।');
+    expect(r.said.last.$3, '400 मीटर। 200 मीटर 44 सेकंड। पूरी दौड़ 5 मिनट 58 सेकंड, पास।');
 
     r = Runner(t);
     await r.open(PetExam.daroga, m);

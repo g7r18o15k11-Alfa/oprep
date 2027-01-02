@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import '../models.dart';
 import '../pet_engine.dart';
 import '../pet_rules.dart';
 import '../run_coach.dart';
+import '../test_coach.dart';
 import '../run_cue.dart';
 import '../run_settings.dart';
 import '../run_sounds.dart';
@@ -32,6 +34,7 @@ import 'ready_pad.dart';
 import 'run_history_screen.dart' show VehicleLabel;
 import 'run_live_view.dart';
 import 'settings_sheet.dart';
+import 'warmup_screen.dart' show CooldownView;
 
 /// GPS running watch with the exam's distance, time limit and mark bands.
 ///
@@ -153,7 +156,8 @@ class RunWatchScreen extends StatefulWidget {
   State<RunWatchScreen> createState() => RunWatchScreenState();
 }
 
-enum _Phase { checking, blocked, ready, count, live, done }
+/// cool = over the line, 50 m of jogging before the result.
+enum _Phase { checking, blocked, ready, count, live, cool, done }
 
 class RunWatchScreenState extends State<RunWatchScreen> {
   PStrings get s => PStrings(widget.lang);
@@ -170,7 +174,10 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   StreamSubscription<RunFix>? _sub;
   RunFix? _lastFix;
   RunTracker? _tracker;
-  RunCoach? _coach;
+  RunSpeaker? _coach;
+
+  /// The best time before this run.
+  int? _bestBefore;
   late RunSettings _set = widget.settings;
   late String _coachName = coachNameField(widget.coachName);
   late List<RunSession> _history = List.of(widget.history);
@@ -222,7 +229,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   @override
   void dispose() {
-    for (final t in [_countTimer, _coachTimer, _watchTimer, _coolTimer, _waitTimer, _loadTimer]) {
+    for (final t in [_countTimer, _coachTimer, _watchTimer, _coolTimer, _jogTimer, _waitTimer, _loadTimer]) {
       t?.cancel();
     }
     _life?.dispose();
@@ -337,7 +344,9 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       _src.check().then((a) {
         if (!mounted || a == LocationAccess.granted) return;
         _countTimer?.cancel();
+        if (_phase == _Phase.cool) return _cooled();
         if (_phase == _Phase.live) {
+          _lost = true;
           _tracker?.stop();
           _finish();
         }
@@ -352,6 +361,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   void _onFix(RunFix f) {
     _lastFix = f;
     final t = _tracker;
+    if (_phase == _Phase.cool) return _jog(f);
     if (t != null) {
       if (f.accuracy <= goodFix) _fixAt = t.elapsedMs;
       t.addFix(f);
@@ -413,29 +423,41 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _countTimer?.cancel();
     final r = _run!;
     final t = newRunTracker(rule: r, track: _set.track, grade: _grade, onEvent: _onRunEvent, clock: widget.clock);
-    final coach = RunCoach(
-      rule: r,
-      tracker: t,
-      lang: _voiceLang,
-      name: _coachName,
-      encourage: _set.cheer,
-      bestMs: bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!),
-      target: _target,
-      variant: _history.where((x) => x.exam == widget.exam).length,
-      lineMs: switch (_voice) { TimedRunVoice v => v.lineMs, _ => null },
-      speak: (text) {
+    final best = _bestBefore = bestExamTimeMs(_history, widget.exam, widget.gender, r.distanceMeters!), before = _history.where((x) => x.exam == widget.exam).length;
+    final lineMs = switch (_voice) { TimedRunVoice v => v.lineMs, _ => null };
+    void say(String text) {
         // the same words on the screen, also when the voice is off
         _line = text;
         _lineAt = t.elapsedMs;
         if (_set.buzz && !_locked) (widget.onBuzz ?? HapticFeedback.vibrate)();
         _speak(text);
-      },
-    );
+    }
+
+    final RunSpeaker coach = widget.day == null
+        ? RunCoach(rule: r, tracker: t, lang: _voiceLang, name: _coachName, encourage: _set.cheer, bestMs: best, target: _target, variant: before, lineMs: lineMs, speak: say)
+        : TestCoach(
+            rule: r,
+            exam: widget.exam,
+            gender: widget.gender,
+            tracker: t,
+            target: _target,
+            lang: _voiceLang,
+            name: _coachName,
+            mode: _set.talk,
+            every: _set.every,
+            encourage: _set.cheer,
+            solo: _set.alone,
+            record: best != null,
+            lineTimes: _set.track,
+            raceNo: before,
+            lineMs: lineMs,
+            speak: say,
+          );
     _cue = CueKeeper();
     _reading = const RunReading();
     _meters = _kmh = 0;
     _fixAt = 0;
-    _gpsLost = false;
+    _gpsLost = _lost = false;
     setState(() {
       _tracker = t;
       _coach = coach;
@@ -530,11 +552,48 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _stopHands();
     _life?.dispose();
     _life = null;
-    _sub?.cancel(); // stops the foreground service
-    _sub = null;
-    if (mounted) setState(() => _phase = _Phase.done);
+    final jog = mounted && widget.day != null && _tracker!.targetTimeMs != null && !_tracker!.vehicle && !_lost;
+    if (!jog) {
+      _sub?.cancel(); // stops the foreground service
+      _sub = null;
+    }
+    if (mounted) setState(() => _phase = jog ? _Phase.cool : _Phase.done);
+    if (!jog) return;
+    _jogged = 0;
+    _jogFrom = _lastFix;
+    _jogTimer = Timer(_jogMax, _cooled);
     // a finished run is kept without a question
-    if (mounted && widget.day != null && _tracker!.targetTimeMs != null && !_tracker!.vehicle) _save(quiet: true);
+    _save(quiet: true);
+  }
+
+  // ---- over the line: 50 m more at an easy jog, which count for nothing
+
+  static const _jogMeters = 50, _jogMax = Duration(seconds: 60);
+  double _jogged = 0;
+  RunFix? _jogFrom;
+  Timer? _jogTimer;
+
+  /// Location was switched off in the run: nothing left to measure the jog with.
+  bool _lost = false;
+
+  void _jog(RunFix f) {
+    if (f.accuracy > 25) return;
+    final from = _jogFrom ??= f, d = haversineMeters(from.lat, from.lon, f.lat, f.lon);
+    if (d < 3) return; // standing still trembles too
+    _jogFrom = f;
+    setState(() => _jogged += math.min(d, 15));
+    if (_jogged >= _jogMeters) _cooled();
+  }
+
+  /// The jog is done, or a minute has passed: the result, and it is read out.
+  void _cooled() {
+    _jogTimer?.cancel();
+    if (!mounted || _phase != _Phase.cool) return;
+    _sub?.cancel();
+    _sub = null;
+    setState(() => _phase = _Phase.done);
+    final t = _tracker!;
+    if (_coach case final TestCoach c when !_locked) _speak(c.resultText(t.targetTimeMs!, bestMs: _bestBefore, next: nextTestGoal(_run!, t.targetTimeMs! / 1000)));
   }
 
   Future<void> _confirmStop() async {
@@ -625,14 +684,15 @@ class RunWatchScreenState extends State<RunWatchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final live = _phase == _Phase.live, head = !live && _phase != _Phase.count;
+    final live = _phase == _Phase.live, head = !live && _phase != _Phase.cool && _phase != _Phase.count;
     final body = _run == null
         ? _noRun()
-        : switch (_phase) { _Phase.live => _live(), _Phase.done => _done(), _ => _ready() };
+        : switch (_phase) { _Phase.live => _live(), _Phase.cool => CooldownView(s: s, ms: _tracker!.targetTimeMs!, left: math.max(0, (_jogMeters - _jogged).ceil()), onResult: _cooled), _Phase.done => _done(), _ => _ready() };
     return themed(PopScope<dynamic>(
-      canPop: !live && _phase != _Phase.count,
+      canPop: !live && _phase != _Phase.count && _phase != _Phase.cool,
       onPopInvokedWithResult: (popped, _) {
         if (!popped && _phase == _Phase.count) _cancelCount();
+        if (!popped && _phase == _Phase.cool) _cooled();
       },
       child: Scaffold(
         appBar: !head
@@ -651,7 +711,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
                   const SizedBox(width: 8),
                 ],
               ),
-        body: live ? body : PageBack(stadium: true, child: SafeArea(top: !head, child: body)),
+        body: live || _phase == _Phase.cool ? body : PageBack(stadium: true, child: SafeArea(top: !head, child: body)),
       ),
     ));
   }

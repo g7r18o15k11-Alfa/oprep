@@ -67,10 +67,17 @@ enum PaceVerdict { none, onPlan, keep, cut, tooFast }
 
 typedef PointVerdict = ({PaceVerdict kind, String? line});
 
+/// What decides when to speak during a run.
+abstract class RunSpeaker {
+  void start({bool countedDown = false});
+  void onEvent(RunEvent e);
+  void tick();
+}
+
 /// Decides what to say. Call [start] once, pass every [RunEvent] to [onEvent] and call [tick] after every GPS point and
 /// at least once a second. When lines compete: finish > safety > lap > pace drop > 200 m line > encouragement.
 /// At most one line of a kind waits, and an important one does not wait behind a long unimportant one ([_maySay]).
-class RunCoach {
+class RunCoach implements RunSpeaker {
   RunCoach({
     required this.rule,
     required this.tracker,
@@ -211,6 +218,7 @@ class RunCoach {
   static String countdown(String lang) => PStrings(lang).t('v_countdown');
 
   /// [countedDown]: "दौड़ो!" was the start signal, no second one.
+  @override
   void start({bool countedDown = false}) {
     if (!countedDown) _say(name == null ? _s.t('v_start') : _s.f('v_start_name', {'n': name!}));
   }
@@ -235,6 +243,7 @@ class RunCoach {
 
   int _level(EventScore sc) => !sc.passed ? -1 : (rule.scored ? sc.marks : 1);
 
+  @override
   void onEvent(RunEvent e) {
     if (tracker.vehicle && e is! VehicleEvent) {
       // the finish of a ride has no result; only the vehicle line, if it is still waiting
@@ -280,6 +289,7 @@ class RunCoach {
   }
 
   /// Says the most important waiting line if the voice is free.
+  @override
   void tick() {
     if (tracker.vehicle) {
       if (tracker.state == RunState.running && _vehicleDue && _maySay(_Kind.alert)) _sayVehicle();

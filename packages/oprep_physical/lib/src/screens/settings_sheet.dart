@@ -5,6 +5,7 @@ import 'package:oprep_style/oprep_style.dart' show G, ChamferShape;
 import '../models.dart';
 import '../pet_rules.dart';
 import '../run_coach.dart';
+import '../test_coach.dart';
 import '../run_settings.dart';
 import '../run_target.dart';
 import '../services.dart';
@@ -95,7 +96,7 @@ class _SettingsState extends State<_Settings> {
       lang = await widget.voice.init(s.lang).timeout(const Duration(seconds: 3), onTimeout: () => s.lang);
     } catch (_) {}
     if (!mounted || !_set.voice) return;
-    final text = RunCoach.sample(widget.rule, lang);
+    final text = widget.board ? TestCoach.line('behind', mode: _set.talk, lang: lang, v: const {'d': 2})! : RunCoach.sample(widget.rule, lang);
     setState(() => _said = text);
     try {
       await widget.voice.speak(text);
@@ -130,13 +131,17 @@ class _SettingsState extends State<_Settings> {
             ],
           ]),
           const SizedBox(height: 8),
-          for (final x in _set.every == 100 ? [s.t('fe_ok'), s.f('fe_ahead', {'n': 5}), s.f('fe_behind', {'n': 2})] : [s.t('fe_eg${_set.every}')])
+          for (final (id, v) in switch (_set.every) {
+            100 => const [('on_time', <String, int>{}), ('ahead', {'d': 5}), ('behind', {'d': 2})],
+            200 => const [('slow_fix', {'t': 36, 'p': 34, 'late': 5})],
+            _ => const [('lap_slow', {'lap': 70, 'next': 67})],
+          })
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Icons.volume_up_rounded, size: 18, color: G.gold2),
                 const SizedBox(width: 8),
-                Expanded(child: Text(x, style: wSmall.copyWith(height: 1.3))),
+                Expanded(child: Text(TestCoach.line(id, mode: _set.talk, lang: s.lang, v: v)!, style: wSmall.copyWith(height: 1.3))),
               ]),
             ),
         ]),
@@ -167,6 +172,7 @@ class _SettingsState extends State<_Settings> {
         _switch('rw_voice_switch', 'rd_voice', Icons.volume_up_rounded, WC.violet, v, (on) => _put(_set.copyWith(voice: on))),
         if (widget.board) _every(v),
         _switch('rw_cheer_switch', 'rd_cheer', Icons.campaign_rounded, WC.tealBadge, v && _set.cheer, v ? (on) => _put(_set.copyWith(cheer: on)) : null),
+        if (widget.board) _switch('rw_alone_switch', 'rd_alone', Icons.person_rounded, WC.green, _set.alone, (on) => _put(_set.copyWith(alone: on))),
         _switch('rw_buzz_switch', 'rd_buzz', Icons.vibration_rounded, WC.blue, _set.buzz, (on) => _put(_set.copyWith(buzz: on))),
         _switch('rw_track_switch', 'rd_track', Icons.stadium_rounded, WC.red, _set.track, (on) => _put(_set.copyWith(track: on))),
         _switch('rw_sun_switch', 'rd_sun', Icons.wb_sunny_rounded, WC.orange, _set.sun, (on) => _put(_set.copyWith(sun: on))),

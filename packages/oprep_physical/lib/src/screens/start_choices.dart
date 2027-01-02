@@ -5,6 +5,7 @@ import 'package:oprep_style/oprep_style.dart';
 
 import '../models.dart';
 import '../pet_engine.dart';
+import '../run_settings.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
@@ -16,9 +17,6 @@ const _white = Color(0xFFFFFFFF);
 
 /// Whose voice coaches first, until they choose: a woman's for a man, a man's for a woman.
 PetGender defaultVoice(PetGender runner) => runner == PetGender.male ? PetGender.female : PetGender.male;
-
-/// friend = "तू", teasing and loud; coach = professional, few words. Safety words are the same in both.
-enum TalkMode { friend, coach }
 
 class TalkModeScreen extends StatefulWidget {
   const TalkModeScreen({super.key, required this.s, required this.onDone, this.runner = PetGender.male, this.start = TalkMode.friend, this.onHear, this.actions});

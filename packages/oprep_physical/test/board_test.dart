@@ -58,8 +58,8 @@ void main() {
       expect(key('rw_pause'), findsNothing, reason: 'स्क्रीन लॉक');
       await shot('${id}_2_live');
       await x.go(1620, 5.2);
-      await t.pump(const Duration(seconds: 1));
-      await t.pump(const Duration(seconds: 1));
+      neat(t, 'जॉगिंग');
+      await x.jog();
       expect(x.runs, hasLength(1), reason: 'पूरी दौड़ अपने-आप सहेजी');
       expect(key('tb_board'), findsOneWidget);
       neat(t, 'नतीजा');
@@ -99,8 +99,8 @@ void main() {
     await shot('hand_1_live');
     final ms = x.tracker.elapsedMs;
     await x.tap(key('rw_finish'));
-    await t.pump(const Duration(seconds: 1));
     expect(x.runs.single.targetTimeMs, ms);
+    await x.jog();
     expect(key('rw_pick'), findsOneWidget);
     neat(t, 'चुनाव');
     for (var i = 0; i < 12; i++) {
@@ -206,8 +206,7 @@ void main() {
       for (final (i, l) in laps.indexed) {
         await x.go(i == 3 ? 1625 : (i + 1) * 400, 400 / l);
       }
-      await t.pump(const Duration(seconds: 1));
-      await t.pump(const Duration(seconds: 1));
+      await x.jog();
       final list = find.byType(Scrollable).first;
       await t.scrollUntilVisible(key('rw_laps'), 120, scrollable: list);
       for (final k in ['mentor', 'fast_start']) {
@@ -228,6 +227,30 @@ void main() {
     });
   }
 
+  testWidgets('पूरी दौड़ की आवाज़: लय, पकड़, खिंचाव, जॉगिंग, नतीजा', (t) async {
+    final x = await host(t, left: 2);
+    x.settings = x.settings.copyWith(talk: TalkMode.friend);
+    await x.end();
+    await x.open();
+    await x.start();
+    x.voice.said.clear();
+    for (final (i, l) in const [74, 75, 75, 74].indexed) {
+      await x.go(i == 3 ? 1620 : (i + 1) * 400, 400 / l);
+    }
+    expect(x.voice.said.last, contains('रुक मत'));
+    x.voice.said.add('---');
+    await x.jog();
+    printOnFailure(x.voice.said.join('\n'));
+    String said(String part) => x.voice.said.firstWhere((y) => y.contains(part), orElse: () => '');
+    expect(said('शरीर सीधा'), x.voice.said.first);
+    expect(said('आगे वाला'), isNotEmpty, reason: 'लैप 3');
+    expect(said('आख़िरी चक्कर'), isNotEmpty);
+    expect(said('आख़िरी दो सौ'), isNotEmpty);
+    expect(x.voice.said.last, allOf(contains('पैदल चल'), contains('4 मिनट 5'), contains('50 अंक')));
+    expect(x.voice.said, hasLength(18));
+    await x.end();
+  });
+
   testWidgets('फ़्री मोड: घड़ी चलती है, कोच चुप, केवल समय; ताले पर PRO', (t) async {
     final x = await host(t, locked: true);
     neat(t, 'घड़ी');
@@ -241,7 +264,7 @@ void main() {
     neat(t, 'दौड़');
     await shot('free_2_live');
     await x.go(1620, 5.2);
-    await t.pump(const Duration(seconds: 1));
+    await x.jog();
     expect(x.runs, hasLength(1), reason: 'डेटा बनता रहे');
     expect(key('rw_done_marks'), findsNothing);
     neat(t, 'नतीजा');
