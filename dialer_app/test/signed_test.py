@@ -67,8 +67,9 @@ def main():
     check('ऐप खुला, पहला पन्ना आया', 'फ़ोन की अनुमतियाँ' in t, t[:200])
 
     # डायलर बनाना: वही रास्ता जो फ़ोन पर होगा
-    any(tap('ALFA फ़ोन को डायलर बनाएँ', 1) or sh('input swipe 400 1700 400 500 300; sleep 1') for _ in range(4)); time.sleep(2); shot('02_role'); tap('^ALFA फ़ोन$'); tap('(?i)^set as default$'); time.sleep(3)
-    check('डायलर बना (बटन से)', wait(lambda: PKG in role()), role())
+    check('डायलर बनाने का बटन कहीं नहीं', 'डायलर बनाएँ' not in t, t[:300])
+    sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}'); sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(4); shot('02_role')      # पुराने संस्करण में डायलर बनाया हुआ हो, वह हालत
+    check('डायलर बना', wait(lambda: PKG in role()), role())
     tap('^अगला: कॉन्टैक्ट', 2) or tap('^दें$')
     for i in range(9):
         t = texts()
@@ -95,7 +96,7 @@ def main():
     check('जाती कॉल अपने पर्दे पर', f'{PKG}/.CallActivity' in top(), top()); tap('^कॉल काटें$', at=(540, 2016)); check('जाती कॉल कटी', wait(lambda: call() == 0)); time.sleep(2); tap('^हटाएँ$', 3)
 
     # पुराने डायलर पर लौटना: ऐप के बटन से
-    sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(5); tap('साइड पैनल खोलें'); any(tap('फ़ोन की अनुमतियाँ', 1) or sh('input swipe 400 1800 400 500 300; sleep 1') for _ in range(4)); time.sleep(1); shot('10_setup'); tap('^मूल डायलर चुनें$', 2) or sh('am start -a android.settings.MANAGE_DEFAULT_APPS_SETTINGS'); time.sleep(3); shot('11_defaults')
+    sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); time.sleep(5); tap('साइड पैनल खोलें'); any(tap('फ़ोन की अनुमतियाँ', 1) or sh('input swipe 400 1800 400 500 300; sleep 1') for _ in range(4)); time.sleep(1); shot('10_setup'); tap('^(खोलें|डिफ़ॉल्ट ऐप का पन्ना खोलें)$', 2) or sh('am start -a android.settings.MANAGE_DEFAULT_APPS_SETTINGS'); time.sleep(3); shot('11_defaults')
     tap('(?i)^phone app$'); time.sleep(2); shot('12_choose'); tap('^Phone$'); time.sleep(2); shot('13_back')
     check('मूल डायलर लौटा', wait(lambda: PKG not in role() and bool(role())), role())
     sh('input keyevent HOME'); adb('emu', 'gsm', 'call', A); wait(lambda: call() == 1); time.sleep(4); shot('14_old_ring'); t = texts()

@@ -409,10 +409,7 @@ public class MainActivity extends Activity {
                 Uri me = Uri.parse("package:" + getPackageName());
                 try {
                     switch (k) {
-                        case "role":
-                            App.unsafe(MainActivity.this);
-                            startActivityForResult(getSystemService(RoleManager.class).createRequestRoleIntent(RoleManager.ROLE_DIALER), RC_ROLE);
-                            break;
+                        case "unsafe": App.unsafe(MainActivity.this); evt("setup"); break;       // डायलर की भूमिका यह ऐप कहीं नहीं माँगता: माँगे तो फ़ोन की रिकॉर्डिंग रुक जाती है
                         case "cid":      // केवल कॉल की ख़बर और नाम; कॉल उठाना, काटना और रिकॉर्डिंग फ़ोन के अपने डायलर के पास ही रहती है
                             startActivityForResult(getSystemService(RoleManager.class).createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), RC_ROLE);
                             break;

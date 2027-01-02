@@ -1,4 +1,5 @@
 /* डेटा: फ़ोन के कॉन्टैक्ट + साझा छात्र-सूची + पूछताछ + नोट/शेड्यूल; Google से मिलान; बैकअप। पर्दा ui.js में। */
+import { callFile, callDraft } from './calls.js';
 import { A, nb, kv, kvs, T, LG, key, dig, tel, prep, pretty, nameKey, iso, dhi, when, clk, day, rollN } from './lib.js';
 import { makeLeads, students, score, ts as tsOf } from './more.js';
 export { ts, heat, petT, sesT } from './more.js';
@@ -274,7 +275,7 @@ export async function sync(need) {
   const p = Y.run(); G.redraw(); let r, err;
   try { r = await p; } catch (e) { err = e; }
   build(); G.redraw();
-  if (!err || err.code !== 'OFFLINE') { for (const f of [pullPhotos, fees, leadsPull, chatPull, stuPull, diary, linkPull, backup]) try { await f(); } catch (e) { console.warn(f.name, e.code || '', e.message); } build(); G.redraw(); }
+  if (!err || err.code !== 'OFFLINE') { for (const f of [pullPhotos, fees, leadsPull, callPull, chatPull, stuPull, diary, linkPull, backup]) try { await f(); } catch (e) { console.warn(f.name, e.code || '', e.message); } build(); G.redraw(); }
   if (err) throw err; return r;
 }
 /** नई और बदली हुई फ़ोटो। बदलने पर Drive की फ़ाइल वही रहती है, इसलिए उसका समय मिलाते हैं; अपनी चढ़ने को बाकी फ़ोटो नहीं छूते */
@@ -335,7 +336,7 @@ export function leadPut(f) {
   a[k] = { name: c(f.name), zila: c(f.zila), who, aim: c(f.aim), at: Date.now(), line, pend: 1 }; kvs('leadf', a);
   const st = kv('leadst', {}); if ((st[k] || {}).off) { delete st[k].off; kvs('leadst', st); }
   if ((G.db.meta[k] || {}).kind !== 'नया छात्र') A.metaSet(k, 'kind', 'नया छात्र'); if (a[k].name) A.metaSet(k, 'name', a[k].name);
-  readDb(); leadfPush(); G.leads = leadAll(); build(); G.redraw(); soon(1500);
+  draftDel(k); readDb(); leadfPush(); G.leads = leadAll(); build(); G.redraw(); soon(1500);
 }
 /** शीट की कतार में: नई हो तो पंक्ति, पुरानी हो तो केवल बदले खाने। कतार तैयार न हो तो रुका रहता है, खोता नहीं */
 function leadfPush() {
@@ -374,6 +375,30 @@ export function leadSet(num, c) {
   const l = LS.leads.find(z => lNum(z) === num); if (l) LD.set(l, c); else if (c.st) { if (G.leads.some(z => z.num === num && z.co)) { A.metaSet(num, 'kind', 'नया छात्र'); readDb(); } const s = kv('leadst', {}); s[num] = Object.assign({}, s[num], { st: c.st }); kvs('leadst', s); }
   LS.leads = LS.leads.filter(z => z.ws); G.leads = leadAll(); build(); G.redraw(); soon(1500);
 }
+// ---------- कॉल की लिखाई से मसौदा ("जाँचें") ----------
+/* फ़ोन की रिकॉर्डिंग लिखी जाकर एक शीट में आती है। यहाँ वह केवल पढ़ी जाती है; पूरी लिखाई फ़ोन में नहीं रखी जाती, केवल निकले हुए खाने।
+   Boss के छुए बिना लीड या शीट में कुछ नहीं जाता। निजी, छात्र और अभिभावक के नंबर छूट जाते हैं। */
+let cAt = 0; let drM = null; const DR = () => drM || (drM = jget('cdr', {})), drPut = o => { drM = o; A.storePut('cdr', JSON.stringify(o)); };
+async function callPull(full) {
+  if (!CFG.callsId || Date.now() - cAt < 24e4 && !full) return; const C = jget('cdn', { n: 0, id: '' }), inc = !full && C.n > 1, from = inc ? C.n : 2, get = rs => Y.http(API + encodeURIComponent(CFG.callsId) + '/values:batchGet?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE&' + rs.map(r => 'ranges=' + r).join('&'));
+  try {
+    const v = ((await get(['D1:F1', 'D' + from + ':D'])).valueRanges || []).map(z => z.values || []), h = ((v[0] || [])[0] || []).map(z => String(z).trim()); if (h[0] !== 'File' || h[1] !== 'Transcript') throw Object.assign(new Error(), { code: 'CHEAD' });
+    const f = (v[1] || []).map(r => String(r[0] || '')); if (inc && f[0] !== C.id) return callPull(1); cAt = Date.now();
+    const lim = Date.now() - 7 * 864e5, dn = kv('cdone', {}), rows = f.map((z, i) => ({ r: from + i, z, c: i || !inc ? callFile(z) : null })).filter(x => x.c && x.c.at > lim && x.c.at > (dn[x.c.num] || 0)).slice(-60), dr = DR();
+    for (let i = 0; i < rows.length; i += 20) { const b = rows.slice(i, i + 20), t = ((await get(b.map(x => 'E' + x.r))).valueRanges || []).map(z => ((z.values || [])[0] || [])[0] || ''); b.forEach((x, j) => { const d = callDraft(t[j]), o = dr[x.c.num] || {}, c = { at: x.c.at }; for (const k of ['name', 'zila', 'to', 'hos', 'want', 'note']) c[k] = d[k] || o[k] || ''; c.sg = Math.max(d.sg, o.sg || 0); c.note = noteClean(c.note); if (c.sg || c.name) dr[x.c.num] = c; }); }
+    for (const k in dr) if (dr[k].at < Date.now() - 30 * 864e5) delete dr[k]; drPut(dr); if (f.length) A.storePut('cdn', JSON.stringify({ n: from + f.length - 1, id: f[f.length - 1] })); G.callErr = '';
+  } catch (e) { if (['OFFLINE', 'NEED_CONSENT', 'AUTH', 'HTTP401'].includes(e.code)) throw e; G.callErr = /HTTP40[34]/.test(e.code) ? T('कॉल की लिखाई वाली शीट इस Google खाते से नहीं खुली।', 'The call transcript sheet did not open with this Google account.') : T('कॉल की लिखाई अभी नहीं पढ़ी जा सकी।', 'Call transcripts could not be read just now.'); }
+}
+export const callNow = async () => { cAt = 0; await callPull(); build(); G.redraw(); };
+/** इस नंबर का मसौदा, अगर लीड में कुछ नया जोड़ता हो: जो लीड में पहले से है वह नहीं बदलता। q = कौन-से खाने कॉल से आए */
+export function draftOf(num) {
+  const d = DR()[num]; if (!d || priv({ nums: [num] }) || leadNo(num)) return null; const p = who(num); if (['सप्लायर', 'अभिभावक', 'छात्र'].includes(p.kind)) return null;
+  const l = G.leads.find(z => z.num === num); if (l ? l.shut : d.sg < 3) return null; const f = leadForm(num), q = {}, w = [d.to, d.hos ? 'हॉस्टल' : ''].filter(Boolean);
+  if (d.name && !f.name) { f.name = d.name; q.name = 1; } if (d.zila && !f.zila) { f.zila = d.zila; q.zila = 1; } if (d.want && !f.aim) { f.aim = short(d.want); q.aim = 1; } if (w.length && !f.who.length) { f.who = w; q.who = 1; } if (d.note) { f.note = [f.note, d.note].filter(Boolean).join('; '); q.note = 1; }
+  return Object.keys(q).length ? Object.assign(f, { q, say: d.note, at: d.at, neu: l ? 0 : 1 }) : null;
+}
+export const drafts = () => Object.keys(DR()).map(draftOf).filter(Boolean).sort((a, b) => b.at - a.at);
+export function draftDel(num) { const d = DR(); if (!d[num]) return; const n = kv('cdone', {}); n[num] = d[num].at; kvs('cdone', n); delete d[num]; drPut(d); }
 export const leadJoin = (...n) => { LD.join(...n.filter(Boolean)); G.leads = leadAll(); };
 /** 1.0.0 में स्थिति केवल इसी फ़ोन में थी: एक बार शीट में पहुँचाना, पर शीट में कोई आगे बढ़ा चुका हो तो नहीं */
 function leadsOld() {

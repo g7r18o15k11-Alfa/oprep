@@ -1,0 +1,34 @@
+/* कॉल की लिखाई से लीड का मसौदा: केवल शब्द पहचानना, इसी फ़ोन में; किसी बाहरी सेवा को कुछ नहीं जाता।
+   लिखाई में कौन बोला यह दर्ज नहीं होता, इसलिए यहाँ निकला कुछ भी पक्का नहीं: हर चीज़ "जाँचें" निशान के साथ दिखती है और छूने पर ही लीड में जाती है। */
+const p2 = s => +s;
+/** "Phone2_नाम (0091…)_20270101190015.mp3" → नंबर और समय */
+export function callFile(f) {
+  const m = /^Phone2_.*\((\+?\d{10,15})\)_(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(f || '').trim()) || /^Phone2_(\+?\d{10,15})(?:\(\d+\))?_(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(f || '').trim()); if (!m) return null;
+  let n = m[1].replace(/\D/g, '').replace(/^00/, ''); if (/^91[6-9]\d{9}$/.test(n)) n = n.slice(2); else if (/^0[6-9]\d{9}$/.test(n)) n = n.slice(1); if (!/^[6-9]\d{9}$/.test(n)) return null;
+  return { num: n, at: Date.UTC(p2(m[2]), m[3] - 1, p2(m[4]), p2(m[5]), p2(m[6]), p2(m[7])) - 198e5 };
+}
+const B = '(?<![\\p{L}\\p{M}])', E = '(?![\\p{L}\\p{M}])', rx = (s, f = 'giu') => new RegExp(B + '(?:' + s + ')' + E, f), cnt = (s, r) => (s.match(r) || []).length;
+// ज़िला: [जो शीट में जाएगा, लिखने के ढंग, 1 = यह शब्द आम बोलचाल में भी आता है (ho gaya), इसलिए साफ़ संदर्भ चाहिए]
+const ZL = [['किशनगंज', 'ki(?:sh|s)an ?ganj|किशनगंज', 1], ['किशनगंज', 'kocha ?dhaman|bahadur ?ganj|thakur ?ganj|pothia|(?:ter|ted)ha ?ga[ck]+h+|dighal ?bank|कोचाधामन|बहादुरगंज|ठाकुरगंज|पोठिया|टेढ़ागाछ|दिघलबैंक'], ['अररिया', 'arariya|araria|forbes ?ganj|jokihat|अररिया|फारबिसगंज|जोकीहाट'], ['पूर्णिया', 'purn(?:iy|i|e)a|baisi|amour|kasba|पूर्णिया|बायसी|अमौर'], ['कटिहार', 'kat(?:i|e)har|barsoi|balrampur|कटिहार|बारसोई'], ['मधेपुरा', 'madhepura|मधेपुरा'], ['सहरसा', 'saharsa|सहरसा'], ['सुपौल', 'supaul|सुपौल'], ['भागलपुर', 'bhagalpur|भागलपुर'], ['दरभंगा', 'darbhanga|दरभंगा'], ['मधुबनी', 'madhubani|मधुबनी'], ['मुज़फ़्फ़रपुर', 'mu(?:z|j)aff?arpur|मुज़?फ़?्?फ़?रपुर'], ['समस्तीपुर', 'samastipur|समस्तीपुर'], ['बेगूसराय', 'begusarai|बेगूसराय'], ['खगड़िया', 'khagaria|खगड़िया'], ['सीतामढ़ी', 'sitamarhi|सीतामढ़ी'], ['पूर्वी चंपारण', 'motihari|मोतिहारी'], ['पश्चिम चंपारण', 'bettiah|बेतिया'], ['वैशाली', 'vaishali|hajipur|वैशाली|हाजीपुर'], ['पटना', 'patna|पटना', 1], ['गया', 'gaya|गया', 1], ['नालंदा', 'nalanda|नालंदा'], ['नवादा', 'nawada|नवादा'], ['जमुई', 'jamui|जमुई'], ['बाँका', 'banka|बाँका|बांका', 1], ['मुंगेर', 'munger|मुंगेर'], ['सिवान', 'siwan|सिवान'], ['गोपालगंज', 'gopalganj|गोपालगंज'], ['सारण', 'chh?apra|छपरा'], ['रोहतास', 'rohtas|sasaram|रोहतास|सासाराम'], ['औरंगाबाद', 'aurangabad|औरंगाबाद'], ['भोजपुर', 'bhojpur|भोजपुर'], ['उत्तर दिनाजपुर', 'islampur|raiganj|dalkhola|chopra|इस्लामपुर|रायगंज|दालकोला'], ['सिलीगुड़ी', 'siliguri|सिलीगुड़ी']];
+const EX = [['बिहार पुलिस सिपाही', 'bihar police|sipahi|constable|बिहार पुलिस|सिपाही|कांस्टेबल'], ['बिहार पुलिस दरोगा', 'daroga|sub ?inspector|bpssc|दरोगा|दारोगा'], ['बिहार होमगार्ड', 'home ?guard|होम ?गार्ड'], ['अग्निवीर', 'agni ?v(?:ee|i)r|army|अग्निवीर|आर्मी'], ['SSC', 'ssc|cgl|chsl|mts|एसएससी'], ['रेलवे', 'railway|ntpc|group ?d|rrb|रेलवे']].map(z => [z[0], rx(z[1])]);
+const PH = rx('physical|fizikal|running|daud|high ?jump|long ?jump|gola|shot ?put|dumbb?ell?s?|ground|फ़?िज़?िकल|दौड़|रनिंग|हाई ?जंप'), CO = rx('padhai|padhna|padhne|coaching|written|study|syllabus|theory|पढ़ाई|पढ़ना|कोचिंग|रिटन'), HO = rx('h(?:o|a)stel|हॉस्टल|होस्टल'), FE = rx('fees?|₹ ?\\d[\\d,]*|फ़?ीस|शुल्क'), AD = rx('admission|join|dakhila|एडमिशन|दाख़?िला|जॉइन|ज्वाइन');
+const CB = rx('combo|dono (?:ka|saath|sath)|physical (?:aur|or|and) (?:written|padhai|coaching)|padhai (?:aur|or|and) physical|कॉम्बो|दोनों (?:का|साथ)');
+const NO = /^(?:alf+a|alpha|academy|sir|aap|hum|main|mai|mera|kya|kaun|kon|haan?|ji|hello|salam|assalam\w*|walek\w*|bhai|bhaiya|madam|abhi|yahan|wahan|papa|mummy|bihar|police|hai|ek|bas|nahi|okay|theek|idhar|udhar|bata\w*|phone|call|number|batch|coach|coaching|hostel)$/i;
+const W1 = '([A-Z][a-z]{2,}(?: (?:[A-Z][a-z]+|[A-Z]\\.?)){0,2})', DW = '([\\u0900-\\u097F]{2,}(?: [\\u0900-\\u097F]{2,}){0,2}?)';
+const NM = [new RegExp('\\b(?:[Mm]era|[Hh]amara|[Hh]umara|[Aa]pna) (?:naam|name)(?: hai)?,? ' + W1), new RegExp('\\b(?:[Nn]aam|[Nn]ame) (?:hai|hua),? ' + W1), new RegExp('\\b(?:[Mm]ain?|[Hh]um) ' + W1 + ' (?:bol|baat kar)'), new RegExp('\\b' + W1 + ' bol rah[aie]'), new RegExp('(?:मेरा|हमारा) नाम ' + DW + ' (?:है|हुआ)'), new RegExp('(?:मैं|हम) ' + DW + ' बोल रह')];
+const SAY = [[rx('aa ?(?:jaa?y?enge|jaun?ga|unga|ungi|yenge|enge|rahe hain)|aayenge|aaunga|aaungi|aayega|आएँगे|आऊँगा|आएंगे|आ जाएँगे'), 4], [rx('kal|parso|sunday|monday|somwar|itwar|din mein|mahine|hafte|कल|परसों|सोमवार|रविवार'), 2], [AD, 3], [rx('papa|abbu|father|ghar (?:wale|se|mein)|guardian|पापा|अब्बू|घर वाले'), 2], [rx('dikkat|problem|support|kam kar|half|sasta|job|duty|दिक्कत|कम कर'), 2], [rx('kitna|kitni|kya hai|kab|kitne|कितना|कितनी|कब'), 1], [HO, 1], [FE, 1]].map(([r, w]) => [new RegExp(r.source, 'iu'), w]);
+
+function district(s) {
+  let best = '', bs = 0; const ctx = '(?:z|j)il[ae]|district|ज़?िला|ghar|gaon|gaanv|घर|गाँव|rehne wal[ae]|rehte|प्रखंड|prakhand|block|address|pata';
+  for (const [n, w, amb] of ZL) { const all = cnt(s, rx(w)); if (!all) continue; const st = cnt(s, rx('(?:' + w + ')(?: \\S+)? (?:(?:z|j)il[ae]|district|se (?:hain?|hu|hoon|hun|bol)|(?:ka|ke|ki) rehne|(?:mein )?(?:ghar|padta)|ज़?िला|से (?:हैं|हूँ|हूं|बोल))|(?:' + ctx + ')[^\\n]{0,18} (?:' + w + ')')); if (amb && !st) continue; const v = st * 5 + all; if (v > bs) { bs = v; best = n; } }
+  return best;
+}
+/** लिखाई → { name, zila, to, hos, want, note, sg }; sg = अकादमी से जुड़ी कितनी तरह की बातें हुईं */
+export function callDraft(t) {
+  const s = String(t || '').replace(/\r/g, ''), o = { name: '', zila: '', to: '', hos: 0, want: '', note: '', sg: 0 }; if (s.length < 40) return o;
+  for (const r of NM) { const m = r.exec(s); if (!m) continue; const w = m[1].split(' ').filter((x, i, a) => !a.slice(0, i + 1).some(y => NO.test(y))); if (w.length) { o.name = w.join(' '); break; } }
+  o.zila = district(s); const ph = cnt(s, PH), co = cnt(s, CO), ho = cnt(s, HO), fe = cnt(s, FE), ad = cnt(s, AD); let x = 0; for (const [n, r] of EX) { const c = cnt(s, r); if (c > x) { x = c; o.want = n; } }
+  o.hos = ho > 1 ? 1 : 0; o.to = ph && co && (cnt(s, CB) || ph > 1 && co > 1) ? 'कॉम्बो' : ph > co ? 'फ़िज़िकल' : co > 1 ? 'कोचिंग' : ''; o.sg = [ph, co, ho, fe, ad, x].filter(Boolean).length;
+  const l = s.split(/\n+|(?:^|\s)- /).flatMap(z => z.length > 110 ? z.split(/(?<=[.?!।]) +/) : [z]).map(z => z.replace(/^-\s*/, '').replace(/\s+/g, ' ').trim()).filter(z => z.length > 14), sc = l.map((z, i) => [SAY.reduce((a, [r, w]) => a + (r.test(z) ? w : 0), 0) - (z.length > 160 ? 1 : 0), i]).filter(z => z[0] >= 4).sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 2).sort((a, b) => a[1] - b[1]);
+  const cut = z => z.length <= 110 ? z : z.slice(0, 110).replace(/\s+\S*$/, '') + '…'; o.note = sc.map(z => cut(l[z[1]])).join(' / '); return o;
+}
