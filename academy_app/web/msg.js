@@ -15,7 +15,7 @@ Object.assign(S, {
     { id: 'w1', k: 'new', c: 'wa', n: 'स्वागत और लिंक', t: 'ALFA ACADEMY में स्वागत है, {नाम} जी। आपका रोल नंबर {रोल} है।\nइन लिंक से तुरंत जुड़ जाएँ:\n\n{लिंक}', e: 'Welcome to ALFA ACADEMY, {नाम}. Your roll number is {रोल}.\nPlease join using these links:\n\n{लिंक}' },
     { id: 'w2', k: 'new', c: 'sms', n: 'स्वागत और लिंक', t: '{नाम} जी, ALFA ACADEMY में स्वागत है। रोल {रोल}।\n{लिंक}', e: 'Welcome to ALFA ACADEMY, {नाम}. Roll {रोल}.\n{लिंक}' }],
   /* फ़ीस के भुगतान लिंक: w = किस बकाये पर, a = लिंक में तय रक़म (0 = छात्र ख़ुद लिखता है)। पहले मान config से, फिर सेटिंग में जो लिखा हो */
-  pay: { on: 1, l: [['mon', 1000, 'महीने की फ़ीस'], ['mon', 500, 'ऑनलाइन कोचिंग, एक महीना'], ['adm+mon', 2000, 'दाख़िला + महीने की फ़ीस'], ['hostel', 5000, 'हॉस्टल, एक महीना'], ['adm+hostel', 6000, 'दाख़िला + हॉस्टल'], ['', 0, 'बकाये के हिसाब से']].map(([w, a, n], i) => ({ w, a, n, u: (CFG.pay || [])[i] || '' })) },
+  pay: { on: 1, l: [['mon', 1000, 'महीने की फ़ीस'], ['mon', 500, 'ऑनलाइन कोचिंग, एक महीना'], ['mon', 1500, 'कॉम्बो: पढ़ाई + फ़िज़िकल, एक महीना'], ['adm+mon', 2000, 'दाख़िला + महीने की फ़ीस'], ['hostel', 5000, 'हॉस्टल, एक महीना, सब साथ'], ['adm+hostel', 6000, 'दाख़िला + हॉस्टल, पढ़ाई या फ़िज़िकल साथ'], ['', 0, 'बकाये के हिसाब से, मिली-जुली फ़ीस भी']].map(([w, a, n], i) => ({ w, a, n, u: (CFG.pay || [])[i] || '' })) },
   tid: { due: 'd1', abs: 'a1', new: 'w1', gap: 'g1' }, _till: '',
 });
 /** कब तक जमा: 5 तारीख़ से पहले 5, बाद में आज से 3 दिन; उस दिन के लिए हाथ से बदला जा सकता है */
@@ -31,7 +31,7 @@ function payLink(s) {
   const q = b.ch.filter(c => c.left), w = q.map(payKind).sort().join('+'), x = q.every(c => c.left === c.amt) && S.pay.l.find(l => l.u && l.a && l.a === b.bal && l.w === w), d = S.pay.l.find(l => l.u && !l.a);
   return x ? { u: x.u, n: x.n, x: 1 } : d ? { u: d.u, n: d.n } : null;
 }
-const payT = l => l.x ? L('यहाँ से जमा करें: ', 'Pay here: ') + l.u : L('बकाया रक़म यहाँ से भेजें, नोट में नाम और रोल लिखें: ', 'Pay the due here, with name and roll in the note: ') + l.u;
+const payT = l => l.x ? L('यहाँ से जमा करें: ', 'Pay here: ') + l.u : L('बकाया रक़म यहाँ से भेजें, नोट में नाम, रोल और भुगतान का विवरण ज़रूर लिखें: ', 'Pay the due here. In the note, please write name, roll and what the payment is for: ') + l.u;
 /** साँचे में {भुगतान लिंक} हो तो वहीं, वरना आख़िर के "ALFA ACADEMY" से ठीक पहले */
 const withPay = (text, s) => { const l = payLink(s); if (!l || /\{भुगतान लिंक\}/.test(text)) return text; const i = text.lastIndexOf('ALFA ACADEMY'); if (i < 1) return text + '\n' + payT(l); const h = text.slice(0, i), e = h.trimEnd(); return e + ' ' + payT(l) + (h.slice(e.length).includes('\n') ? h.slice(e.length) : '\n') + text.slice(i); };
 /** रसीद या भुगतान-विवरण के साथ: अब भी बाकी हो तो रक़म और लिंक */
