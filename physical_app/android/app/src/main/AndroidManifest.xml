@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- स्क्रीन बंद होने पर फ़ोन दौड़ को न सुलाए: छात्र से एक बार पूछने वाली खिड़की -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Android 13+: "दौड़ चल रही है" वाली सूचना -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- ऐप इंटरनेट का इस्तेमाल करता ही नहीं; कोई library ये जोड़ दे तो भी हटें -->

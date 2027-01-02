@@ -66,7 +66,7 @@ class RunLiveView extends StatelessWidget {
     required this.onStop,
     required this.onReset,
     this.locked = false,
-    this.onFinish,
+    this.volume = false, this.onFinish,
   });
 
   /// The runner's own finish; with it the page is locked against touches (see [RunGuard]).
@@ -94,6 +94,9 @@ class RunLiveView extends StatelessWidget {
   final String? line;
   final GpsNow gps;
   final bool gpsLost, voiceOn;
+
+  /// The phone's volume button finishes too.
+  final bool volume;
   final ValueChanged<bool> onVoice;
   final VoidCallback onPauseResume, onStop, onReset;
 
@@ -124,7 +127,7 @@ class RunLiveView extends StatelessWidget {
             if (onFinish == null)
               _buttons()
             else
-              RunGuard(s: s, ready: tracker.handReady, left: (tracker.targetMeters * .75 - tracker.distance).ceil(), paused: _paused, onFinish: onFinish!, buttons: _buttons()),
+              RunGuard(s: s, ready: tracker.handReady, left: (tracker.targetMeters * .75 - tracker.distance).ceil(), paused: _paused, onFinish: onFinish!, volume: volume, buttons: _buttons()),
           ];
           return Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cols));
         }),

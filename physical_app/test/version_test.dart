@@ -13,7 +13,7 @@ void main() {
     final m = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     final all = RegExp(r'<uses-permission android:name="([^"]+)"([^>]*)/>').allMatches(m);
     final asked = {for (final x in all) if (!x.group(2)!.contains('remove')) x.group(1)!.split('.').last};
-    expect(asked, {'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'WAKE_LOCK', 'POST_NOTIFICATIONS'});
+    expect(asked, {'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'WAKE_LOCK', 'POST_NOTIFICATIONS', 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS'});
     final removed = {for (final x in all) if (x.group(2)!.contains('remove')) x.group(1)!.split('.').last};
     expect(removed, contains('INTERNET'));
   });

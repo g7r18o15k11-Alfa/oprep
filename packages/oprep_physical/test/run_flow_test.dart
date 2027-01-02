@@ -72,6 +72,7 @@ class Host {
   double meters = 0;
   bool bar = true, board = false;
   ProGate? pro;
+  RunPhone phone = const RunPhone();
   String? player;
   final mentor = <(MentorWay, MentorTopic)>[];
 
@@ -114,6 +115,7 @@ class Host {
           onRunSaved: (r) => set(() => runs = [...runs, r]),
           onShareRun: (_) {},
           locationSource: gps,
+          phone: phone,
           voice: voice,
           clock: () => Duration(milliseconds: ms),
         ),

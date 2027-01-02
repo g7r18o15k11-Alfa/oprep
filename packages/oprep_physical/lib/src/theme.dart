@@ -277,6 +277,30 @@ Future<bool> pConfirm(BuildContext context, {required Key key, required String t
     ) ==
     true;
 
+/// A friendly question over the page: one golden button, and a quiet way past it.
+Future<bool> pAsk(BuildContext context, {required Key key, required IconData icon, required String title, required String body, required String no, required String yes}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => themed(Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+          child: Column(key: key, mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Icon(icon, size: 54, color: G.gold2),
+            const SizedBox(height: 8),
+            Text(title, textAlign: TextAlign.center, style: pH2.copyWith(color: Plain.title(PC.text))),
+            const SizedBox(height: 6),
+            Text(body, textAlign: TextAlign.center, style: pBody),
+            const SizedBox(height: 14),
+            PButton(key: const ValueKey('ask_yes'), label: yes, onPressed: () => Navigator.of(c).pop(true)),
+            const SizedBox(height: 4),
+            PButton(key: const ValueKey('ask_no'), label: no, outline: true, onPressed: () => Navigator.of(c).pop(false)),
+          ]),
+        ),
+      )),
+    ) ??
+    false;
+
 /// चालू/बंद: अंडाकार नहीं, तिरछी पटरी पर तिरछा खाँचा (सफ़ेद थीम में सीधा)। चालू = सुनहरा, सफ़ेद थीम में हरा।
 class PSwitch extends StatelessWidget {
   const PSwitch({super.key, required this.label, required this.value, required this.onChanged});

@@ -30,6 +30,21 @@ class AppState extends ChangeNotifier with SafeNotifier {
     physical = PhysicalStore(store)..load();
     _from(store.read(Store.profileKey) ?? const {});
     physical.addListener(notifyListeners);
+    _recover();
+  }
+
+  /// पिछली बार दौड़ के बीच ऐप बंद हो गया था: वहाँ तक की दौड़ (एक बार बताने के लिए)
+  RunSession? recovered;
+
+  void _recover() {
+    final j = store.read(Store.liveKey);
+    if (j == null) return;
+    unawaited(store.remove(Store.liveKey));
+    try {
+      final r = RunSession.fromJson(j);
+      if (physical.runs.any((x) => x.startedAt == r.startedAt)) return;
+      physical.addRun(recovered = r);
+    } catch (_) {}
   }
 
   static Future<AppState> create() async => AppState(Store(await SharedPreferences.getInstance()));

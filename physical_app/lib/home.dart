@@ -24,6 +24,8 @@ class _HomeScreenState extends State<HomeScreen> {
   /// फ़िज़िकल पन्ने का साइड पैनल इसी ऐप के मेनू में: एक ही ☰
   final _panel = PhysicalPanel();
 
+  late final _phone = AppPhone(AppScope.read(context).store);
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +38,12 @@ class _HomeScreenState extends State<HomeScreen> {
         Device.requestNotifications();
       }
       _openPhotos();
+      final st = AppScope.read(context);
+      if (st.recovered case final r?) {
+        st.recovered = null;
+        final m = r.distanceMeters.round();
+        pToast(context, st.s('पिछली दौड़ बीच में रुक गई थी। $m मी. तक इतिहास में सहेजी है।', 'Your last run stopped midway. Saved up to $m m in the history.'));
+      }
     });
   }
 
@@ -131,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
       board: true,
       pro: st.pro ? null : ProGate(locked: st.locked, freeLeft: st.freeLeft, onPro: () => openPro(context)),
       guideButton: GuideButton.new,
+      phone: _phone,
     );
   }
 }

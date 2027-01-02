@@ -53,6 +53,7 @@ class RunWatchScreen extends StatefulWidget {
     this.onRecord,
     this.coinRules = const PhysicalCoinRules(),
     this.locationSource,
+    this.phone = const RunPhone(),
     this.voice,
     this.recordedCoach = true,
     this.clock,
@@ -141,6 +142,7 @@ class RunWatchScreen extends StatefulWidget {
 
   /// Defaults to [GeolocatorRunSource]. Override in tests.
   final RunLocationSource? locationSource;
+  final RunPhone phone;
 
   /// Defaults to [ClipRunVoice]. Override in tests.
   final RunVoice? voice;
@@ -233,6 +235,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
       t?.cancel();
     }
     _life?.dispose();
+    if (_phase == _Phase.live) _standDown();
     _sub?.cancel();
     _voice.stop().ignore();
     _sounds.dispose().ignore();
@@ -457,7 +460,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _reading = const RunReading();
     _meters = _kmh = 0;
     _fixAt = 0;
-    _gpsLost = _lost = false;
+    _gpsLost = _lost = _forgotten = false;
     setState(() {
       _tracker = t;
       _coach = coach;
@@ -472,6 +475,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     _coachTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
       coach.tick();
       _read();
+      if (widget.day != null) _watchOver(t);
       final lost = t.state == RunState.running && t.elapsedMs - _fixAt > _lostMs;
       if (_still || lost != _gpsLost) _show();
       if (mounted && (_still || lost != _gpsLost)) setState(() => _gpsLost = lost);
@@ -480,6 +484,43 @@ class RunWatchScreenState extends State<RunWatchScreen> {
     // the hands move only while somebody can see them
     _life = AppLifecycleListener(onHide: _stopHands, onShow: _runHands);
     _runHands();
+  }
+
+  // ---- a run in the pocket: the volume button, a copy on the disk, and an end for a forgotten one
+
+  bool _armed = false;
+  int _beats = 0, _idle = 0;
+  double _idleAt = 0;
+
+  /// Half-seconds without 15 m of progress after which nobody is running any more: 5 minutes, 10 in a pause.
+  static const _idleRun = 600, _idlePause = 1200, _keepEvery = 20;
+
+  /// Twice a second while the run is on.
+  void _watchOver(RunTracker t) {
+    if (!_armed && t.handReady) {
+      _armed = true;
+      widget.phone.armFinish(t.finishByHand);
+    }
+    if (++_beats % _keepEvery == 0 && t.distance >= 100) widget.phone.keep(_session());
+    if ((t.distance - _idleAt).abs() >= 15) {
+      _idleAt = t.distance;
+      _idle = 0;
+    } else if (++_idle >= (t.state == RunState.paused ? _idlePause : _idleRun)) {
+      _forgotten = true;
+      t.stop();
+      _finish();
+    }
+  }
+
+  /// This run was closed by the app.
+  bool _forgotten = false;
+
+  void _standDown() {
+    _armed = false;
+    _beats = _idle = 0;
+    _idleAt = 0;
+    widget.phone.armFinish(null);
+    widget.phone.keep(null);
   }
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
@@ -548,6 +589,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
   }
 
   void _finish() {
+    _standDown();
     _coachTimer?.cancel();
     _stopHands();
     _life?.dispose();
@@ -615,6 +657,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         key: const ValueKey('rw_reset_ask'), title: s.t('rn_reset_q'), body: s.t('rn_reset_body'), no: s.t('cancel'), yes: s.t('rn_reset'), icon: Icons.restart_alt_rounded);
     if (!ok || !mounted || _phase != _Phase.live) return; // the line may have been crossed while asking
     _voice.stop().ignore();
+    _standDown();
     _coachTimer?.cancel();
     _stopHands();
     _life?.dispose();
@@ -809,6 +852,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
         onReset: _askReset,
         locked: _locked,
         onFinish: widget.day == null ? null : _tracker!.finishByHand,
+        volume: widget.phone.volumeFinish,
       );
 
   Widget _splitsCard(List<int> splits, double splitMeters, {(double, int)? partial}) {
@@ -881,7 +925,7 @@ class RunWatchScreenState extends State<RunWatchScreen> {
               if (ride)
                 VehicleLabel(s, key: const ValueKey('rw_done_vehicle'), style: pH2)
               else
-                Text(reached ? s.t('finished') : s.t('not_reached'), style: pH2.copyWith(color: reached ? PC.greenText : PC.yellowText)),
+                Text(reached ? s.t('finished') : s.t(_forgotten ? 'rn_forgotten' : 'not_reached'), style: pH2.copyWith(color: reached ? PC.greenText : PC.yellowText)),
               Text(_runTitle, key: const ValueKey('rw_done_title'), style: pBody),
               const SizedBox(height: 4),
               if (sc != null) ...[

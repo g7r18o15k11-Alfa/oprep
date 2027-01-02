@@ -32,8 +32,9 @@ void main() {
   setUpAll(loadFonts);
   tearDown(() => theme('dark'));
 
-  Future<Host> host(WidgetTester t, {bool locked = false, int? left, double w = 360, double h = 800, double scale = 1, String lang = 'hi'}) async {
+  Future<Host> host(WidgetTester t, {bool locked = false, int? left, double w = 360, double h = 800, double scale = 1, String lang = 'hi', RunPhone phone = const RunPhone()}) async {
     final x = Host(t, w: w, h: h, scale: scale, lang: lang)
+      ..phone = phone
       ..board = true
       ..player = lang == 'hi' ? 'मनोज कुमार' : 'Manoj Kumar'
       ..pet = [...log]
@@ -251,6 +252,56 @@ void main() {
     await x.end();
   });
 
+  testWidgets('जेब में: बैटरी एक बार पूछे, Volume दो बार = फ़िनिश, चलती दौड़ की प्रति', (t) async {
+    final phone = Pocket();
+    final x = await host(t, left: 2, phone: phone);
+    await x.tap(key('rd_start'));
+    expect(key('rn_battery'), findsOneWidget);
+    neat(t, 'बैटरी');
+    await shot('battery');
+    await x.tap(key('ask_yes'));
+    expect(phone.asked, 1);
+    await x.tap(key('rw_count'));
+    await x.go(700, 5);
+    await t.pump(const Duration(seconds: 1));
+    expect(phone.press, isNull, reason: 'आख़िरी चौथाई से पहले Volume से दौड़ ख़त्म न हो');
+    await t.pump(const Duration(seconds: 12));
+    expect(phone.kept?.distanceMeters, closeTo(700, 12));
+    await x.go(1590, 5);
+    await t.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Volume'), findsOneWidget);
+    neat(t, 'Volume');
+    final ms = x.tracker.elapsedMs;
+    phone.press!();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 20));
+    expect(x.runs.single.targetTimeMs, ms);
+    expect((phone.press, phone.kept), (null, null));
+    await x.jog();
+    await x.end();
+  });
+
+  testWidgets('भूली हुई दौड़ 5 मिनट बिना हलचल अपने-आप बंद, बिना बोले; रुकी हुई 10 मिनट पर', (t) async {
+    final x = await host(t, left: 2);
+    await x.start();
+    await x.go(500, 5);
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    x.voice.said.clear();
+    for (var i = 0; i < 270; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(x.tracker.state, RunState.running);
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(x.tracker.state, RunState.finished);
+    expect(find.text('दौड़ अपने-आप बंद हुई'), findsOneWidget);
+    expect(x.voice.said, isEmpty);
+    await x.end();
+  });
+
   testWidgets('फ़्री मोड: घड़ी चलती है, कोच चुप, केवल समय; ताले पर PRO', (t) async {
     final x = await host(t, locked: true);
     neat(t, 'घड़ी');
@@ -283,3 +334,19 @@ void main() {
 }
 
 int pros = 0;
+
+class Pocket extends RunPhone {
+  int asked = 0;
+  VoidCallback? press;
+  RunSession? kept;
+  @override
+  bool get volumeFinish => true;
+  @override
+  void armFinish(VoidCallback? onPress) => press = onPress;
+  @override
+  Future<bool> batteryFree() async => asked > 0;
+  @override
+  Future<void> askBattery() async => asked++;
+  @override
+  void keep(RunSession? run) => kept = run;
+}

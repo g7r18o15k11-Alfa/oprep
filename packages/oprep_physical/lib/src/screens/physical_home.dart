@@ -104,6 +104,7 @@ class PhysicalHome extends StatefulWidget {
     this.onRunSettingsChanged,
     this.panel,
     this.locationSource,
+    this.phone = const RunPhone(),
     this.voice,
     this.clock,
   });
@@ -135,6 +136,7 @@ class PhysicalHome extends StatefulWidget {
 
   /// See [RunWatchScreen]; the page itself uses the source only to have GPS warm before the start.
   final RunLocationSource? locationSource;
+  final RunPhone phone;
   final RunVoice? voice;
   @visibleForTesting
   final Duration Function()? clock;
@@ -629,6 +631,12 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
 
   /// One tap: the countdown starts on the next page as soon as GPS is good, at once if it already is.
   Future<void> _openRun() async {
+    if (widget.board && !await widget.phone.batteryFree()) {
+      if (!mounted) return;
+      final yes = await pAsk(context, key: const ValueKey('rn_battery'), icon: Icons.battery_charging_full_rounded, title: s.t('bt_title'), body: s.t('bt_body'), no: s.t('bt_no'), yes: s.t('bt_yes'));
+      if (yes) await widget.phone.askBattery();
+    }
+    if (!mounted) return;
     _away = true;
     _gpsOff();
     _ownVoice?.stop().ignore();
@@ -662,6 +670,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         onProgress: widget.board ? () => _openProgress(null) : null,
         firstFix: fresh ? _fix : null,
         locationSource: widget.locationSource,
+        phone: widget.phone,
         voice: widget.voice,
         clock: widget.clock,
         onSaved: (r) {

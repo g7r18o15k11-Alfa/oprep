@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:geolocator/geolocator.dart';
 
+import 'models.dart';
 import 'run_tracker.dart';
 
 enum LocationAccess { granted, denied, deniedForever, serviceOff, unsupported }
@@ -105,6 +106,26 @@ class GeolocatorRunSource implements RunLocationSource {
       await Geolocator.openLocationSettings();
     } catch (_) {}
   }
+}
+
+/// What only the phone itself can do for a run; the host brings it. Every part may be missing.
+class RunPhone {
+  const RunPhone();
+
+  /// Two presses of a volume button finish the run, also with the screen off.
+  bool get volumeFinish => false;
+
+  /// From now on two presses call [onPress]; null = the buttons are only for the volume again.
+  void armFinish(VoidCallback? onPress) {}
+
+  /// false = Android may stop the run in the pocket to save battery, and the runner was not asked yet.
+  Future<bool> batteryFree() async => true;
+
+  /// Android's own yes/no window for it.
+  Future<void> askBattery() async {}
+
+  /// The run so far, every few seconds: if the app is killed in the middle, it is not lost. null = the run is over.
+  void keep(RunSession? run) {}
 }
 
 /// Speaks run updates.

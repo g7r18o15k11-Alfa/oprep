@@ -346,9 +346,9 @@ class FinishPick extends StatelessWidget {
 /// The running page is locked: a touch stops nothing. "Finish" wakes up in the last quarter; pause, stop and reset come
 /// out with a slide over the whole strip and go away again by themselves.
 class RunGuard extends StatefulWidget {
-  const RunGuard({super.key, required this.s, required this.ready, required this.left, required this.paused, required this.onFinish, required this.buttons});
+  const RunGuard({super.key, required this.s, required this.ready, required this.left, required this.paused, required this.onFinish, required this.buttons, this.volume = false});
   final PStrings s;
-  final bool ready, paused;
+  final bool ready, paused, volume;
 
   /// Metres until "finish" wakes up.
   final int left;
@@ -389,7 +389,7 @@ class _RunGuardState extends State<RunGuard> {
         opacity: widget.ready ? 1 : .55,
         child: ActionBtn(
             key: const ValueKey('rw_finish'),
-            label: widget.ready ? s.t('rg_finish') : s.f('rg_wait', {'n': '${widget.left < 0 ? 0 : widget.left}'}),
+            label: widget.ready ? s.t(widget.volume ? 'rg_finish_v' : 'rg_finish') : s.f('rg_wait', {'n': '${widget.left < 0 ? 0 : widget.left}'}),
             icon: Icons.sports_score_rounded,
             tone: ActTone.green,
             onTap: widget.ready ? widget.onFinish : null),

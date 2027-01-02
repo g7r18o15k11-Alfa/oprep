@@ -12,6 +12,9 @@ class Store {
 
   static const profileKey = 'alfa_physical_profile_v1', logKey = 'alfa_physical_log_v1';
 
+  /// चलती दौड़ की प्रति; ऐप बीच में बंद हो गया तो अगली बार इतिहास में जाती है। और: बैटरी की छूट पूछी जा चुकी
+  static const liveKey = 'alfa_physical_live_v1', batteryKey = 'alfa_physical_battery_asked';
+
   Map<String, dynamic>? read(String key) {
     final raw = prefs.getString(key);
     if (raw == null) return null;
