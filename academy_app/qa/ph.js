@@ -1,0 +1,11 @@
+// छात्र की फ़ोटो दो फ़ोन पर: चढ़ते ही दूसरे ने बदली, उतरते समय यहीं नई खींची, अपनी फ़ोटो फ़ालतू न उतरे
+const Q = require('./phone.js'), { chromium } = require('playwright'), { mk } = require('./t2.js'); let ok = 0, no = 0; const t = (n, c, x) => { c ? ok++ : (no++, console.log('✗', n, x)); };
+(async () => {
+  await Q.serve(); const br = await chromium.launch(), F = Q.fake(); mk(F); const a = await Q.phone(br, F), b = await Q.phone(br, F); await a.login(); await b.login();
+  const col = (p, c) => p.ev(c => { const x = document.createElement('canvas'); x.width = x.height = 40; const g = x.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 40, 40); PH.add('STUKEY1001', x.toDataURL('image/jpeg')); }, c), same = async () => await a.ev(() => PH.src('STUKEY1001')) === await b.ev(() => PH.src('STUKEY1001')), src = p => p.ev(() => PH.src('STUKEY1001'));
+  let g = 0; const h0 = F.http; F.http = (u, o) => { if (/alt=media/.test(u)) g++; return h0(u, o); };
+  await col(a, '#a00'); await a.sync(); await a.sync(); t('अपनी फ़ोटो फ़ालतू नहीं उतरी', g === 0, g); await b.sync(); t('दूसरे फ़ोन में पहुँची', await same());
+  const old = await src(a); await col(b, '#0a0'); await b.sync(); await a.sync(); t('चढ़ने के तुरंत बाद दूसरे ने बदली: नई दिखी', await same() && await src(a) !== old); g = 0; await a.sync(); await b.sync(); t('दोबारा नहीं उतरी', g === 0, g);
+  await col(b, '#00a'); await b.sync(); await a.ev(() => { const f = gFile; window.gF0 = f; }); F.http = async (u, o) => { const r = await h0(u, o); if (/alt=media/.test(u)) { await col(a, '#aa0'); } return r; }; const mine = await a.ev(() => { const x = document.createElement('canvas'); x.width = x.height = 40; const g = x.getContext('2d'); g.fillStyle = '#aa0'; g.fillRect(0, 0, 40, 40); return x.toDataURL('image/jpeg'); }); await a.sync(); t('उतरते समय खींची नई फ़ोटो बची', await src(a) === mine); F.http = h0; await a.sync(); await b.sync(); t('फिर दूसरे फ़ोन में भी वही', await src(b) === mine); await a.p.reload(); await a.p.waitForSelector('main'); await a.ev(() => PH.load()); t('बंद-चालू पर वही', await src(a) === mine); t('गड़बड़ी नहीं', !a.errs.length && !b.errs.length, [a.errs, b.errs]);
+  console.log(`${ok} PASS, ${no} FAIL`); process.exit(no ? 1 : 0);
+})().catch(e => { console.log('रुका', e.stack); process.exit(1); });

@@ -1,0 +1,67 @@
+# उसी औज़ार से साइन की हुई APK सचमुच लगती है या नहीं: नए फ़ोन पर, और पुराने "ALFA हाज़िरी v1.0" के साथ।
+name: Academy signed install
+on:
+  push:
+    paths: ['.github/workflows/academy-install.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 30, target: google_apis, arch: x86_64 }
+          - { api: 34, target: google_apis_playstore, arch: x86_64 }
+          - { api: 35, target: google_apis, arch: x86_64 }
+          - { api: 36, target: google_apis, arch: x86_64 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'academy_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: APK (जारी APK वाला ही खोल और साइन का औज़ार; अस्थायी चाबी, नकली config)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          R="repos/${{ github.repository }}/releases"; mkdir sd
+          get() { gh api -H "Accept: application/octet-stream" "$R/assets/$1" > $2; }
+          get 951485755 shell.apk; get 949332257 prev.apk; get 950860745 prev4.apk; get 951485759 tools.tgz; get 891462958 oldshell.apk; tar xzf tools.tgz -C sd
+          keytool -genkeypair -keystore sd/alfa-leads.jks -storepass jaanch1 -keypass jaanch1 -alias alfa -keyalg RSA -keysize 2048 -validity 30 -dname CN=t; printf jaanch1 > sd/pass.txt
+          python3 academy_app/tools/inject_sign.py shell.apk academy_app/web academy_app/web/config.js sd new.apk
+          python3 academy_app/tools/inject_sign.py prev.apk academy_app/web academy_app/web/config.js sd v103.apk
+          python3 academy_app/tools/inject_sign.py prev4.apk academy_app/web academy_app/web/config.js sd v104.apk
+          python3 academy_app/tools/inject_sign.py oldshell.apk academy_app/web academy_app/web/config.js sd old.apk
+          cat > t.sh <<'SH'
+          P=in.alfaacademy.academy
+          adb shell getprop ro.build.version.release
+          echo "== नए फ़ोन पर"; adb install new.apk; echo "exit $?"
+          adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 12
+          echo "pid: $(adb shell pidof $P)"; adb shell dumpsys package $P | grep -E "versionName|versionCode|signatures" | head -4
+          adb uninstall $P
+          for V in v103 v104; do
+            echo "== $V के ऊपर"; adb install $V.apk; adb shell dumpsys package $P | grep -m1 versionName; A=$(adb shell dumpsys package $P | grep -m1 firstInstallTime)
+            adb install -r new.apk || exit 1; B=$(adb shell dumpsys package $P | grep -m1 firstInstallTime)
+            adb shell dumpsys package $P | grep -E "versionName|SEND_SMS|CALL_PHONE"; test "$A" = "$B" || exit 1; echo "वही इंस्टॉल, डेटा बना रहा"
+            adb uninstall $P
+          done
+          echo "== पुराने हाज़िरी v1.0 के साथ"; adb install old.apk; adb install new.apk; echo "exit $?"
+          adb shell pm list packages | grep alfaacademy
+          adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 12
+          echo "pid: $(adb shell pidof $P)"; test -n "$(adb shell pidof $P)"
+          SH
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash t.sh

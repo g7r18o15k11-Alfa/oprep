@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">ALFA अकादमी</string>
+    <string name="sc_qr">QR स्कैन</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">#0B0D14</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">#D7261E</item>
+    </style>
+    <color name="bg">#0B0D14</color>
+    <color name="pri">#0F3D6E</color>
+    <color name="icon_bg">#FFFFFF</color>
+</resources>

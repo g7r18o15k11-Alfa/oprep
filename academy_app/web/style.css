@@ -1,0 +1,130 @@
+/* नाप और ढाँचा; रूप look.css में, रंग केवल app.js की theme() में (LOOK)। पट्टी 32, बटन 28, नीचे के बटन 32, शीर्षक 38, हेडिंग 24, टैब 42 */
+:root{--ff:Mukta,"Noto Sans Devanagari",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:500 15px/1.45 var(--ff);overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.7}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+h1,h2,h3,p{margin:0}h1,h2,.num{font-family:var(--ff);font-weight:700}
+#ph{position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--sf);overflow:hidden;zoom:var(--z)}
+@supports(height:100dvh){#ph{height:calc(100dvh / var(--z))}}
+header{flex:none;display:flex;align-items:center;gap:6px;height:38px;padding:0 6px;background:var(--sf);border-bottom:1px solid var(--ln)}
+.ic{flex:none;width:36px;height:34px;display:flex;align-items:center;justify-content:center}.ic svg{width:21px;height:21px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px;flex:none}
+.find{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:28px;padding:0 9px;background:var(--sf2);border:1px solid var(--ln);border-radius:6px}.find svg{color:var(--mut);width:17px;height:17px}
+.find input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14px}
+main{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;background:var(--sf);position:relative}
+nav{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;height:42px;color:var(--mut);font-size:12.5px;font-weight:600;line-height:1.25}nav svg.i{width:17px;height:17px}nav .on{background:var(--se);color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+
+/* बटन: भरा = मुख्य काम, किनारी = साधारण, लाल किनारी = हटाना */
+.chip{min-height:28px;padding:1px 9px;font-size:14px;font-weight:600;line-height:1.3;text-align:center;background:var(--sf);color:var(--ink);border:1px solid var(--br);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0}.chip svg.i{width:15px;height:15px}
+.chip.pri{background:var(--ac);border-color:var(--ac);color:var(--aci)}.chip.on{background:var(--se);border-color:var(--ac);color:var(--ac)}.chip.go,.chip.wa{background:var(--gf);border-color:var(--gf);color:#fff}.chip.sms{background:var(--ac);border-color:var(--ac);color:var(--aci)}.chip.bad{border-color:var(--rf);color:var(--badi)}.chip.big{min-height:32px;font-size:15px}
+.chip[disabled]{opacity:.5;cursor:default}
+.g2,.g3,.g4{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fl{display:flex;gap:5px;overflow-x:auto;padding:5px 10px;background:var(--sf2);border-bottom:1px solid var(--ln);scrollbar-width:none}.fl .chip{flex:none}
+
+/* ड्रॉप-डाउन: बटन जिसके छूने पर MENU खुलता है */
+.dd{display:flex;align-items:center;gap:6px;width:100%;height:28px;padding:0 9px;background:var(--sf);border:1px solid var(--br);border-radius:6px;font-weight:600;font-size:14px;min-width:0;white-space:nowrap}.dd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.6}.dd small{flex:none;color:var(--mut);font-weight:500;font-size:13px}.dd.set{border-color:var(--ac)}.dd.add{border-style:dashed;border-color:var(--ac);color:var(--ac)}.dd.none span{color:var(--mut)}.dd em{flex:none;font:700 14px/18px var(--ff);padding:0 7px;border-radius:9px;background:var(--ac);color:var(--aci)}
+.dd:after,.car{content:"";flex:none;width:6px;height:6px;border:solid var(--ac);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.mbg{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;width:100%;background:var(--sh)}
+.mnu{position:absolute;z-index:8;overflow-y:auto;background:var(--sf);border:1px solid var(--br);border-radius:6px;box-shadow:0 8px 24px var(--sw)}.mnu button{width:100%;min-height:32px;padding:1px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;border-bottom:1px solid var(--ln)}.mnu button:last-child{border-bottom:0}.mnu small{flex:none;color:var(--mut);font-weight:500;font-size:13px}.mnu .on{background:var(--ac);color:var(--aci)}.mnu .on small{color:inherit}.mnu .bad{color:var(--badi)}.mnu [disabled]{opacity:.55}.mnu span{min-width:0}
+.k{flex:none;width:16px;height:16px;border:1.5px solid var(--ac);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-right:8px}.k svg.i{display:none;width:12px;height:12px;stroke-width:3.4}.k.y{background:var(--ac);color:var(--aci)}.k.y svg.i{display:block}
+
+/* पट्टी: एक लाइन में नाम और साथ का ब्योरा */
+.row{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:2px 10px;border-bottom:1px solid var(--ln)}
+.tx{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;line-height:1.45}.nm{flex:0 1 auto;max-width:75%;font-size:14.5px;font-weight:600;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{flex:1 1 0;min-width:0;font-size:12.5px;line-height:1.5;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wrap{white-space:pre-line}.nm.wrap{max-width:100%}.sub.wrap{flex:1 0 100%}
+.av{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--avb);display:block}.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.av.no{display:flex;align-items:center;justify-content:center;color:var(--ac);font-weight:700;font-size:12.5px}
+.amt{flex:none;font:700 16px/1.2 var(--ff);text-align:right}.amt small{font:500 12.5px/1.4 var(--ff);color:var(--mut);margin-left:4px}
+.r{color:var(--badi)}.gn{color:var(--oki)}.mut{color:var(--mut)}.ac{color:var(--ac)}
+.h{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:24px;padding:0 10px 0 8px;background:var(--hh);border-left:3px solid var(--ac);color:var(--hhi);font-size:13.5px;font-weight:600;line-height:1.5}.h .mut,.h button{font-weight:500;flex:none}.h button{color:var(--ac);font-weight:600;min-height:24px}
+.pad{padding:6px 10px}.nt{background:var(--nt);color:var(--nti);padding:5px 10px;font-size:13.5px;line-height:1.45}.nt.go2{display:flex;width:100%;align-items:center;gap:8px;min-height:32px}.nt.go2 span{flex:1}
+.emp{padding:22px 20px;text-align:center;color:var(--mut)}
+
+/* डैशबोर्ड */
+.t6{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln);border-bottom:1px solid var(--ln)}.t6.x3{grid-template-columns:repeat(3,minmax(0,1fr))}.t6>*{display:block;background:var(--sf);padding:3px 10px 4px;min-width:0}.t6 p{font-size:13px;color:var(--mut);line-height:1.45}.t6 b{display:block;font:700 21px/1.1 var(--ff)}.t6 b.nil{font:600 14px/23px var(--ff);color:var(--mut)}.t6 small{display:block;font-size:12.5px;line-height:1.45;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb{display:grid;grid-template-columns:78px minmax(0,1fr) 34px;gap:8px;align-items:center;width:100%;min-height:24px;padding:0 10px;font-size:14px;font-weight:600}.pb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb i{display:block;height:9px;min-width:2px;background:var(--ac);border-radius:0 3px 3px 0}.pb em{font:700 16px var(--ff);text-align:right}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;height:96px;padding:6px 10px 3px}.bars>*{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;font-weight:600;line-height:1.5}.bars i{display:block;width:100%;background:var(--ac);min-height:2px;border-radius:3px 3px 0 0}.bars .t i{background:var(--gf)}.bars small{font-size:12.5px;font-weight:500;color:var(--mut)}
+.pbar{height:7px;background:var(--ln)}.pbar i{display:block;height:100%;background:var(--ac)}
+.pa{display:flex;flex:none;border:1px solid var(--br);border-radius:6px;overflow:hidden}.pa button{width:40px;height:26px;text-align:center;font-weight:600;font-size:13px;color:var(--mut)}.pa .p{background:var(--gf);color:#fff}.pa .x{background:var(--rf);color:#fff}
+
+/* शीट */
+.shade{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--sh);display:flex;align-items:flex-end}.shade.mid{align-items:center;padding:12px}
+.bk{position:absolute;top:0;right:0;bottom:0;left:0;width:100%}
+.sheet{position:relative;width:100%;max-height:95%;display:flex;flex-direction:column;background:var(--sf);border-top:3px solid var(--ac);animation:up .2s ease-out}.sheet.red{border-color:var(--rf)}.sheet.full{height:100%;max-height:100%;border:0}
+.sh{flex:none;display:flex;align-items:center;gap:6px;padding:0 4px 0 12px;min-height:38px;background:var(--sf);color:var(--ink)}.sh h2{flex:1;min-width:0;font:600 16.5px/1.35 var(--ff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.full>.sh,.side .sh{background:var(--hd);color:#fff}.full>.sh .ic:first-child{margin-left:-10px}.sh .hb{flex:none;color:#fff;font-size:14px;font-weight:600;padding:0 8px;min-height:34px}.sh .sm{font-size:12.5px;font-weight:500;color:var(--hds);margin-left:6px}.sh .du{flex:none;font:700 16px var(--ff);color:var(--hdr);padding-right:4px}.sh .chip{flex:none;width:36px;min-height:26px;padding:0;border-color:#fff;background:var(--gf);color:#fff}
+.sb{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;position:relative}.sf{flex:none;padding:5px 10px calc(6px + env(safe-area-inset-bottom));background:var(--sf);border-top:1px solid var(--ln);display:grid;gap:6px}.sf .chip,.sf .dd{min-height:32px;font-size:15px}
+.side{position:relative;width:86%;max-width:320px;height:100%;overflow-y:auto;scrollbar-width:none;background:var(--sf);border-right:1px solid var(--br);animation:side .2s ease-out}
+.still .sheet,.still .side,[inert] .sheet{animation:none}
+@keyframes up{from{transform:translateY(60px)}}@keyframes side{from{transform:translateX(-100%)}}@keyframes scan{from{top:6%}to{top:92%}}
+.toast{position:absolute;left:10px;right:10px;top:44px;pointer-events:none;z-index:9;background:var(--ink);color:var(--sf);border-radius:6px;padding:8px 12px;font-size:14.5px;box-shadow:0 8px 24px var(--sw)}
+.tb{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sf2);border-bottom:1px solid var(--ln)}.tb button{min-height:28px;text-align:center;font-size:14px;font-weight:600;color:var(--mut)}.tb .on{background:var(--sf);color:var(--ac);box-shadow:inset 0 -3px var(--ac)}
+
+/* फ़ॉर्म */
+.f{display:block;font-size:12.5px;line-height:1.5;color:var(--mut)}.f.er{color:var(--badi);font-weight:600}
+.fi{display:block;width:100%;height:30px;padding:0 9px;border:1px solid var(--br);border-radius:6px;background:var(--sf);color:var(--ink);font:500 14.5px var(--ff);color-scheme:var(--cs)}.fi:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}textarea.fi{height:auto;min-height:56px;padding:5px 9px;line-height:1.45;resize:vertical}.er .fi{border-color:var(--badi)}
+.bigamt{width:100%;border:0;border-bottom:2px solid var(--ac);background:none;font:700 32px/1.1 var(--ff);text-align:right;padding:0 6px;outline:0}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:28px;padding:1px 10px;border-bottom:1px solid var(--ln);width:100%;font-size:14px}.kv span:first-child{color:var(--mut);flex:none}.kv span:last-child{font-weight:600;text-align:right;overflow-wrap:anywhere}
+/* छात्र की जानकारी: खाना छूते ही वहीं बदलता है */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln);border-bottom:1px solid var(--ln)}.cg>*{display:flex;align-items:center;gap:7px;min-height:31px;padding:0 9px;min-width:0;width:100%;background:var(--sf)}.cg .w{grid-column:1/-1}.cg small{flex:none;font-size:12.5px;color:var(--mut)}.cg b{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cg .no b{color:var(--ac)}.cg .lk b{color:var(--mut)}.cg .on{background:var(--sf2);box-shadow:inset 0 0 0 2px var(--ac)}.cg .car{margin:0 3px 3px 0;transform:rotate(45deg)}
+/* रसीद के मद */
+.li{display:grid;grid-template-columns:18px minmax(0,1fr) auto 70px;gap:8px;align-items:center;min-height:32px;padding:2px 10px;border-bottom:1px solid var(--ln)}.li .k{margin:0}.li .fi{height:26px;font:700 16px var(--ff);text-align:right;background:var(--sf2);padding:0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:5px 10px 7px}.cal>*{min-height:27px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:var(--sf2);border-radius:4px}.cal .p{background:var(--ok);color:var(--oki)}.cal .h2{background:var(--nt);color:var(--nti)}.cal .a{background:var(--bad);color:var(--badi)}.cal .w{background:none;color:var(--mut);font-weight:500;min-height:20px;font-size:12.5px}.cal .x{background:none;color:var(--mut)}.cal .o{background:repeating-linear-gradient(135deg,var(--sf2) 0 4px,var(--ln) 4px 7px);color:var(--mut)}.cal .n{outline:2px solid var(--ac);outline-offset:-2px}
+
+/* हॉस्टल */
+.rooms{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.room{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:center;padding:4px 10px;border-bottom:1px solid var(--ln)}.room b{font:700 19px/1 var(--ff)}.room b small{display:block;font:500 12.5px/1.3 var(--ff);color:var(--mut)}
+.beds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bed{min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12.5px;font-weight:600;overflow:hidden}.bed span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bed.e{border:1px dashed var(--ac);border-radius:6px;color:var(--ac)}
+
+/* स्कैन */
+.cam{position:relative;flex:1;min-height:0;background:#0b1017;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px}
+.vf{position:relative;width:min(230px,62vw);height:min(230px,62vw);background:#fff;padding:14px}.vf canvas,.vf img{width:100%;height:100%;display:block;image-rendering:pixelated}.vf::after{content:"";position:absolute;left:-14px;right:-14px;height:3px;background:#3f8cf0;animation:scan 1.5s ease-in-out infinite alternate}
+.cr{position:absolute;width:34px;height:34px;border:4px solid #3f8cf0}
+.hit{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center}.hit .av{width:150px;height:150px}.hit h1{font-size:32px;line-height:1.1}.hit .ok{background:#157a3c;border-radius:6px;padding:5px 18px;font-size:18px;font-weight:600}
+.shot{display:block;width:100%;max-width:400px;margin:0 auto;box-shadow:0 2px 12px var(--sw)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* संदेश, लिंक, बैच */
+.cb{flex:none;width:18px;height:18px;border:1.5px solid var(--ac);display:inline-flex;align-items:center;justify-content:center;border-radius:4px}.cb svg.i{width:13px;height:13px}.cb.on{background:var(--ac);color:var(--aci)}
+.bub{margin:6px 10px;padding:7px 11px;background:var(--ok);color:var(--ink);border-radius:6px;white-space:pre-line;font-size:14.5px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{flex:none;width:76px;padding:1px 0;text-align:center;font-size:12.5px;font-weight:600;color:#fff;background:var(--gf);border-radius:4px}.tag.sms{background:var(--ac);color:var(--aci)}
+.th{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--br);border-radius:6px;background:var(--sf2)}.th.on{border-color:var(--ac)}.th>span{display:block;height:130px;overflow:hidden;background:#fff}.th b{display:flex;align-items:center;gap:8px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two .g2{gap:4px}.two .chip{font-size:13.5px;padding:1px 3px}
+/* "+" बटन, सूची, चार्ट */
+.ic.plus{background:var(--ac);color:var(--aci);width:34px;height:28px;border-radius:6px}
+.pl{gap:0}.pl button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--ln);border-radius:6px;font-weight:600;font-size:13.5px;text-align:center;line-height:1.25}.pad.pl{gap:6px}
+.el{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cps{display:flex;gap:5px;overflow-x:auto;padding:4px 10px;border-bottom:1px solid var(--ln);scrollbar-width:none}.cps button{flex:none;display:inline-flex;gap:6px;align-items:center;height:24px;padding:0 8px;border:1px solid var(--ac);border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap}.cps svg.i{width:11px;height:11px;color:var(--ac);stroke-width:3}
+.mk{flex:none;width:86px;height:26px;font:700 16px var(--ff);text-align:center}
+.cc{padding:7px 10px 9px;border-bottom:1px solid var(--ln)}.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ch b{display:block;font-size:14.5px;font-weight:600}.ch small{font-size:12.5px;color:var(--mut)}.ch .num{font-size:25px;line-height:1.1;flex:none}
+.ct{display:block;width:100%;height:auto;overflow:visible}.ct text{font:600 12.5px var(--ff);fill:var(--mut)}.ct .cv{font:700 16px var(--ff);fill:var(--ink)}
+.cx{stroke:var(--ln);stroke-width:1}.cm{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round}.ca{fill:none;stroke:var(--mut);stroke-width:1.5;opacity:.75}.cs{stroke:var(--gf);stroke-width:1.5;stroke-dasharray:6 4}.cp{fill:var(--ac);stroke:var(--sf);stroke-width:2}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px}.lg span{display:inline-flex;align-items:center;gap:6px}.lg i{width:20px;border-top:2px solid var(--ac)}.lg .l2{border-top:2px solid var(--mut)}.lg .l3{border-top:2px dashed var(--gf)}
+.f.er .tags,.f.er .g2,.f.er .dd{outline:1px solid var(--badi);outline-offset:1px;border-radius:6px}.pg{background:#fff}
+
+/* मिलान की पट्टी, महीना बदलना, कैमरा, शुरुआत का पन्ना */
+.syb{flex:none;display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:2px 10px;background:var(--nt);color:var(--nti);font-size:13.5px;font-weight:600}.syb .el{flex:1}.syb b{flex:none;text-decoration:underline}.syb.bad{background:var(--bad);color:var(--badi)}
+.mn{display:flex;align-items:center;justify-content:space-between;min-height:32px;background:var(--sf2);border-bottom:1px solid var(--ln)}.mn b{font-size:15px;font-weight:600}
+.rimg{display:block;max-width:100%;max-height:46vh;margin:8px auto;min-height:60px}
+.lay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:#000;color:#fff;overflow:hidden}.lay video{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.lt,.lb,.ln{position:absolute;left:0;right:0}.lt{top:0;display:flex;align-items:center;justify-content:space-between;padding:6px;background:rgba(5,8,12,.72)}.lt b{flex:1;font-size:16px;font-weight:600;padding:0 8px}
+.lb{bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 10px calc(12px + env(safe-area-inset-bottom));background:rgba(5,8,12,.72)}.lb .chip{min-height:40px}
+.ln{bottom:88px;text-align:center;font-size:16px;font-weight:600;padding:8px 16px;text-shadow:0 1px 6px #000}.ln small{font-size:13px;font-weight:500}
+.sq{position:absolute;left:50%;top:44%;width:min(66vw,290px);height:min(66vw,290px);transform:translate(-50%,-50%);border:3px solid #fff;border-radius:12px}
+.fb{position:absolute;border:3px solid}.fb b{position:absolute;left:-3px;bottom:100%;padding:2px 9px;font-size:15px;white-space:nowrap}
+.hit2{position:absolute;left:10px;right:10px;bottom:76px;z-index:2;display:flex;align-items:center;gap:12px;padding:10px;border-radius:6px;background:#157a3c;color:#fff}.hit2.no{background:#c62828}.hit2[hidden]{display:none}.hit2 .av{width:80px;height:80px}.hit2 b{font-size:21px;line-height:1.25;font-weight:700}.hit2 .st{font-size:16px;font-weight:600}.hit2 .chip{flex:none}
+.lgn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center}.lgn img{width:120px;padding:10px;background:#fff;border:1px solid #d5dce6;border-radius:12px}.lgn h1{font-size:32px}.lgn .chip.big{min-height:40px;padding:4px 16px}
+
+/* पुराना WebView (Chrome 84 से पहले): flex में gap नहीं चलता, इसलिए वही दूरी margin से */
+.ng header>*+*,.ng .find>*+*,.ng .chip>*+*,.ng .dd>*+*,.ng .mnu button>*+*,.ng .cg>*>*+*,.ng .row>*+*,.ng .tx>*+*,.ng .sh>*+*,.ng .syb>*+*,.ng .h>*+*,.ng .kv>*+*,.ng .ch>*+*,.ng .hit2>*+*,.ng .th b>*+*,.ng .lg span>*+*,.ng .cps>*+*,.ng [style*="display:flex"]:not([style*="column"])>*+*{margin-left:7px}
+.ng .tx>.sub.wrap{margin-left:0}.ng .fl>*,.ng .tags>*,.ng .lg>*{margin:0 7px 5px 0}.ng .lgn>*+*{margin-top:14px}.ng .th>*+*,.ng .hit>*+*{margin-top:6px}
+
+/* दाख़िले का फ़ॉर्म */
+.frm{display:grid;gap:5px;padding-bottom:9px}.frm .dd{height:30px}.admph{display:grid;grid-template-columns:82px minmax(0,1fr);gap:9px}.admph>div{display:grid;gap:5px}.phb{align-self:stretch;margin-top:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px dashed var(--ac);border-radius:6px;background:var(--sf2);color:var(--ac);font-weight:600;font-size:13.5px;overflow:hidden;max-height:104px}.phb img{width:100%;height:100%;object-fit:cover}
+.no1{display:inline-block;min-width:18px;margin-right:7px;border-radius:4px;background:var(--ac);color:var(--aci);font:700 13px/18px var(--ff);text-align:center}.tkr{display:flex;align-items:center;min-height:30px;font-size:14px;font-weight:600;text-align:left}
+
+.dcb{height:24px;padding:0 7px;border:1px solid var(--br);border-radius:6px;font-size:13px;font-weight:600;color:var(--oki);border-color:color-mix(in srgb,var(--oki) 45%,transparent)}.dcb.on{background:var(--ok);border-color:var(--oki)}.fl1{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:2px 10px;border-bottom:1px solid var(--ln);text-align:left}.fl1 .tx{flex:1;min-width:0}.fl1 .chip{flex:none}.fl1.ask{background:var(--nt);color:var(--nti)}.ac2{flex:none;color:var(--ac);font-weight:600;font-size:13.5px}
+.dd.nod:after{display:none}

@@ -1,0 +1,125 @@
+# ALFA अकादमी (एडमिशन, फ़ीस, हाज़िरी, कैश बुक) का Android "खोल" APK बनाना।
+# निजी config (असली शीट-ID, फ़ोल्डर, ग्रुप-लिंक) और चेहरे वाला मॉडल repo में नहीं; खोल बनने के बाद UI के साथ
+# academy_app/tools/inject_sign.py से जोड़े और निजी चाबी से साइन किए जाते हैं।
+# नतीजा: draft release "aca-shell-<run>" (केवल repo मालिक देख सकते हैं) में unsigned APK + zipalign/apksigner।
+name: Academy shell APK
+on:
+  push:
+    paths: ['academy_app/android/**', 'academy_app/web/**', 'academy_app/qa/emu*', '.github/workflows/academy-shell.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'academy_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Build unsigned release APK
+        working-directory: academy_app/android
+        run: |
+          for n in 1 2 3; do gradle --no-daemon assembleRelease && break; [ $n = 3 ] && exit 1; sleep $((n*45)); done   # Maven कभी 429 देता है
+      - name: Collect APK + signing tools
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
+          mkdir out
+          cp academy_app/android/app/build/outputs/apk/release/app-release-unsigned.apk out/aca-shell-unsigned.apk
+          tar czf out/signing-tools.tar.gz -C "$BT" zipalign lib/apksigner.jar $(cd "$BT" && ls lib64 2>/dev/null | sed 's#^#lib64/#')
+          ls -la out
+      - name: Draft release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "aca-shell-${{ github.run_number }}" out/* --draft --target "${{ github.ref_name }}" --title "Academy shell ${{ github.run_number }}" --notes "ALFA अकादमी Android खोल (बिना UI/config)। commit ${{ github.sha }}"
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { api: ['30', '34'] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'academy_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Debug APK (नकली config, नकली छात्र)
+        run: |
+          rm -rf academy_app/android/app/src/main/assets/www && mkdir -p academy_app/android/app/src/main/assets && cp -r academy_app/web academy_app/android/app/src/main/assets/www
+          cd academy_app/android
+          for n in 1 2 3; do gradle --no-daemon assembleDebug && break; [ $n = 3 ] && exit 1; sleep $((n*45)); done   # Maven कभी 429 देता है
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client && mkdir -p out
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          script: |
+            adb install -r academy_app/android/app/build/outputs/apk/debug/app-debug.apk
+            timeout 1200 python3 academy_app/qa/emu_test.py out academy_app/qa/emu_page.js || true
+      - name: नतीजे
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          test -f out/log.txt || exit 1
+          tar czf aca-emu-${{ matrix.api }}.tar.gz out
+          gh release create "aca-emu-${{ matrix.api }}-${{ github.run_number }}" aca-emu-${{ matrix.api }}.tar.gz --draft --target "${{ github.ref_name }}" --title "Academy emulator api ${{ matrix.api }} run ${{ github.run_number }}" --notes "नकली छात्रों पर जाँच के नतीजे। commit ${{ github.sha }}"
+          ! grep -q '^FAIL' out/log.txt
+  rel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: 'academy_app' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Release APK (नकली config, जाँच की चाबी)
+        run: |
+          rm -rf academy_app/android/app/src/main/assets/www && mkdir -p academy_app/android/app/src/main/assets && cp -r academy_app/web academy_app/android/app/src/main/assets/www
+          cd academy_app/android
+          for n in 1 2 3; do gradle --no-daemon assembleRelease && break; [ $n = 3 ] && exit 1; sleep $((n*45)); done   # Maven कभी 429 देता है
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); cd app/build/outputs/apk/release
+          keytool -genkeypair -keystore t.jks -storepass jaanch1 -keypass jaanch1 -alias t -keyalg RSA -validity 30 -dname CN=t
+          $BT/zipalign -p 4 app-release-unsigned.apk al.apk && $BT/apksigner sign --ks t.jks --ks-pass pass:jaanch1 --out rel.apk al.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client && mkdir -p out
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          script: |
+            adb install -r academy_app/android/app/build/outputs/apk/release/rel.apk
+            timeout 1700 python3 academy_app/qa/emu_rel.py out || true
+      - name: नतीजे
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          test -f out/log.txt || exit 1
+          tar czf aca-rel-34.tar.gz out
+          gh release create "aca-rel-34-${{ github.run_number }}" aca-rel-34.tar.gz --draft --target "${{ github.ref_name }}" --title "Academy release api 34 run ${{ github.run_number }}" --notes "नकली छात्रों पर जाँच के नतीजे। commit ${{ github.sha }}"
+          ! grep -q '^FAIL' out/log.txt
