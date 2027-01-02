@@ -15,10 +15,11 @@ def g(k): m = re.search(k + r'=(\[[^\]]*\]|\S*)', ex()); return m[1] if m else '
 def raw(): return [(t, d, tuple(map(int, b.split()))) for t, d, b in (x.split('\t') for x in b64('win').split('\n') if x)]
 def own(): return [z for z in raw() if z[2][2] > z[2][0] and z[2][3] > z[2][1]]       # जो अभी पर्दे पर बैठा नहीं (चौड़ाई 0), उसकी जगह झूठी होती है
 def tx(): return ' | '.join(t or d for t, d, _ in own() if t or d)
+def mark(x): sh(f"log -t TAPMARK '{x}'")     # लॉग में छूने का ठीक समय
 def hit(label):
     for _ in range(4):
         for t, d, (a, b, c, e) in own():
-            if label in (t, d): sh(f'input tap {(a + c) // 2} {(b + e) // 2}'); time.sleep(1.3); return True
+            if label in (t, d): mark(f'{label} {(a + c) // 2} {(b + e) // 2}'); sh(f'input tap {(a + c) // 2} {(b + e) // 2}'); time.sleep(1.3); return True
         time.sleep(.8)
     say('  (नहीं मिला:', label, ')', tx()[:200]); return False
 def box():
@@ -102,15 +103,15 @@ def over(x, y):
 def early():
     """कॉल उठते ही पहला छूना, बार-बार। जगह बिना छाने पढ़ी जाती है, ताकि जाँच की चूक (चौड़ाई 0) और ऐप की चूक अलग दिखें"""
     real = odd = 0
-    for k in range(30):
+    for k in range(60):
         call(B); wait(up); pick(B); wait(lambda: g('st') == '2'); k % 3 and time.sleep(k % 3 * .3); q = [b for t, d, b in raw() if 'नोट' in (t, d)]
         if not q: say('  ', k, 'बटन नहीं मिला', tx()); wipe(); continue
-        b = q[0]; x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2; flat = b[2] <= b[0] or b[3] <= b[1]; sh(f'input tap {x} {y}'); ok = wait(lambda: g('mini') == 'false', 2)
+        b = q[0]; x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2; flat = b[2] <= b[0] or b[3] <= b[1]; mark(f'early {k}'); sh(f'input tap {x} {y}'); ok = wait(lambda: g('mini') == 'false', 2)
         if not ok:
             odd += flat; real += not flat; say('   चूक', k, 'पढ़ी जगह', b, 'सच्ची जगह', [z for t, d, z in own() if 'नोट' in (t, d)], over(x, y)); shot(f'e08c_{k}'); say('   छूना किसे मिला', '\n'.join(l[6:330] for l in sh('logcat -b events -d -t 400').split('\n') if re.search(r'input_interaction|wm_add|wm_on_(resume|paused|top)', l))[-3000:]); say('   लॉग', '\n'.join(l[6:240] for l in sh('logcat -d -t 1200').split('\n') if re.search(r'InputDispatcher|ubble|ALFA-ext|ntrusted|WindowManager|HeadsUp|InCall', l))[-4000:])
             sh(f'input tap {x} {y}'); say('   दूसरा छूना चला', wait(lambda: g('mini') == 'false', 2))
         end(B); wait(lambda: state() == 0); time.sleep(.6); hit('हटाएँ') if up() else 0; wait(lambda: not up(), 5)
-    say('   30 में से जाँच की चूक', odd, ', ऐप की चूक', real); check('कॉल उठते ही पहला छूना 30 बार चला', real == 0, (odd, real))
+    say('   60 में से जाँच की चूक', odd, ', ऐप की चूक', real); check('कॉल उठते ही पहला छूना 60 बार चला', real == 0, (odd, real))
 
 
 def lead():
@@ -165,5 +166,6 @@ def ext():
     check('पन्ना और पुल', web()); js("(ALFA.set({setup:0,st:[]}),1)"); i = json.loads(js('Android.info()')); say('info', i); check('ऐप को दोनों अनुमतियाँ दिखीं', i.get('cid') and i.get('phone') and not i.get('role'), i); shot('e00_main')
     ident()
     sh('input keyevent HOME'); time.sleep(1)
+    full = subprocess.Popen(f'adb logcat -b main,system,events -T 1 > {OUT}/full.txt', shell=True)
     for f in (ring_answer, missed, out_drag_swipe, two_calls, finger, early, lead, locked_, only_state, only_screen, quiet, own_dialer): part(f)
     x = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); check('ऐप कहीं नहीं गिरा', PKG not in x, x[-900:]); say(adb('logcat', '-d', '-s', 'alfa:E')[-2500:]); open(f'{OUT}/logcat.txt', 'w').write(adb('logcat', '-d')[-500000:])
