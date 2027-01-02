@@ -1,0 +1,17 @@
+{
+ "apps": [
+  {
+   "id": "oprep",
+   "mode": "live",
+   "name": "OPrep",
+   "package": "in.alfaacademy.oprep.direct",
+   "version": "0.6.6",
+   "versionCode": 39,
+   "date": "28 दिसंबर 2026",
+   "bytes": 180993612,
+   "sha256": "770ed5874063ead8a6ae69ab5c48500e34de64b43c91375f29fdb42d53ca4ca5",
+   "minAndroid": "7",
+   "url": "https://github.com/g7r18o15k11-Alfa/oprep/releases/download/direct-v0.6.6/OPrep-0.6.6.apk"
+  }
+ ]
+}
