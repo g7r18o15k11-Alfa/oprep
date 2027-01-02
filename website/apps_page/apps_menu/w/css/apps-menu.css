@@ -1,0 +1,28 @@
+/* "ऐप्स" ड्रॉप-डाउन: ऊपर की पट्टी (.apd-t), मेन्यू सूची (.apd-m), नीचे की "और" शीट (.apd-s), फ़ुटर (.apf)। नाम data/apps.json से (js/apps-menu.js) */
+.apd{position:relative}
+.apd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.35rem;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.apd>summary::-webkit-details-marker{display:none}
+.apd>summary::after{content:"";width:.42em;height:.42em;margin:-.18em .1em 0 .1em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;flex:none}
+.apd[open]>summary::after{transform:rotate(225deg);margin-top:.18em}
+.apd>summary:focus-visible{outline:2px solid var(--red,#c62828);outline-offset:3px;border-radius:6px}
+.apd-p a img{width:30px;height:30px;border-radius:8px;flex:none;display:block}
+.top .topnav .apd-t>summary:hover,.top .topnav .apd-t[open]>summary,.top .topnav .apd-t.on>summary{color:var(--red,#c62828)}
+.top .topnav .apd-t .apd-p{position:absolute;right:-.6rem;top:calc(100% + .9rem);z-index:60;min-width:218px;max-height:calc(100vh - 90px);overflow-y:auto;background:#fff;border:1.5px solid #111;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);padding:.4rem;display:flex;flex-direction:column;font-size:1rem}
+.top .topnav .apd-t:not([open]) .apd-p{display:none}
+.topnav .apd-t .apd-p a,.mnu .apd-m .apd-p a{display:flex;align-items:center;gap:.6rem;min-height:46px;padding:.35rem .6rem;border-radius:9px;color:var(--ink,#111);font-weight:600;text-decoration:none;white-space:nowrap}
+.apd-t .apd-p a:hover,.apd-t .apd-p a:active,.apd-m .apd-p a:hover{background:#f4f4f4;color:var(--red,#c62828)}
+.apd .apd-p a[aria-current]{color:var(--red,#c62828);background:#fdf1f1}
+/* ऊपर वाली मेन्यू सूची के अंदर */
+.mnu .apd-m>summary{display:flex;justify-content:space-between;border:0;border-radius:8px;background:none;padding:.65rem .8rem!important;font-weight:700;color:var(--ink,#111)}
+.mnu .apd-m[open]>summary{background:#f4f4f4}
+html .mnu .apd-m>summary span{display:inline!important}
+.mnu .apd-m .apd-p{display:flex;flex-direction:column;margin:.15rem 0 .35rem .6rem;padding-left:.35rem;border-left:2px solid var(--red,#c62828)}
+.mnu .apd-m:not([open]) .apd-p{display:none}
+/* नीचे की "और" शीट के अंदर */
+.tabs .more-sheet .apd-s{grid-column:1/-1}
+.tabs .more-sheet .apd-s>summary{flex-direction:row;justify-content:space-between;min-height:52px;height:auto;padding:0 1rem 0 .8rem;border:1.5px solid var(--ink,#111);border-radius:12px;background:#fff;color:var(--ink,#111);font-size:1.02rem;font-weight:700;text-align:left;box-shadow:none}
+.tabs .more-sheet .apd-s .apd-p{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.45rem;padding:.5rem;border-radius:12px;background:#f5f5f5}
+.tabs .more-sheet .apd-s:not([open]) .apd-p{display:none}
+.tabs .more-sheet .apd-s .apd-p a{background:#fff;padding:0 .6rem;font-size:.95rem;line-height:1.2}
+.tabs .more-sheet{max-height:calc(100vh - 130px);overflow-y:auto;overscroll-behavior:contain}
+.ft3-n .apf{display:contents}
