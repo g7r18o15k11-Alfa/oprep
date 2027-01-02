@@ -89,6 +89,24 @@ def finger():
         check(f'दबाए रखते कॉल उठी {k + 1}: छूना नहीं खोया, कार्ड खुला', g('st') == '2' and g('mini') == 'false' and 'नया नोट' in tx() and 'कॉल आ रही है' not in tx(), ex() + tx()[:200]); k or shot('e08b_finger'); end(B); wait(lambda: state() == 0); time.sleep(1); hit('हटाएँ'); wait(lambda: not up(), 5); wipe()
 
 
+def over(x, y):
+    """उस जगह छूने लायक खिड़कियाँ, सबसे ऊपर वाली पहले"""
+    r = []
+    for l in sh('dumpsys input').split('\n'):
+        n = re.search(r"\d+: name='([^']*)'", l); z = re.search(r'touchableRegion=((?:\[-?\d+,-?\d+\]\[-?\d+,-?\d+\],? ?\|?)+)', l)
+        if n and z and any(int(a) <= x < int(c) and int(b) <= y < int(d) for a, b, c, d in re.findall(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', z[1])): r.append(n[1][-48:] + (' (न छूने लायक)' if 'NOT_TOUCHABLE' in l else ''))
+    return r[:6]
+
+
+def early():
+    """कॉल उठते ही, अलग-अलग पलों पर बटन दबाना"""
+    for w in (0, 0, .4, .8, 1.5, 3):
+        call(B); wait(up); pick(B); wait(lambda: g('st') == '2'); time.sleep(w); q = [b for t, d, b in own() if 'नोट' in (t, d)]
+        if not q: check(f'उठने के {w} से. बाद: बटन मिला', False, tx()); wipe(); continue
+        x, y = (q[0][0] + q[0][2]) // 2, (q[0][1] + q[0][3]) // 2; sh(f'input tap {x} {y}'); ok = wait(lambda: g('mini') == 'false', 2); o = over(x, y); check(f'उठने के {w} से. बाद पहला छूना चला', ok, (x, y, o, top())); ok or (shot(f'e08c_{w}'), say('   लॉग', '\n'.join(l[6:230] for l in sh('logcat -d -t 1500').split('\n') if re.search(r'InputDispatcher|ALFA-ext|ubble|untrusted|InputReader|alfa', l))[-3500:]))
+        end(B); wait(lambda: state() == 0); time.sleep(1); wipe(); hit('हटाएँ') if up() else 0; wait(lambda: not up(), 5)
+
+
 def lead():
     call(B); wait(up); pick(B); wait(lambda: g('st') == '2'); hit('नोट'); hit('लीड'); time.sleep(3); shot('e09_lead'); check('लीड का फ़ॉर्म खुला, नंबर भरा', js("(t=>t&&t.n+t.f.num)(ALFA.S.st[0])") == 'lead' + B, js('JSON.stringify(ALFA.S.st.map(x=>x.n))')); check('फ़ॉर्म पर कार्ड नहीं चढ़ा', not up() or g('away') == 'true', ex())
     js("(ALFA.S.st[0].f.name='नमूना राहुल',ALFA.S.st[0].f.who=['कॉम्बो'],ALFA.S.st[0].f.aim='सिपाही',ALFA.set({}),1)"); time.sleep(.5); js("([...document.querySelectorAll('.sheet button')].find(b=>/लीड सहेजें/.test(b.innerText)).click(),1)"); check('सहेजते ही कार्ड नए नाम के साथ लौटा', wait(lambda: up() and 'नमूना राहुल' in tx(), 8), tx()[:300]); shot('e10_lead_back'); check('शीट को कुछ नहीं गया (खाता नहीं)', js('ALFA.D.linked()') is False)
@@ -141,5 +159,5 @@ def ext():
     check('पन्ना और पुल', web()); js("(ALFA.set({setup:0,st:[]}),1)"); i = json.loads(js('Android.info()')); say('info', i); check('ऐप को दोनों अनुमतियाँ दिखीं', i.get('cid') and i.get('phone') and not i.get('role'), i); shot('e00_main')
     ident()
     sh('input keyevent HOME'); time.sleep(1)
-    for f in (ring_answer, missed, out_drag_swipe, two_calls, finger, lead, locked_, only_state, only_screen, quiet, own_dialer): part(f)
+    for f in (ring_answer, missed, out_drag_swipe, two_calls, finger, early, lead, locked_, only_state, only_screen, quiet, own_dialer): part(f)
     x = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); check('ऐप कहीं नहीं गिरा', PKG not in x, x[-900:]); say(adb('logcat', '-d', '-s', 'alfa:E')[-2500:]); open(f'{OUT}/logcat.txt', 'w').write(adb('logcat', '-d')[-500000:])
