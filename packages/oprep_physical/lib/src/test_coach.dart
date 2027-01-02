@@ -212,7 +212,7 @@ class TestCoach implements RunSpeaker {
   })  : name = coachNameOf(name),
         _s = PStrings(lang) {
     final dist = (target.meters / 200).round() * 200, goal = math.max(target.seconds - 4, 1).toDouble(), girl = gender != PetGender.male;
-    final homeGuard = girl && dist == 800, lap = target.coachLapSec.toDouble();
+    final homeGuard = girl && exam == PetExam.homeguard, lap = target.coachLapSec.toDouble();
     plan = CuePlan(
       dist: dist,
       girl: girl,

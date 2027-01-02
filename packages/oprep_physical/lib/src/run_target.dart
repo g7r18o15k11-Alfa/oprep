@@ -39,18 +39,17 @@ class RunTarget {
       };
 
   /// The director's own rhythm for the first laps, the time in hand left for a tired end (1 Jan 2027). Men: 6:00 → 80 s,
-  /// Sipahi under 5:00 → 67. Women: Sipahi 1000 m in 4:00 → 90, just passing in 5:00 → 100 (4:20 and 4:40 lie between,
+  /// under 5:00 → 67. Women: 1000 m in 4:00 → 90, just passing in 5:00 → 100 (4:20 and 4:40 lie between,
   /// our sum); Home Guard 800 m → the first lap inside 2:15.
-  static int? _directorLap(PetExam exam, PetGender gender, int seconds) => switch ((exam, gender, seconds)) {
-        (PetExam.homeguard, PetGender.male, 360) => 80,
-        (PetExam.sipahi, PetGender.male, 300) => 67,
-        (PetExam.sipahi, PetGender.male, 320) => 75,
-        (PetExam.sipahi, PetGender.male, 340 || 360) => 80,
-        (PetExam.sipahi, PetGender.female, 240) => 90,
-        (PetExam.sipahi, PetGender.female, 260) => 93,
-        (PetExam.sipahi, PetGender.female, 280) => 97,
-        (PetExam.sipahi, PetGender.female, 300) => 100,
-        (PetExam.homeguard, PetGender.female, 300) => 135,
+  static int? _directorLap(PetExam exam, PetGender gender, int seconds, double meters) => switch ((gender, meters, seconds)) {
+        (PetGender.male, 1600 || 1609.344, 300) => 67,
+        (PetGender.male, 1600 || 1609.344, 320) => 75,
+        (PetGender.male, 1600 || 1609.344, >= 340 && <= 360) => 80,
+        (PetGender.female, 1000, 240) => 90,
+        (PetGender.female, 1000, 260) => 93,
+        (PetGender.female, 1000, 280) => 97,
+        (PetGender.female, 1000, 300) => 100,
+        (PetGender.female, 800, 300) when exam == PetExam.homeguard => 135,
         _ => null,
       };
 
@@ -72,7 +71,7 @@ class RunTarget {
         inclusive: inclusive,
         meters: rule.distanceMeters!,
         marks: marks,
-        coachLapSec: _directorLap(exam, gender, seconds) ?? _ownLap(rule.distanceMeters!, seconds).round(),
+        coachLapSec: _directorLap(exam, gender, seconds, rule.distanceMeters!) ?? _ownLap(rule.distanceMeters!, seconds).round(),
       );
 
   /// What the student can choose, hardest first: the bands of a scored exam; for a pass/fail exam the limit and two

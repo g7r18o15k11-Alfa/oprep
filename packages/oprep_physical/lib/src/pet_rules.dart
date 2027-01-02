@@ -3,6 +3,7 @@
 // Exception: Bihar Home Guard has no info.json; its numbers were read from the advert itself (see PetExam.homeguard).
 
 import 'models.dart';
+import 'rule_book.dart';
 
 /// One mark band. Bands are listed best-first; the first band that contains the value wins.
 class Band {
@@ -131,6 +132,9 @@ int ftIn(int ft, [int inch = 0]) => ft * 12 + inch;
 List<Band> _overFeet(int ft) => [for (var k = 5; k >= 1; k--) Band(ftIn(ft + k - 1).toDouble(), k, inclusive: false)];
 
 ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = PetRegion.general}) {
+  if (!PetExam.builtIn.contains(exam)) {
+    return RuleBook.of(exam)?.rules[gender] ?? ExamPetRules(exam: exam, gender: gender, events: const [], sources: const [], unavailableKey: 'no_run_exam');
+  }
   final m = gender == PetGender.male;
   switch (exam) {
     case PetExam.sipahi:
@@ -341,4 +345,5 @@ ExamPetRules petRulesFor(PetExam exam, PetGender gender, {PetRegion region = Pet
         ],
       );
   }
+  throw ArgumentError('no rules: $exam');
 }

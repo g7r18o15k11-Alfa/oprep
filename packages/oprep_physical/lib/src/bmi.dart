@@ -9,6 +9,7 @@
 import 'data/army_weight_chart.dart';
 import 'data/who_bmi_for_age.dart';
 import 'models.dart';
+import 'rule_book.dart';
 
 enum BmiCategory { thinness, underweight, normal, overweight, obesity }
 
@@ -123,6 +124,7 @@ class BodyStandards {
   final bool secondary;
 
   static BodyStandards? forExam(PetExam exam, PetGender g) {
+    if (!PetExam.builtIn.contains(exam)) return RuleBook.standards(exam, g);
     final m = g == PetGender.male;
     switch (exam) {
       case PetExam.sipahi:
@@ -202,5 +204,6 @@ class BodyStandards {
               : const [BodyStandardRow(groupKey: 'grp_all_f', heightCm: 153)],
         );
     }
+    return null;
   }
 }

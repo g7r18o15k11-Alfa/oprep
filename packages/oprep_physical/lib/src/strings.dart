@@ -10,8 +10,11 @@ class PStrings {
   /// null = OPrep itself.
   static (String, String)? brand;
 
+  /// Names and notes of the exams of the rules file (rule_book.dart).
+  static Map<String, ({String hi, String en})> more = const {};
+
   String t(String key) {
-    final v = (en ? _en[key] : _hi[key]) ?? _hi[key] ?? key;
+    final v = (en ? _en[key] : _hi[key]) ?? _hi[key] ?? (en ? more[key]?.en : more[key]?.hi) ?? key;
     final b = brand;
     return b == null || !v.contains('OPrep') ? v : v.replaceAll('OPrep', en ? b.$2 : b.$1);
   }
@@ -348,6 +351,7 @@ class PStrings {
     'best_exam_time': 'परीक्षा-दूरी का सबसे अच्छा समय',
     'longest': 'सबसे लंबी दौड़',
     'best_pace': 'सबसे तेज़ औसत रफ़्तार',
+    'bk_only': 'इसका टेस्ट इस ऐप में नहीं नपता। नियम यहाँ पढ़िए।',
     'no_run_exam': 'इस परीक्षा/लिंग के लिए दौड़ का मानक उपलब्ध नहीं।',
     'run_saved': 'दौड़ सहेजी गई',
     'v_start': 'दौड़ शुरू।',
@@ -1111,6 +1115,7 @@ class PStrings {
     'best_exam_time': 'Best time at exam distance',
     'longest': 'Longest run',
     'best_pace': 'Best average pace',
+    'bk_only': 'This app cannot time this test. The rules are here to read.',
     'no_run_exam': 'No run standard is available for this exam/gender.',
     'run_saved': 'Run saved',
     'v_start': 'Run started.',

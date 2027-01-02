@@ -1004,6 +1004,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         PetExam.agniveer => Icons.flag_rounded,
         PetExam.homeguard => Icons.security_rounded,
         PetExam.ntpc => Icons.train_rounded,
+        _ => Icons.local_police_rounded,
       };
 
   /// Every exam with its real distance and limit.

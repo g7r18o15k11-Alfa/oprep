@@ -35,6 +35,7 @@ export 'src/screens/run_history_screen.dart' show RunHistoryScreen, RunDetailScr
 export 'src/screens/run_watch_screen.dart' show RunWatchScreen, RunWatchScreenState, bestExamTimeMs;
 export 'src/screens/side_panel.dart' show PanelItem;
 export 'src/screens/workouts_screen.dart' show WorkoutsScreen;
+export 'src/rule_book.dart';
 export 'src/services.dart';
 export 'src/strings.dart' show PStrings;
 export 'src/theme.dart' show physicalTheme, themed, pAppBar, pAsk, pToast, PC;

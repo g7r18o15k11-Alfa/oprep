@@ -2,19 +2,32 @@
 
 /// Exams with a physical page. `id` matches the folder name in `content/<exam>/`, except [homeguard]: it is not a
 /// study exam of the app (no content folder), only a choice on the physical page.
-enum PetExam {
-  sipahi('sipahi'),
-  daroga('daroga'),
-  sscgd('sscgd'),
-  agniveer('agniveer'),
-  ntpc('ntpc'),
-  homeguard('homeguard');
-
-  const PetExam(this.id);
+/// An exam with a physical test. Six are built in; the host may add more from its rules file (rule_book.dart), so this is
+/// not an enum. There is one object per id: compare with ==.
+class PetExam {
+  const PetExam._(this.id);
   final String id;
 
-  static PetExam fromId(String id) =>
-      PetExam.values.firstWhere((e) => e.id == id, orElse: () => throw ArgumentError('unknown exam: $id'));
+  static const sipahi = PetExam._('sipahi'),
+      daroga = PetExam._('daroga'),
+      sscgd = PetExam._('sscgd'),
+      agniveer = PetExam._('agniveer'),
+      ntpc = PetExam._('ntpc'),
+      homeguard = PetExam._('homeguard');
+  static const builtIn = [sipahi, daroga, sscgd, agniveer, ntpc, homeguard];
+
+  static final Map<String, PetExam> _more = {};
+
+  /// Built in first, then those of the rules file.
+  static List<PetExam> get values => [...builtIn, ..._more.values];
+
+  /// Only for the rules file.
+  static PetExam add(String id) => builtIn.where((e) => e.id == id).firstOrNull ?? (_more[id] ??= PetExam._(id));
+
+  static PetExam fromId(String id) => values.firstWhere((e) => e.id == id, orElse: () => throw ArgumentError('unknown exam: $id'));
+
+  @override
+  String toString() => 'PetExam.$id';
 }
 
 enum PetGender {
