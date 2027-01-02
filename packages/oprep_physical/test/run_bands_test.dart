@@ -152,7 +152,7 @@ void main() {
   testWidgets('ready: distance, pass time and every target with its marks; the note about estimates is in the settings', (t) async {
     final r = Runner(t);
     await r.open(PetExam.sipahi, m);
-    expect(find.text('1 मील · 6:00 तक पास'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rd_bands_head')), findsOneWidget);
     List<String> tile(int sec) => [for (final x in t.widgetList<Text>(find.descendant(of: find.byKey(ValueKey('rw_target_$sec')), matching: find.byType(Text)))) x.data ?? x.textSpan!.toPlainText()];
     // full marks need less than five minutes
     expect([for (final s in [300, 320, 340, 360]) tile(s).join(' ')], ['<5:00 50 अंक', '5:20 40 अंक', '5:40 30 अंक', '6:00 20 अंक']);

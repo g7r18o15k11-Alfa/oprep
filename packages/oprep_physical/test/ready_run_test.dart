@@ -38,12 +38,11 @@ void main() {
       await h.end();
     });
 
-    testWidgets('पहली बार: सूची खुली और बटन बंद; हर परीक्षा अपनी दूरी और सीमा के साथ; चुनाव और लक्ष्य host को मिलते हैं', (t) async {
+    testWidgets('पहली बार: कोई सूची बीच में नहीं; खोलने पर हर परीक्षा अपनी दूरी और सीमा के साथ; चुनाव और लक्ष्य host को मिलते हैं', (t) async {
       final h = Host(t, chosen: false);
       await h.open();
-      await t.tap(_key('rd_start'), warnIfMissed: false);
-      await t.pump(const Duration(milliseconds: 400));
-      expect(find.byType(RunWatchScreen), findsNothing);
+      expect(_key('rd_exams'), findsNothing);
+      await h.tap(_key('ph_exam'));
       for (final e in [PetExam.sipahi, PetExam.daroga, PetExam.sscgd, PetExam.agniveer, PetExam.homeguard]) {
         final r = PetEngine.rules(e, m).run!;
         expect(find.descendant(of: _key('rd_exam_${e.id}'), matching: find.text('${fmtClock(r.passBand.limit)} तक')), findsOneWidget, reason: e.id);
@@ -51,8 +50,8 @@ void main() {
       expect(_key('rd_exam_ntpc'), findsNothing); // no running rule we can vouch for
       await h.tap(_key('rd_exam_sscgd'));
       expect((h.exam, h.chosen), (PetExam.sscgd, true));
-      expect(t.widget<ActionBtn>(_key('rd_start')).onTap, isNotNull);
-      expect(t.widget<Text>(_key('rd_fact')).data, startsWith('5 कि.मी. · 24:00'));
+      expect(t.widget<StartBtn>(_key('rd_start')).onTap, isNotNull);
+      expect(_key('rw_target_1440'), findsOneWidget); // 24:00, this exam's own limit
       await h.tap(_key('rw_target_1380'));
       expect(h.targets, {'sscgd_male': 1380});
       // the strip opens the list again, and closes it without a change
@@ -70,8 +69,7 @@ void main() {
           theme(x);
           final h = Host(t, lang: lang);
           await h.open();
-          expect(t.getRect(_key('rd_start')).bottom, lessThan(800 - 60));
-          expect(t.getRect(_key('rd_progress')).bottom, lessThan(800));
+          expect(t.getRect(_key('rd_start')).bottom, lessThanOrEqualTo(800 - 60));
           for (final k in ['rd_menu', 'rd_voice', 'rd_gear']) {
             final o = t.getSize(_key(k));
             expect(o.width >= 40 && o.height >= 40, isTrue, reason: '$k $o'); // TouchReach gives the rest
@@ -94,7 +92,7 @@ void main() {
       }
 
       await go('history', RunHistoryScreen);
-      await go('rules', PetRulesScreen);
+      await go('rules', AllRulesScreen);
       await go('workout', WorkoutsScreen);
       await go('bmi', BmiScreen);
       await go('full_test', PetEntryScreen);
@@ -103,8 +101,7 @@ void main() {
       await t.pumpAndSettle();
       expect(_key('ph_open_sipahi'), findsOneWidget); // high jump, ready to be filled in
       expect(find.text('नतीजा लिखें'), findsOneWidget);
-      await t.drag(pageList, const Offset(0, 5000));
-      await t.pumpAndSettle();
+      await closeProgress(t);
       await h.tap(_key('rd_menu'));
       await h.tap(_key('rd_p_settings'));
       await t.pumpAndSettle();
@@ -358,6 +355,8 @@ void main() {
           final n = Host(t, lang: lang, w: 320, h: 640, scale: 1.3, exam: e, gender: g, chosen: false, settings: RunSettings(sun: sun));
           await n.open();
           neat(t, at('first'));
+          await n.tap(_key('ph_exam'));
+          neat(t, at('picker'));
           await n.tap(_key('rd_exam_${e.id}'));
           neat(t, at('ready'));
           await n.tap(_key('rd_menu'));

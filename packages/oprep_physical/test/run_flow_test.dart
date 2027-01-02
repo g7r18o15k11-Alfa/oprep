@@ -198,12 +198,12 @@ void main() {
   testWidgets('पूरी दौड़: पहली बार खुला ऐप → परीक्षा → लक्ष्य → गिनती → धीमे, लय में, ज़्यादा तेज़ → नतीजा', (t) async {
     final h = Host(t, chosen: false)..settings = const RunSettings(sun: false);
     await h.open();
-    // पहली बार: सूची खुली, बटन बंद
-    expect(_key('rd_exams'), findsOneWidget);
-    expect(t.widget<ActionBtn>(_key('rd_start')).onTap, isNull);
-    expect(find.text('अपनी परीक्षा चुनिए'), findsOneWidget);
+    // पहली बार भी बीच में कोई पन्ना नहीं: शुरू का बटन चालू, परीक्षा ऊपर की पट्टी से बदलती है
+    expect(_key('rd_exams'), findsNothing);
+    expect(t.widget<StartBtn>(_key('rd_start')).onTap, isNotNull);
     neat(t, 'first open');
     await shot('step_1_first_open');
+    await h.tap(_key('ph_exam'));
     await h.tap(_key('rd_exam_sipahi'));
     expect((h.exam, h.chosen), (PetExam.sipahi, true));
     expect(_key('rd_exams'), findsNothing);
@@ -241,7 +241,7 @@ void main() {
     neat(t, 'on pace');
     await shot('step_6_on_pace');
     // ज़रूरत से ज़्यादा तेज़
-    await h.go(1010, 6.2);
+    await h.go(1010, 6.6);
     expect(h.run.cue, RunCue.slower);
     neat(t, 'fast');
     await shot('step_7_fast');

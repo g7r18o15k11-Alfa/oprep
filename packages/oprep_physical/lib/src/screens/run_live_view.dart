@@ -22,7 +22,7 @@ import 'ready_pad.dart' show GpsNow, GpsState, runName, watchWords;
 /// Green inside the lap band, gold when faster, red when slower: on a card.
 Color paceZoneColor(PaceZone z) => switch (z) { PaceZone.inside => PC.green, PaceZone.faster => PC.yellow, PaceZone.slower => PC.redText };
 
-/// "लक्ष्य 5:00 · लैप 70–75 से"
+/// "लक्ष्य 5:00 · लय 67 सेकंड"
 String runTargetLine(PStrings s, RunTarget t) =>
     '${s.f('rw_t_goal', {'t': fmtClock(t.seconds)})} · ${s.f('rw_t_lap', {'a': t.coachLapSec, 'b': t.evenLapSec.round()})}';
 
@@ -397,7 +397,7 @@ class RunLiveView extends StatelessWidget {
   }
 }
 
-/// "लक्ष्य 5:00 · हर 400 मीटर 70 से 75 सेकंड में"
+/// "लक्ष्य 5:00 · 400 मीटर की लय 67 सेकंड"
 String lapGoal(PStrings s, RunTarget t) =>
     '${s.f('rw_t_goal', {'t': fmtClock(t.seconds)})} · ${s.f('rw_target_band', {'a': t.coachLapSec, 'b': t.evenLapSec.round()})}';
 

@@ -109,7 +109,7 @@ void main() {
     await open(t);
     expect(find.text('फ़ोटो डायरी'), findsNothing);
     await pumpHome(t, app(home([photo(13), photo(26)])));
-    await t.pumpAndSettle();
+    await open(t);
     expect(section(), findsOneWidget);
     await open(t, PetEvent.run);
     expect(find.text('फ़ोटो डायरी'), findsNothing);
@@ -128,11 +128,12 @@ void main() {
     expect(added, [(PetExam.sipahi, PetEvent.highJump)]);
 
     await pumpHome(t, app(home([photo(13)])));
+    await open(t);
     expect(compare, findsNothing);
     expect(find.byKey(ValueKey('ph_photo_${photo(13).path}')), findsOneWidget);
 
     await pumpHome(t, app(home([photo(13), photo(26), photo(21)])));
-    await t.pumpAndSettle();
+    await open(t);
     expect(compare, findsOneWidget);
     expect(line(t), '13 दिन में 5 इंच ज़्यादा');
     double x(int d) => t.getTopLeft(find.byKey(ValueKey('ph_photo_${photo(d).path}'))).dx;
@@ -145,11 +146,10 @@ void main() {
     PetTestEntry e(int d, int hj) => PetTestEntry(date: DateTime(2026, 12, d), exam: PetExam.sipahi, gender: m, results: PetResults(highJumpInches: hj));
     Future<void> show(List<PetTestEntry> log, List<PhotoRef> p) async {
       await pumpHome(t, app(home(p, log: log)));
-      await t.pumpAndSettle();
+      await open(t);
     }
 
     await show([e(10, 53), e(20, 50)], [photo(10), photo(20)]);
-    await open(t);
     expect(line(t), '10 दिन में 3 इंच कम');
     await show([e(10, 53), e(20, 53)], [photo(10), photo(20)]);
     expect(line(t), '10 दिन में कोई बदलाव नहीं');

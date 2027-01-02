@@ -318,7 +318,7 @@ final scenes = <String, Future<void> Function(Stage)>{
     await x.full();
   },
   '11_exam_picker': (x) async {
-    await x.show(x.home());
+    await x.show(x.home(), open: false);
     await x.tap(find.byKey(const ValueKey('ph_exam')));
   },
   '12_share_sheet': (x) async {

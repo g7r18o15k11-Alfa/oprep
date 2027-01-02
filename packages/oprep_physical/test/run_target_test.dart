@@ -280,7 +280,7 @@ void main() {
       PointVerdict v(double mark, double last, double before, {bool mayWarn = true}) =>
           RunCoach.verdictOf(rule, 'hi', t, at(t, mark, last, before: before), beforeMs: (before * 1000).round(), mayWarn: mayWarn, name: 'मनोज');
       expect((v(400, 31, 31).kind, v(400, 31, 31).line), (PaceVerdict.tooFast, 'मनोज, रफ़्तार लक्ष्य से तेज़ है। 34 सेकंड की लय रखें।'));
-      for (final x in [v(400, 31, 36), v(400, 34, 31), v(400, 33.4, 33.4), v(1200, 31, 31), v(1400, 28, 28), v(600, 31, 31, mayWarn: false), v(800, 32, 60)]) {
+      for (final x in [v(400, 31, 36), v(400, 32.5, 31), v(400, 32.4, 32.4), v(1200, 31, 31), v(1400, 28, 28), v(600, 31, 31, mayWarn: false), v(800, 31, 60)]) {
         expect((x.kind, x.line), (PaceVerdict.none, null));
       }
     });
@@ -487,9 +487,9 @@ void main() {
     await r.run(_end, 400 / 72);
     expect(t.widget<Text>(_key('rw_done_title')).data, 'बिहार पुलिस सिपाही · 1 मील');
     final laps = find.descendant(of: _key('rw_laps'), matching: find.byType(Text));
-    expect([for (final x in t.widgetList<Text>(laps)) x.data].skip(1).take(4), ['लक्ष्य 5:00 · लैप 70–75 से', 'लैप 1', '1:12', 'लय में']);
+    expect([for (final x in t.widgetList<Text>(laps)) x.data].skip(1).take(4), ['लक्ष्य 5:00 · लय 67 सेकंड', 'लैप 1', '1:12', 'समय पर']);
     expect(find.descendant(of: _key('rw_laps'), matching: find.text('तेज़')), findsOneWidget);
-    expect(find.descendant(of: _key('rw_laps'), matching: find.text('धीमा')), findsOneWidget);
+    expect(find.descendant(of: _key('rw_laps'), matching: find.text('सुधार यहाँ')), findsOneWidget);
   });
 
   for (final light in [false, true]) {

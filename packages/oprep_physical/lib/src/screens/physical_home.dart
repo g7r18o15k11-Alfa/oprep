@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -919,7 +920,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
 
   Widget _progress() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_log.hasData && _rules.run != null) ...[
-          LevelPanel(key: const ValueKey('pr_level'), log: _log, s: s, today: _today, run: _rules.run!, target: _target, runs: _runs.where((r) => r.exam == _exam && r.reachedTarget).length),
+          LevelPanel(key: const ValueKey('pr_level'), log: _log, s: s, today: _today, run: _rules.run!, target: _target, runs: math.max(_runs.where((r) => r.exam == _exam && r.reachedTarget).length, _log.samples(PetEvent.run).length)),
           SizedBox(height: PS.gap),
           LineRow(key: const ValueKey('pr_report'), icon: Icons.record_voice_over_rounded, color: WC.red, label: s.t('cr_title'), height: 46, end: LineRow.next, onTap: _openReport),
           SizedBox(height: PS.gap),

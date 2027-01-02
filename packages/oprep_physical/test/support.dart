@@ -27,6 +27,7 @@ Future<void> golden(Finder f, String name) async {
 
 /// Shows a page and, if it is the first page, opens "मेरी प्रगति" from the side panel: the exam boxes are there.
 Future<void> pumpHome(WidgetTester t, Widget w) async {
+  await t.pumpWidget(const SizedBox()); // the progress page of the app before must not stay on top
   await t.pumpWidget(w);
   await t.pump();
   await openProgress(t);
@@ -46,6 +47,14 @@ Future<void> openProgress(WidgetTester t) async {
   await tick();
   await t.tap(find.byKey(const ValueKey('rd_p_progress')));
   await tick();
+}
+
+/// Back from "मेरी प्रगति" to the first page.
+Future<void> closeProgress(WidgetTester t) async {
+  final page = find.byKey(const ValueKey('rd_progress_page'));
+  if (page.evaluate().isEmpty) return;
+  Navigator.of(t.element(page)).pop();
+  await t.pumpAndSettle();
 }
 
 /// Brings the thing on the screen, then touches it.

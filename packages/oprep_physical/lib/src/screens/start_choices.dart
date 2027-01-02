@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oprep_style/oprep_style.dart';
 
 import '../models.dart';
+import '../pet_engine.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
@@ -135,6 +136,9 @@ class _TalkModeScreenState extends State<TalkModeScreen> {
 
 typedef TrialRun = ({String name, PetExam exam, PetGender gender});
 
+/// Only the exams with a run.
+final _trialExams = [for (final e in PetExam.values) if (PetEngine.rules(e, PetGender.male).run != null) e];
+
 /// A friend tries the app on this phone: a name and an exam, nothing else. The run stays out of the owner's records.
 class FriendScreen extends StatefulWidget {
   const FriendScreen({super.key, required this.s, required this.exam, required this.onStart, this.name = ''});
@@ -182,9 +186,9 @@ class _FriendScreenState extends State<FriendScreen> {
                   const SizedBox(height: 20),
                   GoldHead(s.t('fr_exam'), size: 18),
                   const SizedBox(height: 10),
-                  for (var i = 0; i < PetExam.values.length; i += 2) ...[
+                  for (var i = 0; i < _trialExams.length; i += 2) ...[
                     Row(children: [
-                      for (final (j, e) in PetExam.values.skip(i).take(2).indexed) ...[
+                      for (final (j, e) in _trialExams.skip(i).take(2).indexed) ...[
                         if (j > 0) const SizedBox(width: 8),
                         Expanded(child: PlaceBtn(key: ValueKey('fr_${e.id}'), icon: null, label: s.t('exam_short_${e.id}'), on: _exam == e, height: 50, onTap: () => setState(() => _exam = e))),
                       ],
