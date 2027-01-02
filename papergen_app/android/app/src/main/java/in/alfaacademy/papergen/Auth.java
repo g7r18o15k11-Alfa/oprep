@@ -16,7 +16,14 @@ final class Auth {
     /** v2.8: "समझाने वाली PPT" उतारने के लिए केवल पढ़ने की अनुमति। अलग माँगी जाती है, ताकि जिसे PPT नहीं चाहिए उससे न पूछी जाए */
     static final String DRIVE = "oauth2:https://www.googleapis.com/auth/drive.readonly";
 
+    /** v2.9: बने पेपर और नतीजों का सिंक: केवल इस ऐप की छिपी जगह (appDataFolder)। इससे खाते की बाकी Drive नहीं खुलती */
+    static final String DATA = "oauth2:https://www.googleapis.com/auth/drive.appdata";
+
     private Auth() {}
+
+    static String data(Context c, String email) throws Exception {
+        return GoogleAuthUtil.getToken(c, new Account(email, "com.google"), DATA);
+    }
 
     static String drive(Context c, String email) throws Exception {
         return GoogleAuthUtil.getToken(c, new Account(email, "com.google"), DRIVE);

@@ -408,8 +408,8 @@ public class MainActivity extends Activity {
         } else if (req == RC_AUTH) {
             String c = pendingAuthCb, e = pendingAuthEmail;
             pendingAuthCb = null;
-            boolean d = pendingAuthDrive; pendingAuthDrive = false;
-            if (res == RESULT_OK && c != null) { if (d) fetchDrive(c, e, false); else fetchToken(c, e, false); }
+            int d = pendingAuthKind; pendingAuthKind = 0;
+            if (res == RESULT_OK && c != null) { if (d == 1) fetchDrive(c, e, false); else fetchToken(c, e, false, d == 2); }
             else cb(c, err("CANCELLED", "अनुमति नहीं दी गई"));
         } else if (req == RC_PICK) {
             String c = pendingPickCb;
@@ -421,14 +421,14 @@ public class MainActivity extends Activity {
     }
 
     // ---------- v2.4: Google खाता (साझा छात्र-शीट) ----------
-    private boolean pendingAuthDrive;
+    private int pendingAuthKind;                                                 // 0 छात्र-शीट · 1 Drive पढ़ना (PPT) · 2 छिपी जगह (सिंक)
     /** v2.8: Drive पढ़ने की अनुमति है या नहीं → {ok}; token कभी पन्ने (JS) तक नहीं जाता */
     private void fetchDrive(final String cbId, final String email, final boolean interactive) {
         authIo.execute(() -> {
             try { Auth.drive(this, email); cb(cbId, ok()); }
             catch (UserRecoverableAuthException ure) {
                 Intent i = ure.getIntent();
-                if (interactive && i != null) { pendingAuthCb = cbId; pendingAuthEmail = email; pendingAuthDrive = true; runOnUiThread(() -> startActivityForResult(i, RC_AUTH)); }
+                if (interactive && i != null) { pendingAuthCb = cbId; pendingAuthEmail = email; pendingAuthKind = 1; runOnUiThread(() -> startActivityForResult(i, RC_AUTH)); }
                 else cb(cbId, err("NEED_CONSENT", "अनुमति देनी है"));
             } catch (GoogleAuthException gae) { cb(cbId, err("AUTH", String.valueOf(gae.getMessage())));
             } catch (java.io.IOException ioe) { cb(cbId, err("OFFLINE", String.valueOf(ioe.getMessage())));
@@ -463,16 +463,16 @@ public class MainActivity extends Activity {
         return err("ERROR", String.valueOf(e.getMessage()));
     }
 
-    private void fetchToken(final String cbId, final String email, final boolean interactive) {
+    private void fetchToken(final String cbId, final String email, final boolean interactive, final boolean data) {
         authIo.execute(() -> {
             try {
-                String t = Auth.token(this, email);
+                String t = data ? Auth.data(this, email) : Auth.token(this, email);
                 JSONObject o = ok(); o.put("token", t); o.put("email", email);
                 cb(cbId, o);
             } catch (UserRecoverableAuthException ure) {
                 Intent i = ure.getIntent();
                 if (interactive && i != null) {
-                    pendingAuthCb = cbId; pendingAuthEmail = email;
+                    pendingAuthCb = cbId; pendingAuthEmail = email; pendingAuthKind = data ? 2 : 0;
                     runOnUiThread(() -> startActivityForResult(i, RC_AUTH));
                 } else cb(cbId, err("NEED_CONSENT", "अनुमति देनी है"));
             } catch (GoogleAuthException gae) {
@@ -714,7 +714,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void getToken(String cbId, String email, boolean interactive) { fetchToken(cbId, email, interactive); }
+        public void getToken(String cbId, String email, boolean interactive) { fetchToken(cbId, email, interactive, false); }
+
+        /** v2.9: पेपर और नतीजों के सिंक का token (केवल इस ऐप की छिपी जगह) → {ok, token, email} */
+        @JavascriptInterface
+        public void dataToken(String cbId, String email, boolean interactive) { fetchToken(cbId, email, interactive, true); }
 
         // ---------- v2.8: समझाने वाली PPT (Drive से, केवल पढ़ना) ----------
         /** अनुमति है? interactive = पहली बार अनुमति का पन्ना दिखाओ → {ok} */
