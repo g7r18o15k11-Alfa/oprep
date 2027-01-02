@@ -6,7 +6,7 @@ android {
         applicationId 'in.alfaacademy.papergen'
         minSdk 26                                   // Android 8+
         targetSdk 34
-        versionCode 20
+        versionCode 21
         versionName "2.9.0"
     }
     buildTypes { release { minifyEnabled false } }
