@@ -1,7 +1,7 @@
 // लगातार सूची: रोजनामचा और कैश बुक; सबसे नई ऊपर, पीछे के दिन अपने-आप
 const Q = require('./phone.js'), { chromium } = require('playwright'), { mk } = require('./t2.js'); let ok = 0, no = 0; const t = (n, c, x) => { if (c) ok++; else { no++; console.log('✗', n, x === undefined ? '' : JSON.stringify(x).slice(0, 400)); } }, eq = (n, a, b) => t(n, JSON.stringify(a) === JSON.stringify(b), [a, b]);
 (async () => {
-  await Q.serve(); const br = await chromium.launch(), F = Q.fake(); mk(F); const a = await Q.phone(br, F, { time: '2027-01-28T19:30:00+05:30', vp: { width: +process.env.W || 320, height: 760 }, dsf: 2 }), P = a.p; await a.login();
+  await Q.serve(); const br = await chromium.launch(), F = Q.fake(); mk(F); const a = await Q.phone(br, F, { time: '2027-01-28T19:30:00+05:30', vp: { width: +process.env.W || 320, height: +process.env.H || 760 }, dsf: 2 }), P = a.p; await a.login();
   const shot = n => P.screenshot({ path: `/tmp/fl_${n}.png` }), wait = () => P.waitForTimeout(250), wide = () => a.ev(() => [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).length);
   // बिना शुरुआती रक़म के भी सूची दिखे
   await a.ev(() => { S.cashOpen = null; for (let i = 0; i < 400; i++) { const d = FEE.addD(T, -(i % 28)); addCash({ amt: 100 + i, dir: i % 3 ? 'out' : 'in', acc: i % 2 ? 'cash' : 'bank', head: i % 3 ? 'सामान' : 'दूसरी आमदनी', to: 'नमूना ' + i, note: '', date: d }); } for (let i = 0; i < 60; i++) D.notes.push({ id: 'nx' + i, date: FEE.addD(T, -i), time: '10:0' + i % 10, text: 'पुराना नोट ' + i }); S.stack = []; A.tab('money'); }); await wait();

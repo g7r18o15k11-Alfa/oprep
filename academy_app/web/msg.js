@@ -15,7 +15,7 @@ Object.assign(S, {
     { id: 'w1', k: 'new', c: 'wa', n: 'स्वागत और लिंक', t: 'ALFA ACADEMY में स्वागत है, {नाम} जी। आपका रोल नंबर {रोल} है।\nइन लिंक से तुरंत जुड़ जाएँ:\n\n{लिंक}', e: 'Welcome to ALFA ACADEMY, {नाम}. Your roll number is {रोल}.\nPlease join using these links:\n\n{लिंक}' },
     { id: 'w2', k: 'new', c: 'sms', n: 'स्वागत और लिंक', t: '{नाम} जी, ALFA ACADEMY में स्वागत है। रोल {रोल}।\n{लिंक}', e: 'Welcome to ALFA ACADEMY, {नाम}. Roll {रोल}.\n{लिंक}' }],
   /* फ़ीस के भुगतान लिंक: w = किस बकाये पर, a = लिंक में तय रक़म (0 = छात्र ख़ुद लिखता है)। पहले मान config से, फिर सेटिंग में जो लिखा हो */
-  pay: { on: 1, l: [['mon', 1000, 'महीने की फ़ीस'], ['adm+mon', 2000, 'दाख़िला + महीने की फ़ीस'], ['hostel', 5000, 'हॉस्टल, एक महीना'], ['adm+hostel', 6000, 'दाख़िला + हॉस्टल'], ['', 0, 'बकाये के हिसाब से']].map(([w, a, n], i) => ({ w, a, n, u: (CFG.pay || [])[i] || '' })) },
+  pay: { on: 1, l: [['mon', 1000, 'महीने की फ़ीस'], ['mon', 500, 'ऑनलाइन कोचिंग, एक महीना'], ['adm+mon', 2000, 'दाख़िला + महीने की फ़ीस'], ['hostel', 5000, 'हॉस्टल, एक महीना'], ['adm+hostel', 6000, 'दाख़िला + हॉस्टल'], ['', 0, 'बकाये के हिसाब से']].map(([w, a, n], i) => ({ w, a, n, u: (CFG.pay || [])[i] || '' })) },
   tid: { due: 'd1', abs: 'a1', new: 'w1', gap: 'g1' }, _till: '',
 });
 /** कब तक जमा: 5 तारीख़ से पहले 5, बाद में आज से 3 दिन; उस दिन के लिए हाथ से बदला जा सकता है */
@@ -28,7 +28,7 @@ const linkTxt = (ns, c) => S.links.filter(l => l.u && ns.includes(l.n)).map(l =>
 const payKind = c => c.k === 'adm' || c.k === 'x' && isAdmN(c.name) ? 'adm' : c.type === 'hostel' || c.k === 'x' && (c.h || c.name === 'हॉस्टल पैकेज') ? 'hostel' : c.type ? 'mon' : 'z';
 function payLink(s) {
   if (!S.pay.on || !s.key) return null; const b = led(s); if (!(b.bal > 0)) return null;
-  const w = b.ch.filter(c => c.left).map(payKind).sort().join('+'), x = S.pay.l.find(l => l.u && l.a && l.a === b.bal && l.w === w), d = S.pay.l.find(l => l.u && !l.a);
+  const q = b.ch.filter(c => c.left), w = q.map(payKind).sort().join('+'), x = q.every(c => c.left === c.amt) && S.pay.l.find(l => l.u && l.a && l.a === b.bal && l.w === w), d = S.pay.l.find(l => l.u && !l.a);
   return x ? { u: x.u, n: x.n, x: 1 } : d ? { u: d.u, n: d.n } : null;
 }
 const payT = l => l.x ? L('यहाँ से जमा करें: ', 'Pay here: ') + l.u : L('बकाया रक़म यहाँ से भेजें, नोट में नाम और रोल लिखें: ', 'Pay the due here, with name and roll in the note: ') + l.u;
