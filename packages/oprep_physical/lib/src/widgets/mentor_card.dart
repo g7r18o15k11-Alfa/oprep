@@ -5,7 +5,6 @@ import 'package:oprep_style/oprep_style.dart';
 
 import '../format.dart';
 import '../pet_engine.dart' show EventScore;
-import '../run_tracker.dart' show splitDurations;
 import '../strings.dart';
 import '../theme.dart';
 import '../screens/home_widgets.dart' show PFit;
@@ -42,7 +41,7 @@ const lastLapCushion = 20;
 /// rhythm lap the runner was given, so that the result and the report name the same reason.
 Fade fadeOf(List<int> lapsMs, int rhythmSec) {
   if (lapsMs.length < 2) return Fade.none;
-  final d = [for (final x in splitDurations(lapsMs)) x / 1000], best = d.reduce((a, b) => a < b ? a : b);
+  final d = [for (final x in lapsMs) x / 1000], best = d.reduce((a, b) => a < b ? a : b);
   if (d.length >= 4) {
     final late = (d[d.length - 2] + d.last) / 2;
     if (d.first <= rhythmSec * .97 && late >= d.first * 1.06) return Fade.fastStart;
@@ -68,10 +67,10 @@ Widget _head(IconData icon, String title) => Row(children: [
         child: CustomPaint(foregroundPainter: const Emboss(ChamferShape(cut: 9), depth: 3, light: .5), child: Center(child: Icon(icon, size: 30, color: const Color(0xFF2A1600)))),
       ),
       const SizedBox(width: 12),
-      Expanded(child: Text(title, style: wRow.copyWith(fontSize: 18, height: 1.25, fontWeight: FontWeight.w800, color: WC.title.pg))),
+      Expanded(child: Text(title, style: wRow.copyWith(fontSize: 16.5, height: 1.25, fontWeight: FontWeight.w800, color: WC.title.pg))),
     ]);
 
-Widget _text(String x) => Text(x, style: wRow.copyWith(fontSize: 16, height: 1.35, color: PC.text.pg));
+Widget _text(String x) => Text(x, style: wRow.copyWith(fontSize: 15, height: 1.35, color: PC.text.pg));
 
 /// Two of the runner's own laps and what lies between them.
 Widget _laps(PStrings s, (String, num) a, (String, num) b) {
@@ -95,7 +94,7 @@ class MentorCard extends StatelessWidget {
   final List<int>? lapsMs;
   @override
   Widget build(BuildContext context) {
-    final d = lapsMs == null ? null : splitDurations(lapsMs!), topic = d == null ? MentorTopic.bounding : MentorTopic.base;
+    final d = lapsMs, topic = d == null ? MentorTopic.bounding : MentorTopic.base;
     return Container(
       key: const ValueKey('mentor'),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
@@ -129,7 +128,7 @@ class FastStartCard extends StatelessWidget {
   final int rhythmSec;
   @override
   Widget build(BuildContext context) {
-    final d = splitDurations(lapsMs);
+    final d = lapsMs;
     return Container(
       key: const ValueKey('fast_start'),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),

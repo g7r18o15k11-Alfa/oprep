@@ -43,7 +43,7 @@ class _MeasureScreenState extends State<MeasureScreen> {
           child: Column(children: [
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), children: [
-                GoldHead(s.t(w == null ? 'mt_dist' : 'mt_walk'), size: 22),
+                GoldHead(s.t(w == null ? 'mt_dist' : 'mt_walk'), size: 18),
                 const SizedBox(height: 8),
                 if (w == null) DistanceGrid(s: s, value: _m, onPick: (m) => setState(() => _m = m)),
                 const SizedBox(height: 14),
@@ -57,8 +57,8 @@ class _MeasureScreenState extends State<MeasureScreen> {
                 const SizedBox(height: 10),
                 if (w != null) Center(child: Text(s.f('mt_left', {'n': '$left'}), style: numStyle(26, color: PC.greenText.pg))),
                 const SizedBox(height: 6),
-                if (widget.accuracy case final a?) Center(child: Text('${s.t('rd_gps')} ±$a ${s.t('rn_m')}', style: wRow.copyWith(fontSize: 16, color: PC.greenText.pg))),
-                Text(s.t('mt_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 16, color: PC.text.pg)),
+                if (widget.accuracy case final a?) Center(child: Text('${s.t('rd_gps')} ±$a ${s.t('rn_m')}', style: wRow.copyWith(fontSize: 15, color: PC.greenText.pg))),
+                Text(s.t('mt_note'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg)),
                 if (w == null && widget.tracks.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   GoldHead(s.t('mt_saved'), size: 18),

@@ -45,11 +45,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
   PStrings get s => widget.s;
   int get _meters => _m == 0 ? _own : _m;
 
-  /// The exam's target carried over at an even pace. The research table of lap targets takes this place when it is there.
+  /// The exam's target carried over at an even pace; 400 m is the coach's own rhythm lap. The research table of lap targets takes this place when it is there.
   int? _hint(int m) {
     final r = widget.rule, t = widget.target;
     if (r?.distanceMeters == null || t == null) return null;
-    return (t.seconds * m / r!.distanceMeters!).floor();
+    return m == 400 ? t.coachLapSec : (t.seconds * m / r!.distanceMeters!).floor();
   }
 
   void _set(int sec) {
@@ -76,7 +76,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ],
                 ]),
                 const SizedBox(height: 16),
-                GoldHead(s.t(_two ? 'pc_rhythm_head' : 'pc_dist'), size: _two ? 28 : 22),
+                GoldHead(s.t(_two ? 'pc_rhythm_head' : 'pc_dist'), size: _two ? 22 : 18),
                 const SizedBox(height: 8),
                 if (!_two) DistanceGrid(s: s, value: _m, onPick: (m) {
                   setState(() => _m = m);
@@ -91,7 +91,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ]),
                 ],
                 const SizedBox(height: 18),
-                GoldHead(s.t(_two ? 'pc_lap_time' : 'pc_time'), size: 22),
+                GoldHead(s.t(_two ? 'pc_lap_time' : 'pc_time'), size: 18),
                 const SizedBox(height: 8),
                 Row(children: [
                   _pair(s.t('pc_min'), 60),
@@ -114,7 +114,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                             child: Text(s.f('pc_hint', {'e': s.t('exam_short_${widget.exam.id}'), 't': fmtClock(widget.target!.seconds), 'd': metersName(s, _meters), 'x': fmtClock(hint)}),
-                                style: wRow.copyWith(fontSize: 16, color: PC.text.pg))),
+                                style: wRow.copyWith(fontSize: 15, color: PC.text.pg))),
                       ]),
                     ),
                   ),
@@ -128,10 +128,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     ],
                   ]),
                   const SizedBox(height: 14),
-                  Text(s.t('pc_rhythm_how'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 16, height: 1.35, color: PC.text.pg)),
+                  Text(s.t('pc_rhythm_how'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 15, height: 1.35, color: PC.text.pg)),
                 ],
                 if (_two && widget.onMentor != null) ...[const SizedBox(height: 18), MentorCard(s: s, onOpen: widget.onMentor!)],
-                if (_meters <= 100 && !_two) Padding(padding: const EdgeInsets.only(top: 10), child: Text(s.t('pc_100'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 16, color: PC.text.pg))),
+                if (_meters <= 100 && !_two) Padding(padding: const EdgeInsets.only(top: 10), child: Text(s.t('pc_100'), textAlign: TextAlign.center, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg))),
               ]),
             ),
             Padding(

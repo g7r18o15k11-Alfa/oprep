@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
-import 'package:oprep_style/oprep_style.dart' show G;
+import 'package:oprep_style/oprep_style.dart' show G, ChamferShape;
 
 import '../models.dart';
 import '../pet_rules.dart';
@@ -10,6 +10,7 @@ import '../run_target.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/game.dart' show PlaceBtn;
 import '../widgets/watch_faces.dart';
 import '../widgets/watch_ui.dart';
 import 'home_widgets.dart' show EarphoneLine, showPSheet;
@@ -35,18 +36,20 @@ Future<void> showRunSettings(
   required String name,
   required ValueChanged<String> onName,
   required RunVoice voice,
+  bool board = false,
 }) async {
   var typed = name;
   await showPSheet<void>(
     context,
-    (_) => _Settings(s: s, rule: rule, target: target, first: settings, onChanged: onChanged, name: name, onName: (n) => typed = n, voice: voice),
+    (_) => _Settings(s: s, rule: rule, target: target, first: settings, onChanged: onChanged, name: name, onName: (n) => typed = n, voice: voice, board: board),
   );
   typed = typed.trim();
   if (typed != name) onName(typed);
 }
 
 class _Settings extends StatefulWidget {
-  const _Settings({required this.s, required this.rule, required this.target, required this.first, required this.onChanged, required this.name, required this.onName, required this.voice});
+  const _Settings({required this.s, required this.rule, required this.target, required this.first, required this.onChanged, required this.name, required this.onName, required this.voice, this.board = false});
+  final bool board;
   final PStrings s;
   final EventRule rule;
   final RunTarget target;
@@ -112,6 +115,33 @@ class _SettingsState extends State<_Settings> {
         end: PSwitch(key: ValueKey(key), label: s.t(label), value: on, onChanged: f),
       );
 
+  /// How often the coach speaks, with what it then sounds like.
+  Widget _every(bool on) => Container(
+        key: const ValueKey('fe_box'),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+        decoration: ShapeDecoration(color: WC.row, shape: ChamferShape(cut: 9, side: const BorderSide(color: WC.boxLine, width: 1.2))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(s.t('fe_title'), style: wRow.copyWith(fontSize: 15)),
+          const SizedBox(height: 6),
+          Row(children: [
+            for (final (i, m) in RunSettings.everyChoices.indexed) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(child: PlaceBtn(key: ValueKey('fe_$m'), icon: null, label: s.t('fe_$m'), on: _set.every == m, height: 44, onTap: () => _put(_set.copyWith(every: m)))),
+            ],
+          ]),
+          const SizedBox(height: 8),
+          for (final x in _set.every == 100 ? [s.t('fe_ok'), s.f('fe_ahead', {'n': 5}), s.f('fe_behind', {'n': 2})] : [s.t('fe_eg${_set.every}')])
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.volume_up_rounded, size: 18, color: G.gold2),
+                const SizedBox(width: 8),
+                Expanded(child: Text(x, style: wSmall.copyWith(height: 1.3))),
+              ]),
+            ),
+        ]),
+      );
+
   Widget _point(IconData i, String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -135,6 +165,7 @@ class _SettingsState extends State<_Settings> {
       const SizedBox(height: 8),
       for (final x in [
         _switch('rw_voice_switch', 'rd_voice', Icons.volume_up_rounded, WC.violet, v, (on) => _put(_set.copyWith(voice: on))),
+        if (widget.board) _every(v),
         _switch('rw_cheer_switch', 'rd_cheer', Icons.campaign_rounded, WC.tealBadge, v && _set.cheer, v ? (on) => _put(_set.copyWith(cheer: on)) : null),
         _switch('rw_buzz_switch', 'rd_buzz', Icons.vibration_rounded, WC.blue, _set.buzz, (on) => _put(_set.copyWith(buzz: on))),
         _switch('rw_track_switch', 'rd_track', Icons.stadium_rounded, WC.red, _set.track, (on) => _put(_set.copyWith(track: on))),

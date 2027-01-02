@@ -39,6 +39,8 @@ flutter:
   assets:
     - assets/voice/hi/
     - assets/voice/en/
+    # अकादमी पन्ने की प्रति: build से पहले tool/academy_assets.py वेबसाइट से लाता है (repo में नहीं)
+    - assets/alfa/
   fonts:
     - family: Mukta
       fonts:

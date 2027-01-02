@@ -7,7 +7,6 @@ import 'package:oprep_style/oprep_style.dart';
 
 import '../format.dart';
 import '../models.dart';
-import '../run_tracker.dart' show splitDurations;
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/emboss.dart';
@@ -23,7 +22,7 @@ typedef CoachAdvice = ({IconData icon, String title, String text});
 
 /// Average seconds of every 400 m lap over [runs]; laps fewer than all of them have are left out.
 List<double> lapAverages(List<RunSession> runs) {
-  final all = [for (final r in runs) if (r.lapsMs.length >= 2) splitDurations(r.lapsMs)];
+  final all = [for (final r in runs) if (r.lapsMs.length >= 2) r.lapsMs];
   if (all.isEmpty) return const [];
   final n = all.map((l) => l.length).reduce(math.min);
   return [for (var i = 0; i < n; i++) all.fold<int>(0, (a, l) => a + l[i]) / all.length / 1000];
@@ -63,12 +62,12 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
                 if (laps.isEmpty)
                   Text(s.t('cr_none'), textAlign: TextAlign.center, style: wRow.copyWith(color: PC.text.pg))
                 else ...[
-                  GoldHead(s.f('cr_last', {'n': '${last.length}'}), size: 22),
+                  GoldHead(s.f('cr_last', {'n': '${last.length}'}), size: 18),
                   const SizedBox(height: 8),
                   _laps(laps),
                 ],
                 const SizedBox(height: 14),
-                GoldHead(s.t('cr_pain'), size: 20),
+                GoldHead(s.t('cr_pain'), size: 17),
                 const SizedBox(height: 8),
                 for (var r = 0; r < 3; r++) ...[
                   if (r > 0) const SizedBox(height: 6),
@@ -76,7 +75,7 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
                 ],
                 if (advice.isNotEmpty) ...[
                   const SizedBox(height: 14),
-                  GoldHead(s.t('cr_advice'), size: 20),
+                  GoldHead(s.t('cr_advice'), size: 17),
                   const SizedBox(height: 8),
                   for (final a in advice) ...[_advice(a), const SizedBox(height: 7)],
                 ],
@@ -117,7 +116,7 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
         Row(children: [
           Icon(broken ? Icons.flag_rounded : Icons.check_circle_rounded, size: 24, color: broken ? WC.title.pg : PC.greenText.pg),
           const SizedBox(width: 8),
-          Expanded(child: Text(broken ? s.f('cr_break', {'l': '${slow + 1}', 'n': '${(worst - fast).round()}'}) : s.t('cr_even'), style: wRow.copyWith(fontSize: 16, fontWeight: FontWeight.w700, color: broken ? WC.title.pg : PC.greenText.pg))),
+          Expanded(child: Text(broken ? s.f('cr_break', {'l': '${slow + 1}', 'n': '${(worst - fast).round()}'}) : s.t('cr_even'), style: wRow.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: broken ? WC.title.pg : PC.greenText.pg))),
         ]),
       ]),
     );
@@ -152,8 +151,8 @@ class _CoachReportScreenState extends State<CoachReportScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(a.title, style: wRow.copyWith(fontSize: 16, fontWeight: FontWeight.w800, color: WC.title.pg)),
-              Text(a.text, style: wSmall.copyWith(fontSize: 16, color: PC.text.pg)),
+              Text(a.title, style: wRow.copyWith(fontSize: 15, fontWeight: FontWeight.w800, color: WC.title.pg)),
+              Text(a.text, style: wSmall.copyWith(fontSize: 15, color: PC.text.pg)),
             ]),
           ),
         ]),

@@ -56,7 +56,7 @@ class _WarmupScreenState extends State<WarmupScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 22, 16, 8), children: [
-                  GoldHead(s.t('wu_ask'), size: 26),
+                  GoldHead(s.t('wu_ask'), size: 21),
                   const SizedBox(height: 16),
                   for (final (id, icon, colors) in _shin ? _soft : _steps) ...[
                     _step(id, icon, colors),
@@ -73,7 +73,7 @@ class _WarmupScreenState extends State<WarmupScreen> {
                 key: const ValueKey('wu_skip'),
                 label: s.t('wu_skip'),
                 onTap: widget.onReady,
-                child: SizedBox(height: 48, child: Center(child: PFit(Text(s.t('wu_skip'), style: wRow.copyWith(fontSize: 16, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg)), alignment: Alignment.center))),
+                child: SizedBox(height: 48, child: Center(child: PFit(Text(s.t('wu_skip'), style: wRow.copyWith(fontSize: 15, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg)), alignment: Alignment.center))),
               ),
             ]),
           ),
@@ -104,11 +104,11 @@ class _WarmupScreenState extends State<WarmupScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Expanded(child: PFit(Text(s.t('wu_$id'), style: wTitle.copyWith(fontSize: 20, height: 1.2, color: _white)))),
+                    Expanded(child: PFit(Text(s.t('wu_$id'), style: wTitle.copyWith(fontSize: 17, height: 1.2, color: _white)))),
                     const SizedBox(width: 8),
-                    Text(s.t('wu_${id}_n'), style: wTitle.copyWith(fontSize: 16, color: const Color(0xFFFFF1B8))),
+                    Text(s.t('wu_${id}_n'), style: wTitle.copyWith(fontSize: 15, color: const Color(0xFFFFF1B8))),
                   ]),
-                  Text(s.t('wu_${id}_how'), style: wRow.copyWith(fontSize: 16, height: 1.25, color: _white)),
+                  Text(s.t('wu_${id}_how'), style: wRow.copyWith(fontSize: 15, height: 1.25, color: _white)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -142,9 +142,9 @@ class CooldownView extends StatelessWidget {
                     child: Column(children: [
                       const SizedBox(height: 18),
                       const Icon(Icons.directions_run_rounded, size: 84, color: Color(0xFF6CF0A0), shadows: [Shadow(color: Color(0xCC000000), offset: Offset(0, 4), blurRadius: 3)]),
-                      GoldHead(s.t('cl_title'), size: 36),
+                      GoldHead(s.t('cl_title'), size: 30),
                       const SizedBox(height: 4),
-                      Text(s.t('cl_how'), textAlign: TextAlign.center, style: wTitle.copyWith(fontSize: 20, height: 1.35, color: PC.text.pg)),
+                      Text(s.t('cl_how'), textAlign: TextAlign.center, style: wTitle.copyWith(fontSize: 17, height: 1.35, color: PC.text.pg)),
                       const SizedBox(height: 16),
                       Text('$left ${s.t('rn_m')}', style: numStyle(60, color: const Color(0xFF6CF0A0))),
                       const SizedBox(height: 10),
@@ -170,7 +170,7 @@ class CooldownView extends StatelessWidget {
                 key: const ValueKey('cl_result'),
                 label: s.t('cl_result'),
                 onTap: onResult,
-                child: SizedBox(height: 48, child: Center(child: PFit(Text(s.t('cl_result'), style: wRow.copyWith(fontSize: 16, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg)), alignment: Alignment.center))),
+                child: SizedBox(height: 48, child: Center(child: PFit(Text(s.t('cl_result'), style: wRow.copyWith(fontSize: 15, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg)), alignment: Alignment.center))),
               ),
             ]),
           ),

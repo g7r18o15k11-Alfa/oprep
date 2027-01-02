@@ -15,9 +15,9 @@ import 'home_widgets.dart' show PFit;
 enum LapMode { even, bank }
 
 /// Laps 1 to 3 at one time, the last with what is left of [limit]. A mile's extra 9 m cost 2 s of it.
-/// [ability] = the student's 1600 m time: the saved lap is never faster than they can hold for three.
+/// [ability] = the student's 1600 m time: the rhythm is (time − 20) / 4, never under [lap] (the director's method).
 ({int lap, int last}) bankLaps({required int limit, required int lap, required int ability, bool mile = false}) {
-  final own = (ability * .7246 / 3).ceil(), l = own > lap ? own : lap;
+  final own = ((ability - 20) / 4).ceil(), l = own > lap ? own : lap;
   return (lap: l, last: limit - 3 * l - (mile ? 2 : 0));
 }
 
@@ -51,7 +51,7 @@ class _LapModeScreenState extends State<LapModeScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 22, 16, 8), children: [
-                  GoldHead(s.t('lm_ask'), size: 26),
+                  GoldHead(s.t('lm_ask'), size: 21),
                   const SizedBox(height: 16),
                   for (final m in [widget.advised, if (widget.advised == LapMode.bank) LapMode.even else LapMode.bank]) ...[
                     _card(m),
@@ -95,7 +95,7 @@ class _LapModeScreenState extends State<LapModeScreen> {
               Row(children: [
                 Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined, size: 26, color: on ? const Color(0xFFFFE27A) : white),
                 const SizedBox(width: 10),
-                Expanded(child: PFit(Text(s.t('lm_${m.name}'), style: wTitle.copyWith(fontSize: 22, color: white)))),
+                Expanded(child: PFit(Text(s.t('lm_${m.name}'), style: wTitle.copyWith(fontSize: 19, color: white)))),
                 if (m == widget.advised) PFit(Text(s.t('lm_advised'), style: wSmall.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFFFFE27A)))),
               ]),
               const SizedBox(height: 10),
@@ -116,7 +116,7 @@ class _LapModeScreenState extends State<LapModeScreen> {
                 ],
               ]),
               const SizedBox(height: 8),
-              Text(s.f('lm_${m.name}_why', {'t': fmtClock(bank ? widget.limit : widget.goal)}), style: wRow.copyWith(fontSize: 16, height: 1.3, color: white)),
+              Text(s.f('lm_${m.name}_why', {'t': fmtClock(bank ? widget.limit : widget.goal)}), style: wRow.copyWith(fontSize: 15, height: 1.3, color: white)),
             ]),
           ),
         ),

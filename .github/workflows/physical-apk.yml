@@ -34,6 +34,7 @@ jobs:
       - name: Build
         working-directory: physical_app
         run: |
+          python3 tool/academy_assets.py
           flutter pub get
           flutter build apk --release --target-platform android-arm,android-arm64
       - name: जाँच (sha256, नाप, version, अनुमतियाँ)

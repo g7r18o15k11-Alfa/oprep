@@ -48,11 +48,11 @@ class _TalkModeScreenState extends State<TalkModeScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 22, 16, 8), children: [
-                  GoldHead(s.t('tm_ask'), size: 26),
+                  GoldHead(s.t('tm_ask'), size: 21),
                   const SizedBox(height: 16),
                   for (final m in TalkMode.values) ...[_card(m), const SizedBox(height: 14)],
                   const SizedBox(height: 4),
-                  GoldHead(s.t('tm_voice'), size: 22),
+                  GoldHead(s.t('tm_voice'), size: 18),
                   const SizedBox(height: 10),
                   Row(children: [
                     for (final (i, g) in const [PetGender.female, PetGender.male].indexed) ...[
@@ -108,7 +108,7 @@ class _TalkModeScreenState extends State<TalkModeScreen> {
               Row(children: [
                 Icon(friend ? Icons.sports_mma_rounded : Icons.sports_rounded, size: 40, color: _white, shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)]),
                 const SizedBox(width: 12),
-                Expanded(child: PFit(Text(s.t('tm_${m.name}'), style: wTitle.copyWith(fontSize: 22, color: _white)))),
+                Expanded(child: PFit(Text(s.t('tm_${m.name}'), style: wTitle.copyWith(fontSize: 19, color: _white)))),
                 const SizedBox(width: 8),
                 Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined, size: 28, color: on ? const Color(0xFFFFE27A) : _white),
               ]),
@@ -168,7 +168,7 @@ class _FriendScreenState extends State<FriendScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 8), children: [
-                  GoldHead(s.t('fr_ask'), size: 26),
+                  GoldHead(s.t('fr_ask'), size: 21),
                   const SizedBox(height: 12),
                   TextField(
                     key: const ValueKey('fr_name'),
@@ -176,11 +176,11 @@ class _FriendScreenState extends State<FriendScreen> {
                     textAlign: TextAlign.center,
                     textCapitalization: TextCapitalization.words,
                     maxLength: 24,
-                    style: wTitle.copyWith(fontSize: 22),
+                    style: wTitle.copyWith(fontSize: 19),
                     decoration: InputDecoration(hintText: s.t('fr_name'), counterText: ''),
                   ),
                   const SizedBox(height: 20),
-                  GoldHead(s.t('fr_exam'), size: 22),
+                  GoldHead(s.t('fr_exam'), size: 18),
                   const SizedBox(height: 10),
                   for (var i = 0; i < PetExam.values.length; i += 2) ...[
                     Row(children: [

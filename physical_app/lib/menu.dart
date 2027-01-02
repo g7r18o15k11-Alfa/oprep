@@ -3,6 +3,7 @@ import 'package:oprep_physical/oprep_physical.dart' show PC, PStrings, PhysicalP
 import 'package:oprep_style/oprep_style.dart';
 
 import 'about.dart';
+import 'academy.dart';
 import 'app_state.dart';
 import 'backup.dart';
 import 'logo.dart';
@@ -88,6 +89,8 @@ class AppMenu extends StatelessWidget {
                 nav.pop();
                 openBackup(nav.context);
               }),
+          Strip(key: const ValueKey('m_academy'), icon: Icons.stadium_rounded, label: st.s('ALFA ACADEMY के बारे में', 'About ALFA ACADEMY'), onTap: () => go(const AcademyScreen())),
+          Strip(key: const ValueKey('m_apps'), icon: Icons.apps_rounded, label: st.s('हमारे दूसरे ऐप', 'Our other apps'), onTap: () => go(const AcademyScreen(apps: true))),
           Strip(key: const ValueKey('m_about'), icon: Icons.info_outline_rounded, label: st.s('ऐप के बारे में', 'About the app'), trailing: 'v$kAppVersion', onTap: () => go(const AboutScreen())),
           const SizedBox(height: 10),
           Strip(

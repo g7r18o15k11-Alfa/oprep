@@ -47,7 +47,7 @@ class _LevelScreenState extends State<LevelScreen> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 26, 16, 8), children: [
-                  GoldHead(s.t('lv_ask'), size: 26),
+                  GoldHead(s.t('lv_ask'), size: 21),
                   const SizedBox(height: 18),
                   for (final row in const [[400, 800], [1600, 0]]) ...[Row(children: [
                     for (final (i, m) in row.indexed) ...[
@@ -79,7 +79,7 @@ class _LevelScreenState extends State<LevelScreen> {
                 key: const ValueKey('lv_unknown'),
                 label: s.t('lv_unknown'),
                 onTap: () => widget.onDone(null),
-                child: SizedBox(height: 50, child: Center(child: PFit(Text(s.t('lv_unknown'), style: wRow.copyWith(fontSize: 16, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg)), alignment: Alignment.center))),
+                child: SizedBox(height: 50, child: Center(child: PFit(Text(s.t('lv_unknown'), style: wRow.copyWith(fontSize: 15, color: WC.title.pg, decoration: TextDecoration.underline, decorationColor: WC.title.pg)), alignment: Alignment.center))),
               ),
             ]),
           ),

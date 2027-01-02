@@ -38,6 +38,7 @@ import 'coach_report_screen.dart';
 import 'level_panel.dart';
 import 'pain_check_screen.dart';
 import 'start_choices.dart';
+import 'technique_screen.dart';
 import 'warmup_screen.dart';
 import 'practice_screen.dart';
 import 'measure_screen.dart';
@@ -612,6 +613,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
 
   Future<void> _openSettings() => showRunSettings(
         context,
+        board: widget.board,
         s: s,
         exam: _exam,
         gender: widget.gender,
@@ -834,6 +836,7 @@ class _PhysicalHomeState extends State<PhysicalHome> with WidgetsBindingObserver
         ),
       // practice stands behind the test
       if (widget.board && !_locked) ...[
+        (id: 'technique', icon: Icons.directions_run_rounded, color: WC.green, label: s.t('tq_title'), open: () => _push(TechniqueScreen(s: s, girl: widget.gender == PetGender.female, saveLegs: _exam == PetExam.homeguard && widget.gender == PetGender.female, onMentor: widget.onMentor))),
         (id: 'warmup', icon: Icons.self_improvement_rounded, color: WC.orange, label: s.t('wu_title'), open: () => _push(WarmupScreen(s: s, onReady: () => Navigator.of(context).pop()))),
         (id: 'practice', icon: Icons.timer_rounded, color: WC.red, label: s.t('pc_run'), open: () => _push(PracticeScreen(s: s, exam: _exam, rule: _rules.run, target: _rules.run == null ? null : _target, onMentor: widget.onMentor))),
         (id: 'measure', icon: Icons.straighten_rounded, color: WC.tealBadge, label: s.t('mt_title'), open: () => _push(MeasureScreen(s: s))),

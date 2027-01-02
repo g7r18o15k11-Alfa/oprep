@@ -59,7 +59,7 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
             top: false,
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 26, 16, 20), children: switch ((_place, _stage)) {
               (null, _) => [
-                  GoldHead(s.t('pk_ask'), size: 26),
+                  GoldHead(s.t('pk_ask'), size: 21),
                   const SizedBox(height: 18),
                   for (var i = 0; i < painPlaces.length; i += 2) ...[
                     Row(children: [
@@ -72,7 +72,7 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
                   ],
                 ],
               (_, null) => [
-                  GoldHead(s.t('pk_when'), size: 26),
+                  GoldHead(s.t('pk_when'), size: 21),
                   const SizedBox(height: 20),
                   for (final (x, c, i) in [(PainStage.none, _green, Icons.sentiment_satisfied_alt_rounded), (PainStage.press, _amber, Icons.touch_app_rounded), (PainStage.running, _red, Icons.warning_rounded), (PainStage.rest, _deep, Icons.local_hospital_rounded)]) ...[
                     BigChoice(key: ValueKey('pk_${x.name}'), icon: i, label: s.t('pk_s_${x.name}'), colors: c, onTap: () => setState(() => _stage = x)),
@@ -104,9 +104,9 @@ class _PainCheckScreenState extends State<PainCheckScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      GoldHead(s.t('pk_h_${plan.name}'), size: 26),
+      GoldHead(s.t('pk_h_${plan.name}'), size: 21),
       const SizedBox(height: 8),
-      Text(widget.text?.call(a) ?? s.t('pk_t_${plan.name}'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 18, height: 1.4, color: PC.text.pg)),
+      Text(widget.text?.call(a) ?? s.t('pk_t_${plan.name}'), textAlign: TextAlign.center, style: wRow.copyWith(fontSize: 16.5, height: 1.4, color: PC.text.pg)),
       const SizedBox(height: 24),
       BigChoice(key: const ValueKey('pk_go'), icon: icon, label: s.t('pk_b_${plan.name}'), colors: _green, onTap: () => widget.onGo(plan, a)),
       if (!stop) ...[
@@ -143,7 +143,7 @@ class BigChoice extends StatelessWidget {
               child: Row(children: [
                 Icon(icon, size: 36, color: const Color(0xFFFFFFFF), shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 3), blurRadius: 2)]),
                 const SizedBox(width: 16),
-                Expanded(child: Text(label, style: wTitle.copyWith(fontSize: 20, height: 1.25, color: const Color(0xFFFFFFFF), shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 2), blurRadius: 2)]))),
+                Expanded(child: Text(label, style: wTitle.copyWith(fontSize: 17, height: 1.25, color: const Color(0xFFFFFFFF), shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 2), blurRadius: 2)]))),
               ]),
             ),
           ),

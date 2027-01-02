@@ -6,6 +6,7 @@ import 'package:oprep_physical/src/screens/coach_report_screen.dart';
 import 'package:oprep_physical/src/screens/lap_mode_screen.dart';
 import 'package:oprep_physical/src/screens/level_screen.dart';
 import 'package:oprep_physical/src/screens/start_choices.dart';
+import 'package:oprep_physical/src/screens/technique_screen.dart';
 import 'package:oprep_physical/src/screens/warmup_screen.dart';
 import 'package:oprep_physical/src/widgets/game.dart' show nextTestGoal;
 import 'package:oprep_physical/src/screens/measure_screen.dart';
@@ -118,8 +119,8 @@ void main() {
   test('सेकंड बचाओ: Boss के 80-80-80, और छात्र के बस से तेज़ नहीं', () {
     expect(bankLaps(limit: 360, lap: 80, ability: 320), (lap: 80, last: 120));
     expect(bankLaps(limit: 360, lap: 80, ability: 331), (lap: 80, last: 120));
-    expect(bankLaps(limit: 360, lap: 80, ability: 345), (lap: 84, last: 108));
-    expect(bankLaps(limit: 360, lap: 80, ability: 360), (lap: 87, last: 99));
+    expect(bankLaps(limit: 360, lap: 80, ability: 345), (lap: 82, last: 114));
+    expect(bankLaps(limit: 360, lap: 80, ability: 360), (lap: 85, last: 105));
     expect(bankLaps(limit: 360, lap: 80, ability: 320, mile: true).last, 118);
   });
 
@@ -149,7 +150,7 @@ void main() {
             picked: const {'tired'},
             runs: [
               for (final (d, l) in [(12, [74, 79, 88, 80]), (18, [73, 78, 86, 79]), (24, [72, 78, 87, 78]), (30, [72, 77, 85, 76])])
-                RunSession(startedAt: DateTime(2026, 12, d), exam: PetExam.sipahi, gender: PetGender.male, targetMeters: 1609.344, distanceMeters: 1609.344, elapsedMs: 330000, reachedTarget: true, targetTimeMs: 330000, lapsMs: [for (var i = 1; i <= 4; i++) l.take(i).fold(0, (a, b) => a + b) * 1000]),
+                RunSession(startedAt: DateTime(2026, 12, d), exam: PetExam.sipahi, gender: PetGender.male, targetMeters: 1609.344, distanceMeters: 1609.344, elapsedMs: 330000, reachedTarget: true, targetTimeMs: 330000, lapsMs: [for (final x in l) x * 1000]),
             ],
             advise: (p) => [if (p.contains('tired')) (icon: Icons.favorite_rounded, title: 'एरोबिक बेस बढ़ाइए', text: 'हफ़्ते में छोटी दौड़ के साथ लंबी, आराम वाली दौड़ भी कीजिए।')],
           )
@@ -162,6 +163,9 @@ void main() {
         ('warmup', WarmupScreen(s: s, onReady: () {})),
         ('cool', themed(Scaffold(body: CooldownView(s: s, ms: 309600, left: 32, onResult: () {})))),
         ('rhythm', PracticeScreen(key: const ValueKey(3), s: s, exam: PetExam.sipahi, rule: rule, target: null, rhythm: true, onMentor: (_, _) {})),
+        ('tech_m', TechniqueScreen(s: s, girl: false, onTest: () {})),
+        ('tech_f', TechniqueScreen(key: const ValueKey(1), s: s, girl: true, onTest: () {})),
+        ('tech_hg', TechniqueScreen(key: const ValueKey(2), s: s, girl: true, saveLegs: true, shin: true, onTest: () {})),
         ('level', LevelScreen(s: s, onDone: (_) {})),
         ('lapmode', LapModeScreen(s: s, even: const [78, 77, 79, 79], goal: 313, bank: bankLaps(limit: 360, lap: 80, ability: 320, mile: true), limit: 360, advised: LapMode.bank, onDone: (_) {})),
         ('measure_2', MeasureScreen(s: s, accuracy: 4, walked: 1040, onEnd: () {})),
@@ -175,11 +179,24 @@ void main() {
     }
   });
 
+  testWidgets('कोच कब बोले: 100 / 200 / 400, चुनाव याद', (t) async {
+    theme('dark');
+    final x = await host(t, left: 2);
+    await x.tap(key('rd_gear'));
+    expect(x.settings.every, 200);
+    neat(t, 'सेटिंग');
+    await shot('set_200');
+    await x.tap(key('fe_100'));
+    expect(x.settings.every, 100);
+    expect(RunSettings.fromJson(x.settings.toJson()).every, 100);
+    await shot('set_100');
+  });
+
   // laps of 400 m at these seconds; the card under the laps table
   for (final (id, laps, card) in [
     ('base', [86, 88, 100, 125], 'mentor'),
     ('small', [88, 88, 90, 92], 'mentor'),
-    ('fast', [72, 84, 98, 104], 'fast_start'),
+    ('fast', [62, 78, 86, 96], 'fast_start'),
     ('good', [76, 78, 80, 84], ''),
   ]) {
     testWidgets('आख़िरी चक्कर टूटा तो एक ही कार्ड ($id)', (t) async {
@@ -198,7 +215,7 @@ void main() {
       }
       if (card.isNotEmpty) {
         await t.scrollUntilVisible(key(card), 120, scrollable: list);
-        await t.drag(list, const Offset(0, -220));
+        Scrollable.ensureVisible(t.element(key(card)), alignment: .12);
         await t.pump();
         neat(t, card);
         await shot('why_$id');

@@ -28,7 +28,7 @@ export 'src/screens/photo_strip.dart' show PhotoBuilder, photoEvents, showPhotoS
 export 'src/screens/rules_screen.dart' show PetRulesScreen, AllRulesScreen;
 export 'src/screens/test_board.dart' show ProGate;
 export 'src/widgets/emboss.dart' show Emboss;
-export 'src/widgets/watch_ui.dart' show ActTone, ActionBtn, PageBack, WC, wRow, wSmall, wTitle;
+export 'src/widgets/watch_ui.dart' show ActTone, ActionBtn, PageBack, Tap, WC, wRow, wSmall, wTitle;
 export 'src/widgets/game.dart' show PlaceBtn, PlayerTag, StartBtn, GoldHead;
 export 'src/widgets/mentor_card.dart' show MentorWay, MentorTopic, OnMentor;
 export 'src/screens/run_history_screen.dart' show RunHistoryScreen, RunDetailScreen;
